@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The context monitor took them as the latest response, so a session that
   had just hit its limit showed 0 tokens. They are now skipped, and the
   session keeps its last reading and model (upstream v1.55.2).
+- **The usage trend line starts over when a window really ends.** A line
+  now follows the reset of its last reading: a reset that moves by more than
+  90 minutes either way, or that disappears or comes back, starts a new
+  line. Before, only a reset moved later did, so a window that ended with no
+  reset could add its 0% reading to the old line (upstream v1.55.1).
 
 ## [1.10.0] - 2026-11-25
 
