@@ -4,6 +4,7 @@
 #   1. Trailing newline at EOF
 #   2. No legacy `imports.*` usage
 #   3. No SPDX-License-Identifier headers (dropped in 6ed078b)
+#   4. No St.BoxLayout `vertical` property (removed in GNOME 51)
 
 set -u
 
@@ -30,6 +31,11 @@ fi
 
 if grep -RnE --include='*.js' 'SPDX-License-Identifier' "${scan_dirs[@]}" "${root_files[@]}" 2>/dev/null; then
     echo "FOUND SPDX HEADER (see above)"
+    fail=1
+fi
+
+if grep -RnE --include='*.js' '\bvertical:' ui prefs "${root_files[@]}" 2>/dev/null; then
+    echo "FOUND 'vertical:' (removed from St.BoxLayout in GNOME 51; set layout_manager.orientation)"
     fail=1
 fi
 

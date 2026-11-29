@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The extension loads on GNOME 51 again.** GNOME Shell 51 removed a layout
+  property the popup cards still used, so the extension failed to start with
+  "No property vertical on StBoxLayout". The cards now set their direction in
+  a way that works on every supported version, 47 to 51
+  ([#7](https://github.com/wilfison/ai-usagebar/issues/7)).
+
 ## [1.10.1] - 2026-11-28
 
 ### Fixed

@@ -31,12 +31,20 @@ function makeIcon(name, dim = false) {
     });
 }
 
+// St.BoxLayout lost `vertical` in GNOME 51 and only gained `orientation` in
+// 48; the layout manager's own property is there on every supported version.
+function column(props) {
+    const box = new St.BoxLayout(props);
+    box.layout_manager.orientation = Clutter.Orientation.VERTICAL;
+    return box;
+}
+
 function row() {
     return new St.BoxLayout({style_class: 'aiusagebar-row', x_expand: true});
 }
 
 function metric() {
-    return new St.BoxLayout({vertical: true, x_expand: true, style_class: 'aiusagebar-metric'});
+    return column({x_expand: true, style_class: 'aiusagebar-metric'});
 }
 
 // The title on the left and, when there is one, a short value on the right.
@@ -149,7 +157,7 @@ function buildTextLine(model, textColor) {
         line.add_child(text);
         return line;
     }
-    const col = new St.BoxLayout({vertical: true, x_expand: true});
+    const col = column({x_expand: true});
     col.add_child(text);
     col.add_child(label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
     line.add_child(col);
@@ -157,7 +165,7 @@ function buildTextLine(model, textColor) {
 }
 
 function buildGroupedRow(model) {
-    const r = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'aiusagebar-grouped-row'});
+    const r = column({x_expand: true, style_class: 'aiusagebar-grouped-row'});
     const head = row();
     const name = label(model.label, {styleClass: 'aiusagebar-dim'});
     name.x_expand = true;
@@ -176,7 +184,7 @@ function buildGroupedRow(model) {
 }
 
 function buildHttpError(model) {
-    const block = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'aiusagebar-metric'});
+    const block = column({x_expand: true, style_class: 'aiusagebar-metric'});
     const head = row();
     if (model.icon)
         head.add_child(makeIcon(model.icon));
@@ -211,7 +219,7 @@ export class VendorCard {
         // Last but one: the expander arrow stays at the end of the header.
         this.item.insert_child_at_index(this._refresh, this.item.get_n_children() - 1);
 
-        this._body = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'aiusagebar-card'});
+        this._body = column({x_expand: true, style_class: 'aiusagebar-card'});
         const holder = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
         holder.add_child(this._body);
         this.item.menu.addMenuItem(holder);
@@ -270,7 +278,7 @@ export class VendorCard {
                 return;
             }
             if (!block) {
-                block = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'aiusagebar-block'});
+                block = column({x_expand: true, style_class: 'aiusagebar-block'});
                 this._body.add_child(block);
             }
             block.add_child(widget);
