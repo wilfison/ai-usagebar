@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.1] - 2026-11-28
+
+### Fixed
+
+- **Claude sessions keep their context reading after a usage-limit notice.**
+  Claude Code writes its own notices (a usage limit, an API error) into the
+  transcript as responses from the model `<synthetic>`, with no token usage.
+  The context monitor took them as the latest response, so a session that
+  had just hit its limit showed 0 tokens. They are now skipped, and the
+  session keeps its last reading and model (upstream v1.55.2).
+
 ## [1.10.0] - 2026-11-25
 
 ### Added
