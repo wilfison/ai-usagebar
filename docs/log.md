@@ -2,6 +2,7 @@
 
 ## 2026-11-28
 
+- Usage trend follows upstream v1.55.1 (#682): a series keeps the reset of its last reading and starts over when the reset moves more than 90 minutes either way, or appears or disappears; before, only a reset moved later did. Updated usage trend.
 - Upstream sync to v1.55.2: the context monitor skips Claude Code's `<synthetic>` notices (a usage limit, an API error), so a session that just hit its limit keeps its last reading instead of 0 tokens (#692). The jittered-reset trend fix (#682) was already in this port's `lib/trend.js`; the Claude account switch fix (#694) and the macOS tray fix (#685) cover code this port lacks. Last synced tag is now v1.55.2. Updated context monitor and upstream sync.
 
 ## 2026-11-25

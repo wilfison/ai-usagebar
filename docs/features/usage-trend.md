@@ -5,7 +5,7 @@ description: A line of recent readings under each usage window, sampled on fresh
 tags: [cache, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-25T14:30:00Z
+  at: 2026-11-28T13:00:00Z
 sources:
   - id: trend
     title: lib/trend.js
@@ -31,7 +31,7 @@ Upstream samples only when its menu opens, since its extension runs a binary on 
 
 The limits are upstream's:[^trend][^upstream]
 
-- A series is one window row. Upstream also keys it by the exact reset instant, but vendors jitter that instant between fetches and rolling windows slide it, so, as [notifications](/features/notifications.md) do, only a reset moved later by more than 90 minutes starts a new series; otherwise it follows the latest reset.
+- A series is one window row and keeps the reset of its last reading. Vendors jitter that instant between fetches and rolling windows slide it, so only a reset moved by more than 90 minutes either way from the last reading (the [notifications](/features/notifications.md) tolerance), or one that appears or disappears, starts a new series.
 - A sample within 10 s of the last one replaces it, so a burst of refreshes does not flatten the line.
 - 20 points kept per series, the last 12 drawn; points older than 8 days dropped, also when the file is read, and so are points over an hour in the future. A clock stepped back by less than that keeps the history, and samples taken meanwhile are appended in order.
 - Two windows with the same key (scoped windows the vendor names alike) keep separate series, paired with their rows in order.

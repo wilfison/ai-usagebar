@@ -29,25 +29,35 @@ describe('recordTrend / trendPoints', () => {
         assertDeepEqual(trendPoints(samples([10, 20, 30]), weekly()), [10, 20, 30]);
     });
 
-    it('a reset moved later past the tolerance starts a new series', () => {
-        const nextReset = new Date(RESET.getTime() + 7 * 24 * 60 * MIN);
-        const trend = samples([10, 20, 30]);
-        assertEqual(trendPoints(trend, weekly(30, nextReset)), null);
-        const next = samples([1, 2], {start: trend, row: pct => weekly(pct, nextReset)});
-        assertEqual(next.series.get('weekly').points.length, 2);
+    it('a reset moved past the tolerance either way starts a new series', () => {
+        for (const shift of [7 * 24 * 60 * MIN, -(RESET_MOVE_TOLERANCE_MS + MIN)]) {
+            const nextReset = new Date(RESET.getTime() + shift);
+            const trend = samples([10, 20, 30]);
+            assertEqual(trendPoints(trend, weekly(30, nextReset)), null);
+            const next = samples([1, 2], {start: trend, row: pct => weekly(pct, nextReset)});
+            assertEqual(next.series.get('weekly').points.length, 2);
+        }
     });
 
-    it('a jittering or sliding reset stays one series', () => {
-        const jitter = [0, -900, RESET_MOVE_TOLERANCE_MS, 1500];
-        const trend = samples([10, 20, 30, 40], {row: pct => weekly(pct, new Date(RESET.getTime() + jitter[pct / 10 - 1]))});
-        assertDeepEqual(trendPoints(trend, weekly(40, new Date(RESET.getTime() + RESET_MOVE_TOLERANCE_MS))), [10, 20, 30, 40]);
-        assertEqual(trend.series.get('weekly').reset, RESET.getTime() + RESET_MOVE_TOLERANCE_MS);
+    it('a jittering or sliding reset stays one series and keeps the last reset', () => {
+        // Sub-second jitter either way, then a rolling window sliding 5 min a fetch.
+        const shifts = [0, 700, -900, 5 * MIN, 10 * MIN];
+        const trend = samples([10, 20, 30, 40, 50], {row: pct => weekly(pct, new Date(RESET.getTime() + shifts[pct / 10 - 1]))});
+        assertDeepEqual(trendPoints(trend, weekly(50, new Date(RESET.getTime() + 10 * MIN))), [10, 20, 30, 40, 50]);
+        assertEqual(trend.series.get('weekly').reset, RESET.getTime() + 10 * MIN);
     });
 
-    it('a missing reset keeps the series and its last reset', () => {
-        const trend = samples([10, 20, 30], {row: pct => weekly(pct, pct === 20 ? null : RESET)});
-        assertDeepEqual(trendPoints(trend, weekly()), [10, 20, 30]);
-        assertEqual(trend.series.get('weekly').reset, RESET.getTime());
+    it('a reset that disappears or appears starts a new series', () => {
+        const gone = samples([10, 20, 30], {row: pct => weekly(pct, pct === 30 ? null : RESET)});
+        assertEqual(gone.series.get('weekly').points.length, 1);
+        assertEqual(gone.series.get('weekly').reset, null);
+        assertEqual(trendPoints(samples([10, 20, 30]), weekly(30, null)), null);
+        const back = samples([40], {start: gone});
+        assertDeepEqual(back.series.get('weekly').points.map(p => p.pct), [40]);
+    });
+
+    it('a window without a reset keeps its series', () => {
+        assertDeepEqual(trendPoints(samples([10, 20, 30], {row: pct => weekly(pct, null)}), weekly(30, null)), [10, 20, 30]);
     });
 
     it('a sample inside the interval replaces the last point', () => {
