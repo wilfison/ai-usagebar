@@ -1,0 +1,1122 @@
+# Italian translation for ai-usagebar.
+# This file is distributed under the same license as the ai-usagebar@wilfison package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ai-usagebar@wilfison\n"
+"Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
+"POT-Creation-Date: 2026-11-25 10:14-0300\n"
+"PO-Revision-Date: 2026-11-28 12:00+0000\n"
+"Last-Translator: ai-usagebar contributors\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/context/parser.js prefs/custom.js
+#, javascript-format
+msgid "Not valid JSON: %s"
+msgstr "JSON non valido: %s"
+
+#: lib/context/parser.js
+msgid "Not a JSON object of model names to token counts."
+msgstr "Non è un oggetto JSON che associa nomi di modello a numeri di token."
+
+#: lib/context/parser.js
+msgid "A model name cannot be empty."
+msgstr "Il nome di un modello non può essere vuoto."
+
+#. Translators: %s is a model name, e.g. claude-opus-5.
+#: lib/context/parser.js
+#, javascript-format
+msgid "%s: the token count must be a whole number above 0."
+msgstr "%s: il numero di token deve essere un intero maggiore di 0."
+
+#. Translators: compact duration, s = seconds.
+#: lib/countdown.js
+#, javascript-format
+msgid "%ds"
+msgstr "%ds"
+
+#. Translators: compact duration, m = minutes.
+#: lib/countdown.js
+#, javascript-format
+msgid "%dm"
+msgstr "%dm"
+
+#. Translators: compact duration, h = hours, m = minutes.
+#: lib/countdown.js
+#, javascript-format
+msgid "%dh %dm"
+msgstr "%dh %dm"
+
+#: lib/countdown.js
+msgid "now"
+msgstr "ora"
+
+#. Translators: compact countdown, d = days, h = hours.
+#: lib/countdown.js
+#, javascript-format
+msgid "%dd %dh"
+msgstr "%dg %dh"
+
+#. Translators: compact countdown, h = hours, m = minutes (zero-padded).
+#: lib/countdown.js
+#, javascript-format
+msgid "%dh %02dm"
+msgstr "%dh %02dm"
+
+#: lib/countdown.js
+msgid "Reset due"
+msgstr "Reset imminente"
+
+#. Translators: "Resets in 4h 05m · 13:54": a countdown, then the clock time (or date and time).
+#: lib/countdown.js
+#, javascript-format
+msgid "Resets in %s · %s"
+msgstr "Reset tra %s · %s"
+
+#: lib/format.js
+#, javascript-format
+msgid "%d reset available"
+msgid_plural "%d resets available"
+msgstr[0] "%d reset disponibile"
+msgstr[1] "%d reset disponibili"
+
+#: lib/incident.js
+msgid "Major outage"
+msgstr "Interruzione grave"
+
+#: lib/incident.js
+msgid "Partial outage"
+msgstr "Interruzione parziale"
+
+#: lib/incident.js
+msgid "Degraded performance"
+msgstr "Prestazioni ridotte"
+
+#: lib/incident.js
+msgid "Under maintenance"
+msgstr "In manutenzione"
+
+#. Translators: "Claude: Session at 97%": the vendor, the usage window, then the percentage.
+#: lib/notify.js
+#, javascript-format
+msgid "%s: %s at %d%%"
+msgstr "%s: %s al %d%%"
+
+#: lib/notify.js
+#, javascript-format
+msgid "%d%% of the %s used"
+msgstr "Utilizzato il %d%% (%s)"
+
+#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#: lib/notify.js
+#, javascript-format
+msgid " · resets %s (%s)"
+msgstr " · reset tra %s (%s)"
+
+#. Translators: "Claude: reset credit expires Oct 22 16:00".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: reset credit expires %s"
+msgstr "%s: credito di reset in scadenza il %s"
+
+#. Translators: "Full reset: redeem within 1d 4h (16:00)".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: redeem within %s (%s)"
+msgstr "%s: da riscattare entro %s (%s)"
+
+#: lib/notify.js lib/vendors/openai/section.js
+msgid "Reset credit"
+msgstr "Credito di reset"
+
+#: lib/panel-segments.js ui/indicator.js
+msgid "Loading…"
+msgstr "Caricamento…"
+
+#: lib/prefs-nav.js
+msgid "General"
+msgstr "Generale"
+
+#: lib/prefs-nav.js
+msgid "Panel"
+msgstr "Pannello"
+
+#: lib/prefs-nav.js prefs/general.js
+msgid "Popup"
+msgstr "Popup"
+
+#: lib/prefs-nav.js prefs/general.js
+msgid "Display"
+msgstr "Visualizzazione"
+
+#: lib/prefs-nav.js
+msgid "Behavior"
+msgstr "Comportamento"
+
+#: lib/prefs-nav.js
+msgid "Vendors"
+msgstr "Fornitori"
+
+#: lib/prefs-nav.js prefs/general.js
+msgid "Custom"
+msgstr "Personalizzato"
+
+#: lib/prefs-pages.js prefs/custom.js
+msgid "Enabled"
+msgstr "Abilitato"
+
+#: lib/prefs-pages.js
+msgid "API key env var"
+msgstr "Variabile d'ambiente della chiave API"
+
+#: lib/prefs-pages.js prefs/custom.js
+msgid "API key (inline)"
+msgstr "Chiave API (diretta)"
+
+#: lib/prefs-pages.js
+msgid "Disabled by default; requires an API key (env var or inline)."
+msgstr ""
+"Disabilitato per impostazione predefinita; richiede una chiave API "
+"(variabile d'ambiente o diretta)."
+
+#: lib/prefs-pages.js
+msgid "Set the API key inline or via the environment variable (env wins)."
+msgstr ""
+"Imposta la chiave API direttamente o tramite la variabile d'ambiente (la "
+"variabile ha la precedenza)."
+
+#. Translators: "Anthropic" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Anthropic"
+msgstr "Anthropic"
+
+#: lib/prefs-pages.js
+msgid "Credentials path: empty uses ~/.claude/.credentials.json."
+msgstr "Percorso delle credenziali: se vuoto usa ~/.claude/.credentials.json."
+
+#: lib/prefs-pages.js
+msgid "Credentials path"
+msgstr "Percorso delle credenziali"
+
+#: lib/prefs-pages.js
+msgid "Context monitor"
+msgstr "Monitor del contesto"
+
+#: lib/prefs-pages.js
+msgid ""
+"Lists recent Claude Code sessions in the Claude section, with how much of "
+"the context window each one used. Transcripts are read only while this is on."
+msgstr ""
+"Elenca le sessioni recenti di Claude Code nella sezione Claude, con la quota "
+"della finestra di contesto usata da ciascuna. Le trascrizioni vengono lette "
+"solo quando questa opzione è attiva."
+
+#: lib/prefs-pages.js
+msgid "Show session context"
+msgstr "Mostra il contesto delle sessioni"
+
+#: lib/prefs-pages.js
+msgid "Projects directory (empty: ~/.claude/projects)"
+msgstr "Cartella dei progetti (vuoto: ~/.claude/projects)"
+
+#: lib/prefs-pages.js
+msgid "Default context window (tokens)"
+msgstr "Finestra di contesto predefinita (token)"
+
+#: lib/prefs-pages.js
+msgid "0 shows raw token counts instead of a percentage"
+msgstr "0 mostra il numero di token invece di una percentuale"
+
+#: lib/prefs-pages.js
+msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
+msgstr "Finestra per modello (JSON, ad es. {\"claude-opus-5\": 1000000})"
+
+#. Translators: "OpenAI" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#: lib/prefs-pages.js
+msgid "Codex auth path: empty uses ~/.codex/auth.json."
+msgstr "Percorso di autenticazione di Codex: se vuoto usa ~/.codex/auth.json."
+
+#: lib/prefs-pages.js
+msgid "Codex auth path"
+msgstr "Percorso di autenticazione di Codex"
+
+#. Translators: "Z.AI" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Z.AI"
+msgstr "Z.AI"
+
+#: lib/prefs-pages.js
+msgid "Plan tier (lite/pro/max)"
+msgstr "Livello del piano (lite/pro/max)"
+
+#. Translators: "OpenRouter" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+#: lib/prefs-pages.js lib/vendors/openrouter/section.js
+msgid "Recent models"
+msgstr "Modelli recenti"
+
+#: lib/prefs-pages.js
+msgid ""
+"Optional. A management key lists the two most recently used models; it is "
+"sent only to the activity endpoint, never with usage requests."
+msgstr ""
+"Facoltativa. Una chiave di gestione elenca i due modelli usati più di "
+"recente; viene inviata solo all'endpoint delle attività, mai con le "
+"richieste di utilizzo."
+
+#: lib/prefs-pages.js
+msgid "Management key env var"
+msgstr "Variabile d'ambiente della chiave di gestione"
+
+#: lib/prefs-pages.js
+msgid "Management key (inline)"
+msgstr "Chiave di gestione (diretta)"
+
+#. Translators: "DeepSeek" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+#. Translators: "Kimi" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Kimi"
+msgstr "Kimi"
+
+#. Translators: "Ollama" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Ollama Cloud"
+msgstr "Ollama Cloud"
+
+#: lib/prefs-pages.js
+msgid "Plan name (optional)"
+msgstr "Nome del piano (facoltativo)"
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/parser.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr "%s unità minime %s"
+
+#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+msgid "Session"
+msgstr "Sessione"
+
+#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
+#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+msgid "Weekly"
+msgstr "Settimanale"
+
+#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+msgid "Sonnet only"
+msgstr "Solo Sonnet"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "session %s"
+msgstr "sessione %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "unknown project"
+msgstr "progetto sconosciuto"
+
+#: lib/vendors/anthropic/section.js
+msgid "unknown model"
+msgstr "modello sconosciuto"
+
+#. Translators: "84,000 / 200,000 tokens · claude-opus-5 · last active 14:03:12".
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%s / %s tokens · %s · last active %s"
+msgstr "%s / %s token · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%s tokens"
+msgstr "%s token"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "window size is not configured · %s · last active %s"
+msgstr "dimensione della finestra non configurata · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "compacted"
+msgstr "compattata"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "compacted · waiting for the next response · %s · last active %s"
+msgstr ""
+"compattata · in attesa della prossima risposta · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "unknown"
+msgstr "sconosciuto"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "context usage unavailable · %s · last active %s"
+msgstr "utilizzo del contesto non disponibile · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "Sessions"
+msgstr "Sessioni"
+
+#: lib/vendors/anthropic/section.js
+msgid "no recent Claude Code sessions"
+msgstr "nessuna sessione recente di Claude Code"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "… and %d more session"
+msgid_plural "… and %d more sessions"
+msgstr[0] "… e %d altra sessione"
+msgstr[1] "… e altre %d sessioni"
+
+#: lib/vendors/anthropic/section.js
+msgid "out of credits"
+msgstr "crediti esauriti"
+
+#: lib/vendors/anthropic/section.js
+msgid "monthly limit reached"
+msgstr "limite mensile raggiunto"
+
+#: lib/vendors/anthropic/section.js
+msgid "currently unavailable"
+msgstr "attualmente non disponibile"
+
+#: lib/vendors/anthropic/section.js
+msgid "Extra usage"
+msgstr "Utilizzo extra"
+
+#: lib/vendors/anthropic/section.js
+msgid "Limit: none reported"
+msgstr "Limite: nessuno segnalato"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Limit: %s"
+msgstr "Limite: %s"
+
+#. Translators: "$0.00 of $250.00 used (0%)": cloud session credits spent of the grant.
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%s of %s used (%d%%)"
+msgstr "%s di %s utilizzati (%d%%)"
+
+#: lib/vendors/anthropic/section.js
+msgid "locked"
+msgstr "bloccato"
+
+#: lib/vendors/anthropic/section.js
+msgid "Cloud session credits"
+msgstr "Crediti per sessioni cloud"
+
+#: lib/vendors/anthropic/section.js
+msgid "Usage credits"
+msgstr "Crediti di utilizzo"
+
+#: lib/vendors/anthropic/section.js lib/vendors/openai/section.js
+#, javascript-format
+msgid "balance: %s"
+msgstr "saldo: %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "auto-reload: on"
+msgstr "ricarica automatica: attiva"
+
+#: lib/vendors/anthropic/section.js
+msgid "auto-reload: off"
+msgstr "ricarica automatica: disattivata"
+
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/vendors/anthropic/section.js ui/indicator.js
+#, javascript-format
+msgid "Claude %s"
+msgstr "Claude %s"
+
+#. Translators: "12 of 100": the used amount of a limit; both may be money.
+#: lib/vendors/custom/section.js
+#, javascript-format
+msgid "%s of %s"
+msgstr "%s di %s"
+
+#: lib/vendors/custom/section.js prefs/custom.js
+msgid "Custom provider"
+msgstr "Provider personalizzato"
+
+#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
+#: lib/vendors/openrouter/section.js
+msgid "Balance"
+msgstr "Saldo"
+
+#. Translators: %s are money amounts (granted credit, topped-up credit).
+#: lib/vendors/deepseek/section.js
+#, javascript-format
+msgid "granted %s · topped-up %s"
+msgstr "concessi %s · ricaricati %s"
+
+#: lib/vendors/deepseek/section.js
+msgid "API available"
+msgstr "API disponibile"
+
+#: lib/vendors/deepseek/section.js
+msgid "API unavailable"
+msgstr "API non disponibile"
+
+#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
+msgid "Window (5h)"
+msgstr "Finestra (5h)"
+
+#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
+#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+msgid "Monthly"
+msgstr "Mensile"
+
+#. Translators: "Kimi" is a brand name, kept verbatim.
+#: lib/vendors/kimi/section.js
+#, javascript-format
+msgid "Kimi %s"
+msgstr "Kimi %s"
+
+#: lib/vendors/ollama/section.js lib/vendors/openai/section.js
+msgid "Credits"
+msgstr "Crediti"
+
+#. Translators: "$45.00 remaining of $60.00": the monthly included credits.
+#: lib/vendors/ollama/section.js
+#, javascript-format
+msgid "%s remaining of %s"
+msgstr "%s rimanenti di %s"
+
+#: lib/vendors/ollama/section.js
+#, javascript-format
+msgid "Purchased credits: %s"
+msgstr "Crediti acquistati: %s"
+
+#. Translators: %s is the Ollama plan name from the prefs (e.g. "Pro"), kept verbatim.
+#: lib/vendors/ollama/section.js
+#, javascript-format
+msgid "Ollama %s"
+msgstr "Ollama %s"
+
+#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
+msgid "Codex 5h"
+msgstr "Codex 5h"
+
+#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
+msgid "Codex weekly"
+msgstr "Codex settimanale"
+
+#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
+msgid "Code review (weekly)"
+msgstr "Revisione del codice (settimanale)"
+
+#: lib/vendors/openai/section.js lib/vendors/section-common.js
+msgid "Resets"
+msgstr "Reset"
+
+#: lib/vendors/openai/section.js
+msgid "None available"
+msgstr "Nessuno disponibile"
+
+#: lib/vendors/openai/section.js
+msgid "Codex 5h: not reported"
+msgstr "Codex 5h: non segnalato"
+
+#: lib/vendors/openai/section.js
+msgid "Codex weekly: not reported"
+msgstr "Codex settimanale: non segnalato"
+
+#: lib/vendors/openai/section.js
+msgid "unlimited"
+msgstr "illimitato"
+
+#. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%d req"
+msgid_plural "%d reqs"
+msgstr[0] "%d rich."
+msgstr[1] "%d rich."
+
+#. Translators: "gpt-5-codex ($1.25 · 42 reqs)": a model, its recent spend and requests.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s (%s · %s)"
+msgstr "%s (%s · %s)"
+
+#. Translators: "gpt-5-codex (42 reqs)": a model with no spend, and its requests.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#. Translators: %s are money amounts, %s%% is the consumed percentage.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s of %s used (%s%%)"
+msgstr "%s di %s utilizzati (%s%%)"
+
+#: lib/vendors/openrouter/section.js
+msgid "Usage"
+msgstr "Utilizzo"
+
+#. Translators: %s are money amounts for the day, week and month to date.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "today %s · week %s · month %s"
+msgstr "oggi %s · settimana %s · mese %s"
+
+#: lib/vendors/openrouter/section.js
+msgid "Per-key limit"
+msgstr "Limite per chiave"
+
+#. Translators: %s are money amounts (remaining of limit).
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s of %s remaining"
+msgstr "%s di %s rimanenti"
+
+#: lib/vendors/openrouter/section.js
+msgid "free tier"
+msgstr "piano gratuito"
+
+#: lib/vendors/openrouter/section.js
+msgid "paid tier"
+msgstr "piano a pagamento"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "rate limited; next attempt in %s"
+msgstr "limite di richieste raggiunto; prossimo tentativo tra %s"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid ""
+"HTTP %d: authentication rejected; credentials may be missing, expired, or "
+"invalid"
+msgstr ""
+"HTTP %d: autenticazione rifiutata; le credenziali potrebbero essere "
+"mancanti, scadute o non valide"
+
+#: lib/vendors/section-common.js
+msgid "The provider's answer quoted the key, so it is not shown."
+msgstr ""
+"La risposta del provider conteneva la chiave, quindi non viene mostrata."
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Run %s to sign in again."
+msgstr "Esegui %s per accedere di nuovo."
+
+#: lib/vendors/section-common.js
+msgid ""
+"The custom provider mapping or extra headers are not valid; fix them in the "
+"preferences."
+msgstr ""
+"La mappatura o le intestazioni aggiuntive del provider personalizzato non "
+"sono valide; correggile nelle preferenze."
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "No access token: run %s to log in."
+msgstr "Nessun token di accesso: esegui %s per accedere."
+
+#. Translators: %s is a command to run in a terminal, e.g. `codex login`.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Token refresh failed: run %s to sign in again."
+msgstr "Aggiornamento del token non riuscito: esegui %s per accedere di nuovo."
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Updated %s"
+msgstr "Aggiornato: %s"
+
+#: lib/vendors/section-common.js
+msgid "no usage windows reported"
+msgstr "nessuna finestra di utilizzo segnalata"
+
+#: lib/vendors/section-common.js
+msgid "no expiry reported"
+msgstr "nessuna scadenza segnalata"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "expired %s"
+msgstr "scaduto %s"
+
+#. Translators: "expires Oct 22 16:00 (3d 4h)": the date and time, then a countdown.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "expires %s (%s)"
+msgstr "scade %s (%s)"
+
+#: lib/vendors/section-common.js
+msgid "Limit reached"
+msgstr "Limite raggiunto"
+
+#. Translators: "Limit in 1h 04m": when the window runs out at the current pace.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Limit in %s"
+msgstr "Limite tra %s"
+
+#. Translators: "~20% over pace": projected usage at the reset beyond 100%.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "~%d%% over pace"
+msgstr "~%d%% oltre il ritmo"
+
+#: lib/vendors/section-common.js
+msgid "Estimating…"
+msgstr "Stima in corso…"
+
+#: lib/vendors/section-common.js
+msgid "on track"
+msgstr "in linea"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%dpts ahead"
+msgstr "%d pt sopra"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%dpts under"
+msgstr "%d pt sotto"
+
+#. Translators: "42% elapsed · 3pts ahead · on pace for 79%": how much of the window
+#. has passed, the pace, then the usage at the reset if that pace holds.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%d%% elapsed · %s · on pace for %d%%"
+msgstr "%d%% trascorso · %s · proiezione %d%%"
+
+#. Translators: "42% elapsed · 3pts ahead": how much of the window has passed, then the pace.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%d%% elapsed · %s"
+msgstr "%d%% trascorso · %s"
+
+#. Translators: "40% used": how much of a usage window is spent.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%d%% used"
+msgstr "%d%% utilizzato"
+
+#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+msgid "Session (5h)"
+msgstr "Sessione (5h)"
+
+#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+msgid "MCP tools (monthly)"
+msgstr "Strumenti MCP (mensile)"
+
+#: prefs/custom.js
+msgid ""
+"Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
+"JSON Pointer. See the README for an example."
+msgstr ""
+"Qualsiasi endpoint HTTPS che risponde a una GET con JSON, mappato su righe "
+"di utilizzo tramite JSON Pointer. Vedi il README per un esempio."
+
+#: prefs/custom.js
+msgid "Name"
+msgstr "Nome"
+
+#: prefs/custom.js
+msgid "URL"
+msgstr "URL"
+
+#: prefs/custom.js
+msgid "Allow plain HTTP"
+msgstr "Consenti HTTP non cifrato"
+
+#: prefs/custom.js
+msgid "Authentication"
+msgstr "Autenticazione"
+
+#: prefs/custom.js
+msgid ""
+"Without a key no auth header is sent. An empty scheme sends the key bare."
+msgstr ""
+"Senza chiave non viene inviata alcuna intestazione di autenticazione. Con lo "
+"schema vuoto la chiave viene inviata da sola."
+
+#: prefs/custom.js
+msgid "API key env var (optional)"
+msgstr "Variabile d'ambiente della chiave API (facoltativa)"
+
+#: prefs/custom.js
+msgid "Auth header"
+msgstr "Intestazione di autenticazione"
+
+#: prefs/custom.js
+msgid "Auth scheme"
+msgstr "Schema di autenticazione"
+
+#: prefs/custom.js
+msgid "Extra headers"
+msgstr "Intestazioni aggiuntive"
+
+#: prefs/custom.js
+msgid ""
+"A JSON object of header names to string values; it must not repeat the auth "
+"header."
+msgstr ""
+"Un oggetto JSON che associa nomi di intestazione a valori stringa; non deve "
+"ripetere l'intestazione di autenticazione."
+
+#: prefs/custom.js
+msgid ""
+"Not a JSON object of string header values, or it repeats the auth header."
+msgstr ""
+"Non è un oggetto JSON con valori di intestazione stringa, oppure ripete "
+"l'intestazione di autenticazione."
+
+#: prefs/custom.js
+msgid "Mapping"
+msgstr "Mappatura"
+
+#: prefs/custom.js
+msgid ""
+"Metrics (used + limit, or percent) and texts, each read from the response by "
+"JSON Pointer; an optional currency (e.g. \"USD\") shows used + limit or a "
+"text as money. Saved when the editor loses focus and the mapping is valid."
+msgstr ""
+"Metriche (utilizzato + limite, oppure percentuale) e testi, ciascuno letto "
+"dalla risposta tramite JSON Pointer; una valuta facoltativa (ad es. \"USD\") "
+"mostra utilizzato + limite o un testo come importo. Viene salvata quando "
+"l'editor perde il focus e la mappatura è valida."
+
+#: prefs/general.js
+msgid "Panel position"
+msgstr "Posizione nel pannello"
+
+#: prefs/general.js
+msgid "Changes apply immediately."
+msgstr "Le modifiche si applicano subito."
+
+#: prefs/general.js
+msgid "Area"
+msgstr "Area"
+
+#: prefs/general.js
+msgid "Left"
+msgstr "Sinistra"
+
+#: prefs/general.js
+msgid "Center (beside the clock)"
+msgstr "Centro (accanto all'orologio)"
+
+#: prefs/general.js
+msgid "Right (beside the system menu)"
+msgstr "Destra (accanto al menu di sistema)"
+
+#: prefs/general.js
+msgid "Position within the area"
+msgstr "Posizione nell'area"
+
+#: prefs/general.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr ""
+"0 è il più a sinistra; al centro, 0 è a sinistra dell'orologio e 1 alla sua "
+"destra"
+
+#: prefs/general.js
+msgid "Panel label"
+msgstr "Etichetta del pannello"
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/general.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+"Segnaposto: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+
+#: prefs/general.js
+msgid "Bar format"
+msgstr "Formato dell'etichetta"
+
+#: prefs/general.js
+msgid "Pace arrows"
+msgstr "Frecce del ritmo"
+
+#: prefs/general.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+"Aggiunge in fondo all'etichetta il ritmo della sessione: ↑ sopra il ritmo, → "
+"in linea, ↓ sotto. Non si applica se il formato contiene già un segnaposto "
+"del ritmo."
+
+#: prefs/general.js
+msgid "Vendors on the panel"
+msgstr "Fornitori nel pannello"
+
+#: prefs/general.js
+msgid ""
+"Each vendor switched on gets its own logo and label, side by side; clicking "
+"one opens the popup on it. With none on, the panel shows one vendor and "
+"scrolling cycles them. In the center area, extra vendors move the clock off "
+"center."
+msgstr ""
+"Ogni fornitore attivato ha il proprio logo e la propria etichetta, "
+"affiancati; un clic su uno apre il popup su quel fornitore. Se nessuno è "
+"attivato, il pannello mostra un solo fornitore e lo scorrimento li alterna. "
+"Nell'area centrale, altri fornitori spostano l'orologio dal centro."
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/general.js
+msgid ""
+"Optional extra lines shown above the popup. Empty uses the built-in layout. "
+"Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
+"{weekly_reset}"
+msgstr ""
+"Righe aggiuntive facoltative mostrate in cima al popup. Se vuoto usa il "
+"layout integrato. Segnaposto: {plan} {session_pct} {session_reset} "
+"{weekly_pct} {weekly_reset}"
+
+#: prefs/general.js
+msgid "Popup format"
+msgstr "Formato del popup"
+
+#: prefs/general.js
+msgid "Show pace marker"
+msgstr "Mostra l'indicatore del ritmo"
+
+#: prefs/general.js
+msgid ""
+"A tick at how much of the window has passed. Usage past it turns orange or "
+"red when it would run out before the reset."
+msgstr ""
+"Una tacca che indica quanta parte della finestra è trascorsa. L'utilizzo "
+"oltre la tacca diventa arancione o rosso quando si esaurirebbe prima del "
+"reset."
+
+#: prefs/general.js
+msgid "Show usage trend"
+msgstr "Mostra l'andamento dell'utilizzo"
+
+#: prefs/general.js
+msgid ""
+"A line of recent readings under each usage window, kept in the local cache"
+msgstr ""
+"Una linea con le letture recenti sotto ogni finestra di utilizzo, conservate "
+"nella cache locale"
+
+#: prefs/general.js
+msgid "Shortcut to open"
+msgstr "Scorciatoia per aprire"
+
+#: prefs/general.js
+msgid "Primary vendor"
+msgstr "Fornitore principale"
+
+#: prefs/general.js
+msgid ""
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
+msgstr ""
+"Mostrato nel pannello quando nessun fornitore è fissato, aperto per primo "
+"nel popup e punto di ritorno dello scorrimento"
+
+#: prefs/general.js
+msgid "Show vendor logos"
+msgstr "Mostra i loghi dei fornitori"
+
+#: prefs/general.js
+msgid "Severity colors"
+msgstr "Colori di gravità"
+
+#: prefs/general.js
+msgid ""
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
+msgstr ""
+"Scegli un colore per ogni livello di gravità. Il ripristino riporta un "
+"livello al valore predefinito."
+
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/general.js
+msgid "Low"
+msgstr "Basso"
+
+#: prefs/general.js
+msgid "Mid"
+msgstr "Medio"
+
+#: prefs/general.js
+msgid "High"
+msgstr "Alto"
+
+#: prefs/general.js
+msgid "Critical"
+msgstr "Critico"
+
+#: prefs/general.js
+msgid "Refresh"
+msgstr "Aggiornamento"
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/general.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr ""
+"Minimo %d s: al di sotto gli endpoint dei fornitori limitano le richieste."
+
+#: prefs/general.js
+msgid "Refresh interval (seconds)"
+msgstr "Intervallo di aggiornamento (secondi)"
+
+#: prefs/general.js
+msgid "Notifications"
+msgstr "Notifiche"
+
+#: prefs/general.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+"Mostra una notifica sul desktop la prima volta che una finestra di utilizzo "
+"raggiunge la soglia. Si riattiva quando l'utilizzo scende di 7 punti sotto "
+"la soglia o la finestra si azzera, e avvisa 48 ore prima della scadenza di "
+"un credito di reset."
+
+#: prefs/general.js
+msgid "Notify on high usage"
+msgstr "Notifica in caso di utilizzo elevato"
+
+#: prefs/general.js
+msgid "Notification threshold (%)"
+msgstr "Soglia di notifica (%)"
+
+#: prefs/general.js
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+#: prefs/general.js
+msgid "Check for updates"
+msgstr "Controlla gli aggiornamenti"
+
+#: prefs/general.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr ""
+"Una volta al giorno, chiede a GitHub se esiste una versione più recente"
+
+#: prefs/general.js
+msgid "Service status"
+msgstr "Stato del servizio"
+
+#: prefs/general.js
+msgid "Show provider status"
+msgstr "Mostra lo stato dei provider"
+
+#: prefs/general.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr ""
+"Segnala Claude e Codex quando la loro pagina di stato ufficiale riporta un "
+"problema"
+
+#: prefs/general.js
+msgid "Reset"
+msgstr "Ripristino"
+
+#: prefs/general.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr ""
+"Ripristina ogni impostazione (attivazione dei fornitori, percorsi, chiavi, "
+"formati e colori) al valore predefinito."
+
+#: prefs/general.js
+msgid "Reset all settings"
+msgstr "Ripristina tutte le impostazioni"
+
+#: prefs/general.js
+msgid "Reset all settings?"
+msgstr "Ripristinare tutte le impostazioni?"
+
+#: prefs/general.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr ""
+"Tutte le impostazioni tornano al valore predefinito e l'operazione non può "
+"essere annullata."
+
+#: prefs/general.js prefs/widgets.js
+msgid "Cancel"
+msgstr "Annulla"
+
+#: prefs/widgets.js
+msgid "Reset to default"
+msgstr "Ripristina il valore predefinito"
+
+#: prefs/widgets.js
+msgid "Disabled"
+msgstr "Disabilitato"
+
+#: prefs/widgets.js
+msgid "Set shortcut"
+msgstr "Imposta scorciatoia"
+
+#: prefs/widgets.js
+msgid "Press the new shortcut for opening the popup, or Esc to cancel."
+msgstr ""
+"Premi la nuova scorciatoia per aprire il popup, oppure Esc per annullare."
+
+#: prefs/widgets.js
+msgid "Disable"
+msgstr "Disabilita"
+
+#: ui/indicator.js
+msgid "Refresh all"
+msgstr "Aggiorna tutto"
+
+#: ui/indicator.js
+msgid "Preferences"
+msgstr "Preferenze"
+
+#: ui/indicator.js
+msgid "Refresh now"
+msgstr "Aggiorna ora"
+
+#: ui/indicator.js
+msgid "No data: use \"Refresh all\""
+msgstr "Nessun dato: usa \"Aggiorna tutto\""
+
+#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
+#: ui/updateItem.js
+#, javascript-format
+msgid "Update available: %s"
+msgstr "Aggiornamento disponibile: %s"

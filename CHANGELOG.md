@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Italian, Japanese, Russian and Simplified Chinese translations.** The
+  panel, the popup, the notifications and the preferences follow the session
+  language in these four as well. They were not reviewed by native speakers:
+  corrections are welcome.
+
 ## [1.10.2] - 2026-11-28
 
 ### Fixed
