@@ -55,7 +55,7 @@ msgstr "%d ч %d мин"
 
 #: lib/countdown.js
 msgid "now"
-msgstr "сейчас"
+msgstr "0 мин"
 
 #. Translators: compact countdown, d = days, h = hours.
 #: lib/countdown.js
@@ -107,7 +107,7 @@ msgstr "Техническое обслуживание"
 #: lib/notify.js
 #, javascript-format
 msgid "%s: %s at %d%%"
-msgstr "%s: %s на %d%%"
+msgstr "%s: %s, %d%%"
 
 #: lib/notify.js
 #, javascript-format
@@ -162,7 +162,7 @@ msgstr "Поведение"
 
 #: lib/prefs-nav.js
 msgid "Vendors"
-msgstr "Поставщики"
+msgstr "Провайдеры"
 
 #: lib/prefs-nav.js prefs/general.js
 msgid "Custom"
@@ -178,18 +178,18 @@ msgstr "Переменная окружения с ключом API"
 
 #: lib/prefs-pages.js prefs/custom.js
 msgid "API key (inline)"
-msgstr "Ключ API (напрямую)"
+msgstr "Ключ API (значение)"
 
 #: lib/prefs-pages.js
 msgid "Disabled by default; requires an API key (env var or inline)."
 msgstr ""
 "По умолчанию отключено; требуется ключ API (переменная окружения или "
-"напрямую)."
+"значение)."
 
 #: lib/prefs-pages.js
 msgid "Set the API key inline or via the environment variable (env wins)."
 msgstr ""
-"Укажите ключ API напрямую или через переменную окружения (переменная имеет "
+"Укажите ключ API здесь или через переменную окружения (переменная имеет "
 "приоритет)."
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
@@ -216,8 +216,8 @@ msgid ""
 "the context window each one used. Transcripts are read only while this is on."
 msgstr ""
 "Показывает недавние сеансы Claude Code в разделе Claude и то, какую часть "
-"окна контекста занял каждый из них. Расшифровки читаются, только пока эта "
-"настройка включена."
+"окна контекста занял каждый из них. Журналы сеансов читаются, только пока "
+"эта настройка включена."
 
 #: lib/prefs-pages.js
 msgid "Show session context"
@@ -233,7 +233,7 @@ msgstr "Окно контекста по умолчанию (токены)"
 
 #: lib/prefs-pages.js
 msgid "0 shows raw token counts instead of a percentage"
-msgstr "0 показывает число токенов вместо процента"
+msgstr "При 0 показывается число токенов вместо процента"
 
 #: lib/prefs-pages.js
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
@@ -287,7 +287,7 @@ msgstr "Переменная окружения с ключом управлен
 
 #: lib/prefs-pages.js
 msgid "Management key (inline)"
-msgstr "Ключ управления (напрямую)"
+msgstr "Ключ управления (значение)"
 
 #. Translators: "DeepSeek" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js
@@ -312,7 +312,7 @@ msgstr "Название тарифа (необязательно)"
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
 msgid "%s minor units %s"
-msgstr "%s мин. единиц %s"
+msgstr "%s разменных единиц %s"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
@@ -347,7 +347,7 @@ msgstr "неизвестная модель"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "%s / %s tokens · %s · last active %s"
-msgstr "%s / %s токенов · %s · последняя активность %s"
+msgstr "%s / %s токенов · %s · активность %s"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -357,7 +357,7 @@ msgstr "%s токенов"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "window size is not configured · %s · last active %s"
-msgstr "размер окна не задан · %s · последняя активность %s"
+msgstr "размер окна не задан · %s · активность %s"
 
 #: lib/vendors/anthropic/section.js
 msgid "compacted"
@@ -366,7 +366,7 @@ msgstr "сжато"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "compacted · waiting for the next response · %s · last active %s"
-msgstr "сжато · ожидание следующего ответа · %s · последняя активность %s"
+msgstr "сжато · ожидание ответа · %s · активность %s"
 
 #: lib/vendors/anthropic/section.js
 msgid "unknown"
@@ -375,8 +375,7 @@ msgstr "неизвестно"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "context usage unavailable · %s · last active %s"
-msgstr ""
-"данные об использовании контекста недоступны · %s · последняя активность %s"
+msgstr "контекст: нет данных · %s · активность %s"
 
 #: lib/vendors/anthropic/section.js
 msgid "Sessions"
@@ -412,7 +411,7 @@ msgstr "Дополнительное использование"
 
 #: lib/vendors/anthropic/section.js
 msgid "Limit: none reported"
-msgstr "Лимит: не сообщается"
+msgstr "Лимит: не указан"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -543,11 +542,11 @@ msgstr "Нет доступных"
 
 #: lib/vendors/openai/section.js
 msgid "Codex 5h: not reported"
-msgstr "Codex 5 ч: не сообщается"
+msgstr "Codex 5 ч: нет данных"
 
 #: lib/vendors/openai/section.js
 msgid "Codex weekly: not reported"
-msgstr "Codex, неделя: не сообщается"
+msgstr "Codex, неделя: нет данных"
 
 #: lib/vendors/openai/section.js
 msgid "unlimited"
@@ -611,7 +610,7 @@ msgstr "платный тариф"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "rate limited; next attempt in %s"
-msgstr "превышен лимит запросов; следующая попытка через %s"
+msgstr "лимит запросов; повтор через %s"
 
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -624,7 +623,7 @@ msgstr ""
 
 #: lib/vendors/section-common.js
 msgid "The provider's answer quoted the key, so it is not shown."
-msgstr "Ответ провайдера содержал ключ, поэтому он не показан."
+msgstr "Ответ провайдера содержал ключ, поэтому ответ не показан."
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
@@ -664,11 +663,11 @@ msgstr "Обновлено: %s"
 
 #: lib/vendors/section-common.js
 msgid "no usage windows reported"
-msgstr "окна использования не сообщаются"
+msgstr "нет данных об окнах использования"
 
 #: lib/vendors/section-common.js
 msgid "no expiry reported"
-msgstr "срок действия не сообщается"
+msgstr "срок действия не указан"
 
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -695,7 +694,7 @@ msgstr "Лимит через %s"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "~%d%% over pace"
-msgstr "~%d%% сверх темпа"
+msgstr "перерасход ~%d%%"
 
 #: lib/vendors/section-common.js
 msgid "Estimating…"
@@ -708,19 +707,19 @@ msgstr "по графику"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "%dpts ahead"
-msgstr "на %d п. выше"
+msgstr "на %d п. п. выше"
 
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "%dpts under"
-msgstr "на %d п. ниже"
+msgstr "на %d п. п. ниже"
 
 #. Translators: "42% elapsed · 3pts ahead · on pace for 79%": how much of the window
 #. has passed, the pace, then the usage at the reset if that pace holds.
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "%d%% elapsed · %s · on pace for %d%%"
-msgstr "прошло %d%% · %s · при таком темпе %d%%"
+msgstr "прошло %d%% · %s · прогноз %d%%"
 
 #. Translators: "42% elapsed · 3pts ahead": how much of the window has passed, then the pace.
 #: lib/vendors/section-common.js
@@ -881,12 +880,12 @@ msgid ""
 "Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
 "Skipped when the format already has a pace placeholder."
 msgstr ""
-"Добавляет в конец надписи темп сеанса: ↑ выше темпа, → по графику, ↓ ниже. "
+"Добавляет в конец надписи темп сеанса: ↑ выше графика, → по графику, ↓ ниже. "
 "Не применяется, если в формате уже есть заполнитель темпа."
 
 #: prefs/general.js
 msgid "Vendors on the panel"
-msgstr "Поставщики на панели"
+msgstr "Провайдеры на панели"
 
 #: prefs/general.js
 msgid ""
@@ -895,10 +894,10 @@ msgid ""
 "scrolling cycles them. In the center area, extra vendors move the clock off "
 "center."
 msgstr ""
-"У каждого включённого поставщика свой логотип и своя надпись, они "
-"располагаются рядом; щелчок по одному из них открывает всплывающее окно на "
-"нём. Если ни один не включён, панель показывает одного поставщика, а "
-"прокрутка переключает их. В центральной области дополнительные поставщики "
+"У каждого включённого провайдера свой логотип и своя надпись, они "
+"располагаются рядом; щелчок по одному из них открывает всплывающее окно с "
+"его разделом. Если ни один не включён, панель показывает одного провайдера, "
+"а прокрутка переключает их. В центральной области дополнительные провайдеры "
 "смещают часы от центра."
 
 #. Translators: the {token} names are literal placeholders the user
@@ -926,8 +925,8 @@ msgid ""
 "A tick at how much of the window has passed. Usage past it turns orange or "
 "red when it would run out before the reset."
 msgstr ""
-"Метка, показывающая, какая часть окна уже прошла. Использование за ней "
-"становится оранжевым или красным, если лимит закончится раньше сброса."
+"Метка, показывающая, какая часть окна уже прошла. Часть шкалы за меткой "
+"окрашивается в оранжевый или красный, если лимит закончится раньше сброса."
 
 #: prefs/general.js
 msgid "Show usage trend"
@@ -946,30 +945,30 @@ msgstr "Комбинация клавиш для открытия"
 
 #: prefs/general.js
 msgid "Primary vendor"
-msgstr "Основной поставщик"
+msgstr "Основной провайдер"
 
 #: prefs/general.js
 msgid ""
 "Shown on the panel when no vendor is pinned, opened first in the popup, and "
 "the scroll-cycle reset target"
 msgstr ""
-"Показывается на панели, когда ни один поставщик не закреплён, первым "
+"Показывается на панели, когда ни один провайдер не закреплён, первым "
 "открывается во всплывающем окне, и к нему возвращается переключение "
 "прокруткой"
 
 #: prefs/general.js
 msgid "Show vendor logos"
-msgstr "Показывать логотипы поставщиков"
+msgstr "Показывать логотипы провайдеров"
 
 #: prefs/general.js
 msgid "Severity colors"
-msgstr "Цвета уровней важности"
+msgstr "Цвета уровней использования"
 
 #: prefs/general.js
 msgid ""
 "Pick a color per severity tier. Reset returns a tier to its built-in default."
 msgstr ""
-"Выберите цвет для каждого уровня важности. Сброс возвращает уровню "
+"Выберите цвет для каждого уровня использования. Сброс возвращает уровню "
 "встроенное значение по умолчанию."
 
 #. Translators: Low/Mid/High/Critical are usage-severity tier names.
@@ -991,14 +990,14 @@ msgstr "Критический"
 
 #: prefs/general.js
 msgid "Refresh"
-msgstr "Обновление"
+msgstr "Обновление данных"
 
 #. Translators: %d is the minimum refresh interval in seconds.
 #: prefs/general.js
 #, javascript-format
 msgid "Minimum %d s: the upstream endpoints rate-limit below that."
 msgstr ""
-"Минимум %d с: при меньшем интервале конечные точки поставщиков ограничивают "
+"Минимум %d с: при меньшем интервале конечные точки провайдеров ограничивают "
 "запросы."
 
 #: prefs/general.js
@@ -1015,10 +1014,10 @@ msgid ""
 "threshold. It re-arms when usage drops 7 points below it or the window "
 "resets, and warns 48 hours before a reset credit expires."
 msgstr ""
-"Показывает уведомление на рабочем столе, когда окно использования впервые "
-"достигает порога. Оно снова срабатывает после того, как использование "
-"опустится на 7 пунктов ниже порога или окно сбросится, а также предупреждает "
-"за 48 часов до истечения кредита сброса."
+"Показывает системное уведомление, когда окно использования впервые достигает "
+"порога. Уведомление сможет сработать повторно после того, как использование "
+"опустится на 7 пунктов ниже порога или окно будет сброшено. Также "
+"предупреждает за 48 часов до истечения кредита сброса."
 
 #: prefs/general.js
 msgid "Notify on high usage"
@@ -1030,7 +1029,7 @@ msgstr "Порог уведомления (%)"
 
 #: prefs/general.js
 msgid "Updates"
-msgstr "Обновления"
+msgstr "Обновления расширения"
 
 #: prefs/general.js
 msgid "Check for updates"
@@ -1063,7 +1062,7 @@ msgid ""
 "Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
 "its built-in default."
 msgstr ""
-"Возвращает все настройки (включение поставщиков, пути, ключи, форматы и "
+"Возвращает все настройки (включение провайдеров, пути, ключи, форматы и "
 "цвета) к встроенным значениям по умолчанию."
 
 #: prefs/general.js

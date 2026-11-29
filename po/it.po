@@ -54,7 +54,7 @@ msgstr "%dh %dm"
 
 #: lib/countdown.js
 msgid "now"
-msgstr "ora"
+msgstr "0m"
 
 #. Translators: compact countdown, d = days, h = hours.
 #: lib/countdown.js
@@ -70,7 +70,7 @@ msgstr "%dh %02dm"
 
 #: lib/countdown.js
 msgid "Reset due"
-msgstr "Reset imminente"
+msgstr "In attesa del reset"
 
 #. Translators: "Resets in 4h 05m · 13:54": a countdown, then the clock time (or date and time).
 #: lib/countdown.js
@@ -160,7 +160,7 @@ msgstr "Comportamento"
 
 #: lib/prefs-nav.js
 msgid "Vendors"
-msgstr "Fornitori"
+msgstr "Provider"
 
 #: lib/prefs-nav.js prefs/general.js
 msgid "Custom"
@@ -406,7 +406,7 @@ msgstr "Utilizzo extra"
 
 #: lib/vendors/anthropic/section.js
 msgid "Limit: none reported"
-msgstr "Limite: nessuno segnalato"
+msgstr "Limite: nessuno indicato"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -421,7 +421,7 @@ msgstr "%s di %s utilizzati (%d%%)"
 
 #: lib/vendors/anthropic/section.js
 msgid "locked"
-msgstr "bloccato"
+msgstr "bloccati"
 
 #: lib/vendors/anthropic/section.js
 msgid "Cloud session credits"
@@ -537,11 +537,11 @@ msgstr "Nessuno disponibile"
 
 #: lib/vendors/openai/section.js
 msgid "Codex 5h: not reported"
-msgstr "Codex 5h: non segnalato"
+msgstr "Codex 5h: non indicato"
 
 #: lib/vendors/openai/section.js
 msgid "Codex weekly: not reported"
-msgstr "Codex settimanale: non segnalato"
+msgstr "Codex settimanale: non indicato"
 
 #: lib/vendors/openai/section.js
 msgid "unlimited"
@@ -658,22 +658,22 @@ msgstr "Aggiornato: %s"
 
 #: lib/vendors/section-common.js
 msgid "no usage windows reported"
-msgstr "nessuna finestra di utilizzo segnalata"
+msgstr "nessuna finestra di utilizzo indicata"
 
 #: lib/vendors/section-common.js
 msgid "no expiry reported"
-msgstr "nessuna scadenza segnalata"
+msgstr "nessuna scadenza indicata"
 
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "expired %s"
-msgstr "scaduto %s"
+msgstr "scaduto il %s"
 
 #. Translators: "expires Oct 22 16:00 (3d 4h)": the date and time, then a countdown.
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "expires %s (%s)"
-msgstr "scade %s (%s)"
+msgstr "scade il %s (%s)"
 
 #: lib/vendors/section-common.js
 msgid "Limit reached"
@@ -741,7 +741,7 @@ msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
 "JSON Pointer. See the README for an example."
 msgstr ""
-"Qualsiasi endpoint HTTPS che risponde a una GET con JSON, mappato su righe "
+"Qualsiasi endpoint HTTPS che risponda a una GET con JSON, mappato su righe "
 "di utilizzo tramite JSON Pointer. Vedi il README per un esempio."
 
 #: prefs/custom.js
@@ -795,7 +795,7 @@ msgstr ""
 msgid ""
 "Not a JSON object of string header values, or it repeats the auth header."
 msgstr ""
-"Non è un oggetto JSON con valori di intestazione stringa, oppure ripete "
+"Non è un oggetto JSON di intestazioni con valori stringa, oppure ripete "
 "l'intestazione di autenticazione."
 
 #: prefs/custom.js
@@ -844,8 +844,8 @@ msgstr "Posizione nell'area"
 #: prefs/general.js
 msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
 msgstr ""
-"0 è il più a sinistra; al centro, 0 è a sinistra dell'orologio e 1 alla sua "
-"destra"
+"0 è la posizione più a sinistra; al centro, 0 è a sinistra dell'orologio e 1 "
+"a destra"
 
 #: prefs/general.js
 msgid "Panel label"
@@ -880,7 +880,7 @@ msgstr ""
 
 #: prefs/general.js
 msgid "Vendors on the panel"
-msgstr "Fornitori nel pannello"
+msgstr "Provider nel pannello"
 
 #: prefs/general.js
 msgid ""
@@ -889,10 +889,10 @@ msgid ""
 "scrolling cycles them. In the center area, extra vendors move the clock off "
 "center."
 msgstr ""
-"Ogni fornitore attivato ha il proprio logo e la propria etichetta, "
-"affiancati; un clic su uno apre il popup su quel fornitore. Se nessuno è "
-"attivato, il pannello mostra un solo fornitore e lo scorrimento li alterna. "
-"Nell'area centrale, altri fornitori spostano l'orologio dal centro."
+"Ogni provider attivato ha il proprio logo e la propria etichetta, "
+"affiancati; un clic su uno apre il popup su quel provider. Se nessuno è "
+"attivato, il pannello mostra un solo provider e lo scorrimento li alterna. "
+"Nell'area centrale, altri provider spostano l'orologio dal centro."
 
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
@@ -940,19 +940,19 @@ msgstr "Scorciatoia per aprire"
 
 #: prefs/general.js
 msgid "Primary vendor"
-msgstr "Fornitore principale"
+msgstr "Provider principale"
 
 #: prefs/general.js
 msgid ""
 "Shown on the panel when no vendor is pinned, opened first in the popup, and "
 "the scroll-cycle reset target"
 msgstr ""
-"Mostrato nel pannello quando nessun fornitore è fissato, aperto per primo "
-"nel popup e punto di ritorno dello scorrimento"
+"Mostrato nel pannello quando nessun provider è fissato, aperto per primo nel "
+"popup e punto di ritorno dello scorrimento"
 
 #: prefs/general.js
 msgid "Show vendor logos"
-msgstr "Mostra i loghi dei fornitori"
+msgstr "Mostra i loghi dei provider"
 
 #: prefs/general.js
 msgid "Severity colors"
@@ -991,7 +991,7 @@ msgstr "Aggiornamento"
 #, javascript-format
 msgid "Minimum %d s: the upstream endpoints rate-limit below that."
 msgstr ""
-"Minimo %d s: al di sotto gli endpoint dei fornitori limitano le richieste."
+"Minimo %d s: al di sotto gli endpoint dei provider limitano le richieste."
 
 #: prefs/general.js
 msgid "Refresh interval (seconds)"
@@ -1044,8 +1044,8 @@ msgstr "Mostra lo stato dei provider"
 #: prefs/general.js
 msgid "Mark Claude and Codex when their official status page reports a problem"
 msgstr ""
-"Segnala Claude e Codex quando la loro pagina di stato ufficiale riporta un "
-"problema"
+"Contrassegna Claude e Codex quando la loro pagina di stato ufficiale segnala "
+"un problema"
 
 #: prefs/general.js
 msgid "Reset"
@@ -1056,7 +1056,7 @@ msgid ""
 "Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
 "its built-in default."
 msgstr ""
-"Ripristina ogni impostazione (attivazione dei fornitori, percorsi, chiavi, "
+"Ripristina ogni impostazione (attivazione dei provider, percorsi, chiavi, "
 "formati e colori) al valore predefinito."
 
 #: prefs/general.js
@@ -1084,7 +1084,7 @@ msgstr "Ripristina il valore predefinito"
 
 #: prefs/widgets.js
 msgid "Disabled"
-msgstr "Disabilitato"
+msgstr "Disabilitata"
 
 #: prefs/widgets.js
 msgid "Set shortcut"

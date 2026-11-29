@@ -22,7 +22,7 @@ msgstr "JSON 无效：%s"
 
 #: lib/context/parser.js
 msgid "Not a JSON object of model names to token counts."
-msgstr "不是将模型名称映射到令牌数的 JSON 对象。"
+msgstr "不是将模型名称映射到 token 数的 JSON 对象。"
 
 #: lib/context/parser.js
 msgid "A model name cannot be empty."
@@ -32,7 +32,7 @@ msgstr "模型名称不能为空。"
 #: lib/context/parser.js
 #, javascript-format
 msgid "%s: the token count must be a whole number above 0."
-msgstr "%s：令牌数必须是大于 0 的整数。"
+msgstr "%s：token 数必须是大于 0 的整数。"
 
 #. Translators: compact duration, s = seconds.
 #: lib/countdown.js
@@ -54,7 +54,7 @@ msgstr "%d小时%d分"
 
 #: lib/countdown.js
 msgid "now"
-msgstr "现在"
+msgstr "0分"
 
 #. Translators: compact countdown, d = days, h = hours.
 #: lib/countdown.js
@@ -82,7 +82,7 @@ msgstr "%s 后重置 · %s"
 #, javascript-format
 msgid "%d reset available"
 msgid_plural "%d resets available"
-msgstr[0] "%d 次重置可用"
+msgstr[0] "可用重置 %d 次"
 
 #: lib/incident.js
 msgid "Major outage"
@@ -121,7 +121,7 @@ msgstr " · %s 后重置（%s）"
 #: lib/notify.js
 #, javascript-format
 msgid "%s: reset credit expires %s"
-msgstr "%s：重置额度将于 %s 到期"
+msgstr "%s：重置券将于 %s 到期"
 
 #. Translators: "Full reset: redeem within 1d 4h (16:00)".
 #: lib/notify.js
@@ -131,7 +131,7 @@ msgstr "%s：请在 %s 内兑换（%s）"
 
 #: lib/notify.js lib/vendors/openai/section.js
 msgid "Reset credit"
-msgstr "重置额度"
+msgstr "重置券"
 
 #: lib/panel-segments.js ui/indicator.js
 msgid "Loading…"
@@ -159,7 +159,7 @@ msgstr "行为"
 
 #: lib/prefs-nav.js
 msgid "Vendors"
-msgstr "供应商"
+msgstr "服务商"
 
 #: lib/prefs-nav.js prefs/general.js
 msgid "Custom"
@@ -167,7 +167,7 @@ msgstr "自定义"
 
 #: lib/prefs-pages.js prefs/custom.js
 msgid "Enabled"
-msgstr "已启用"
+msgstr "启用"
 
 #: lib/prefs-pages.js
 msgid "API key env var"
@@ -207,7 +207,7 @@ msgid ""
 "Lists recent Claude Code sessions in the Claude section, with how much of "
 "the context window each one used. Transcripts are read only while this is on."
 msgstr ""
-"在 Claude 分区中列出最近的 Claude Code 会话，以及每个会话占用的上下文窗口比"
+"在 Claude 区块中列出最近的 Claude Code 会话，以及每个会话占用的上下文窗口比"
 "例。仅在此选项开启时才会读取会话记录。"
 
 #: lib/prefs-pages.js
@@ -220,15 +220,15 @@ msgstr "项目目录（留空：~/.claude/projects）"
 
 #: lib/prefs-pages.js
 msgid "Default context window (tokens)"
-msgstr "默认上下文窗口（令牌）"
+msgstr "默认上下文窗口（token 数）"
 
 #: lib/prefs-pages.js
 msgid "0 shows raw token counts instead of a percentage"
-msgstr "设为 0 时显示令牌数而非百分比"
+msgstr "设为 0 时显示 token 数而非百分比"
 
 #: lib/prefs-pages.js
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
-msgstr "各模型的窗口（JSON，例如 {\"claude-opus-5\": 1000000}）"
+msgstr "各模型的上下文窗口（JSON，例如 {\"claude-opus-5\": 1000000}）"
 
 #. Translators: "OpenAI" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js
@@ -335,17 +335,17 @@ msgstr "未知模型"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "%s / %s tokens · %s · last active %s"
-msgstr "%s / %s 令牌 · %s · 最近活动 %s"
+msgstr "%s / %s tokens · %s · 最后活动 %s"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "%s tokens"
-msgstr "%s 令牌"
+msgstr "%s tokens"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "window size is not configured · %s · last active %s"
-msgstr "未配置窗口大小 · %s · 最近活动 %s"
+msgstr "未配置窗口大小 · %s · 最后活动 %s"
 
 #: lib/vendors/anthropic/section.js
 msgid "compacted"
@@ -354,7 +354,7 @@ msgstr "已压缩"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "compacted · waiting for the next response · %s · last active %s"
-msgstr "已压缩 · 等待下一次响应 · %s · 最近活动 %s"
+msgstr "已压缩 · 等待下一次响应 · %s · 最后活动 %s"
 
 #: lib/vendors/anthropic/section.js
 msgid "unknown"
@@ -363,7 +363,7 @@ msgstr "未知"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "context usage unavailable · %s · last active %s"
-msgstr "上下文用量不可用 · %s · 最近活动 %s"
+msgstr "上下文用量不可用 · %s · 最后活动 %s"
 
 #: lib/vendors/anthropic/section.js
 msgid "Sessions"
@@ -377,7 +377,7 @@ msgstr "没有最近的 Claude Code 会话"
 #, javascript-format
 msgid "… and %d more session"
 msgid_plural "… and %d more sessions"
-msgstr[0] "… 以及另外 %d 个会话"
+msgstr[0] "…还有 %d 个会话"
 
 #: lib/vendors/anthropic/section.js
 msgid "out of credits"
@@ -408,7 +408,7 @@ msgstr "限额：%s"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "%s of %s used (%d%%)"
-msgstr "已使用 %s / %s（%d%%）"
+msgstr "已用 %s / %s (%d%%)"
 
 #: lib/vendors/anthropic/section.js
 msgid "locked"
@@ -449,7 +449,7 @@ msgstr "%s / %s"
 
 #: lib/vendors/custom/section.js prefs/custom.js
 msgid "Custom provider"
-msgstr "自定义提供商"
+msgstr "自定义服务商"
 
 #: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js
@@ -472,7 +472,7 @@ msgstr "API 不可用"
 
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
 msgid "Window (5h)"
-msgstr "窗口（5 小时）"
+msgstr "5 小时窗口"
 
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
 #: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
@@ -516,7 +516,7 @@ msgstr "Codex 每周"
 
 #: lib/vendors/openai/parser.js lib/vendors/openai/section.js
 msgid "Code review (weekly)"
-msgstr "代码审查（每周）"
+msgstr "每周代码审查"
 
 #: lib/vendors/openai/section.js lib/vendors/section-common.js
 msgid "Resets"
@@ -543,7 +543,7 @@ msgstr "无限制"
 #, javascript-format
 msgid "%d req"
 msgid_plural "%d reqs"
-msgstr[0] "%d 次请求"
+msgstr[0] "%d 次"
 
 #. Translators: "gpt-5-codex ($1.25 · 42 reqs)": a model, its recent spend and requests.
 #: lib/vendors/openrouter/section.js
@@ -561,7 +561,7 @@ msgstr "%s (%s)"
 #: lib/vendors/openrouter/section.js
 #, javascript-format
 msgid "%s of %s used (%s%%)"
-msgstr "已使用 %s / %s（%s%%）"
+msgstr "已用 %s / %s (%s%%)"
 
 #: lib/vendors/openrouter/section.js
 msgid "Usage"
@@ -585,11 +585,11 @@ msgstr "剩余 %s / %s"
 
 #: lib/vendors/openrouter/section.js
 msgid "free tier"
-msgstr "免费层级"
+msgstr "免费版"
 
 #: lib/vendors/openrouter/section.js
 msgid "paid tier"
-msgstr "付费层级"
+msgstr "付费版"
 
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -605,7 +605,7 @@ msgstr "HTTP %d：认证被拒绝；凭据可能缺失、已过期或无效"
 
 #: lib/vendors/section-common.js
 msgid "The provider's answer quoted the key, so it is not shown."
-msgstr "提供商的响应中包含密钥，因此不予显示。"
+msgstr "服务商的响应中包含密钥，因此不予显示。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
@@ -617,7 +617,7 @@ msgstr "请运行 %s 重新登录。"
 msgid ""
 "The custom provider mapping or extra headers are not valid; fix them in the "
 "preferences."
-msgstr "自定义提供商的映射或额外标头无效；请在首选项中修正。"
+msgstr "自定义服务商的映射或额外标头无效；请在首选项中修正。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
@@ -658,7 +658,7 @@ msgstr "已于 %s 过期"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "expires %s (%s)"
-msgstr "%s 到期（%s）"
+msgstr "%s 到期 (%s)"
 
 #: lib/vendors/section-common.js
 msgid "Limit reached"
@@ -674,7 +674,7 @@ msgstr "%s 后达到限额"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "~%d%% over pace"
-msgstr "超出节奏约 %d%%"
+msgstr "预计超额约 %d%%"
 
 #: lib/vendors/section-common.js
 msgid "Estimating…"
@@ -687,19 +687,19 @@ msgstr "节奏正常"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "%dpts ahead"
-msgstr "超前 %d 点"
+msgstr "超前 %d 个点"
 
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "%dpts under"
-msgstr "落后 %d 点"
+msgstr "低 %d 个点"
 
 #. Translators: "42% elapsed · 3pts ahead · on pace for 79%": how much of the window
 #. has passed, the pace, then the usage at the reset if that pace holds.
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "%d%% elapsed · %s · on pace for %d%%"
-msgstr "已过 %d%% · %s · 按当前节奏将达 %d%%"
+msgstr "已过 %d%% · %s · 预计达 %d%%"
 
 #. Translators: "42% elapsed · 3pts ahead": how much of the window has passed, then the pace.
 #: lib/vendors/section-common.js
@@ -715,11 +715,11 @@ msgstr "已使用 %d%%"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "Session (5h)"
-msgstr "会话（5 小时）"
+msgstr "5 小时会话"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "MCP tools (monthly)"
-msgstr "MCP 工具（每月）"
+msgstr "每月 MCP 工具"
 
 #: prefs/custom.js
 msgid ""
@@ -850,12 +850,12 @@ msgid ""
 "Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
 "Skipped when the format already has a pace placeholder."
 msgstr ""
-"在标签末尾附加会话节奏：↑ 超前，→ 节奏正常，↓ 落后。若格式中已有节奏占位符则"
-"不附加。"
+"在标签末尾附加会话节奏：↑ 超前，→ 正常，↓ 偏低。若格式中已有节奏占位符则不附"
+"加。"
 
 #: prefs/general.js
 msgid "Vendors on the panel"
-msgstr "面板上的供应商"
+msgstr "面板上的服务商"
 
 #: prefs/general.js
 msgid ""
@@ -864,8 +864,8 @@ msgid ""
 "scrolling cycles them. In the center area, extra vendors move the clock off "
 "center."
 msgstr ""
-"每个开启的供应商都有自己的徽标和标签，并排显示；点击其中一个会打开对应的弹出"
-"窗口。全部关闭时，面板只显示一个供应商，滚动可切换。在中间区域，额外的供应商"
+"每个开启的服务商都有自己的徽标和标签，并排显示；点击其中一个会打开对应的弹出"
+"窗口。全部关闭时，面板只显示一个服务商，滚动可切换。在中间区域，额外的服务商"
 "会使时钟偏离中心。"
 
 #. Translators: the {token} names are literal placeholders the user
@@ -906,22 +906,22 @@ msgstr "在每个用量窗口下方绘制近期读数的折线，数据保存在
 
 #: prefs/general.js
 msgid "Shortcut to open"
-msgstr "打开快捷键"
+msgstr "打开弹出窗口的快捷键"
 
 #: prefs/general.js
 msgid "Primary vendor"
-msgstr "主要供应商"
+msgstr "主要服务商"
 
 #: prefs/general.js
 msgid ""
 "Shown on the panel when no vendor is pinned, opened first in the popup, and "
 "the scroll-cycle reset target"
 msgstr ""
-"未固定任何供应商时显示在面板上，在弹出窗口中最先展开，也是滚动切换的复位目标"
+"未固定任何服务商时显示在面板上，在弹出窗口中最先展开，也是滚动切换的复位目标"
 
 #: prefs/general.js
 msgid "Show vendor logos"
-msgstr "显示供应商徽标"
+msgstr "显示服务商徽标"
 
 #: prefs/general.js
 msgid "Severity colors"
@@ -973,8 +973,8 @@ msgid ""
 "threshold. It re-arms when usage drops 7 points below it or the window "
 "resets, and warns 48 hours before a reset credit expires."
 msgstr ""
-"用量窗口首次达到阈值时显示桌面通知。当用量降到阈值以下 7 个点或窗口重置后会重"
-"新启用，并在重置额度到期前 48 小时发出提醒。"
+"用量窗口首次达到阈值时显示桌面通知。用量降到阈值以下 7 个百分点或窗口重置后会"
+"重新启用，并在重置券到期前 48 小时发出提醒。"
 
 #: prefs/general.js
 msgid "Notify on high usage"
@@ -1002,7 +1002,7 @@ msgstr "服务状态"
 
 #: prefs/general.js
 msgid "Show provider status"
-msgstr "显示提供商状态"
+msgstr "显示服务商状态"
 
 #: prefs/general.js
 msgid "Mark Claude and Codex when their official status page reports a problem"
@@ -1016,7 +1016,7 @@ msgstr "重置"
 msgid ""
 "Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
 "its built-in default."
-msgstr "将所有设置（供应商开关、路径、密钥、格式和颜色）恢复为内置默认值。"
+msgstr "将所有设置（服务商开关、路径、密钥、格式和颜色）恢复为内置默认值。"
 
 #: prefs/general.js
 msgid "Reset all settings"

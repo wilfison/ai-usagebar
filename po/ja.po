@@ -54,7 +54,7 @@ msgstr "%d時間%d分"
 
 #: lib/countdown.js
 msgid "now"
-msgstr "今"
+msgstr "0分"
 
 #. Translators: compact countdown, d = days, h = hours.
 #: lib/countdown.js
@@ -104,18 +104,18 @@ msgstr "メンテナンス中"
 #: lib/notify.js
 #, javascript-format
 msgid "%s: %s at %d%%"
-msgstr "%s: %s が %d%%"
+msgstr "%s: %sが %d%% に到達"
 
 #: lib/notify.js
 #, javascript-format
 msgid "%d%% of the %s used"
-msgstr "%d%% を使用（%s）"
+msgstr "%d%% 使用済み (%s)"
 
 #. Translators: appended to the body: " · resets 2h 05m (16:00)".
 #: lib/notify.js
 #, javascript-format
 msgid " · resets %s (%s)"
-msgstr " · リセットまで %s（%s）"
+msgstr " · リセットまで %s (%s)"
 
 #. Translators: "Claude: reset credit expires Oct 22 16:00".
 #: lib/notify.js
@@ -127,7 +127,7 @@ msgstr "%s: リセットクレジットの期限は %s"
 #: lib/notify.js
 #, javascript-format
 msgid "%s: redeem within %s (%s)"
-msgstr "%s: あと %s 以内に引き換えてください（%s）"
+msgstr "%s: %s 以内に引き換えてください (%s)"
 
 #: lib/notify.js lib/vendors/openai/section.js
 msgid "Reset credit"
@@ -159,7 +159,7 @@ msgstr "動作"
 
 #: lib/prefs-nav.js
 msgid "Vendors"
-msgstr "ベンダー"
+msgstr "プロバイダー"
 
 #: lib/prefs-nav.js prefs/general.js
 msgid "Custom"
@@ -175,16 +175,16 @@ msgstr "API キーの環境変数"
 
 #: lib/prefs-pages.js prefs/custom.js
 msgid "API key (inline)"
-msgstr "API キー（直接入力）"
+msgstr "API キー (直接入力)"
 
 #: lib/prefs-pages.js
 msgid "Disabled by default; requires an API key (env var or inline)."
-msgstr "既定では無効です。API キー（環境変数または直接入力）が必要です。"
+msgstr "既定では無効です。API キー (環境変数または直接入力) が必要です。"
 
 #: lib/prefs-pages.js
 msgid "Set the API key inline or via the environment variable (env wins)."
 msgstr ""
-"API キーは直接入力するか、環境変数で設定します（環境変数が優先されます）。"
+"API キーは直接入力するか、環境変数で設定します (環境変数が優先されます)。"
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js
@@ -218,11 +218,11 @@ msgstr "セッションのコンテキストを表示"
 
 #: lib/prefs-pages.js
 msgid "Projects directory (empty: ~/.claude/projects)"
-msgstr "プロジェクトのディレクトリ（空の場合: ~/.claude/projects）"
+msgstr "プロジェクトのディレクトリ (空の場合: ~/.claude/projects)"
 
 #: lib/prefs-pages.js
 msgid "Default context window (tokens)"
-msgstr "既定のコンテキストウィンドウ（トークン）"
+msgstr "既定のコンテキストウィンドウ (トークン)"
 
 #: lib/prefs-pages.js
 msgid "0 shows raw token counts instead of a percentage"
@@ -230,7 +230,7 @@ msgstr "0 にすると割合ではなくトークン数を表示します"
 
 #: lib/prefs-pages.js
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
-msgstr "モデルごとのウィンドウ（JSON、例: {\"claude-opus-5\": 1000000}）"
+msgstr "モデルごとのウィンドウ (JSON、例: {\"claude-opus-5\": 1000000})"
 
 #. Translators: "OpenAI" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js
@@ -253,7 +253,7 @@ msgstr "Z.AI"
 
 #: lib/prefs-pages.js
 msgid "Plan tier (lite/pro/max)"
-msgstr "プランの種類（lite/pro/max）"
+msgstr "プランの種類 (lite/pro/max)"
 
 #. Translators: "OpenRouter" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js
@@ -279,7 +279,7 @@ msgstr "管理キーの環境変数"
 
 #: lib/prefs-pages.js
 msgid "Management key (inline)"
-msgstr "管理キー（直接入力）"
+msgstr "管理キー (直接入力)"
 
 #. Translators: "DeepSeek" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js
@@ -298,13 +298,13 @@ msgstr "Ollama Cloud"
 
 #: lib/prefs-pages.js
 msgid "Plan name (optional)"
-msgstr "プラン名（任意）"
+msgstr "プラン名 (任意)"
 
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
 msgid "%s minor units %s"
-msgstr "%s 最小単位 %s"
+msgstr "%s (最小単位 %s)"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
@@ -412,7 +412,7 @@ msgstr "上限: %s"
 #: lib/vendors/anthropic/section.js
 #, javascript-format
 msgid "%s of %s used (%d%%)"
-msgstr "%s / %s 使用済み（%d%%）"
+msgstr "%s / %s 使用済み (%d%%)"
 
 #: lib/vendors/anthropic/section.js
 msgid "locked"
@@ -476,7 +476,7 @@ msgstr "API 利用不可"
 
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
 msgid "Window (5h)"
-msgstr "ウィンドウ（5時間）"
+msgstr "ウィンドウ (5時間)"
 
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
 #: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
@@ -520,7 +520,7 @@ msgstr "Codex 週間"
 
 #: lib/vendors/openai/parser.js lib/vendors/openai/section.js
 msgid "Code review (weekly)"
-msgstr "コードレビュー（週間）"
+msgstr "コードレビュー (週間)"
 
 #: lib/vendors/openai/section.js lib/vendors/section-common.js
 msgid "Resets"
@@ -528,7 +528,7 @@ msgstr "リセット"
 
 #: lib/vendors/openai/section.js
 msgid "None available"
-msgstr "利用可能なものはありません"
+msgstr "なし"
 
 #: lib/vendors/openai/section.js
 msgid "Codex 5h: not reported"
@@ -547,7 +547,7 @@ msgstr "無制限"
 #, javascript-format
 msgid "%d req"
 msgid_plural "%d reqs"
-msgstr[0] "%d リクエスト"
+msgstr[0] "%d 回"
 
 #. Translators: "gpt-5-codex ($1.25 · 42 reqs)": a model, its recent spend and requests.
 #: lib/vendors/openrouter/section.js
@@ -565,7 +565,7 @@ msgstr "%s (%s)"
 #: lib/vendors/openrouter/section.js
 #, javascript-format
 msgid "%s of %s used (%s%%)"
-msgstr "%s / %s 使用済み（%s%%）"
+msgstr "%s / %s 使用済み (%s%%)"
 
 #: lib/vendors/openrouter/section.js
 msgid "Usage"
@@ -667,7 +667,7 @@ msgstr "%s に期限切れ"
 #: lib/vendors/section-common.js
 #, javascript-format
 msgid "expires %s (%s)"
-msgstr "期限 %s（%s）"
+msgstr "期限 %s (%s)"
 
 #: lib/vendors/section-common.js
 msgid "Limit reached"
@@ -724,11 +724,11 @@ msgstr "%d%% 使用済み"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "Session (5h)"
-msgstr "セッション（5時間）"
+msgstr "セッション (5時間)"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "MCP tools (monthly)"
-msgstr "MCP ツール（月間）"
+msgstr "MCP ツール (月間)"
 
 #: prefs/custom.js
 msgid ""
@@ -763,7 +763,7 @@ msgstr ""
 
 #: prefs/custom.js
 msgid "API key env var (optional)"
-msgstr "API キーの環境変数（任意）"
+msgstr "API キーの環境変数 (任意)"
 
 #: prefs/custom.js
 msgid "Auth header"
@@ -802,8 +802,8 @@ msgid ""
 "JSON Pointer; an optional currency (e.g. \"USD\") shows used + limit or a "
 "text as money. Saved when the editor loses focus and the mapping is valid."
 msgstr ""
-"メトリクス（使用量と上限、または割合）とテキストを、それぞれ JSON Pointer で"
-"応答から読み取ります。通貨（例: \"USD\"）を任意で指定すると、使用量と上限、ま"
+"メトリクス (使用量と上限、または割合) とテキストを、それぞれ JSON Pointer で"
+"応答から読み取ります。通貨 (例: \"USD\") を任意で指定すると、使用量と上限、ま"
 "たはテキストを金額として表示します。エディターがフォーカスを失い、マッピング"
 "が有効な場合に保存されます。"
 
@@ -825,11 +825,11 @@ msgstr "左"
 
 #: prefs/general.js
 msgid "Center (beside the clock)"
-msgstr "中央（時計の隣）"
+msgstr "中央 (時計の隣)"
 
 #: prefs/general.js
 msgid "Right (beside the system menu)"
-msgstr "右（システムメニューの隣）"
+msgstr "右 (システムメニューの隣)"
 
 #: prefs/general.js
 msgid "Position within the area"
@@ -871,7 +871,7 @@ msgstr ""
 
 #: prefs/general.js
 msgid "Vendors on the panel"
-msgstr "パネルに表示するベンダー"
+msgstr "パネルに表示するプロバイダー"
 
 #: prefs/general.js
 msgid ""
@@ -880,10 +880,10 @@ msgid ""
 "scrolling cycles them. In the center area, extra vendors move the clock off "
 "center."
 msgstr ""
-"オンにしたベンダーは、それぞれのロゴとラベルが横に並んで表示されます。クリッ"
-"クすると、そのベンダーでポップアップが開きます。すべてオフの場合、パネルには "
-"1 つのベンダーだけが表示され、スクロールで切り替わります。中央エリアでは、ベ"
-"ンダーが増えると時計が中央からずれます。"
+"オンにしたプロバイダーは、それぞれのロゴとラベルが横に並んで表示されます。ク"
+"リックすると、そのプロバイダーでポップアップが開きます。すべてオフの場合、パ"
+"ネルには 1 つのプロバイダーだけが表示され、スクロールで切り替わります。中央エ"
+"リアでは、プロバイダーが増えると時計が中央からずれます。"
 
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
@@ -926,33 +926,33 @@ msgstr ""
 
 #: prefs/general.js
 msgid "Shortcut to open"
-msgstr "開くショートカット"
+msgstr "ポップアップを開くショートカット"
 
 #: prefs/general.js
 msgid "Primary vendor"
-msgstr "メインのベンダー"
+msgstr "メインのプロバイダー"
 
 #: prefs/general.js
 msgid ""
 "Shown on the panel when no vendor is pinned, opened first in the popup, and "
 "the scroll-cycle reset target"
 msgstr ""
-"ベンダーが固定されていないときにパネルに表示され、ポップアップで最初に開か"
-"れ、スクロール切り替えの戻り先になります"
+"プロバイダーが固定されていないときにパネルに表示され、ポップアップで最初に開"
+"かれ、スクロール切り替えの戻り先になります"
 
 #: prefs/general.js
 msgid "Show vendor logos"
-msgstr "ベンダーのロゴを表示"
+msgstr "プロバイダーのロゴを表示"
 
 #: prefs/general.js
 msgid "Severity colors"
-msgstr "重要度の色"
+msgstr "深刻度の色"
 
 #: prefs/general.js
 msgid ""
 "Pick a color per severity tier. Reset returns a tier to its built-in default."
 msgstr ""
-"重要度のレベルごとに色を選びます。リセットすると、そのレベルは組み込みの既定"
+"深刻度のレベルごとに色を選びます。リセットすると、そのレベルは組み込みの既定"
 "値に戻ります。"
 
 #. Translators: Low/Mid/High/Critical are usage-severity tier names.
@@ -985,7 +985,7 @@ msgstr ""
 
 #: prefs/general.js
 msgid "Refresh interval (seconds)"
-msgstr "更新間隔（秒）"
+msgstr "更新間隔 (秒)"
 
 #: prefs/general.js
 msgid "Notifications"
@@ -1007,7 +1007,7 @@ msgstr "使用量が多いときに通知"
 
 #: prefs/general.js
 msgid "Notification threshold (%)"
-msgstr "通知のしきい値（%）"
+msgstr "通知のしきい値 (%)"
 
 #: prefs/general.js
 msgid "Updates"
@@ -1043,8 +1043,8 @@ msgid ""
 "Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
 "its built-in default."
 msgstr ""
-"すべての設定（ベンダーのオン/オフ、パス、キー、書式、色）を組み込みの既定値に"
-"戻します。"
+"すべての設定 (プロバイダーのオン/オフ、パス、キー、書式、色) を組み込みの既定"
+"値に戻します。"
 
 #: prefs/general.js
 msgid "Reset all settings"
@@ -1052,7 +1052,7 @@ msgstr "すべての設定をリセット"
 
 #: prefs/general.js
 msgid "Reset all settings?"
-msgstr "すべての設定をリセットしますか？"
+msgstr "すべての設定をリセットしますか?"
 
 #: prefs/general.js
 msgid ""
