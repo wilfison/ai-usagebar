@@ -54,6 +54,20 @@ describe('parseSessionTail: a normal session', () => {
     });
 });
 
+describe('parseSessionTail: synthetic notices', () => {
+    it('a usage-limit notice after a response keeps its reading and model', () => {
+        const s = parse([assistant(10, {create: 20, read: 30}), assistant(0, {model: '<synthetic>'})]);
+        assertEqual(s.model, 'claude-opus-5');
+        assertDeepEqual(s.usage, {state: 'tokens', inputTokens: 60, windowTokens: 200000, percent: 0});
+    });
+
+    it('a session with only a synthetic notice is unknown, not zero', () => {
+        const s = parse([assistant(0, {model: '<synthetic>'})]);
+        assertEqual(s.model, null);
+        assertDeepEqual(s.usage, {state: 'unknown'});
+    });
+});
+
 describe('parseSessionTail: compacted and unknown', () => {
     it('a compact boundary after the last usage → compacted', () => {
         assertDeepEqual(parse([assistant(90000), compact]).usage, {state: 'compacted'});

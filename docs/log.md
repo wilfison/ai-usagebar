@@ -1,5 +1,9 @@
 # Log
 
+## 2026-11-28
+
+- Upstream sync to v1.55.2: the context monitor skips Claude Code's `<synthetic>` notices (a usage limit, an API error), so a session that just hit its limit keeps its last reading instead of 0 tokens (#692). The jittered-reset trend fix (#682) was already in this port's `lib/trend.js`; the Claude account switch fix (#694) and the macOS tray fix (#685) cover code this port lacks. Last synced tag is now v1.55.2. Updated context monitor and upstream sync.
+
 ## 2026-11-25
 
 - README rewritten for end users first, developers last. Its label placeholder reference and custom provider example moved to the bundle; vendor concepts now cite code instead of the README. Added label placeholders and custom provider setup; updated custom provider, Anthropic, OpenAI, Z.AI, OpenRouter, DeepSeek and Ollama Cloud.
