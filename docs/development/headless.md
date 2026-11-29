@@ -4,8 +4,8 @@ title: Headless shell
 description: tools/headless.sh runs an isolated headless gnome-shell with its own HOME, dconf, cache and D-Bus to check the extension live.
 tags: [testing, gnome-shell]
 generated:
-  by: claude/opus-5-5
-  at: 2026-11-25T14:30:00Z
+  by: claude/fable-5-2
+  at: 2026-11-28T23:00:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -40,6 +40,7 @@ tools/headless.sh log 'JS ERROR|ai-usagebar'; tools/headless.sh stop
 # Gotchas
 
 - JS changes need `stop` + `start`: the shell loads them once.
+- `--lang LL` works without `LL.UTF-8` installed: the first other UTF-8 locale of `locale -a` becomes `LANG` and `LANGUAGE` is `LL:<that locale>`. The second entry is needed because GLib translates an extension's strings only when gnome-shell's own catalog has the active language, and a language without its language pack has none. Dates and numbers then follow the carrier locale, so only the strings are checked.[^headless]
 - Read button and segment geometry from `probe` before clicking; a click outside the button hits the clock.
 - `start` spends the first events of the virtual pointer, which a fresh device drops.
 - `prefs` reopens preferences in a fresh process, because the prefs service keeps the `.mo` it first loaded ([i18n](/development/i18n.md)). `--page` reaches that process through the bus's activation environment (`AI_USAGEBAR_PREFS_PAGE`), since the service is D-Bus activated.

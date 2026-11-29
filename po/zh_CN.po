@@ -1,0 +1,1078 @@
+# Chinese (Simplified) translation for ai-usagebar.
+# This file is distributed under the same license as the ai-usagebar@wilfison package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ai-usagebar@wilfison\n"
+"Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
+"POT-Creation-Date: 2026-11-25 10:14-0300\n"
+"PO-Revision-Date: 2026-11-28 12:00+0000\n"
+"Last-Translator: ai-usagebar contributors\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: lib/context/parser.js prefs/custom.js
+#, javascript-format
+msgid "Not valid JSON: %s"
+msgstr "JSON 无效：%s"
+
+#: lib/context/parser.js
+msgid "Not a JSON object of model names to token counts."
+msgstr "不是将模型名称映射到 token 数的 JSON 对象。"
+
+#: lib/context/parser.js
+msgid "A model name cannot be empty."
+msgstr "模型名称不能为空。"
+
+#. Translators: %s is a model name, e.g. claude-opus-5.
+#: lib/context/parser.js
+#, javascript-format
+msgid "%s: the token count must be a whole number above 0."
+msgstr "%s：token 数必须是大于 0 的整数。"
+
+#. Translators: compact duration, s = seconds.
+#: lib/countdown.js
+#, javascript-format
+msgid "%ds"
+msgstr "%d秒"
+
+#. Translators: compact duration, m = minutes.
+#: lib/countdown.js
+#, javascript-format
+msgid "%dm"
+msgstr "%d分"
+
+#. Translators: compact duration, h = hours, m = minutes.
+#: lib/countdown.js
+#, javascript-format
+msgid "%dh %dm"
+msgstr "%d小时%d分"
+
+#: lib/countdown.js
+msgid "now"
+msgstr "0分"
+
+#. Translators: compact countdown, d = days, h = hours.
+#: lib/countdown.js
+#, javascript-format
+msgid "%dd %dh"
+msgstr "%d天%d小时"
+
+#. Translators: compact countdown, h = hours, m = minutes (zero-padded).
+#: lib/countdown.js
+#, javascript-format
+msgid "%dh %02dm"
+msgstr "%d小时%02d分"
+
+#: lib/countdown.js
+msgid "Reset due"
+msgstr "即将重置"
+
+#. Translators: "Resets in 4h 05m · 13:54": a countdown, then the clock time (or date and time).
+#: lib/countdown.js
+#, javascript-format
+msgid "Resets in %s · %s"
+msgstr "%s 后重置 · %s"
+
+#: lib/format.js
+#, javascript-format
+msgid "%d reset available"
+msgid_plural "%d resets available"
+msgstr[0] "可用重置 %d 次"
+
+#: lib/incident.js
+msgid "Major outage"
+msgstr "重大故障"
+
+#: lib/incident.js
+msgid "Partial outage"
+msgstr "部分故障"
+
+#: lib/incident.js
+msgid "Degraded performance"
+msgstr "性能下降"
+
+#: lib/incident.js
+msgid "Under maintenance"
+msgstr "维护中"
+
+#. Translators: "Claude: Session at 97%": the vendor, the usage window, then the percentage.
+#: lib/notify.js
+#, javascript-format
+msgid "%s: %s at %d%%"
+msgstr "%s：%s 已达 %d%%"
+
+#: lib/notify.js
+#, javascript-format
+msgid "%d%% of the %s used"
+msgstr "已使用 %d%%（%s）"
+
+#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#: lib/notify.js
+#, javascript-format
+msgid " · resets %s (%s)"
+msgstr " · %s 后重置（%s）"
+
+#. Translators: "Claude: reset credit expires Oct 22 16:00".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: reset credit expires %s"
+msgstr "%s：重置券将于 %s 到期"
+
+#. Translators: "Full reset: redeem within 1d 4h (16:00)".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: redeem within %s (%s)"
+msgstr "%s：请在 %s 内兑换（%s）"
+
+#: lib/notify.js lib/vendors/openai/section.js
+msgid "Reset credit"
+msgstr "重置券"
+
+#: lib/panel-segments.js ui/indicator.js
+msgid "Loading…"
+msgstr "正在加载…"
+
+#: lib/prefs-nav.js
+msgid "General"
+msgstr "常规"
+
+#: lib/prefs-nav.js
+msgid "Panel"
+msgstr "面板"
+
+#: lib/prefs-nav.js prefs/general.js
+msgid "Popup"
+msgstr "弹出窗口"
+
+#: lib/prefs-nav.js prefs/general.js
+msgid "Display"
+msgstr "显示"
+
+#: lib/prefs-nav.js
+msgid "Behavior"
+msgstr "行为"
+
+#: lib/prefs-nav.js
+msgid "Vendors"
+msgstr "服务商"
+
+#: lib/prefs-nav.js prefs/general.js
+msgid "Custom"
+msgstr "自定义"
+
+#: lib/prefs-pages.js prefs/custom.js
+msgid "Enabled"
+msgstr "启用"
+
+#: lib/prefs-pages.js
+msgid "API key env var"
+msgstr "API 密钥环境变量"
+
+#: lib/prefs-pages.js prefs/custom.js
+msgid "API key (inline)"
+msgstr "API 密钥（直接填写）"
+
+#: lib/prefs-pages.js
+msgid "Disabled by default; requires an API key (env var or inline)."
+msgstr "默认禁用；需要 API 密钥（环境变量或直接填写）。"
+
+#: lib/prefs-pages.js
+msgid "Set the API key inline or via the environment variable (env wins)."
+msgstr "直接填写 API 密钥，或通过环境变量设置（环境变量优先）。"
+
+#. Translators: "Anthropic" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Anthropic"
+msgstr "Anthropic"
+
+#: lib/prefs-pages.js
+msgid "Credentials path: empty uses ~/.claude/.credentials.json."
+msgstr "凭据路径：留空则使用 ~/.claude/.credentials.json。"
+
+#: lib/prefs-pages.js
+msgid "Credentials path"
+msgstr "凭据路径"
+
+#: lib/prefs-pages.js
+msgid "Context monitor"
+msgstr "上下文监视器"
+
+#: lib/prefs-pages.js
+msgid ""
+"Lists recent Claude Code sessions in the Claude section, with how much of "
+"the context window each one used. Transcripts are read only while this is on."
+msgstr ""
+"在 Claude 区块中列出最近的 Claude Code 会话，以及每个会话占用的上下文窗口比"
+"例。仅在此选项开启时才会读取会话记录。"
+
+#: lib/prefs-pages.js
+msgid "Show session context"
+msgstr "显示会话上下文"
+
+#: lib/prefs-pages.js
+msgid "Projects directory (empty: ~/.claude/projects)"
+msgstr "项目目录（留空：~/.claude/projects）"
+
+#: lib/prefs-pages.js
+msgid "Default context window (tokens)"
+msgstr "默认上下文窗口（token 数）"
+
+#: lib/prefs-pages.js
+msgid "0 shows raw token counts instead of a percentage"
+msgstr "设为 0 时显示 token 数而非百分比"
+
+#: lib/prefs-pages.js
+msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
+msgstr "各模型的上下文窗口（JSON，例如 {\"claude-opus-5\": 1000000}）"
+
+#. Translators: "OpenAI" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#: lib/prefs-pages.js
+msgid "Codex auth path: empty uses ~/.codex/auth.json."
+msgstr "Codex 认证文件路径：留空则使用 ~/.codex/auth.json。"
+
+#: lib/prefs-pages.js
+msgid "Codex auth path"
+msgstr "Codex 认证文件路径"
+
+#. Translators: "Z.AI" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Z.AI"
+msgstr "Z.AI"
+
+#: lib/prefs-pages.js
+msgid "Plan tier (lite/pro/max)"
+msgstr "套餐等级（lite/pro/max）"
+
+#. Translators: "OpenRouter" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+#: lib/prefs-pages.js lib/vendors/openrouter/section.js
+msgid "Recent models"
+msgstr "最近使用的模型"
+
+#: lib/prefs-pages.js
+msgid ""
+"Optional. A management key lists the two most recently used models; it is "
+"sent only to the activity endpoint, never with usage requests."
+msgstr ""
+"可选。管理密钥用于列出最近使用的两个模型；它只会发送到活动端点，绝不会随用量"
+"请求发送。"
+
+#: lib/prefs-pages.js
+msgid "Management key env var"
+msgstr "管理密钥环境变量"
+
+#: lib/prefs-pages.js
+msgid "Management key (inline)"
+msgstr "管理密钥（直接填写）"
+
+#. Translators: "DeepSeek" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+#. Translators: "Kimi" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Kimi"
+msgstr "Kimi"
+
+#. Translators: "Ollama" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Ollama Cloud"
+msgstr "Ollama Cloud"
+
+#: lib/prefs-pages.js
+msgid "Plan name (optional)"
+msgstr "套餐名称（可选）"
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/parser.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr "%s 最小单位 %s"
+
+#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+msgid "Session"
+msgstr "会话"
+
+#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
+#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+msgid "Weekly"
+msgstr "每周"
+
+#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+msgid "Sonnet only"
+msgstr "仅 Sonnet"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "session %s"
+msgstr "会话 %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "unknown project"
+msgstr "未知项目"
+
+#: lib/vendors/anthropic/section.js
+msgid "unknown model"
+msgstr "未知模型"
+
+#. Translators: "84,000 / 200,000 tokens · claude-opus-5 · last active 14:03:12".
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%s / %s tokens · %s · last active %s"
+msgstr "%s / %s tokens · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%s tokens"
+msgstr "%s tokens"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "window size is not configured · %s · last active %s"
+msgstr "未配置窗口大小 · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "compacted"
+msgstr "已压缩"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "compacted · waiting for the next response · %s · last active %s"
+msgstr "已压缩 · 等待下一次响应 · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "unknown"
+msgstr "未知"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "context usage unavailable · %s · last active %s"
+msgstr "上下文用量不可用 · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/section.js
+msgid "Sessions"
+msgstr "会话"
+
+#: lib/vendors/anthropic/section.js
+msgid "no recent Claude Code sessions"
+msgstr "没有最近的 Claude Code 会话"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "… and %d more session"
+msgid_plural "… and %d more sessions"
+msgstr[0] "…还有 %d 个会话"
+
+#: lib/vendors/anthropic/section.js
+msgid "out of credits"
+msgstr "额度已用完"
+
+#: lib/vendors/anthropic/section.js
+msgid "monthly limit reached"
+msgstr "已达到每月限额"
+
+#: lib/vendors/anthropic/section.js
+msgid "currently unavailable"
+msgstr "当前不可用"
+
+#: lib/vendors/anthropic/section.js
+msgid "Extra usage"
+msgstr "额外用量"
+
+#: lib/vendors/anthropic/section.js
+msgid "Limit: none reported"
+msgstr "限额：未报告"
+
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Limit: %s"
+msgstr "限额：%s"
+
+#. Translators: "$0.00 of $250.00 used (0%)": cloud session credits spent of the grant.
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%s of %s used (%d%%)"
+msgstr "已用 %s / %s (%d%%)"
+
+#: lib/vendors/anthropic/section.js
+msgid "locked"
+msgstr "已锁定"
+
+#: lib/vendors/anthropic/section.js
+msgid "Cloud session credits"
+msgstr "云会话额度"
+
+#: lib/vendors/anthropic/section.js
+msgid "Usage credits"
+msgstr "用量额度"
+
+#: lib/vendors/anthropic/section.js lib/vendors/openai/section.js
+#, javascript-format
+msgid "balance: %s"
+msgstr "余额：%s"
+
+#: lib/vendors/anthropic/section.js
+msgid "auto-reload: on"
+msgstr "自动充值：开"
+
+#: lib/vendors/anthropic/section.js
+msgid "auto-reload: off"
+msgstr "自动充值：关"
+
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/vendors/anthropic/section.js ui/indicator.js
+#, javascript-format
+msgid "Claude %s"
+msgstr "Claude %s"
+
+#. Translators: "12 of 100": the used amount of a limit; both may be money.
+#: lib/vendors/custom/section.js
+#, javascript-format
+msgid "%s of %s"
+msgstr "%s / %s"
+
+#: lib/vendors/custom/section.js prefs/custom.js
+msgid "Custom provider"
+msgstr "自定义服务商"
+
+#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
+#: lib/vendors/openrouter/section.js
+msgid "Balance"
+msgstr "余额"
+
+#. Translators: %s are money amounts (granted credit, topped-up credit).
+#: lib/vendors/deepseek/section.js
+#, javascript-format
+msgid "granted %s · topped-up %s"
+msgstr "赠送 %s · 充值 %s"
+
+#: lib/vendors/deepseek/section.js
+msgid "API available"
+msgstr "API 可用"
+
+#: lib/vendors/deepseek/section.js
+msgid "API unavailable"
+msgstr "API 不可用"
+
+#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
+msgid "Window (5h)"
+msgstr "5 小时窗口"
+
+#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
+#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+msgid "Monthly"
+msgstr "每月"
+
+#. Translators: "Kimi" is a brand name, kept verbatim.
+#: lib/vendors/kimi/section.js
+#, javascript-format
+msgid "Kimi %s"
+msgstr "Kimi %s"
+
+#: lib/vendors/ollama/section.js lib/vendors/openai/section.js
+msgid "Credits"
+msgstr "额度"
+
+#. Translators: "$45.00 remaining of $60.00": the monthly included credits.
+#: lib/vendors/ollama/section.js
+#, javascript-format
+msgid "%s remaining of %s"
+msgstr "剩余 %s / %s"
+
+#: lib/vendors/ollama/section.js
+#, javascript-format
+msgid "Purchased credits: %s"
+msgstr "已购额度：%s"
+
+#. Translators: %s is the Ollama plan name from the prefs (e.g. "Pro"), kept verbatim.
+#: lib/vendors/ollama/section.js
+#, javascript-format
+msgid "Ollama %s"
+msgstr "Ollama %s"
+
+#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
+msgid "Codex 5h"
+msgstr "Codex 5 小时"
+
+#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
+msgid "Codex weekly"
+msgstr "Codex 每周"
+
+#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
+msgid "Code review (weekly)"
+msgstr "每周代码审查"
+
+#: lib/vendors/openai/section.js lib/vendors/section-common.js
+msgid "Resets"
+msgstr "重置"
+
+#: lib/vendors/openai/section.js
+msgid "None available"
+msgstr "暂无可用"
+
+#: lib/vendors/openai/section.js
+msgid "Codex 5h: not reported"
+msgstr "Codex 5 小时：未报告"
+
+#: lib/vendors/openai/section.js
+msgid "Codex weekly: not reported"
+msgstr "Codex 每周：未报告"
+
+#: lib/vendors/openai/section.js
+msgid "unlimited"
+msgstr "无限制"
+
+#. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%d req"
+msgid_plural "%d reqs"
+msgstr[0] "%d 次"
+
+#. Translators: "gpt-5-codex ($1.25 · 42 reqs)": a model, its recent spend and requests.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s (%s · %s)"
+msgstr "%s (%s · %s)"
+
+#. Translators: "gpt-5-codex (42 reqs)": a model with no spend, and its requests.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#. Translators: %s are money amounts, %s%% is the consumed percentage.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s of %s used (%s%%)"
+msgstr "已用 %s / %s (%s%%)"
+
+#: lib/vendors/openrouter/section.js
+msgid "Usage"
+msgstr "用量"
+
+#. Translators: %s are money amounts for the day, week and month to date.
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "today %s · week %s · month %s"
+msgstr "今日 %s · 本周 %s · 本月 %s"
+
+#: lib/vendors/openrouter/section.js
+msgid "Per-key limit"
+msgstr "单密钥限额"
+
+#. Translators: %s are money amounts (remaining of limit).
+#: lib/vendors/openrouter/section.js
+#, javascript-format
+msgid "%s of %s remaining"
+msgstr "剩余 %s / %s"
+
+#: lib/vendors/openrouter/section.js
+msgid "free tier"
+msgstr "免费版"
+
+#: lib/vendors/openrouter/section.js
+msgid "paid tier"
+msgstr "付费版"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "rate limited; next attempt in %s"
+msgstr "请求受限；%s 后重试"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid ""
+"HTTP %d: authentication rejected; credentials may be missing, expired, or "
+"invalid"
+msgstr "HTTP %d：认证被拒绝；凭据可能缺失、已过期或无效"
+
+#: lib/vendors/section-common.js
+msgid "The provider's answer quoted the key, so it is not shown."
+msgstr "服务商的响应中包含密钥，因此不予显示。"
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Run %s to sign in again."
+msgstr "请运行 %s 重新登录。"
+
+#: lib/vendors/section-common.js
+msgid ""
+"The custom provider mapping or extra headers are not valid; fix them in the "
+"preferences."
+msgstr "自定义服务商的映射或额外标头无效；请在首选项中修正。"
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "No access token: run %s to log in."
+msgstr "没有访问令牌：请运行 %s 登录。"
+
+#. Translators: %s is a command to run in a terminal, e.g. `codex login`.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Token refresh failed: run %s to sign in again."
+msgstr "令牌刷新失败：请运行 %s 重新登录。"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Updated %s"
+msgstr "更新于 %s"
+
+#: lib/vendors/section-common.js
+msgid "no usage windows reported"
+msgstr "未报告用量窗口"
+
+#: lib/vendors/section-common.js
+msgid "no expiry reported"
+msgstr "未报告到期时间"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "expired %s"
+msgstr "已于 %s 过期"
+
+#. Translators: "expires Oct 22 16:00 (3d 4h)": the date and time, then a countdown.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "expires %s (%s)"
+msgstr "%s 到期 (%s)"
+
+#: lib/vendors/section-common.js
+msgid "Limit reached"
+msgstr "已达限额"
+
+#. Translators: "Limit in 1h 04m": when the window runs out at the current pace.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "Limit in %s"
+msgstr "%s 后达到限额"
+
+#. Translators: "~20% over pace": projected usage at the reset beyond 100%.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "~%d%% over pace"
+msgstr "预计超额约 %d%%"
+
+#: lib/vendors/section-common.js
+msgid "Estimating…"
+msgstr "正在估算…"
+
+#: lib/vendors/section-common.js
+msgid "on track"
+msgstr "节奏正常"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%dpts ahead"
+msgstr "超前 %d 个点"
+
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%dpts under"
+msgstr "低 %d 个点"
+
+#. Translators: "42% elapsed · 3pts ahead · on pace for 79%": how much of the window
+#. has passed, the pace, then the usage at the reset if that pace holds.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%d%% elapsed · %s · on pace for %d%%"
+msgstr "已过 %d%% · %s · 预计达 %d%%"
+
+#. Translators: "42% elapsed · 3pts ahead": how much of the window has passed, then the pace.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%d%% elapsed · %s"
+msgstr "已过 %d%% · %s"
+
+#. Translators: "40% used": how much of a usage window is spent.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%d%% used"
+msgstr "已使用 %d%%"
+
+#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+msgid "Session (5h)"
+msgstr "5 小时会话"
+
+#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+msgid "MCP tools (monthly)"
+msgstr "每月 MCP 工具"
+
+#: prefs/custom.js
+msgid ""
+"Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
+"JSON Pointer. See the README for an example."
+msgstr ""
+"任何以 JSON 响应 GET 请求的 HTTPS 端点，通过 JSON Pointer 映射为用量行。示例"
+"见 README。"
+
+#: prefs/custom.js
+msgid "Name"
+msgstr "名称"
+
+#: prefs/custom.js
+msgid "URL"
+msgstr "URL"
+
+#: prefs/custom.js
+msgid "Allow plain HTTP"
+msgstr "允许明文 HTTP"
+
+#: prefs/custom.js
+msgid "Authentication"
+msgstr "认证"
+
+#: prefs/custom.js
+msgid ""
+"Without a key no auth header is sent. An empty scheme sends the key bare."
+msgstr "没有密钥时不会发送认证标头。方案留空时只发送密钥本身。"
+
+#: prefs/custom.js
+msgid "API key env var (optional)"
+msgstr "API 密钥环境变量（可选）"
+
+#: prefs/custom.js
+msgid "Auth header"
+msgstr "认证标头"
+
+#: prefs/custom.js
+msgid "Auth scheme"
+msgstr "认证方案"
+
+#: prefs/custom.js
+msgid "Extra headers"
+msgstr "额外标头"
+
+#: prefs/custom.js
+msgid ""
+"A JSON object of header names to string values; it must not repeat the auth "
+"header."
+msgstr "将标头名称映射到字符串值的 JSON 对象；不得重复认证标头。"
+
+#: prefs/custom.js
+msgid ""
+"Not a JSON object of string header values, or it repeats the auth header."
+msgstr "不是由字符串标头值组成的 JSON 对象，或重复了认证标头。"
+
+#: prefs/custom.js
+msgid "Mapping"
+msgstr "映射"
+
+#: prefs/custom.js
+msgid ""
+"Metrics (used + limit, or percent) and texts, each read from the response by "
+"JSON Pointer; an optional currency (e.g. \"USD\") shows used + limit or a "
+"text as money. Saved when the editor loses focus and the mapping is valid."
+msgstr ""
+"指标（已用量 + 限额，或百分比）和文本，均通过 JSON Pointer 从响应中读取；可选"
+"的货币（例如 \"USD\"）会将已用量 + 限额或文本显示为金额。编辑器失去焦点且映射"
+"有效时保存。"
+
+#: prefs/general.js
+msgid "Panel position"
+msgstr "面板位置"
+
+#: prefs/general.js
+msgid "Changes apply immediately."
+msgstr "更改立即生效。"
+
+#: prefs/general.js
+msgid "Area"
+msgstr "区域"
+
+#: prefs/general.js
+msgid "Left"
+msgstr "左侧"
+
+#: prefs/general.js
+msgid "Center (beside the clock)"
+msgstr "中间（时钟旁）"
+
+#: prefs/general.js
+msgid "Right (beside the system menu)"
+msgstr "右侧（系统菜单旁）"
+
+#: prefs/general.js
+msgid "Position within the area"
+msgstr "区域内的位置"
+
+#: prefs/general.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr "0 为最左；在中间区域，0 位于时钟左侧，1 位于右侧"
+
+#: prefs/general.js
+msgid "Panel label"
+msgstr "面板标签"
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/general.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+"占位符：{vendor_short} {session_pct}% {session_reset} {plan} {weekly_pct} "
+"{weekly_reset}"
+
+#: prefs/general.js
+msgid "Bar format"
+msgstr "面板标签格式"
+
+#: prefs/general.js
+msgid "Pace arrows"
+msgstr "节奏箭头"
+
+#: prefs/general.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+"在标签末尾附加会话节奏：↑ 超前，→ 正常，↓ 偏低。若格式中已有节奏占位符则不附"
+"加。"
+
+#: prefs/general.js
+msgid "Vendors on the panel"
+msgstr "面板上的服务商"
+
+#: prefs/general.js
+msgid ""
+"Each vendor switched on gets its own logo and label, side by side; clicking "
+"one opens the popup on it. With none on, the panel shows one vendor and "
+"scrolling cycles them. In the center area, extra vendors move the clock off "
+"center."
+msgstr ""
+"每个开启的服务商都有自己的徽标和标签，并排显示；点击其中一个会打开对应的弹出"
+"窗口。全部关闭时，面板只显示一个服务商，滚动可切换。在中间区域，额外的服务商"
+"会使时钟偏离中心。"
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/general.js
+msgid ""
+"Optional extra lines shown above the popup. Empty uses the built-in layout. "
+"Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
+"{weekly_reset}"
+msgstr ""
+"显示在弹出窗口顶部的可选附加行。留空则使用内置布局。占位符：{plan} "
+"{session_pct} {session_reset} {weekly_pct} {weekly_reset}"
+
+#: prefs/general.js
+msgid "Popup format"
+msgstr "弹出窗口格式"
+
+#: prefs/general.js
+msgid "Show pace marker"
+msgstr "显示节奏标记"
+
+#: prefs/general.js
+msgid ""
+"A tick at how much of the window has passed. Usage past it turns orange or "
+"red when it would run out before the reset."
+msgstr ""
+"在窗口已过去的位置显示一个刻度。超出刻度的用量若会在重置前耗尽，则变为橙色或"
+"红色。"
+
+#: prefs/general.js
+msgid "Show usage trend"
+msgstr "显示用量趋势"
+
+#: prefs/general.js
+msgid ""
+"A line of recent readings under each usage window, kept in the local cache"
+msgstr "在每个用量窗口下方绘制近期读数的折线，数据保存在本地缓存中"
+
+#: prefs/general.js
+msgid "Shortcut to open"
+msgstr "打开弹出窗口的快捷键"
+
+#: prefs/general.js
+msgid "Primary vendor"
+msgstr "主要服务商"
+
+#: prefs/general.js
+msgid ""
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
+msgstr ""
+"未固定任何服务商时显示在面板上，在弹出窗口中最先展开，也是滚动切换的复位目标"
+
+#: prefs/general.js
+msgid "Show vendor logos"
+msgstr "显示服务商徽标"
+
+#: prefs/general.js
+msgid "Severity colors"
+msgstr "严重程度颜色"
+
+#: prefs/general.js
+msgid ""
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
+msgstr "为每个严重程度等级选择颜色。重置会将该等级恢复为内置默认值。"
+
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/general.js
+msgid "Low"
+msgstr "低"
+
+#: prefs/general.js
+msgid "Mid"
+msgstr "中"
+
+#: prefs/general.js
+msgid "High"
+msgstr "高"
+
+#: prefs/general.js
+msgid "Critical"
+msgstr "严重"
+
+#: prefs/general.js
+msgid "Refresh"
+msgstr "刷新"
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/general.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr "最小 %d 秒：低于此值时上游端点会限制请求频率。"
+
+#: prefs/general.js
+msgid "Refresh interval (seconds)"
+msgstr "刷新间隔（秒）"
+
+#: prefs/general.js
+msgid "Notifications"
+msgstr "通知"
+
+#: prefs/general.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+"用量窗口首次达到阈值时显示桌面通知。用量降到阈值以下 7 个百分点或窗口重置后会"
+"重新启用，并在重置券到期前 48 小时发出提醒。"
+
+#: prefs/general.js
+msgid "Notify on high usage"
+msgstr "用量较高时通知"
+
+#: prefs/general.js
+msgid "Notification threshold (%)"
+msgstr "通知阈值（%）"
+
+#: prefs/general.js
+msgid "Updates"
+msgstr "更新"
+
+#: prefs/general.js
+msgid "Check for updates"
+msgstr "检查更新"
+
+#: prefs/general.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr "每天向 GitHub 查询一次是否有新版本"
+
+#: prefs/general.js
+msgid "Service status"
+msgstr "服务状态"
+
+#: prefs/general.js
+msgid "Show provider status"
+msgstr "显示服务商状态"
+
+#: prefs/general.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr "官方状态页报告问题时标记 Claude 和 Codex"
+
+#: prefs/general.js
+msgid "Reset"
+msgstr "重置"
+
+#: prefs/general.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr "将所有设置（服务商开关、路径、密钥、格式和颜色）恢复为内置默认值。"
+
+#: prefs/general.js
+msgid "Reset all settings"
+msgstr "重置所有设置"
+
+#: prefs/general.js
+msgid "Reset all settings?"
+msgstr "重置所有设置？"
+
+#: prefs/general.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr "这会将所有设置恢复为内置默认值，且无法撤销。"
+
+#: prefs/general.js prefs/widgets.js
+msgid "Cancel"
+msgstr "取消"
+
+#: prefs/widgets.js
+msgid "Reset to default"
+msgstr "恢复默认值"
+
+#: prefs/widgets.js
+msgid "Disabled"
+msgstr "已禁用"
+
+#: prefs/widgets.js
+msgid "Set shortcut"
+msgstr "设置快捷键"
+
+#: prefs/widgets.js
+msgid "Press the new shortcut for opening the popup, or Esc to cancel."
+msgstr "按下用于打开弹出窗口的新快捷键，或按 Esc 取消。"
+
+#: prefs/widgets.js
+msgid "Disable"
+msgstr "禁用"
+
+#: ui/indicator.js
+msgid "Refresh all"
+msgstr "全部刷新"
+
+#: ui/indicator.js
+msgid "Preferences"
+msgstr "首选项"
+
+#: ui/indicator.js
+msgid "Refresh now"
+msgstr "立即刷新"
+
+#: ui/indicator.js
+msgid "No data: use \"Refresh all\""
+msgstr "无数据：请使用“全部刷新”"
+
+#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
+#: ui/updateItem.js
+#, javascript-format
+msgid "Update available: %s"
+msgstr "有可用更新：%s"
