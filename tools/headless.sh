@@ -172,12 +172,23 @@ export default class {
 EOF
     glib-compile-schemas "$ROOT/schemas"
 
-    local locale="en_US.UTF-8"
+    local locale="en_US.UTF-8" languages="${lang:-en_US}" carrier=""
     if [ -n "$lang" ]; then
         # Not grep -q: an early exit would SIGPIPE locale(1) and fail the pipeline.
-        locale -a | grep -ix "${lang}.utf8" >/dev/null || die "locale ${lang}.UTF-8 is not installed (locale -a)"
+        if locale -a | grep -ix "${lang}.utf8" >/dev/null; then
+            locale="${lang}.UTF-8"
+        else
+            # Another installed locale carries the catalog: gettext honours
+            # LANGUAGE under any real locale, and GLib only translates an
+            # extension when gnome-shell itself is translated, hence the
+            # carrier as second language. Dates and numbers follow the carrier.
+            carrier="$(locale -a | grep -i '\.utf8$' | grep -vix 'C\.utf8' | head -n1 | sed 's/\.utf8$//' || true)"
+            [ -n "$carrier" ] || die "locale ${lang}.UTF-8 is not installed, and no other UTF-8 locale can carry it (locale -a)"
+            locale="${carrier}.UTF-8"
+            languages="${lang}:${carrier}"
+            echo "headless: locale ${lang}.UTF-8 is not installed; strings in ${lang}, the rest in ${carrier}" >&2
+        fi
         (cd "$ROOT" && ./tools/i18n.sh compile-locale >/dev/null)
-        locale="${lang}.UTF-8"
     fi
 
     cat >"$STATE/session.sh" <<EOF
@@ -198,7 +209,7 @@ EOF
     setsid env -i PATH=/usr/bin:/bin \
         HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/.config" XDG_DATA_HOME="$HOME_DIR/.local/share" \
         XDG_CACHE_HOME="$HOME_DIR/.cache" XDG_RUNTIME_DIR="$STATE/run" \
-        LANG="$locale" LANGUAGE="${lang:-en_US}" \
+        LANG="$locale" LANGUAGE="$languages" \
         ${fake_pct:+AI_USAGEBAR_FAKE_PCT="$fake_pct"} \
         ${fake_kind_envs[@]+"${fake_kind_envs[@]}"} \
         ${fake_elapsed:+AI_USAGEBAR_FAKE_ELAPSED="$fake_elapsed"} \
