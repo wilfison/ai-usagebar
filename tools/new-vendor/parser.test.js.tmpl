@@ -1,0 +1,17 @@
+import system from 'system';
+
+import {fakeSnapshot, placeholders, notifyRows} from '../../../../lib/vendors/__ID__/parser.js';
+import {describe, it, assertEqual, summary} from '../../../_assert.js';
+
+// TODO: port the upstream test payloads for parseUsage: the documented
+// response, every failure shape, and the edge values.
+describe('__ID__ placeholders', () => {
+    it('fills its own window tokens', () => {
+        const m = placeholders(fakeSnapshot(40), new Date());
+        assertEqual(m.get('__SHORT___session_pct'), '40');
+        assertEqual(m.get('__SHORT___weekly_pct'), '40');
+    });
+    it('notifies both windows', () => assertEqual(notifyRows(fakeSnapshot(40)).length, 2));
+});
+
+system.exit(summary());

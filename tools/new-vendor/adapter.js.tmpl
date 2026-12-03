@@ -1,0 +1,14 @@
+import GLib from 'gi://GLib';
+
+import {vendorAdapter, apiKeyFetch} from '../adapter-common.js';
+import {fetchSnapshot} from './main.js';
+import * as parser from './parser.js';
+import {buildSection} from './section.js';
+
+export const __CAMEL__Adapter = vendorAdapter({
+    id: '__ID__',
+    parser,
+    peakUsage: parser.__CAMEL__PeakUsage,
+    buildSection,
+    fetchSnapshot: apiKeyFetch({vendor: '__ID__', fetchSnapshot, getenv: GLib.getenv}),
+});
