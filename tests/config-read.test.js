@@ -1,6 +1,7 @@
 import system from 'system';
 
 import {readConfig, anthropicCredsPath, codexAuthPath} from '../lib/config.js';
+import {VENDOR_IDS} from '../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
 import {testSettings as makeSettings} from './_harness.js';
 
@@ -199,7 +200,8 @@ describe('readConfig: panel vendors', () => {
 });
 
 describe('readConfig: cleared fields', () => {
-    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot', 'minimax', 'mistral'];
+    // Every vendor but the two OAuth ones takes an API key.
+    const KEYED = VENDOR_IDS.filter(id => id !== 'anthropic' && id !== 'openai');
 
     it('a cleared env var name is null for every keyed vendor', () => {
         const settings = makeSettings();
