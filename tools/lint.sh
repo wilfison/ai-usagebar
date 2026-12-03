@@ -5,6 +5,7 @@
 #   2. No legacy `imports.*` usage
 #   3. No SPDX-License-Identifier headers (dropped in 6ed078b)
 #   4. No St.BoxLayout `vertical` property (removed in GNOME 51)
+#   5. No em dash (U+2014) in any tracked text file (code, catalogs, docs)
 
 set -u
 
@@ -36,6 +37,12 @@ fi
 
 if grep -RnE --include='*.js' '\bvertical:' ui prefs "${root_files[@]}" 2>/dev/null; then
     echo "FOUND 'vertical:' (removed from St.BoxLayout in GNOME 51; set layout_manager.orientation)"
+    fail=1
+fi
+
+# Binary files (images) are skipped by grep -I.
+if git ls-files -z | xargs -0 grep -nIP '\x{2014}' 2>/dev/null; then
+    echo "FOUND EM DASH U+2014 (see above): use a colon, comma or parentheses"
     fail=1
 fi
 
