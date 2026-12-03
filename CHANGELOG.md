@@ -5,6 +5,38 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-02
+
+### Added
+
+- **Three new providers: Moonshot, MiniMax and Mistral.** Moonshot shows the
+  balance of a Moonshot API account, in USD (global) or CNY (China). MiniMax
+  shows the Token Plan usage window and weekly window, with pace, plus the
+  video pool when the plan has one, on the global or China instance. Mistral
+  shows the monthly API and Vibe Code budgets; its key needs permission to
+  read billing usage, and the card says so when it is missing. All three are
+  off until you add an API key, and none was tested against a live account.
+- **Balance tank for DeepSeek and Moonshot.** Tell the extension how much you
+  put in, and the balance becomes a consumption bar with a percentage
+  (`{ds_pct}`, `{mns_pct}`, and `{session_pct}`) whose color follows how much
+  is spent. Set it to 0 to keep the plain balance.
+- **A warning before a weekly quota goes to waste.** Once per week, when a
+  weekly window is projected to reset with at least half of it unused and the
+  reset is less than a day away, you get a notification. Both limits can be
+  changed in Behavior, and the warning can be turned off. It needs
+  notifications on.
+- **Providers with a key already set turn on by themselves.** The first time
+  the extension sees an API-key provider whose key is in its environment
+  variable or in the preferences, it turns that provider on. It does this
+  once per provider: turn one off and it stays off, and a provider you had
+  already turned off before this version is left alone.
+
+### Fixed
+
+- **A status-page incident declared with no impact no longer marks Claude or
+  Codex as degraded.** It still does when the page flags one of the
+  provider's components.
+
 ## [1.11.0] - 2026-11-28
 
 ### Added
