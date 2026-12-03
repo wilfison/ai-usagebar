@@ -256,6 +256,11 @@ describe('decide: unused weekly quota', () => {
         assertEqual(run([weekly(20)]).fired.length, 0);
         assertEqual(runU([weekly(20)], null, {unusedAlert: {...ALERT, hours: 6}}).fired.length, 0);
     });
+    it('a change of binding weekly window does not notify twice', () => {
+        const first = runU([weekly(30), {...weekly(28), key: 'sonnet'}]);
+        assertEqual(first.fired.length, 1);
+        assertEqual(runU([weekly(30), {...weekly(32), key: 'sonnet'}], first.state).fired.length, 0);
+    });
     it('keeps the threshold dedupe of other rows', () => {
         const first = runU([row(98), weekly(20)]);
         assertEqual(first.fired.length, 2);

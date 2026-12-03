@@ -12,6 +12,7 @@ import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
 
 const TOGGLE_MENU_KEY = 'toggle-menu';
+const DETECT_TIMEOUT_SECS = 3;
 
 export default class AiUsagebarExtension extends Extension {
     enable() {
@@ -24,12 +25,30 @@ export default class AiUsagebarExtension extends Extension {
             'changed::panel-index', () => this._queuePlace(),
             this);
         // The first poll waits for detection, so a vendor it turns on is
-        // fetched once, not again on the settings change.
-        const session = this._session = {};
-        autoEnable(this._settings).then(() => {
-            if (this._session === session)
+        // fetched once, not again on the settings change. A stalled probe
+        // (a hung network home) must not hide the indicator: after a few
+        // seconds it is built anyway and a late enable arrives as a change.
+        const session = this._session = {placed: false, timeoutId: 0};
+        const placeOnce = () => {
+            if (this._session !== session || session.placed)
+                return;
+            session.placed = true;
+            if (session.timeoutId) {
+                GLib.Source.remove(session.timeoutId);
+                session.timeoutId = 0;
+            }
+            try {
                 this._place();
+            } catch (e) {
+                console.error(`ai-usagebar: indicator build failed: ${e}`);
+            }
+        };
+        session.timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, DETECT_TIMEOUT_SECS, () => {
+            session.timeoutId = 0;
+            placeOnce();
+            return GLib.SOURCE_REMOVE;
         });
+        autoEnable(this._settings).then(placeOnce);
 
         // Bound here, not on the indicator, so it survives _place() rebuilds.
         Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
@@ -57,6 +76,8 @@ export default class AiUsagebarExtension extends Extension {
     }
 
     disable() {
+        if (this._session?.timeoutId)
+            GLib.Source.remove(this._session.timeoutId);
         this._session = null;
         Main.wm.removeKeybinding(TOGGLE_MENU_KEY);
         this._settings.disconnectObject(this);

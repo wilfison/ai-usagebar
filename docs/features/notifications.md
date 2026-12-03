@@ -5,7 +5,7 @@ description: lib/notify.js decide() fires each usage window once at the threshol
 tags: [pure-modules, cache]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-02T18:00:00Z
 sources:
   - id: notify
     title: lib/notify.js
@@ -36,7 +36,7 @@ With `unused-alert-enabled` on (the default) and `notify-enabled` on, `decide()`
 - Only rows with a `windowMs` within a day of 7 days and a future reset count; with several (Claude's week and Sonnet week), the most used binds. Upstream falls back to the longest window of at least a day; this port looks at weekly windows only.
 - The cycle pace is `used / max(elapsed, 24 h)` per hour. The recent pace is the slope of the window's [usage trend](/features/usage-trend.md) over the last 3 hours plus the current reading; the chain restarts on a drop or a gap over 30 minutes and must cover 30 minutes. It weighs up to 0.75 (full at 3 hours covered) for the next 24 hours; the cycle pace covers the rest. With `usage-trend` off there is no recent pace.
 - `unused = clamp(100 - used - projected, 0, 100 - used)`; it fires when the reset is at most `unused-alert-hours` away (default 24, 1 to 168) and `unused >= max(unused-alert-percent, 5)` (default 50).
-- Once per window: the entry `<vendor>::unused::<row key>` keeps the reset and fires again only when the reset moves more than 90 minutes later, so reset jitter does not repeat it. It shares the `.notified` state with the other rules; `version` stays 2.
+- Once per window: the entry `<vendor>::unused` (one per vendor, so a change of binding window mid-week does not repeat it) keeps the reset and fires again only when the reset moves more than 90 minutes later, so reset jitter does not repeat it. It shares the `.notified` state with the other rules; `version` stays 2.
 
 The indicator passes the trend as it was before this reading (it records the new sample after notifying).[^notifier] Text: "Claude: weekly quota will reset unused", "62% projected unused, resets in 18h (Fri 14:00)".
 

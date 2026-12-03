@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:14-0300\n"
+"POT-Creation-Date: 2026-12-02 22:25-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -355,11 +355,13 @@ msgstr "MiniMax"
 
 #: lib/prefs-pages.js
 msgid ""
-"Needs a Token Plan key: a pay-as-you-go key does not work. Global and China "
-"are separate instances; a key works on its own region only."
+"Disabled by default. Needs a Token Plan key: a pay-as-you-go key does not "
+"work. Global and China are separate instances; a key works on its own region "
+"only."
 msgstr ""
-"Нужен ключ Token Plan: ключ с оплатой по факту не подойдёт. Глобальный и "
-"китайский регионы: отдельные инстансы; ключ работает только в своём регионе."
+"По умолчанию отключено. Нужен ключ Token Plan: ключ с оплатой по факту не "
+"подойдёт. Глобальный и китайский регионы: отдельные инстансы; ключ работает "
+"только в своём регионе."
 
 #. Translators: "Mistral" is a brand name, usually keep untranslated.
 #: lib/prefs-pages.js

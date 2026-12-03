@@ -5,7 +5,7 @@ description: On enable(), vendors with a local credential are turned on once, th
 tags: [vendors]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-02T18:00:00Z
 sources:
   - id: detect
     title: lib/detect.js
@@ -20,11 +20,11 @@ sources:
 
 # One chance per vendor
 
-Every `enable()` runs one detection pass before the indicator is built, so the first poll already includes what it turns on.[^extension] A port of `plan` and `has_local_credentials` from upstream `src/detect.rs`.[^detect]
+Every `enable()` runs one detection pass before the indicator is built, so the first poll already includes what it turns on; if the pass takes over 3 seconds the indicator is built anyway.[^extension] A port of `plan` and `has_local_credentials` from upstream `src/detect.rs`.[^detect]
 
 - `detected-vendors` (a string list, empty by default) holds every vendor id already considered. Only vendors not in it, and currently off, are probed.
 - A vendor found with a credential gets `<vendor>-enabled = true`; nothing is ever turned off. Afterwards every detectable vendor is recorded, found or not, in `VENDOR_IDS` order.
-- So a vendor the user turns off after it was turned on stays off, a vendor with no credential today is not turned on later, and a vendor a new release adds gets its one chance on the first enable after the upgrade. Existing installs also go through one pass on the first enable after the upgrade that brought this feature.
+- So a vendor the user turns off after it was turned on stays off, a vendor with no credential today is not turned on later, and a vendor a new release adds gets its one chance on the first enable after the upgrade. Existing installs also go through one pass on the first enable after the upgrade that brought this feature; a vendor whose `<vendor>-enabled` the user already set to `false` counts as considered then, so it stays off.[^auto-enable]
 - The custom provider is never turned on: it has no default credential to look for.[^detect]
 
 # What counts as a credential

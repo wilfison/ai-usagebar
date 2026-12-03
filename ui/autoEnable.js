@@ -2,7 +2,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {anthropicCredsPath, codexAuthPath, readConfig} from '../lib/config.js';
-import {detect} from '../lib/detect.js';
+import {detect, DETECTABLE} from '../lib/detect.js';
 
 // A regular file the user can read; any failure reads as absent.
 function readable(path) {
@@ -29,8 +29,11 @@ function readable(path) {
 export async function autoEnable(settings) {
     try {
         const config = readConfig(settings);
+        // A vendor the user switched off before detection existed counts as
+        // already considered, so the first pass after an upgrade keeps it off.
+        const optedOut = DETECTABLE.filter(id => settings.get_user_value(`${id}-enabled`)?.get_boolean() === false);
         const plan = await detect({
-            known: settings.get_strv('detected-vendors'),
+            known: [...settings.get_strv('detected-vendors'), ...optedOut],
             config,
             getenv: GLib.getenv,
             readable,

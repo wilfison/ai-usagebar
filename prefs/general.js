@@ -141,7 +141,7 @@ export function buildDisplayPage(settings, cleanups) {
     return page;
 }
 
-export function buildBehaviorPage(settings) {
+export function buildBehaviorPage(settings, cleanups) {
     const page = new Adw.PreferencesPage();
 
     const cadenceGroup = new Adw.PreferencesGroup({
@@ -167,9 +167,12 @@ export function buildBehaviorPage(settings) {
         step: 5,
         page: 10,
     }));
-    const unusedRows = [
-        switchRow(settings, 'unused-alert-enabled', _('Warn about unused weekly quota'),
-            _('Once per week, when the weekly quota will reset with much of it unused')),
+    const unusedSwitch = switchRow(settings, 'unused-alert-enabled', _('Warn about unused weekly quota'),
+        _('Once per week, when the weekly quota will reset with much of it unused'));
+    settings.bind('notify-enabled', unusedSwitch, 'sensitive', Gio.SettingsBindFlags.GET);
+    notifyGroup.add(unusedSwitch);
+    // The limits matter only while both switches are on.
+    const unusedLimits = [
         boundSpinRow(settings, 'unused-alert-percent', {
             title: _('Projected unused quota (%)'),
             step: 5,
@@ -181,10 +184,16 @@ export function buildBehaviorPage(settings) {
             page: 12,
         }),
     ];
-    for (const row of unusedRows) {
-        settings.bind('notify-enabled', row, 'sensitive', Gio.SettingsBindFlags.GET);
+    const syncLimits = () => {
+        const on = settings.get_boolean('notify-enabled') && settings.get_boolean('unused-alert-enabled');
+        for (const row of unusedLimits)
+            row.sensitive = on;
+    };
+    for (const row of unusedLimits)
         notifyGroup.add(row);
-    }
+    onSetting(settings, 'notify-enabled', syncLimits, cleanups);
+    onSetting(settings, 'unused-alert-enabled', syncLimits, cleanups);
+    syncLimits();
     page.add(notifyGroup);
 
     const updateGroup = new Adw.PreferencesGroup({title: _('Updates')});

@@ -23,7 +23,7 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
             panel: () => buildPanelPage(settings, cleanups),
             popup: () => buildPopupPage(settings, cleanups),
             display: () => buildDisplayPage(settings, cleanups),
-            behavior: () => buildBehaviorPage(settings),
+            behavior: () => buildBehaviorPage(settings, cleanups),
             custom: () => buildCustomPage(settings, cleanups),
         };
         const nav = prefsNav(_);
