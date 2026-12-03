@@ -49,6 +49,35 @@ describe('parseSummary', () => {
         assertEqual(parseSummary('anthropic', page), null);
     });
 
+    it('an incident declared with no impact marks nothing', () => {
+        assertEqual(parseSummary('anthropic', json({
+            components: [{name: 'Claude Code', status: 'operational'}],
+            incidents: [{name: 'Degraded Opus model', status: 'investigating', impact: 'none',
+                components: [{name: 'Claude Code', status: 'operational'}]}],
+        })), null);
+        // No components: the title places it, and `none` still flags nothing.
+        assertEqual(parseSummary('openai', json({incidents: [{name: 'Codex tasks failing to start',
+            status: 'investigating', impact: 'none', components: []}]})), null);
+    });
+
+    it('a flagged component still marks the vendor beside an incident with no impact', () => {
+        const own = parseSummary('anthropic', json({incidents: [{name: 'Degraded Opus model', status: 'investigating',
+            impact: 'none', components: [{name: 'Claude Code', status: 'degraded_performance'}]}]}));
+        assertEqual(own.severity, 'degraded_performance');
+        assertEqual(own.title, 'Degraded Opus model');
+
+        const other = parseSummary('anthropic', json({
+            components: [
+                {name: 'Claude API', status: 'degraded_performance'},
+                {name: 'Claude Code', status: 'operational'},
+            ],
+            incidents: [{name: 'Degraded Opus model', status: 'investigating', impact: 'none',
+                components: [{name: 'Claude Code', status: 'operational'}]}],
+        }));
+        assertEqual(other.severity, 'degraded_performance');
+        assertEqual(other.title, 'Claude API: degraded_performance');
+    });
+
     it('a component with a host suffix matches and names the mark with its status', () => {
         const r = parseSummary('anthropic', json({components: [{name: 'Claude API (api.anthropic.com)', status: 'partial_outage'}]}),
             s => `<${s}>`);

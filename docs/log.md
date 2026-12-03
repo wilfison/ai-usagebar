@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-02
+
+- Upstream sync to v1.57.0: an open status-page incident declared with impact `none` (drawn black) no longer marks its provider degraded; a component the page flags still does, and then names the mark (#704). The rest of v1.56.0 and v1.57.0 is the optional GNOME desktop widget (not adopted), Antigravity, Copilot and Command Code, which this port lacks, and the TUI, XFCE, KDE, macOS and tray frontends. Last synced tag is now v1.57.0. Updated provider status and upstream sync.
+
 ## 2026-11-28
 
 - i18n: added Italian, Japanese, Russian and Simplified Chinese catalogs (`po/it.po`, `ja.po`, `ru.po`, `zh_CN.po`), all 221 messages, written by an agent and revised after one independent agent review per language, with no native review. `tools/headless.sh start --lang LL` no longer needs `LL.UTF-8` installed: another installed locale carries it. Updated internationalization and headless.

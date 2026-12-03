@@ -5,7 +5,7 @@ description: The Claude and Codex cards take the colour of their official status
 tags: [http, cache, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-22T12:00:00Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: incident
     title: lib/incident.js
@@ -30,7 +30,7 @@ Ported from the upstream v1.53.0 status mark.[^upstream] Only Anthropic (`status
 A page lists many products, so components are named one by one and matched by exact name, also with a parenthesised host suffix (`Claude API (api.anthropic.com)` is `claude api`):[^incident] Anthropic uses `claude code` and `claude api`, OpenAI `codex in chatgpt desktop` and `login`. Trouble in a neighbour on the same page (claude.ai, Cowork, the Chat Completions API) does not mark the vendor. A page that renames a component stops marking it silently, so check the names against the live page on an upstream sync.
 
 - An open incident applies when one of its components is the vendor's; one that names no component applies only when its title carries a vendor word as whole words (`api`, `claude code`; `codex`). `resolved`, `postmortem` and `completed` incidents are ignored.
-- Severity is the worst Statuspage status among the vendor's flagged components and applicable incidents: an incident ranks by its affected components' status, falling back to its declared impact (critical, major, minor, maintenance), since a `major` incident often leaves its components degraded.
+- Severity is the worst Statuspage status among the vendor's flagged components and applicable incidents: an incident ranks by its affected components' status, falling back to its declared impact (critical, major, minor, maintenance), since a `major` incident often leaves its components degraded. A declared `none`, which the page draws in black, flags nothing: such an incident adds a mark only through its own flagged components, and otherwise the title names a flagged component instead.
 - The title is the incident name, else the flagged component with its translated status, sanitized to one line and capped at 140 characters. The link is the page constant, never a URL from the response.
 
 # Fetch and cache
