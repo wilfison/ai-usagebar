@@ -138,6 +138,8 @@ describe('placeholders', () => {
         })), now);
         assertEqual(m.get('mis_api_pct'), '');
         assertEqual(m.get('mis_api_budget'), '');
+        assertEqual(m.get('session_pct'), '0');
+        assertEqual(m.get('session_reset'), '-');
         assertEqual(m.get('plan'), 'Mistral');
         assertEqual(m.get('mis_plan'), '');
     });

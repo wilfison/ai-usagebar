@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:25-0300\n"
+"POT-Creation-Date: 2026-12-02 22:31-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -728,6 +728,17 @@ msgstr ""
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "La réponse du fournisseur citait la clé, elle n’est donc pas affichée."
 
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral a accepté la clé mais le compte ne peut pas lire l'usage de "
+"facturation. L'organisation a besoin de l'autorisation "
+"`see_org_inference_usage` ; demandez-la à un administrateur."
+
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -741,17 +752,6 @@ msgid ""
 msgstr ""
 "Le mappage ou les en-têtes supplémentaires du fournisseur personnalisé ne "
 "sont pas valides ; corrigez-les dans les préférences."
-
-#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
-#: lib/vendors/section-common.js
-msgid ""
-"Mistral accepted the key but the account may not read billing usage. The "
-"organization needs the `see_org_inference_usage` permission; ask an admin to "
-"grant it."
-msgstr ""
-"Mistral a accepté la clé mais le compte ne peut pas lire l'usage de "
-"facturation. L'organisation a besoin de l'autorisation "
-"`see_org_inference_usage` ; demandez-la à un administrateur."
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:25-0300\n"
+"POT-Creation-Date: 2026-12-02 22:31-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -710,6 +710,16 @@ msgstr "HTTP %d：认证被拒绝；凭据可能缺失、已过期或无效"
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "服务商的响应中包含密钥，因此不予显示。"
 
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral 接受了密钥,但该账户无法读取账单用量。组织需要 "
+"`see_org_inference_usage` 权限;请联系管理员授予。"
+
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -721,16 +731,6 @@ msgid ""
 "The custom provider mapping or extra headers are not valid; fix them in the "
 "preferences."
 msgstr "自定义服务商的映射或额外标头无效；请在首选项中修正。"
-
-#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
-#: lib/vendors/section-common.js
-msgid ""
-"Mistral accepted the key but the account may not read billing usage. The "
-"organization needs the `see_org_inference_usage` permission; ask an admin to "
-"grant it."
-msgstr ""
-"Mistral 接受了密钥,但该账户无法读取账单用量。组织需要 "
-"`see_org_inference_usage` 权限;请联系管理员授予。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

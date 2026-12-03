@@ -8,7 +8,7 @@ import {runSync, httpStub, res, backdate, withCacheHome} from '../../../_harness
 // From upstream src/moonshot/fetch.rs.
 const LIVE = '{"code":0,"data":{"available_balance":49.58894,"voucher_balance":46.58893,"cash_balance":3.00001},"scode":"0x0","status":true}';
 const withTemp = fn => withCacheHome('moonshot', fn);
-const GLOBAL = targetKey(balanceUrl('global'), 'USD');
+const GLOBAL = targetKey(balanceUrl('global'), 'USD', 'k');
 
 describe('fetchSnapshot (moonshot)', () => {
     it('reads the available balance from the global host in USD', withTemp(({cache}) => {
@@ -47,7 +47,7 @@ describe('fetchSnapshot (moonshot)', () => {
     }));
 
     it('switching region refetches instead of reusing the cache', withTemp(({cache}) => {
-        const cn = targetKey(balanceUrl('cn'), 'CNY');
+        const cn = targetKey(balanceUrl('cn'), 'CNY', 'k');
         runSync(cache.writePayload(snapshotToCacheJson({available: 99, voucher: 0, cash: 99, currency: 'CNY'}, cn)));
         const http = httpStub(res(200, '{"code":0,"data":{"available_balance":12.0,"voucher_balance":0.0,"cash_balance":12.0},"status":true}'));
         const r = runSync(fetchSnapshot({cache, http, apiKey: 'k', region: 'global'}));
@@ -56,8 +56,15 @@ describe('fetchSnapshot (moonshot)', () => {
         assertEqual(r.snapshot.currency, 'USD');
     }));
 
+    it('another key\'s cache is refetched, never shown, and the key never cached', withTemp(({cache}) => {
+        runSync(cache.writePayload(snapshotToCacheJson({available: 99, voucher: 0, cash: 99, currency: 'USD'}, targetKey(balanceUrl('global'), 'USD', 'old-key'))));
+        const r = runSync(fetchSnapshot({cache, http: httpStub(res(200, LIVE)), apiKey: 'new-key', region: 'global'}));
+        assertEqual(r.snapshot.available, 49.58894);
+        assertEqual(new TextDecoder().decode(runSync(cache.maybePayload())).includes('new-key'), false);
+    }));
+
     it('a failed fetch never shows the other region\'s cache', withTemp(({cache}) => {
-        const cn = targetKey(balanceUrl('cn'), 'CNY');
+        const cn = targetKey(balanceUrl('cn'), 'CNY', 'k');
         runSync(cache.writePayload(snapshotToCacheJson({available: 99, voucher: 0, cash: 99, currency: 'CNY'}, cn)));
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(500, 'x')), apiKey: 'k', region: 'global'}));
         assertEqual(r.ok, false);

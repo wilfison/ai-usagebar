@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:25-0300\n"
+"POT-Creation-Date: 2026-12-02 22:31-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -731,6 +731,17 @@ msgstr ""
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "Ответ провайдера содержал ключ, поэтому ответ не показан."
 
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral принял ключ, но аккаунт не может читать данные о расходах. "
+"Организации нужно право `see_org_inference_usage`; попросите администратора "
+"выдать его."
+
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -744,17 +755,6 @@ msgid ""
 msgstr ""
 "Сопоставление или дополнительные заголовки пользовательского провайдера "
 "недопустимы; исправьте их в параметрах."
-
-#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
-#: lib/vendors/section-common.js
-msgid ""
-"Mistral accepted the key but the account may not read billing usage. The "
-"organization needs the `see_org_inference_usage` permission; ask an admin to "
-"grant it."
-msgstr ""
-"Mistral принял ключ, но аккаунт не может читать данные о расходах. "
-"Организации нужно право `see_org_inference_usage`; попросите администратора "
-"выдать его."
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

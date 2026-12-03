@@ -24,7 +24,7 @@ sources:
 - the `toggle-menu` keybinding (`Super+U`), bound on the extension so it survives rebuilds;
 - the `changed::panel-box` / `changed::panel-index` handlers. A panel item cannot change area in place, so a new position destroys and rebuilds the whole Indicator, once per main-loop turn even when both keys change; the cache's fresh TTL keeps that from refetching ([snapshot cache](/architecture/cache.md)).
 
-The first `_place()` waits for the [auto-enable](/features/auto-enable.md) pass, which never rejects, for at most 3 seconds: a stalled probe (a hung network home) then builds the indicator anyway and a late enable arrives as a settings change. A `disable()` before that drops the pending timeout and leaves nothing to build.
+The first `_place()` runs right after the [auto-enable](/features/auto-enable.md) pass, which is synchronous and never throws, so the first poll includes what it turned on.
 
 `disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the Indicator and the Notifier and disposes the Soup session.
 

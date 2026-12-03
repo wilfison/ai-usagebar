@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:25-0300\n"
+"POT-Creation-Date: 2026-12-02 22:31-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -717,6 +717,17 @@ msgstr ""
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "プロバイダーの応答にキーが含まれていたため、表示しません。"
 
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral はキーを受け付けましたが、このアカウントは請求利用状況を読めません。"
+"組織に `see_org_inference_usage` 権限が必要です。管理者に付与を依頼してくださ"
+"い。"
+
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -730,17 +741,6 @@ msgid ""
 msgstr ""
 "カスタムプロバイダーのマッピングまたは追加ヘッダーが無効です。設定で修正して"
 "ください。"
-
-#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
-#: lib/vendors/section-common.js
-msgid ""
-"Mistral accepted the key but the account may not read billing usage. The "
-"organization needs the `see_org_inference_usage` permission; ask an admin to "
-"grant it."
-msgstr ""
-"Mistral はキーを受け付けましたが、このアカウントは請求利用状況を読めません。"
-"組織に `see_org_inference_usage` 権限が必要です。管理者に付与を依頼してくださ"
-"い。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

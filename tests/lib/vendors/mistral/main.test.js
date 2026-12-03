@@ -3,7 +3,8 @@ import system from 'system';
 import {fetchSnapshot, PERMISSION_MESSAGE} from '../../../../lib/vendors/mistral/main.js';
 import {parseBudget, snapshotToCacheJson, targetKey, BUDGET_URL, SUBSCRIPTION_URL} from '../../../../lib/vendors/mistral/parser.js';
 import {BILLING_PERMISSION} from '../../../../lib/vendors/fetch-common.js';
-import {errorText} from '../../../../lib/vendors/section-common.js';
+import {errorText, httpErrorRow} from '../../../../lib/vendors/section-common.js';
+import {defaultTheme} from '../../../../lib/theme.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, routeStub, res, resTransport, backdate, withCacheHome} from '../../../_harness.js';
 import {budget, OTHER_BUDGET, SUBSCRIPTION} from './fixtures.js';
@@ -59,6 +60,21 @@ describe('fetchSnapshot (mistral)', () => {
             assertEqual(JSON.stringify(r.lastError).includes('secret body'), false);
         }));
     }
+
+    it('a stale fallback after a 403 explains the billing permission', withTemp(({cache}) => {
+        prime(cache, 'k');
+        backdate(cache, 120);
+        const r = runSync(fetchSnapshot({cache, http: routes(res(403, 'x')), apiKey: 'k'}));
+        assertEqual(r.lastError.reason, BILLING_PERMISSION);
+        assertEqual(httpErrorRow({lastError: r.lastError}, defaultTheme()).status, PERMISSION_MESSAGE);
+    }));
+
+    it('a stale fallback after a 401 stays an auth error', withTemp(({cache}) => {
+        prime(cache, 'k');
+        backdate(cache, 120);
+        const r = runSync(fetchSnapshot({cache, http: routes(res(401, 'x')), apiKey: 'k'}));
+        assertEqual(r.lastError.reason, undefined);
+    }));
 
     it('a 403 with no cache explains the billing permission', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot({cache, http: routes(res(403, 'secret body')), apiKey: 'k'}));

@@ -30,7 +30,7 @@ The API answers HTTP 200 even on failure, so a body without `status: true` and `
 
 # Cache
 
-The snapshot stores a target (`balance URL|currency`); a cache written for the other region is discarded, both as a fresh answer and as a stale fallback, so a CNY figure is never shown as USD.[^parser][^main] `CACHE_VERSION` is 1.
+The snapshot stores a target (`balance URL|currency|key:` plus an FNV-1a fingerprint of the key, never the key); a cache written for the other region or another key is discarded, both as a fresh answer and as a stale fallback, so a CNY figure is never shown as USD.[^parser][^main] `CACHE_VERSION` is 1.
 
 # Display
 

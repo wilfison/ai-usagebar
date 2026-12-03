@@ -64,8 +64,9 @@ describe('projection', () => {
         const r = run([weekly(2, 7 * 86400 - 7200)]);
         assertEqual(r.unusedPct > 80, true);
     });
-    it('a fresh untouched week is fully unused', () => {
-        assertEqual(run([weekly(0, 4 * 86400)]).unusedPct, 100);
+    it('an untouched week is a vendor not in use: no alert', () => {
+        assertEqual(run([weekly(0, 3600)]), null);
+        assertEqual(run([weekly(1, 3600)]).urgent, true);
     });
     it('on a tie the first listed wins', () => {
         assertEqual(pickWeekly([weekly(10, 86400, 'a'), weekly(10, 86400, 'b')], NOW).key, 'a');

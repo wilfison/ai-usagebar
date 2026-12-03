@@ -28,10 +28,10 @@ Calls `GET https://api.mistral.ai/v1/billing/budget` (required) and `/v1/billing
 
 `vibe_budget` is required; `api_budget` is optional, and without it there is no API window rather than 0%. `usage_percentage` above 100 is clamped; a negative percentage or allowance is a schema error. A missing `currency` reads as USD; anything but a 3-letter uppercase code, or two budgets in different currencies, is a schema error. `reset_at` is optional RFC 3339. The subscription's `payg_enabled` backs up the API flag (only when there is an API window) and `vibe_payg_enabled` the Vibe one.[^parser]
 
-A calendar month has no fixed length, so the windows have no pace and no elapsed marker: `{session_elapsed}` stays `0` and the pace tokens empty.[^parser]
+A calendar month has no fixed length, so the windows have no pace and no elapsed marker: `{session_elapsed}` stays `0` and the pace tokens empty. Without an API budget `{session_pct}` is `0` and `{session_reset}` `-`, so the default label still reads well.[^parser]
 
 # Errors and cache
 
-The snapshot stores a target (endpoint and an FNV-1a fingerprint of the key, never the key); another key's cache is neither reused nor a stale fallback. HTTP 401 and 403 keep the last matching cache, stale, like the other key vendors; no response body is stored. With no cache, a 403 carries the `billing-permission` code and the card explains that the organization needs the `see_org_inference_usage` permission.[^main][^section-common]
+The snapshot stores a target (endpoint and an FNV-1a fingerprint of the key, never the key); another key's cache is neither reused nor a stale fallback. HTTP 401 and 403 keep the last matching cache, stale, like the other key vendors; no response body is stored. With no cache a 403 carries the `billing-permission` code, and a stale fallback after a 403 tags its `lastError` the same way; either way the card explains that the organization needs the `see_org_inference_usage` permission.[^main][^section-common]
 
 Tokens are in [label placeholders](/features/label-placeholders.md).

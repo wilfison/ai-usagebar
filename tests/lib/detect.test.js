@@ -3,7 +3,6 @@ import system from 'system';
 import {plan, candidates, detect, hasLocalCredentials, DETECTABLE} from '../../lib/detect.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {runSync} from '../_harness.js';
 
 const keyed = (over = {}) => ({enabled: false, apiKeyEnv: null, apiKey: null, ...over});
 function config(vendors = {}) {
@@ -27,7 +26,7 @@ describe('plan (port of upstream detect.rs)', () => {
         assertEqual(p.known.includes('zai'), true);
     });
     it('enables in canonical order', () => {
-        assertDeepEqual(plan({known: [], enabled: [], present: ['mistral', 'deepseek', 'openai']}).enable, ['openai', 'deepseek', 'mistral']);
+        assertDeepEqual(plan({known: [], enabled: [], present: ['mistral', 'deepseek', 'zai']}).enable, ['zai', 'deepseek', 'mistral']);
     });
     it('known is the union in canonical order without duplicates', () => {
         const p = plan({known: ['mistral', 'kimi', 'kimi'], enabled: [], present: []});
@@ -51,36 +50,27 @@ describe('plan (port of upstream detect.rs)', () => {
 
 describe('hasLocalCredentials', () => {
     const env = {DEEPSEEK_API_KEY: 'sk', EMPTY: '  '};
-    const deps = {getenv: k => env[k] ?? null, readable: async p => p === '/ok', files: {anthropic: '/ok', openai: '/missing'}};
-    const has = (id, cfg) => runSync(hasLocalCredentials(id, cfg, deps));
-    it('a readable credentials file counts', () => {
-        assertEqual(has('anthropic', config()), true);
-        assertEqual(has('openai', config()), false);
-    });
+    const getenv = k => env[k] ?? null;
     it('a non-empty env var or inline key counts', () => {
-        assertEqual(has('deepseek', config({deepseek: keyed({apiKeyEnv: 'DEEPSEEK_API_KEY'})})), true);
-        assertEqual(has('kimi', config({kimi: keyed({apiKeyEnv: 'EMPTY'})})), false);
-        assertEqual(has('mistral', config({mistral: keyed({apiKey: 'k'})})), true);
-        assertEqual(has('zai', config()), false);
+        assertEqual(hasLocalCredentials('deepseek', config({deepseek: keyed({apiKeyEnv: 'DEEPSEEK_API_KEY'})}), getenv), true);
+        assertEqual(hasLocalCredentials('kimi', config({kimi: keyed({apiKeyEnv: 'EMPTY'})}), getenv), false);
+        assertEqual(hasLocalCredentials('mistral', config({mistral: keyed({apiKey: 'k'})}), getenv), true);
+        assertEqual(hasLocalCredentials('zai', config(), getenv), false);
     });
-    it('a probe that throws counts as absent', () => {
-        assertEqual(runSync(hasLocalCredentials('anthropic', config(), {...deps, readable: () => {
+    it('a getenv that throws counts as absent', () => {
+        assertEqual(hasLocalCredentials('deepseek', config({deepseek: keyed({apiKeyEnv: 'X'})}), () => {
             throw new Error('boom');
-        }})), false);
+        }), false);
     });
 });
 
 describe('detect', () => {
-    it('probes only candidates and plans', () => {
-        const probed = [];
-        const readable = async p => {
-            probed.push(p);
-            return true;
-        };
-        const cfg = config({openai: {enabled: true}, deepseek: keyed({apiKey: 'k'})});
-        const p = runSync(detect({known: [], config: cfg, getenv: () => null, readable, files: {anthropic: '/a', openai: '/o'}}));
-        assertDeepEqual(p.enable, ['anthropic', 'deepseek']);
-        assertDeepEqual(probed, ['/a']);
+    it('enables the off vendors with a key, never Anthropic, OpenAI or custom', () => {
+        const cfg = config({deepseek: keyed({apiKey: 'k'}), zai: keyed({enabled: true, apiKey: 'z'})});
+        const p = detect({known: [], config: cfg, getenv: () => null});
+        assertDeepEqual(p.enable, ['deepseek']);
+        for (const id of ['anthropic', 'openai', 'custom'])
+            assertEqual(DETECTABLE.includes(id), false, id);
     });
 });
 

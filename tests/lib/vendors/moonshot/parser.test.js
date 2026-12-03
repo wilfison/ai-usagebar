@@ -57,14 +57,14 @@ describe('regions', () => {
 });
 
 describe('cache', () => {
-    const T = targetKey('https://api.moonshot.ai/v1/users/me/balance', 'USD');
+    const T = targetKey('https://api.moonshot.ai/v1/users/me/balance', 'USD', 'k');
     it('round-trips for the same target and never stores a tank', () => {
         const text = snapshotToCacheJson({...snap(7), tank: {limit: 10, pct: 30}}, T);
         assertEqual(text.includes('tank'), false);
         assertEqual(parseCacheJson(text, T).available, 7);
     });
     it('a cache of the other region is discarded', () => {
-        const other = targetKey('https://api.moonshot.cn/v1/users/me/balance', 'CNY');
+        const other = targetKey('https://api.moonshot.cn/v1/users/me/balance', 'CNY', 'k');
         assertThrows(() => parseCacheJson(snapshotToCacheJson(snap(7, 'CNY'), other), T));
     });
 });
