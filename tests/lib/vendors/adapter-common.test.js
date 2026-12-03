@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {vendorAdapter, guardedFetch, apiKeyFetch} from '../../../lib/vendors/adapter-common.js';
+import {vendorAdapter, guardedFetch, apiKeyFetch, displayResult} from '../../../lib/vendors/adapter-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync} from '../../_harness.js';
 
@@ -33,7 +33,7 @@ describe('vendorAdapter', () => {
         const fetch = () => null;
         const a = vendorAdapter({id: 'zz', parser, severity, peakUsage, buildSection, fetchSnapshot: fetch});
         assertDeepEqual(Object.keys(a).sort(), [
-            'buildSection', 'cacheId', 'fakeSnapshot', 'fetchSnapshot', 'icon', 'id', 'notifyRows', 'peakUsage',
+            'buildSection', 'cacheId', 'display', 'fakeSnapshot', 'fetchSnapshot', 'icon', 'id', 'notifyRows', 'peakUsage',
             'placeholders', 'resetCredits', 'severity', 'vendorShort',
         ]);
         assertEqual(a.id, 'zz');
@@ -120,6 +120,24 @@ describe('vendorAdapter: default severity', () => {
     it('an explicit severity wins', () => {
         const a = vendorAdapter({id: 'zz', parser, severity, peakUsage: () => ({percent: 99}), buildSection, fetchSnapshot: () => null});
         assertEqual(a.severity({}), 'low');
+    });
+});
+
+describe('displayResult', () => {
+    const adapter = {display: (snap, config) => ({...snap, tank: config.tank})};
+    it('applies the display settings to a successful result', () => {
+        const r = displayResult(adapter, {ok: true, stale: false, snapshot: {balance: 1}}, {tank: 9});
+        assertEqual(r.snapshot.tank, 9);
+        assertEqual(r.snapshot.balance, 1);
+    });
+    it('passes errors and loading through', () => {
+        const err = {ok: false, kind: 'error'};
+        assertEqual(displayResult(adapter, err, {}), err);
+    });
+    it('the default display is the identity', () => {
+        const a = vendorAdapter({id: 'x', parser: {}, peakUsage: () => ({percent: 0}), buildSection: () => null, fetchSnapshot: () => null});
+        const snap = {a: 1};
+        assertEqual(a.display(snap, {}), snap);
     });
 });
 

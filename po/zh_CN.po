@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-11-25 10:14-0300\n"
+"POT-Creation-Date: 2026-12-02 22:01-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -176,6 +176,16 @@ msgstr "API 密钥环境变量"
 #: lib/prefs-pages.js prefs/custom.js
 msgid "API key (inline)"
 msgstr "API 密钥（直接填写）"
+
+#: lib/prefs-pages.js lib/vendors/section-common.js
+msgid "Balance tank"
+msgstr "余额额度"
+
+#: lib/prefs-pages.js
+msgid ""
+"How much you put in, in the account currency; shows a consumption bar. 0 "
+"turns it off."
+msgstr "充值的金额(账户货币),显示消耗条。0 表示关闭。"
 
 #: lib/prefs-pages.js
 msgid "Disabled by default; requires an API key (env var or inline)."
@@ -712,6 +722,12 @@ msgstr "已过 %d%% · %s"
 #, javascript-format
 msgid "%d%% used"
 msgstr "已使用 %d%%"
+
+#. Translators: "75% of $200.00 used ($50.00 left)": consumed share of the balance tank.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%s%% of %s used (%s left)"
+msgstr "已用 %s%%(共 %s,剩余 %s)"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "Session (5h)"

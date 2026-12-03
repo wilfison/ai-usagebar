@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 
+- DeepSeek balance tank, from upstream `src/balance.rs` (without `headline`): `deepseek-display-limit` gives the balance a denominator, so the card shows a consumption bar, `{session_pct}` and the new `{ds_pct}` carry the consumed share and severity follows it. Adapters gain `display(snapshot, config)`, applied after the cache. Not checked live against the API. Updated DeepSeek, label placeholders and vendor adapters.
 - Upstream sync to v1.57.0: an open status-page incident declared with impact `none` (drawn black) no longer marks its provider degraded; a component the page flags still does, and then names the mark (#704). The rest of v1.56.0 and v1.57.0 is the optional GNOME desktop widget (not adopted), Antigravity, Copilot and Command Code, which this port lacks, and the TUI, XFCE, KDE, macOS and tray frontends. Last synced tag is now v1.57.0. Updated provider status and upstream sync.
 
 ## 2026-11-28

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-11-25 10:14-0300\n"
+"POT-Creation-Date: 2026-12-02 22:01-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -176,6 +176,16 @@ msgstr "API キーの環境変数"
 #: lib/prefs-pages.js prefs/custom.js
 msgid "API key (inline)"
 msgstr "API キー (直接入力)"
+
+#: lib/prefs-pages.js lib/vendors/section-common.js
+msgid "Balance tank"
+msgstr "残高タンク"
+
+#: lib/prefs-pages.js
+msgid ""
+"How much you put in, in the account currency; shows a consumption bar. 0 "
+"turns it off."
+msgstr "入金した額 (アカウントの通貨)。消費バーを表示します。0 でオフ。"
 
 #: lib/prefs-pages.js
 msgid "Disabled by default; requires an API key (env var or inline)."
@@ -721,6 +731,12 @@ msgstr "%d%% 経過 · %s"
 #, javascript-format
 msgid "%d%% used"
 msgstr "%d%% 使用済み"
+
+#. Translators: "75% of $200.00 used ($50.00 left)": consumed share of the balance tank.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%s%% of %s used (%s left)"
+msgstr "%s%% 使用済み (%s 中、残り %s)"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "Session (5h)"

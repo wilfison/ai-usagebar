@@ -29,7 +29,7 @@
 | **OpenAI (Codex)** | 5h and weekly usage, code review, credits | Be logged in to [Codex CLI](https://github.com/openai/codex) |
 | **Z.AI / GLM** | Plan usage and reset times | API key |
 | **OpenRouter** | Credit balance and usage | API key |
-| **DeepSeek** | Balance | API key |
+| **DeepSeek** | Balance, optional tank bar | API key |
 | **Kimi** | Weekly quota and 5h window, plan | API key |
 | **Ollama Cloud** | Session and weekly usage, or monthly credits | API key ([create one](https://ollama.com/settings/keys)) |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
