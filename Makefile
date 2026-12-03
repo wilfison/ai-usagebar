@@ -20,6 +20,7 @@ help:
 	@echo "  update-po       Merge each po/*.po against the refreshed template"
 	@echo "  compile-locale  Compile po/*.po into locale/<lang>/LC_MESSAGES/*.mo"
 	@echo "  i18n-check      Fail on a stale .pot or a malformed po/*.po (CI gate)"
+	@echo "  docs-check      Check docs/ frontmatter, footnotes, links, indexes, log (CI gate)"
 	@echo "  i18n-todo       List each catalog's untranslated and fuzzy strings"
 	@echo "  upstream-diff   Report upstream changes since FROM=<tag> (tools/upstream-diff.sh)"
 	@echo "  pack            Build the upload zip via gnome-extensions pack (--podir=po)"
@@ -116,6 +117,10 @@ compile-locale:
 i18n-check:
 	@./tools/i18n.sh check
 
+# Frontmatter, footnotes, links, index listings and log order of docs/.
+docs-check:
+	@python3 tools/docs-check.py
+
 i18n-todo:
 	@./tools/i18n.sh todo
 
@@ -126,5 +131,5 @@ pack: schemas
 info:
 	gnome-extensions info $(UUID)
 
-.PHONY: help schemas enable disable reload logs test lint eslint validate watch \
+.PHONY: help schemas enable disable reload logs test lint eslint validate watch docs-check \
 	run headless headless-stop screenshots upstream-diff pot update-po compile-locale i18n-check i18n-todo pack info

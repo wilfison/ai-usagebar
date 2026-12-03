@@ -7,6 +7,9 @@ generated:
   by: claude/fable-5-2
   at: 2026-12-02T12:00:00Z
 sources:
+  - id: new-vendor
+    title: tools/new-vendor.py
+    resource: tools/new-vendor.py
   - id: registry
     title: lib/vendors/registry.js
     resource: lib/vendors/registry.js
@@ -38,6 +41,8 @@ Shared helpers stay flat in `lib/vendors/`: `fetch-common.js`, `parse-common.js`
 The pure `section.js` builders produce already-translated rows; the renderer `ui/vendorSection.js` maps row kinds (`window`, `gauge`, `text`, `group-heading`, `grouped`, `spacer`, `http-error`, `footer`) to St widgets inside the vendor's card and owns no prose; the section `title` becomes the plan beside the vendor name. See [panel and popup](/architecture/panel-and-popup.md). See [i18n](/development/i18n.md).
 
 # Adding a vendor
+
+`tools/new-vendor.py ID Label SHORT` scaffolds an API-key vendor with windows from `tools/new-vendor/*.tmpl` and does steps 1 to 3 below, plus the tests that pin the vendor list and a doc stub; what it leaves (the real parser, its payload tests, the icon, the docs, i18n) is printed at the end and marked `TODO`.[^new-vendor] The [contract test](/development/testing.md) covers the new adapter from the start.
 
 1. Create `lib/vendors/<vendor>/` with the quad and register the adapter in `ADAPTERS`.
 2. Append a row (`id`, `label`) to `VENDORS` in `lib/vendors.js`,[^vendors-js] which `VENDOR_IDS` / `VENDOR_LABELS` are read from: **append last**, because the gschema enum ordinal and the prefs combo index follow that order.

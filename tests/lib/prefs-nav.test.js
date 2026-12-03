@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {prefsNav, prefsNavItems} from '../../lib/prefs-nav.js';
-import {VENDOR_IDS, vendorIconName} from '../../lib/vendors.js';
+import {VENDOR_IDS, VENDOR_LABELS, vendorIconName} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const fake = s => `<${s}>`;
@@ -36,7 +36,7 @@ describe('prefsNav: translation', () => {
     it('keeps brand names verbatim and translates only Custom', () =>
         assertDeepEqual(
             nav[1].items.map(i => i.title),
-            ['Anthropic', 'OpenAI', 'Z.AI', 'OpenRouter', 'DeepSeek', 'Kimi', 'Ollama', '<Custom>', 'Moonshot', 'MiniMax', 'Mistral']
+            VENDOR_LABELS.map((label, n) => (VENDOR_IDS[n] === 'custom' ? `<${label}>` : label))
         ));
 });
 

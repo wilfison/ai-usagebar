@@ -29,7 +29,11 @@ A gnome-shell with its own HOME, dconf, cache and D-Bus session, a virtual 1920x
 tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --fake-error zai,openai:stale, --fake-delay 3000, --fake-incident partial_outage
                                            # --fake-elapsed 62, --fake-trend, --dark, --refresh-interval 86400,
                                            # --env DEEPSEEK_API_KEY=sk-test (repeatable)
-tools/headless.sh gsettings set org.gnome.shell.extensions.ai-usagebar panel-vendors "['anthropic','openai']"
+tools/headless.sh set panel-vendors "['anthropic','openai']"   # get KEY; gsettings ARGS... for anything else
+tools/headless.sh popup open               # popup close; no coordinates needed
+tools/headless.sh refresh anthropic        # fetch now (all polled vendors without an ID), so notifications can fire
+tools/headless.sh notifications            # delivered notifications, "title | body"
+tools/headless.sh reload                   # disable + enable the extension, dconf kept (stop + start wipes it)
 tools/headless.sh probe                    # active vendor, poll set, segments, results (JSON)
 tools/headless.sh click 900 16; tools/headless.sh keys Super_L u
 tools/headless.sh shot popup 800 0 500 640 # tmp/screenshots/popup.png, delete when done
@@ -40,7 +44,9 @@ tools/headless.sh log 'JS ERROR|ai-usagebar'; tools/headless.sh stop
 
 # Gotchas
 
-- JS changes need `stop` + `start`: the shell loads them once.
+- JS changes need `stop` + `start`: the shell loads them once. `reload` reruns `enable()` (auto-enable, the first poll) on the same JS and settings.
+- In zsh a `$VAR` holding several words is not split: write `set KEY VALUE` per call instead of a shared prefix variable.
+- `prefs` closes the popup first, so `shot-window` is not covered.
 - `--lang LL` works without `LL.UTF-8` installed: the first other UTF-8 locale of `locale -a` becomes `LANG` and `LANGUAGE` is `LL:<that locale>`. The second entry is needed because GLib translates an extension's strings only when gnome-shell's own catalog has the active language, and a language without its language pack has none. Dates and numbers then follow the carrier locale, so only the strings are checked.[^headless]
 - Read button and segment geometry from `probe` before clicking; a click outside the button hits the clock.
 - `start` spends the first events of the virtual pointer, which a fresh device drops.

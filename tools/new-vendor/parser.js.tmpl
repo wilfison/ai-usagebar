@@ -1,0 +1,73 @@
+// __LABEL__ usage. TODO: describe the endpoint and its traps (see
+// docs/vendors/__ID__.md), port the upstream parser and its test payloads.
+import {fakeKindWindow} from '../fake.js';
+import {encodeSnapshot, decodeSnapshot} from '../snapshot-cache.js';
+import {SchemaError, isObject, decodeJsonObject, SESSION_MS, WEEKLY_MS} from '../parse-common.js';
+import {windowFields, setWindowPlaceholders, peakOf, NO_WINDOW, SHARED_SUFFIXES, windowOf} from '../placeholder-common.js';
+
+export {SchemaError};
+
+export const ICON = '__SHORT__';
+export const VENDOR_SHORT = '__SHORT__';
+
+// TODO: read the real response. A window is {utilizationPct, resetsAt, windowMs}.
+export function parseUsage(bytesOrText) {
+    const obj = decodeJsonObject(bytesOrText, '__ID__ usage response');
+    if (!isObject(obj))
+        throw new SchemaError('__ID__: not an object');
+    throw new SchemaError('__ID__: parser not written yet');
+}
+
+export function fakeSnapshot(pct, now = new Date()) {
+    return {
+        plan: '__LABEL__ (fake)',
+        session: fakeKindWindow(pct, 'session', SESSION_MS, now),
+        weekly: fakeKindWindow(pct, 'weekly', WEEKLY_MS, now),
+    };
+}
+
+export function __CAMEL__PeakUsage(snapshot) {
+    return peakOf([snapshot.session, snapshot.weekly]
+        .filter(w => w && w.utilizationPct > 0)
+        .map(w => ({percent: w.utilizationPct, resetsAt: w.resetsAt})));
+}
+
+export function placeholders(snapshot, now) {
+    const m = new Map();
+    const fields = {
+        session: windowFields(snapshot.session ?? NO_WINDOW, now, snapshot.session?.windowMs ?? SESSION_MS),
+        weekly: windowFields(snapshot.weekly ?? NO_WINDOW, now, snapshot.weekly?.windowMs ?? WEEKLY_MS),
+    };
+    m.set('icon', ICON);
+    m.set('vendor_short', VENDOR_SHORT);
+    m.set('plan', snapshot.plan);
+    for (const name of ['session', 'weekly']) {
+        setWindowPlaceholders(m, `__SHORT___${name}`, fields[name]);
+        setWindowPlaceholders(m, name, fields[name], SHARED_SUFFIXES);
+    }
+    return m;
+}
+
+export function windowLabels(_ = (s) => s) {
+    return {session: _('Session'), weekly: _('Weekly')};
+}
+
+export function notifyRows(snapshot, _ = (s) => s) {
+    const labels = windowLabels(_);
+    return ['session', 'weekly'].filter(k => snapshot[k])
+        .map(k => ({key: k, label: labels[k], percent: snapshot[k].utilizationPct, resetsAt: snapshot[k].resetsAt, ...windowOf(snapshot[k])}));
+}
+
+export function resetCredits(_snapshot) {
+    return [];
+}
+
+export const CACHE_VERSION = 1;
+
+export function snapshotToCacheJson(snapshot) {
+    return encodeSnapshot(snapshot, CACHE_VERSION);
+}
+
+export function parseCacheJson(bytesOrText) {
+    return decodeSnapshot(bytesOrText, CACHE_VERSION);
+}
