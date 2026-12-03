@@ -5,7 +5,7 @@ description: Pure modules get gjs unit tests mirroring the source path; gi-bound
 tags: [testing, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-15T18:38:53Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: run
     title: tests/run.js
@@ -13,6 +13,9 @@ sources:
   - id: harness
     title: tests/_harness.js
     resource: tests/_harness.js
+  - id: contract
+    title: tests/lib/vendors/contract.test.js
+    resource: tests/lib/vendors/contract.test.js
   - id: ci
     title: CI workflow
     resource: .github/workflows/ci.yml
@@ -36,6 +39,8 @@ make watch                                           # rerun on change (inotify-
 ```
 
 New tests mirror the source path (`lib/vendors/zai/parser.js` → `tests/lib/vendors/zai/parser.test.js`); older ones sit flat in `tests/` (`tests/cache.test.js`, `tests/pacing.test.js`, ...). `tests/run.js` discovers `*.test.js` recursively and runs each as an isolated `gjs -m` subprocess;[^run] each file ends with `system.exit(summary())`. Shared fixtures (`runSync`, `httpStub`, `routeStub`, `res`, `withTempDir`, `withCacheHome`, `backdate`, `fakeJwt`, and `testSettings(overrides)` / `extensionSchema()` for GSettings on a private memory backend) are in `tests/_harness.js`.[^harness]
+
+`tests/lib/vendors/contract.test.js` loops over every registered adapter: its fake snapshot, after `display()`, must fill the shared tokens, render the default `bar-format` with no unresolved token and no bare `%`, build a section, and give well formed notify rows (a `windowMs` is positive).[^contract] A new vendor is covered without editing it; a response shape the fake does not reach (Mistral with no API budget) goes in its edge list.
 
 # CI gate
 
