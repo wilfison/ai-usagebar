@@ -7,12 +7,13 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--dark] [--refresh-interval S]
+#         [--dark] [--refresh-interval S] [--env NAME=VALUE]...
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
 #                         --fake-elapsed: % of each fake window passed; --fake-trend:
-#                         seed each fake window's trend line; --dark: dark style)
+#                         seed each fake window's trend line; --dark: dark style;
+#                         --env: one more variable in the shell's environment)
 #   stop                  stop the shell and its prefs process
 #   status                running or not, plus the JS error count
 #   eval CODE             run JS in the shell; prints the value (JSON unless a string)
@@ -130,7 +131,7 @@ PROBE='(() => {
 start() {
     local lang="" fake_pct="" fake_error="" fake_delay="" fake_incident="" kind
     local fake_elapsed="" fake_trend="" dark="" refresh=""
-    local -a fake_kind_envs=()
+    local -a fake_kind_envs=() extra_envs=()
     while [ $# -gt 0 ]; do
         case "$1" in
         --lang) lang="$2"; shift 2 ;;
@@ -149,6 +150,9 @@ start() {
         --fake-error) fake_error="$2"; shift 2 ;;
         --fake-delay) fake_delay="$2"; shift 2 ;;
         --fake-incident) fake_incident="$2"; shift 2 ;;
+        --env)
+            [[ "$2" == [A-Za-z_]*=* ]] || die "--env needs NAME=VALUE"
+            extra_envs+=("$2"); shift 2 ;;
         *) die "unknown option: $1" ;;
         esac
     done
@@ -212,6 +216,7 @@ EOF
         LANG="$locale" LANGUAGE="$languages" \
         ${fake_pct:+AI_USAGEBAR_FAKE_PCT="$fake_pct"} \
         ${fake_kind_envs[@]+"${fake_kind_envs[@]}"} \
+        ${extra_envs[@]+"${extra_envs[@]}"} \
         ${fake_elapsed:+AI_USAGEBAR_FAKE_ELAPSED="$fake_elapsed"} \
         ${fake_trend:+AI_USAGEBAR_FAKE_TREND=1} \
         ${fake_error:+AI_USAGEBAR_FAKE_ERROR="$fake_error"} \

@@ -139,6 +139,12 @@
       <description>Usage percentage of any single window at which a notification fires; 100 and above is sent as critical. Vendors without a percentage (DeepSeek) never notify.</description>
     </key>
 
+    <key name="detected-vendors" type="as">
+      <default>[]</default>
+      <summary>Vendors already considered for auto-enable</summary>
+      <description>Vendor ids the credential detection has already looked at. Each vendor is turned on automatically at most once, when it is first seen with a local credential; one listed here is never turned on again.</description>
+    </key>
+
     <key name="unused-alert-enabled" type="b">
       <default>true</default>
       <summary>Warn about unused weekly quota</summary>

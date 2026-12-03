@@ -37,7 +37,7 @@
 | **Mistral** | Monthly API and Vibe Code budgets | API key with billing read access |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
-Claude and Codex need no setup: the extension reads the login those tools already saved.
+Claude and Codex need no setup: the extension reads the login those tools already saved. The first time it sees a provider, it also turns it on if its login file or API key env var is already there; turn one off and it stays off.
 
 ## 📦 Install
 

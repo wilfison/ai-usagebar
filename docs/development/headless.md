@@ -5,7 +5,7 @@ description: tools/headless.sh runs an isolated headless gnome-shell with its ow
 tags: [testing, gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-11-28T23:00:00Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -27,7 +27,8 @@ A gnome-shell with its own HOME, dconf, cache and D-Bus session, a virtual 1920x
 
 ```bash
 tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --fake-error zai,openai:stale, --fake-delay 3000, --fake-incident partial_outage
-                                           # --fake-elapsed 62, --fake-trend, --dark, --refresh-interval 86400
+                                           # --fake-elapsed 62, --fake-trend, --dark, --refresh-interval 86400,
+                                           # --env DEEPSEEK_API_KEY=sk-test (repeatable)
 tools/headless.sh gsettings set org.gnome.shell.extensions.ai-usagebar panel-vendors "['anthropic','openai']"
 tools/headless.sh probe                    # active vendor, poll set, segments, results (JSON)
 tools/headless.sh click 900 16; tools/headless.sh keys Super_L u

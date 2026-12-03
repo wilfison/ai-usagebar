@@ -20,7 +20,7 @@ sources:
 
 # Overview
 
-The monthly budgets of a Mistral account: the API allowance (Studio) and the Vibe Code one. Off by default; key from `MISTRAL_API_KEY` or the prefs.[^main] A port of upstream `src/mistral/`; not checked live against the API.
+The monthly budgets of a Mistral account: the API allowance (Studio) and the Vibe Code one. Off by default; key from `MISTRAL_API_KEY` or the prefs.[^main] A port of upstream `src/mistral/`; not checked live against the API. Unlike upstream, where Mistral is opt-in only, [auto-enable](/features/auto-enable.md) also considers it.
 
 Calls `GET https://api.mistral.ai/v1/billing/budget` (required) and `/v1/billing/subscription` (best effort: on failure the budgets still show and the plan stays empty), both with a Bearer key.[^main]
 

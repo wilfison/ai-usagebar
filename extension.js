@@ -7,6 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {readConfig} from './lib/config.js';
 import {disposeSession, setUserAgent} from './lib/http.js';
+import {autoEnable} from './ui/autoEnable.js';
 import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
 
@@ -22,7 +23,13 @@ export default class AiUsagebarExtension extends Extension {
             'changed::panel-box', () => this._queuePlace(),
             'changed::panel-index', () => this._queuePlace(),
             this);
-        this._place();
+        // The first poll waits for detection, so a vendor it turns on is
+        // fetched once, not again on the settings change.
+        const session = this._session = {};
+        autoEnable(this._settings).then(() => {
+            if (this._session === session)
+                this._place();
+        });
 
         // Bound here, not on the indicator, so it survives _place() rebuilds.
         Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
@@ -50,13 +57,14 @@ export default class AiUsagebarExtension extends Extension {
     }
 
     disable() {
+        this._session = null;
         Main.wm.removeKeybinding(TOGGLE_MENU_KEY);
         this._settings.disconnectObject(this);
         if (this._placeId) {
             GLib.Source.remove(this._placeId);
             this._placeId = null;
         }
-        this._indicator.destroy();
+        this._indicator?.destroy();
         this._indicator = null;
         this._notifier.destroy();
         this._notifier = null;
