@@ -18,6 +18,14 @@
 #   status                running or not, plus the JS error count
 #   eval CODE             run JS in the shell; prints the value (JSON unless a string)
 #   gsettings ARGS...     gsettings on the isolated dconf, extension schema included
+#   set KEY VALUE | get KEY   one key of the extension schema (VALUE in GVariant
+#                         text, e.g. true, 100, "'cn'", "['a','b']")
+#   popup open|close      open or close the indicator's popup
+#   refresh [ID]          fetch one vendor now (default: every polled one), as
+#                         "Refresh all" does, so notifications can fire
+#   notifications         the delivered notifications, "title | body" per line
+#   reload                disable and enable the extension, keeping its dconf
+#                         (stop + start rebuilds the state dir)
 #   probe                 the indicator's state as JSON
 #   click X Y | tap X Y | scroll X Y up|down | move X Y
 #   keys KEY...           press and release in order, e.g. keys Super_L u
@@ -34,6 +42,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 UUID="ai-usagebar@wilfison"
+SCHEMA_ID="org.gnome.shell.extensions.ai-usagebar"
 SCHEMA="org.gnome.shell.extensions.ai-usagebar"
 STATE="${AI_USAGEBAR_HEADLESS_DIR:-/tmp/ai-usagebar-headless}"
 HOME_DIR="$STATE/home"
@@ -283,6 +292,34 @@ gsettings)
         gsettings --schemadir "$ROOT/schemas" "$@"
     ;;
 probe) js "$PROBE" ;;
+set)
+    "$0" gsettings set "$SCHEMA_ID" "${1:?usage: $0 set KEY VALUE}" "${2:?usage: $0 set KEY VALUE}"
+    ;;
+get) "$0" gsettings get "$SCHEMA_ID" "${1:?usage: $0 get KEY}" ;;
+popup)
+    case "${1:-}" in
+    open) js 'Main.panel.statusArea["'"$UUID"'"].menu.open(); "open"' >/dev/null ;;
+    close) js 'Main.panel.statusArea["'"$UUID"'"].menu.close(); "closed"' >/dev/null ;;
+    *) die "usage: $0 popup open|close" ;;
+    esac
+    ;;
+refresh)
+    ids='null'
+    if [ -n "${1:-}" ]; then
+        [[ "$1" =~ ^[a-z]+$ ]] || die "usage: $0 refresh [ID]"
+        ids="[\"$1\"]"
+    fi
+    js 'const i = Main.panel.statusArea["'"$UUID"'"];
+        const ids = '"$ids"' ?? i._pollIds;
+        ids.forEach(id => i._poller.refresh(id, {all: true}).catch(logError));
+        ids.join(" ")'
+    ;;
+notifications)
+    js 'Main.messageTray.getSources().flatMap(s => s.notifications.map(n => `${n.title} | ${n.body}`)).join("\n")'
+    ;;
+reload)
+    js 'Main.extensionManager.disableExtension("'"$UUID"'"); Main.extensionManager.enableExtension("'"$UUID"'"); "reloaded"'
+    ;;
 move) js "$INPUT_PRELUDE I.pointer.notify_absolute_motion(I.now(), ${1:?x}, ${2:?y});" >/dev/null ;;
 click)
     js "$INPUT_PRELUDE I.pointer.notify_absolute_motion(I.now(), ${1:?x}, ${2:?y});
@@ -314,6 +351,8 @@ prefs)
     if [ "${1:-}" = "--page" ]; then
         page="${2:?usage: $0 prefs [--page ID]}"
     fi
+    # An open popup would cover the window in a shot.
+    js 'Main.panel.statusArea["'"$UUID"'"]?.menu.close(); ""' >/dev/null 2>&1 || true
     # The prefs service is D-Bus activated, so the page travels in the
     # activation environment of its next (fresh) process.
     DBUS_SESSION_BUS_ADDRESS="$(bus)" gdbus call --session --dest org.freedesktop.DBus \
