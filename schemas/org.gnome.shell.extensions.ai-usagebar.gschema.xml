@@ -139,6 +139,26 @@
       <description>Usage percentage of any single window at which a notification fires; 100 and above is sent as critical. Vendors without a percentage (DeepSeek) never notify.</description>
     </key>
 
+    <key name="unused-alert-enabled" type="b">
+      <default>true</default>
+      <summary>Warn about unused weekly quota</summary>
+      <description>Notify once per weekly window when it will reset with much of its quota unused. Needs notify-enabled too.</description>
+    </key>
+
+    <key name="unused-alert-percent" type="i">
+      <default>50</default>
+      <range min="1" max="100"/>
+      <summary>Unused quota alert: minimum unused share (percent)</summary>
+      <description>The projected unused share of the weekly quota at its reset that raises the alert (never under 5).</description>
+    </key>
+
+    <key name="unused-alert-hours" type="i">
+      <default>24</default>
+      <range min="1" max="168"/>
+      <summary>Unused quota alert: hours before the reset</summary>
+      <description>The alert fires only once the weekly reset is at most this many hours away.</description>
+    </key>
+
     <key name="update-check-enabled" type="b">
       <default>true</default>
       <summary>Check for a newer release</summary>

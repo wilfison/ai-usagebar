@@ -21,7 +21,8 @@ export class Notifier {
     // re-reports numbers that were already judged. The dedupe state is saved
     // before delivery, so a failed save skips the notification instead of
     // repeating it on every poll.
-    async maybeNotify(adapter, cache, res, config) {
+    // `trend` is the vendor's usage trend before this reading, or null.
+    async maybeNotify(adapter, cache, res, config, trend = null) {
         if (!res.ok || res.stale || res.cacheAgeMs !== 0 || !config.notifications.enabled)
             return;
         try {
@@ -31,6 +32,8 @@ export class Notifier {
                 rows: adapter.notifyRows(res.snapshot, _),
                 credits: adapter.resetCredits(res.snapshot),
                 threshold: config.notifications.threshold,
+                unusedAlert: config.notifications.unusedAlert,
+                trend,
                 previous: await cache.readNotified(),
                 now: new Date(),
                 _,

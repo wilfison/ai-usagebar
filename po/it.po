@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:11-0300\n"
+"POT-Creation-Date: 2026-12-02 22:14-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -133,6 +133,18 @@ msgstr "%s: da riscattare entro %s (%s)"
 #: lib/notify.js lib/vendors/openai/section.js
 msgid "Reset credit"
 msgstr "Credito di reset"
+
+#. Translators: "Claude: weekly quota will reset unused".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: weekly quota will reset unused"
+msgstr "%s: la quota settimanale si azzererà inutilizzata"
+
+#. Translators: "62% projected unused, resets in 18h (Fri 14:00)".
+#: lib/notify.js
+#, javascript-format
+msgid "%d%% projected unused, resets in %s (%s)"
+msgstr "%d%% inutilizzato previsto, azzeramento tra %s (%s)"
 
 #: lib/panel-segments.js ui/indicator.js
 msgid "Loading…"
@@ -1130,6 +1142,24 @@ msgstr "Notifica in caso di utilizzo elevato"
 #: prefs/general.js
 msgid "Notification threshold (%)"
 msgstr "Soglia di notifica (%)"
+
+#: prefs/general.js
+msgid "Warn about unused weekly quota"
+msgstr "Avvisa della quota settimanale inutilizzata"
+
+#: prefs/general.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr ""
+"Una volta a settimana, quando la quota settimanale si azzererà con buona "
+"parte inutilizzata"
+
+#: prefs/general.js
+msgid "Projected unused quota (%)"
+msgstr "Quota inutilizzata prevista (%)"
+
+#: prefs/general.js
+msgid "Hours before the weekly reset"
+msgstr "Ore prima dell'azzeramento settimanale"
 
 #: prefs/general.js
 msgid "Updates"

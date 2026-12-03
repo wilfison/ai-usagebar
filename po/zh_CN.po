@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:11-0300\n"
+"POT-Creation-Date: 2026-12-02 22:14-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -132,6 +132,18 @@ msgstr "%s：请在 %s 内兑换（%s）"
 #: lib/notify.js lib/vendors/openai/section.js
 msgid "Reset credit"
 msgstr "重置券"
+
+#. Translators: "Claude: weekly quota will reset unused".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: weekly quota will reset unused"
+msgstr "%s:每周额度将在未用完时重置"
+
+#. Translators: "62% projected unused, resets in 18h (Fri 14:00)".
+#: lib/notify.js
+#, javascript-format
+msgid "%d%% projected unused, resets in %s (%s)"
+msgstr "预计 %d%% 未使用,%s 后重置 (%s)"
 
 #: lib/panel-segments.js ui/indicator.js
 msgid "Loading…"
@@ -1089,6 +1101,22 @@ msgstr "用量较高时通知"
 #: prefs/general.js
 msgid "Notification threshold (%)"
 msgstr "通知阈值（%）"
+
+#: prefs/general.js
+msgid "Warn about unused weekly quota"
+msgstr "提醒未用完的每周额度"
+
+#: prefs/general.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr "每周一次,在每周额度将在大量未用的情况下重置时"
+
+#: prefs/general.js
+msgid "Projected unused quota (%)"
+msgstr "预计未使用额度 (%)"
+
+#: prefs/general.js
+msgid "Hours before the weekly reset"
+msgstr "每周重置前的小时数"
 
 #: prefs/general.js
 msgid "Updates"

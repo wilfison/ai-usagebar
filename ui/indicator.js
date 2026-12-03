@@ -396,7 +396,8 @@ class Indicator extends PanelMenu.Button {
         this._maybeScanContext(id, res, config ?? this._config).catch(warnOnFailure('context scan'));
         const polled = this._pollIds.includes(id);
         if (adapter && (all || polled))
-            this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config ?? this._config), config).catch(warnOnFailure('notification'));
+            this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config ?? this._config), config,
+                this._config.usageTrend ? this._trends.get(id) ?? null : null).catch(warnOnFailure('notification'));
         // The live config: the option may have been turned off mid-fetch.
         if (adapter && res.ok && this._config.usageTrend)
             this._updateTrend(id, adapter, cache, !res.stale && res.cacheAgeMs === 0 ? res.snapshot : null);

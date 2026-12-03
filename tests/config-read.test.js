@@ -43,6 +43,8 @@ describe('readConfig: schema defaults', () => {
         assertEqual(cfg.vendors.minimax.apiKeyEnv, 'MINIMAX_API_KEY');
         assertEqual(cfg.vendors.minimax.region, 'global');
     });
+    it('the unused quota alert is on at 50% and 24h', () =>
+        assertDeepEqual(cfg.notifications.unusedAlert, {enabled: true, percent: 50, hours: 24}));
     it('moonshot: off, global, no tank', () => {
         assertEqual(cfg.vendors.moonshot.enabled, false);
         assertEqual(cfg.vendors.moonshot.apiKeyEnv, 'MOONSHOT_API_KEY');

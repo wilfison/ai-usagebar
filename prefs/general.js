@@ -167,6 +167,24 @@ export function buildBehaviorPage(settings) {
         step: 5,
         page: 10,
     }));
+    const unusedRows = [
+        switchRow(settings, 'unused-alert-enabled', _('Warn about unused weekly quota'),
+            _('Once per week, when the weekly quota will reset with much of it unused')),
+        boundSpinRow(settings, 'unused-alert-percent', {
+            title: _('Projected unused quota (%)'),
+            step: 5,
+            page: 10,
+        }),
+        boundSpinRow(settings, 'unused-alert-hours', {
+            title: _('Hours before the weekly reset'),
+            step: 1,
+            page: 12,
+        }),
+    ];
+    for (const row of unusedRows) {
+        settings.bind('notify-enabled', row, 'sensitive', Gio.SettingsBindFlags.GET);
+        notifyGroup.add(row);
+    }
     page.add(notifyGroup);
 
     const updateGroup = new Adw.PreferencesGroup({title: _('Updates')});

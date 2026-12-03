@@ -226,4 +226,41 @@ describe('state (de)serialization', () => {
     });
 });
 
+describe('decide: unused weekly quota', () => {
+    const ALERT = {enabled: true, percent: 50, hours: 24};
+    const weekly = (percent, resetsAt = R2) => ({key: 'weekly', label: 'Weekly', percent, resetsAt, windowMs: 7 * 24 * HOUR});
+    const runU = (rows, previous = null, extra = {}) => run(rows, previous, {unusedAlert: ALERT, ...extra});
+
+    it('fires once per weekly window', () => {
+        const first = runU([weekly(20)]);
+        assertEqual(first.fired.length, 1);
+        assertEqual(first.state.version, STATE_VERSION);
+        assertEqual(runU([weekly(22)], first.state).fired.length, 0);
+    });
+    it('a jittered reset is the same window, a new week fires again', () => {
+        const first = runU([weekly(20)]);
+        assertEqual(runU([weekly(20, new Date(R2.getTime() + 60 * 1000))], first.state).fired.length, 0);
+        const nextWeek = new Date(R2.getTime() + 7 * 24 * HOUR);
+        const later = decide({vendor: 'Claude', rows: [weekly(20, nextWeek)], credits: [], threshold: 97,
+            previous: first.state, now: new Date(NOW.getTime() + 7 * 24 * HOUR), unusedAlert: ALERT});
+        assertEqual(later.fired.length, 1);
+    });
+    it('the text names the vendor, the unused share and the reset', () => {
+        const [n] = runU([weekly(20)]).fired;
+        assertEqual(n.title, 'Claude: weekly quota will reset unused');
+        assertEqual(n.body.endsWith(`projected unused, resets in ${formatCountdown(R2, NOW)} (${localDateHm(R2)})`), true);
+        assertEqual(n.urgency, Urgency.NORMAL);
+    });
+    it('stays off when disabled, without the setting, or far from the reset', () => {
+        assertEqual(runU([weekly(20)], null, {unusedAlert: {...ALERT, enabled: false}}).fired.length, 0);
+        assertEqual(run([weekly(20)]).fired.length, 0);
+        assertEqual(runU([weekly(20)], null, {unusedAlert: {...ALERT, hours: 6}}).fired.length, 0);
+    });
+    it('keeps the threshold dedupe of other rows', () => {
+        const first = runU([row(98), weekly(20)]);
+        assertEqual(first.fired.length, 2);
+        assertEqual(runU([row(98), weekly(20)], first.state).fired.length, 0);
+    });
+});
+
 system.exit(summary());
