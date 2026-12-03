@@ -44,4 +44,4 @@ New tests mirror the source path (`lib/vendors/zai/parser.js` → `tests/lib/ven
 
 # CI gate
 
-`.github/workflows/ci.yml` runs `make schemas`, `make test`, `tools/lint.sh`, `npx eslint .`, `make validate` and `make i18n-check` on every PR and every push to `main`.[^ci] The [release](/development/release.md) workflow re-runs the same gate.
+`.github/workflows/ci.yml` runs `make schemas`, `make test`, `tools/lint.sh`, `npx eslint .`, `make validate`, `make i18n-check` and `make docs-check` on every PR and every push to `main`.[^ci] The [release](/development/release.md) workflow re-runs the same gate.

@@ -69,6 +69,9 @@ jobs:
       - name: i18n template + catalog check
         run: make i18n-check
 
+      - name: Docs bundle check
+        run: make docs-check
+
       - name: Verify tag matches metadata version-name
         env:
           TAG: ${{ inputs.ref || github.ref_name }}

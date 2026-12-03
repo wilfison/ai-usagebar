@@ -23,13 +23,14 @@ make lint        # tools/lint.sh
 make eslint      # needs `npm ci`
 make validate    # metadata.json + gschema --strict
 make i18n-check  # stale .pot / malformed .po
+make docs-check  # docs/ frontmatter, footnotes, links, indexes, log order
 make headless    # isolated headless gnome-shell (tools/headless.sh)
 make screenshots # regenerate screenshots/ (README images) from it
 make run         # nested gnome-shell (logs to this terminal)
 make pack        # release zip
 ```
 
-CI runs schemas, test, lint, eslint, validate and i18n-check. New tests mirror the source path
+CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New tests mirror the source path
 (`lib/x.js` → `tests/lib/x.test.js`; older ones sit flat in `tests/`); shared fixtures live in
 `tests/_harness.js`.
 

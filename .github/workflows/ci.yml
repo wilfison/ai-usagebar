@@ -40,3 +40,6 @@ jobs:
 
       - name: i18n template + catalog check
         run: make i18n-check
+
+      - name: Docs bundle check
+        run: make docs-check

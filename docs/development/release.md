@@ -5,7 +5,7 @@ description: A release bumps two version fields, adds a CHANGELOG entry, commits
 tags: [distribution]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-14T12:00:00Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: skill
     title: release skill
@@ -19,7 +19,7 @@ sources:
 
 The `.claude/skills/release/` skill drives this end to end;[^skill] the manual equivalent:
 
-1. Preflight on a clean, synced `main`: `make test && make lint && make eslint && make validate && make i18n-check && make pack`.
+1. Preflight on a clean, synced `main`: `make test && make lint && make eslint && make validate && make i18n-check && make docs-check && make pack`.
 2. Bump: `python3 .claude/skills/release/scripts/bump.py <major|minor|patch> [--write]`. It updates `version-name` (semver) and `version` (GNOME integer, always +1) in `metadata.json`. `package.json`'s version is unused.
 3. Add `## [<version-name>] - <YYYY-MM-DD>` to `CHANGELOG.md` (Keep a Changelog: Added, Changed, Deprecated, Removed, Fixed, Security), user-facing sentences.
 4. `git commit -m "chore(release): v<version-name>"` with only `metadata.json` and `CHANGELOG.md`.
