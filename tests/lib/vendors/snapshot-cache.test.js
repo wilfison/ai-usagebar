@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {encodeSnapshot, decodeSnapshot} from '../../../lib/vendors/snapshot-cache.js';
+import {encodeSnapshot, decodeSnapshot, encodeTargeted, decodeTargeted} from '../../../lib/vendors/snapshot-cache.js';
 import {SchemaError} from '../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../_assert.js';
 
@@ -45,6 +45,17 @@ describe('encodeSnapshot / decodeSnapshot', () => {
         assertDeepEqual(decodeSnapshot(encodeSnapshot({a: {b: 1}}, 1), 1), {a: {b: 1}}));
 
     it('throws on unparseable text', () => assertThrows(() => decodeSnapshot('{', 1)));
+});
+
+describe('encodeTargeted / decodeTargeted', () => {
+    it('round-trips for the same target and drops the target field', () => {
+        const back = decodeTargeted(encodeTargeted({a: 1}, 2, 'url|key:ab'), 2, 'url|key:ab');
+        assertDeepEqual(back, {a: 1});
+    });
+    it('another target throws like a corrupt cache', () =>
+        assertThrows(() => decodeTargeted(encodeTargeted({a: 1}, 2, 'x'), 2, 'y')));
+    it('a cache without a target throws', () =>
+        assertThrows(() => decodeTargeted(encodeSnapshot({a: 1}, 2), 2, 'x')));
 });
 
 system.exit(summary());
