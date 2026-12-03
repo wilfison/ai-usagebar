@@ -35,6 +35,16 @@ describe('buildSection (deepseek)', () => {
     });
 });
 
+describe('buildSection (deepseek): balance tank', () => {
+    it('adds a consumption bar under the balance', () => {
+        const s = {isAvailable: true, balance: 50, granted: 50, toppedUp: 0, currency: 'USD', tank: {limit: 200, pct: 75}};
+        const m = buildSection(s, META, NOW, theme);
+        assertDeepEqual(m.rows.map(r => r.kind), ['gauge', 'gauge', 'text', 'footer']);
+        assertEqual(m.rows[1].pct, 75);
+        assertEqual(m.rows[1].subLine, '75% of $200.00 used ($50.00 left)');
+    });
+});
+
 describe('buildSection (deepseek): injected translator', () => {
     const T = (s) => `«${s}»`;
 

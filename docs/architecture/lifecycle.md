@@ -5,7 +5,7 @@ description: enable() constructs the Indicator and adds it to the panel; disable
 tags: [gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-11-15T18:17:25Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: ext
     title: extension.js
@@ -23,6 +23,8 @@ sources:
 - the `Notifier` and the Soup session of the [HTTP layer](/architecture/http.md), so a rebuild keeps delivered notifications and requests of the other parts;
 - the `toggle-menu` keybinding (`Super+U`), bound on the extension so it survives rebuilds;
 - the `changed::panel-box` / `changed::panel-index` handlers. A panel item cannot change area in place, so a new position destroys and rebuilds the whole Indicator, once per main-loop turn even when both keys change; the cache's fresh TTL keeps that from refetching ([snapshot cache](/architecture/cache.md)).
+
+The first `_place()` runs right after the [auto-enable](/features/auto-enable.md) pass, which is synchronous and never throws, so the first poll includes what it turned on.
 
 `disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the Indicator and the Notifier and disposes the Soup session.
 

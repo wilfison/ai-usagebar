@@ -6,7 +6,7 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {rgbToHex} from '../lib/color.js';
-import {RowType, schemaRange} from '../lib/prefs-pages.js';
+import {RowType, schemaRange, schemaChoices} from '../lib/prefs-pages.js';
 
 // Only a GSettings handler outlives the window (the settings object is the
 // extension's), so each one goes through onSetting, whose disconnect the
@@ -123,6 +123,16 @@ function specRow(settings, row, cleanups) {
         return passwordRow(settings, row.key, row.title);
     case RowType.SPIN:
         return boundSpinRow(settings, row.key, row);
+    case RowType.COMBO: {
+        const choices = schemaChoices(settings.settings_schema, row.key);
+        return comboRow(settings, row.key, {
+            title: row.title,
+            subtitle: row.subtitle,
+            labels: choices.map(c => row.labels[c] ?? c),
+            read: () => choices.indexOf(settings.get_string(row.key)),
+            write: i => settings.set_string(row.key, choices[i]),
+        }, cleanups);
+    }
     }
     throw new Error(`Unknown preferences row type "${row.type}"`);
 }

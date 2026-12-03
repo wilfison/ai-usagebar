@@ -5,7 +5,7 @@ description: The {token} placeholders that fill the panel label (bar-format) and
 tags: [pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-25T15:00:00Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: format
     title: lib/format.js
@@ -46,7 +46,7 @@ Every vendor provides:
 | `{session_elapsed}`, `{weekly_elapsed}` | Share of the window already passed |
 | `{session_pace}`, `{weekly_pace}` | `↑` ahead of pace, `→` on track, `↓` under (only vendors with a reset time) |
 
-OpenRouter and DeepSeek have no usage windows. There `{session_pct}` / `{weekly_pct}` hold the consumed share (OpenRouter) or `0` (DeepSeek), the `*_reset` tokens are `-` and the `*_elapsed` ones `0`.[^openrouter][^deepseek] See [pace](/features/pace.md) for what the arrows mean.
+OpenRouter, DeepSeek and Moonshot have no usage windows. There `{session_pct}` / `{weekly_pct}` hold the consumed share (OpenRouter) or `0` (DeepSeek and Moonshot; `{session_pct}` is the consumed share once a [balance tank](/vendors/deepseek.md) is set), the `*_reset` tokens are `-` and the `*_elapsed` ones `0`.[^openrouter][^deepseek] See [pace](/features/pace.md) for what the arrows mean.
 
 # Vendor tokens
 
@@ -56,9 +56,12 @@ OpenRouter and DeepSeek have no usage windows. There `{session_pct}` / `{weekly_
 | OpenAI | `{oai_plan}`; `{oai_session_*}` and `{oai_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`; `{oai_code_review_pct}`, `{oai_credit_balance}`, `{oai_local_msgs}`, `{oai_cloud_msgs}`; `{oai_resets_available}`, `{oai_resets}` |
 | Z.AI | `{zai_plan}`; `{zai_session_*}`, `{zai_weekly_*}`, `{zai_mcp_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator` |
 | OpenRouter | `{or_label}`, `{or_balance}`, `{or_total}`, `{or_used}`, `{or_used_today}`, `{or_used_week}`, `{or_used_month}`, `{or_consumed_pct}`, `{or_free_tier}`, `{or_limit}`, `{or_limit_remaining}` |
-| DeepSeek | `{ds_balance}`, `{ds_granted}`, `{ds_topped_up}`, `{ds_available}`, `{currency}` |
+| DeepSeek | `{ds_balance}`, `{ds_granted}`, `{ds_topped_up}`, `{ds_available}`, `{currency}`; `{ds_pct}` (share of the balance tank consumed, empty without a tank) |
 | Kimi | `{kimi_plan}`, `{kimi_window_pct}`, `{kimi_window_reset}`, `{kimi_weekly_pct}`, `{kimi_weekly_reset}`, `{kimi_monthly_pct}`, `{kimi_monthly_reset}` |
 | Ollama Cloud | `{oll_plan}`; `{oll_session_*}`, `{oll_weekly_*}`, `{oll_monthly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`; on a credits plan `{oll_balance}`, `{oll_allowance}`, `{oll_purchased}`; `{oll_cost}` is always `-`, kept so older formats render[^ollama] |
+| Moonshot | `{mns_balance}` (available), `{mns_voucher}`, `{mns_cash}`, `{mns_pct}` (share of the balance tank consumed, empty without a tank), `{currency}` |
+| MiniMax | `{mnx_session_*}`, `{mnx_weekly_*}`, `{mnx_video_*}`, `{mnx_video_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator` (the video ones empty when the plan has no video pool); `{plan}` is `MiniMax Token Plan` |
+| Mistral | `{mis_api_pct}`, `{mis_api_reset}`, `{mis_vibe_pct}`, `{mis_vibe_reset}`, `{mis_api_budget}`, `{mis_vibe_budget}`, `{mis_payg}` (`on`/`off`), `{mis_plan}`; `session_*` is the API budget and `weekly_*` Vibe Code, with no pace |
 | Custom provider | `{custom_plan}`, `{custom_<i>_pct}`, `{custom_<i>_reset}` for each metric, counting from 0 ([custom provider setup](/features/custom-provider-setup.md)) |
 
 # Examples

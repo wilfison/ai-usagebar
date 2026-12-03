@@ -9,6 +9,9 @@
     <value nick="kimi" value="5"/>
     <value nick="ollama" value="6"/>
     <value nick="custom" value="7"/>
+    <value nick="moonshot" value="8"/>
+    <value nick="minimax" value="9"/>
+    <value nick="mistral" value="10"/>
   </enum>
 
   <schema id="org.gnome.shell.extensions.ai-usagebar"
@@ -134,6 +137,32 @@
       <range min="1" max="100"/>
       <summary>Notification threshold (percent)</summary>
       <description>Usage percentage of any single window at which a notification fires; 100 and above is sent as critical. Vendors without a percentage (DeepSeek) never notify.</description>
+    </key>
+
+    <key name="detected-vendors" type="as">
+      <default>[]</default>
+      <summary>Vendors already considered for auto-enable</summary>
+      <description>Vendor ids the credential detection has already looked at. Each vendor is turned on automatically at most once, when it is first seen with a local credential; one listed here is never turned on again.</description>
+    </key>
+
+    <key name="unused-alert-enabled" type="b">
+      <default>true</default>
+      <summary>Warn about unused weekly quota</summary>
+      <description>Notify once per weekly window when it will reset with much of its quota unused. Needs notify-enabled too.</description>
+    </key>
+
+    <key name="unused-alert-percent" type="i">
+      <default>50</default>
+      <range min="1" max="100"/>
+      <summary>Unused quota alert: minimum unused share (percent)</summary>
+      <description>The projected unused share of the weekly quota at its reset that raises the alert (never under 5).</description>
+    </key>
+
+    <key name="unused-alert-hours" type="i">
+      <default>24</default>
+      <range min="1" max="168"/>
+      <summary>Unused quota alert: hours before the reset</summary>
+      <description>The alert fires only once the weekly reset is at most this many hours away.</description>
     </key>
 
     <key name="update-check-enabled" type="b">
@@ -269,6 +298,13 @@
       <description>Inline DeepSeek API key used when the environment variable is unset. Empty means none.</description>
     </key>
 
+    <key name="deepseek-display-limit" type="i">
+      <default>0</default>
+      <range min="0" max="100000000"/>
+      <summary>DeepSeek balance tank</summary>
+      <description>How much balance was put in, in whole units of the account currency. With a tank the balance shows as a consumption bar and percentage. 0 means no tank.</description>
+    </key>
+
     <key name="kimi-enabled" type="b">
       <default>false</default>
       <summary>Enable Kimi</summary>
@@ -309,6 +345,87 @@
       <default>''</default>
       <summary>Ollama plan name</summary>
       <description>Plan name shown in the popup title and the {plan} placeholder; the usage route does not report one. Empty shows just "Ollama".</description>
+    </key>
+
+    <key name="moonshot-enabled" type="b">
+      <default>false</default>
+      <summary>Enable Moonshot</summary>
+      <description>Whether the Moonshot (Kimi API platform) balance is polled and shown. Off by default; requires an API key.</description>
+    </key>
+
+    <key name="moonshot-api-key-env" type="s">
+      <default>'MOONSHOT_API_KEY'</default>
+      <summary>Moonshot API key environment variable</summary>
+      <description>Name of the environment variable holding the Moonshot API key (takes precedence over the inline key).</description>
+    </key>
+
+    <key name="moonshot-api-key" type="s">
+      <default>''</default>
+      <summary>Moonshot inline API key</summary>
+      <description>Inline Moonshot API key used when the environment variable is unset. Empty means none.</description>
+    </key>
+
+    <key name="moonshot-region" type="s">
+      <choices>
+        <choice value="global"/>
+        <choice value="cn"/>
+      </choices>
+      <default>'global'</default>
+      <summary>Moonshot region</summary>
+      <description>global reads api.moonshot.ai (USD); cn reads api.moonshot.cn (CNY). A cache from the other region is discarded.</description>
+    </key>
+
+    <key name="moonshot-display-limit" type="i">
+      <default>0</default>
+      <range min="0" max="100000000"/>
+      <summary>Moonshot balance tank</summary>
+      <description>How much balance was put in, in whole units of the region currency. With a tank the balance shows as a consumption bar and percentage. 0 means no tank.</description>
+    </key>
+
+    <key name="minimax-enabled" type="b">
+      <default>false</default>
+      <summary>Enable MiniMax</summary>
+      <description>Whether the MiniMax Token Plan quota is polled and shown. Off by default; requires a Token Plan API key.</description>
+    </key>
+
+    <key name="minimax-api-key-env" type="s">
+      <default>'MINIMAX_API_KEY'</default>
+      <summary>MiniMax API key environment variable</summary>
+      <description>Name of the environment variable holding the MiniMax API key (takes precedence over the inline key).</description>
+    </key>
+
+    <key name="minimax-api-key" type="s">
+      <default>''</default>
+      <summary>MiniMax inline API key</summary>
+      <description>Inline MiniMax API key used when the environment variable is unset. Empty means none.</description>
+    </key>
+
+    <key name="minimax-region" type="s">
+      <choices>
+        <choice value="global"/>
+        <choice value="cn"/>
+      </choices>
+      <default>'global'</default>
+      <summary>MiniMax region</summary>
+      <description>global reads api.minimax.io; cn reads api.minimaxi.com. The two are separate instances, and a key works on one only.</description>
+    </key>
+
+    <key name="mistral-enabled" type="b">
+      <default>false</default>
+      <summary>Enable Mistral</summary>
+      <description>Whether the Mistral monthly API and Vibe Code budgets are polled and shown. Off by default; requires an API key allowed to read billing usage.</description>
+    </key>
+
+    <key name="mistral-api-key-env" type="s">
+      <default>'MISTRAL_API_KEY'</default>
+      <summary>Mistral API key environment variable</summary>
+      <description>Name of the environment variable holding the Mistral API key (takes precedence over the inline key).</description>
+    </key>
+
+    <key name="mistral-api-key" type="s">
+      <default>''</default>
+      <summary>Mistral inline API key</summary>
+      <description>Inline Mistral API key used when the environment variable is unset. Empty means none.</description>
     </key>
 
     <key name="custom-enabled" type="b">

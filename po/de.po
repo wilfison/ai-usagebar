@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-11-25 10:14-0300\n"
+"POT-Creation-Date: 2026-12-02 22:31-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -134,6 +134,18 @@ msgstr "%s: einlösen innerhalb von %s (%s)"
 msgid "Reset credit"
 msgstr "Reset-Guthaben"
 
+#. Translators: "Claude: weekly quota will reset unused".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: weekly quota will reset unused"
+msgstr "%s: Wochenkontingent verfällt ungenutzt"
+
+#. Translators: "62% projected unused, resets in 18h (Fri 14:00)".
+#: lib/notify.js
+#, javascript-format
+msgid "%d%% projected unused, resets in %s (%s)"
+msgstr "%d%% voraussichtlich ungenutzt, Reset in %s (%s)"
+
 #: lib/panel-segments.js ui/indicator.js
 msgid "Loading…"
 msgstr "Wird geladen…"
@@ -177,6 +189,31 @@ msgstr "Umgebungsvariable des API-Schlüssels"
 #: lib/prefs-pages.js prefs/custom.js
 msgid "API key (inline)"
 msgstr "API-Schlüssel (direkt)"
+
+#: lib/prefs-pages.js
+msgid "Region"
+msgstr "Region"
+
+#. Translators: "China" is the mainland China API region of a vendor.
+#: lib/prefs-pages.js
+msgid "Global"
+msgstr "Global"
+
+#: lib/prefs-pages.js
+msgid "China"
+msgstr "China"
+
+#: lib/prefs-pages.js lib/vendors/section-common.js
+msgid "Balance tank"
+msgstr "Guthabentank"
+
+#: lib/prefs-pages.js
+msgid ""
+"How much you put in, in the account currency; shows a consumption bar. 0 "
+"turns it off."
+msgstr ""
+"Wie viel du eingezahlt hast, in der Kontowährung; zeigt einen "
+"Verbrauchsbalken. 0 schaltet ihn aus."
 
 #: lib/prefs-pages.js
 msgid "Disabled by default; requires an API key (env var or inline)."
@@ -303,6 +340,38 @@ msgstr "Ollama Cloud"
 msgid "Plan name (optional)"
 msgstr "Tarifname (optional)"
 
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Moonshot"
+msgstr "Moonshot"
+
+#: lib/prefs-pages.js
+msgid "MiniMax"
+msgstr "MiniMax"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. Needs a Token Plan key: a pay-as-you-go key does not "
+"work. Global and China are separate instances; a key works on its own region "
+"only."
+msgstr ""
+"Standardmäßig deaktiviert. Benötigt einen Token-Plan-Schlüssel: ein Pay-as-"
+"you-go-Schlüssel funktioniert nicht. Global und China sind getrennte "
+"Instanzen; ein Schlüssel funktioniert nur in seiner Region."
+
+#. Translators: "Mistral" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Mistral"
+msgstr "Mistral"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. The key must be allowed to read billing usage: the "
+"organization needs the see_org_inference_usage permission."
+msgstr ""
+"Standardmäßig deaktiviert. Der Schlüssel muss die Abrechnungsnutzung lesen "
+"dürfen: die Organisation braucht die Berechtigung see_org_inference_usage."
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -310,14 +379,16 @@ msgid "%s minor units %s"
 msgstr "%s kleinste Einheiten %s"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js
 msgid "Session"
 msgstr "Sitzung"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
+#: lib/vendors/zai/section.js
 msgid "Weekly"
 msgstr "Wöchentlich"
 
@@ -459,8 +530,8 @@ msgstr "%s von %s"
 msgid "Custom provider"
 msgstr "Eigener Anbieter"
 
-#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
-#: lib/vendors/openrouter/section.js
+#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
+#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
 msgid "Balance"
 msgstr "Guthaben"
 
@@ -492,6 +563,42 @@ msgstr "Monatlich"
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
+
+#: lib/vendors/minimax/parser.js
+msgid "Video"
+msgstr "Video"
+
+#: lib/vendors/minimax/parser.js
+msgid "Video weekly"
+msgstr "Video wöchentlich"
+
+#: lib/vendors/mistral/parser.js
+msgid "API budget"
+msgstr "API-Budget"
+
+#: lib/vendors/mistral/parser.js
+msgid "Vibe Code budget"
+msgstr "Vibe-Code-Budget"
+
+#. Translators: %s is a monthly budget amount, e.g. "$15.00".
+#: lib/vendors/mistral/section.js
+#, javascript-format
+msgid "of %s"
+msgstr "von %s"
+
+#: lib/vendors/mistral/section.js
+msgid "pay-as-you-go on"
+msgstr "Pay-as-you-go an"
+
+#. Translators: %s are money amounts (cash, voucher credit).
+#: lib/vendors/moonshot/section.js
+#, javascript-format
+msgid "cash %s · voucher %s"
+msgstr "Bargeld %s · Gutschein %s"
+
+#: lib/vendors/moonshot/section.js
+msgid "Out of credit: inference blocked"
+msgstr "Kein Guthaben: Inferenz blockiert"
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js
 msgid "Credits"
@@ -620,6 +727,17 @@ msgstr ""
 "Die Antwort des Anbieters enthielt den Schlüssel und wird daher nicht "
 "angezeigt."
 
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral hat den Schlüssel akzeptiert, aber das Konto darf die "
+"Abrechnungsnutzung nicht lesen. Die Organisation braucht die Berechtigung "
+"`see_org_inference_usage`; bitte einen Admin, sie zu erteilen."
+
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -729,6 +847,12 @@ msgstr "%d%% vergangen · %s"
 #, javascript-format
 msgid "%d%% used"
 msgstr "%d%% verbraucht"
+
+#. Translators: "75% of $200.00 used ($50.00 left)": consumed share of the balance tank.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%s%% of %s used (%s left)"
+msgstr "%s%% von %s genutzt (%s übrig)"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "Session (5h)"
@@ -1018,6 +1142,24 @@ msgstr "Bei hoher Nutzung benachrichtigen"
 #: prefs/general.js
 msgid "Notification threshold (%)"
 msgstr "Benachrichtigungsschwelle (%)"
+
+#: prefs/general.js
+msgid "Warn about unused weekly quota"
+msgstr "Vor ungenutztem Wochenkontingent warnen"
+
+#: prefs/general.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr ""
+"Einmal pro Woche, wenn das Wochenkontingent mit viel ungenutztem Rest "
+"zurückgesetzt wird"
+
+#: prefs/general.js
+msgid "Projected unused quota (%)"
+msgstr "Voraussichtlich ungenutztes Kontingent (%)"
+
+#: prefs/general.js
+msgid "Hours before the weekly reset"
+msgstr "Stunden vor dem wöchentlichen Reset"
 
 #: prefs/general.js
 msgid "Updates"

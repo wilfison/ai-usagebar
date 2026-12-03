@@ -1,15 +1,21 @@
 ---
 type: Behavior
 title: Notifications
-description: lib/notify.js decide() fires each usage window once at the threshold and each banked reset 48 h before expiry, with dedupe state saved before delivery.
+description: lib/notify.js decide() fires each usage window once at the threshold, each banked reset 48 h before expiry and each weekly window once when it will reset mostly unused, with dedupe state saved before delivery.
 tags: [pure-modules, cache]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-15T18:57:13Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: notify
     title: lib/notify.js
     resource: lib/notify.js
+  - id: unused
+    title: lib/unused-quota.js
+    resource: lib/unused-quota.js
+  - id: notifier
+    title: ui/notifier.js
+    resource: ui/notifier.js
   - id: readme
     title: README.md
     resource: https://github.com/wilfison/ai-usagebar/blob/main/README.md
@@ -17,11 +23,23 @@ sources:
 
 # Rules
 
-`decide()` in `lib/notify.js` is pure and runs only after a **fresh** fetch.[^notify] Its inputs come from the adapter's `notifyRows` (one `{key, label, percent, resetsAt}` per window) and `resetCredits` (`{title, expiresAt}`).
+`decide()` in `lib/notify.js` is pure and runs only after a **fresh** fetch.[^notify] Its inputs come from the adapter's `notifyRows` (one `{key, label, percent, resetsAt}` per window, plus `windowMs` when the window has a known length) and `resetCredits` (`{title, expiresAt}`).
 
 - A window fires once at the threshold (default 97%).[^readme]
 - It re-arms when usage drops below threshold minus 7. When its reset moves more than 90 minutes later than the latest one recorded, it counts as a new window: still over the threshold, it fires again on that same fetch. The tolerance keeps jitter and a window sliding between fetches from re-firing.
 - A reset credit fires once, 48 h before it expires.
+
+# Unused weekly quota
+
+With `unused-alert-enabled` on (the default) and `notify-enabled` on, `decide()` also asks `lib/unused-quota.js` whether a weekly window will reset with much of its quota unused, a port of the `urgent` figure of upstream `src/recommendation.rs`.[^unused]
+
+- Only rows with a `windowMs` within a day of 7 days and a future reset count; with several (Claude's week and Sonnet week), the most used binds. Upstream falls back to the longest window of at least a day; this port looks at weekly windows only.
+- The cycle pace is `used / max(elapsed, 24 h)` per hour. The recent pace is the slope of the window's [usage trend](/features/usage-trend.md) over the last 3 hours plus the current reading; the chain restarts on a drop or a gap over 30 minutes and must cover 30 minutes. It weighs up to 0.75 (full at 3 hours covered) for the next 24 hours; the cycle pace covers the rest. With `usage-trend` off there is no recent pace.
+- An untouched week (0% used) never alerts: it is a vendor not in use rather than quota about to be lost (upstream still ranks it).
+- `unused = clamp(100 - used - projected, 0, 100 - used)`; it fires when the reset is at most `unused-alert-hours` away (default 24, 1 to 168) and `unused >= max(unused-alert-percent, 5)` (default 50).
+- Once per window: the entry `<vendor>::unused` (one per vendor, so a change of binding window mid-week does not repeat it) keeps the reset and fires again only when the reset moves more than 90 minutes later, so reset jitter does not repeat it. It shares the `.notified` state with the other rules; `version` stays 2.
+
+The indicator passes the trend as it was before this reading (it records the new sample after notifying).[^notifier] Text: "Claude: weekly quota will reset unused", "62% projected unused, resets in 18h (Fri 14:00)".
 
 # State
 

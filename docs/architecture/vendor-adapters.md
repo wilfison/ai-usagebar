@@ -5,7 +5,7 @@ description: The indicator drives every vendor through one uniform Adapter; each
 tags: [vendors, pure-modules]
 generated:
   by: claude/fable-5-2
-  at: 2026-11-15T18:30:19Z
+  at: 2026-12-02T12:00:00Z
 sources:
   - id: registry
     title: lib/vendors/registry.js
@@ -20,7 +20,7 @@ sources:
 
 # Overview
 
-The indicator never branches per vendor. `lib/vendors/registry.js` maps a vendor id to an `Adapter` in `ADAPTERS`,[^registry] and the indicator calls `getAdapter(id)` and drives it generically. The adapter carries `id`, `cacheId`, `icon`, `vendorShort`, `fetchSnapshot`, vendor-prefixed `peakUsage` (e.g. `anthropicPeakUsage`, mapped by the adapter), `severity` (by default the peak's, via `vendorAdapter()`; the balance vendors OpenRouter and DeepSeek pass their own), `placeholders`, `notifyRows`, `resetCredits`, `buildSection`, and optionally `fakeSnapshot` and `shortCode(config)`.
+The indicator never branches per vendor. `lib/vendors/registry.js` maps a vendor id to an `Adapter` in `ADAPTERS`,[^registry] and the indicator calls `getAdapter(id)` and drives it generically. The adapter carries `id`, `cacheId`, `icon`, `vendorShort`, `fetchSnapshot`, vendor-prefixed `peakUsage` (e.g. `anthropicPeakUsage`, mapped by the adapter), `severity` (by default the peak's, via `vendorAdapter()`; the balance vendors OpenRouter and DeepSeek pass their own), `placeholders`, `notifyRows`, `resetCredits`, `buildSection`, `display(snapshot, config)` (identity by default; the indicator applies it to each shown result through `displayResult()`, so display-only settings like a balance tank never reach the cache), and optionally `fakeSnapshot` and `shortCode(config)`.
 
 # The module quad
 

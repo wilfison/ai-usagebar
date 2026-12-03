@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-11-25 10:14-0300\n"
+"POT-Creation-Date: 2026-12-02 22:31-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -133,6 +133,18 @@ msgstr "%s: %s 以内に引き換えてください (%s)"
 msgid "Reset credit"
 msgstr "リセットクレジット"
 
+#. Translators: "Claude: weekly quota will reset unused".
+#: lib/notify.js
+#, javascript-format
+msgid "%s: weekly quota will reset unused"
+msgstr "%s: 週間クォータが未使用のままリセットされます"
+
+#. Translators: "62% projected unused, resets in 18h (Fri 14:00)".
+#: lib/notify.js
+#, javascript-format
+msgid "%d%% projected unused, resets in %s (%s)"
+msgstr "未使用の見込み %d%%、リセットまで %s (%s)"
+
 #: lib/panel-segments.js ui/indicator.js
 msgid "Loading…"
 msgstr "読み込み中…"
@@ -176,6 +188,29 @@ msgstr "API キーの環境変数"
 #: lib/prefs-pages.js prefs/custom.js
 msgid "API key (inline)"
 msgstr "API キー (直接入力)"
+
+#: lib/prefs-pages.js
+msgid "Region"
+msgstr "リージョン"
+
+#. Translators: "China" is the mainland China API region of a vendor.
+#: lib/prefs-pages.js
+msgid "Global"
+msgstr "グローバル"
+
+#: lib/prefs-pages.js
+msgid "China"
+msgstr "中国"
+
+#: lib/prefs-pages.js lib/vendors/section-common.js
+msgid "Balance tank"
+msgstr "残高タンク"
+
+#: lib/prefs-pages.js
+msgid ""
+"How much you put in, in the account currency; shows a consumption bar. 0 "
+"turns it off."
+msgstr "入金した額 (アカウントの通貨)。消費バーを表示します。0 でオフ。"
 
 #: lib/prefs-pages.js
 msgid "Disabled by default; requires an API key (env var or inline)."
@@ -300,6 +335,37 @@ msgstr "Ollama Cloud"
 msgid "Plan name (optional)"
 msgstr "プラン名 (任意)"
 
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Moonshot"
+msgstr "Moonshot"
+
+#: lib/prefs-pages.js
+msgid "MiniMax"
+msgstr "MiniMax"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. Needs a Token Plan key: a pay-as-you-go key does not "
+"work. Global and China are separate instances; a key works on its own region "
+"only."
+msgstr ""
+"既定では無効です。Token Plan のキーが必要です。従量課金のキーは使えません。グ"
+"ローバルと中国は別のインスタンスで、キーは自分のリージョンでのみ使えます。"
+
+#. Translators: "Mistral" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Mistral"
+msgstr "Mistral"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. The key must be allowed to read billing usage: the "
+"organization needs the see_org_inference_usage permission."
+msgstr ""
+"既定では無効です。キーには請求利用状況を読む権限が必要です。組織に "
+"see_org_inference_usage 権限が必要です。"
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -307,14 +373,16 @@ msgid "%s minor units %s"
 msgstr "%s (最小単位 %s)"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js
 msgid "Session"
 msgstr "セッション"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
+#: lib/vendors/zai/section.js
 msgid "Weekly"
 msgstr "週間"
 
@@ -455,8 +523,8 @@ msgstr "%s / %s"
 msgid "Custom provider"
 msgstr "カスタムプロバイダー"
 
-#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
-#: lib/vendors/openrouter/section.js
+#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
+#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
 msgid "Balance"
 msgstr "残高"
 
@@ -488,6 +556,42 @@ msgstr "月間"
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
+
+#: lib/vendors/minimax/parser.js
+msgid "Video"
+msgstr "動画"
+
+#: lib/vendors/minimax/parser.js
+msgid "Video weekly"
+msgstr "動画 週間"
+
+#: lib/vendors/mistral/parser.js
+msgid "API budget"
+msgstr "API 予算"
+
+#: lib/vendors/mistral/parser.js
+msgid "Vibe Code budget"
+msgstr "Vibe Code 予算"
+
+#. Translators: %s is a monthly budget amount, e.g. "$15.00".
+#: lib/vendors/mistral/section.js
+#, javascript-format
+msgid "of %s"
+msgstr "%s 中"
+
+#: lib/vendors/mistral/section.js
+msgid "pay-as-you-go on"
+msgstr "従量課金オン"
+
+#. Translators: %s are money amounts (cash, voucher credit).
+#: lib/vendors/moonshot/section.js
+#, javascript-format
+msgid "cash %s · voucher %s"
+msgstr "現金 %s · クーポン %s"
+
+#: lib/vendors/moonshot/section.js
+msgid "Out of credit: inference blocked"
+msgstr "残高なし: 推論はブロック中"
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js
 msgid "Credits"
@@ -613,6 +717,17 @@ msgstr ""
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "プロバイダーの応答にキーが含まれていたため、表示しません。"
 
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral はキーを受け付けましたが、このアカウントは請求利用状況を読めません。"
+"組織に `see_org_inference_usage` 権限が必要です。管理者に付与を依頼してくださ"
+"い。"
+
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -721,6 +836,12 @@ msgstr "%d%% 経過 · %s"
 #, javascript-format
 msgid "%d%% used"
 msgstr "%d%% 使用済み"
+
+#. Translators: "75% of $200.00 used ($50.00 left)": consumed share of the balance tank.
+#: lib/vendors/section-common.js
+#, javascript-format
+msgid "%s%% of %s used (%s left)"
+msgstr "%s%% 使用済み (%s 中、残り %s)"
 
 #: lib/vendors/zai/parser.js lib/vendors/zai/section.js
 msgid "Session (5h)"
@@ -1008,6 +1129,22 @@ msgstr "使用量が多いときに通知"
 #: prefs/general.js
 msgid "Notification threshold (%)"
 msgstr "通知のしきい値 (%)"
+
+#: prefs/general.js
+msgid "Warn about unused weekly quota"
+msgstr "未使用の週間クォータを通知"
+
+#: prefs/general.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr "週に一度、週間クォータが多く残ったままリセットされそうなとき"
+
+#: prefs/general.js
+msgid "Projected unused quota (%)"
+msgstr "未使用の見込み (%)"
+
+#: prefs/general.js
+msgid "Hours before the weekly reset"
+msgstr "週間リセットまでの時間"
 
 #: prefs/general.js
 msgid "Updates"

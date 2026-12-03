@@ -16,6 +16,7 @@ import {
 import {writeActiveVendorMirror} from '../lib/active-vendor.js';
 import {request} from '../lib/http.js';
 import {getAdapter} from '../lib/vendors/registry.js';
+import {displayResult} from '../lib/vendors/adapter-common.js';
 import {vendorLabel, vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
 import {VendorCard} from './vendorSection.js';
 import {ActionBar} from './actionBar.js';
@@ -248,7 +249,7 @@ class Indicator extends PanelMenu.Button {
             return;
         const incident = this._config.providerStatus ? this._incidents.get(id) ?? null : null;
         card.setIncident(incident, incident ? this._textColor(incidentColor(incident.severity, this._theme)) : null);
-        const res = this._poller.result(id);
+        const res = this._shownResult(id);
         if (!res) {
             card.setMessage(_('No data: use "Refresh all"'), {dim: true});
             return;
@@ -395,7 +396,8 @@ class Indicator extends PanelMenu.Button {
         this._maybeScanContext(id, res, config ?? this._config).catch(warnOnFailure('context scan'));
         const polled = this._pollIds.includes(id);
         if (adapter && (all || polled))
-            this._notifier.maybeNotify(adapter, cache, res, config).catch(warnOnFailure('notification'));
+            this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config ?? this._config), config,
+                this._config.usageTrend ? this._trends.get(id) ?? null : null).catch(warnOnFailure('notification'));
         // The live config: the option may have been turned off mid-fetch.
         if (adapter && res.ok && this._config.usageTrend)
             this._updateTrend(id, adapter, cache, !res.stale && res.cacheAgeMs === 0 ? res.snapshot : null);
@@ -552,8 +554,14 @@ class Indicator extends PanelMenu.Button {
             this._paintSegment(id);
     }
 
+    // The poller's result with the vendor's display settings applied.
+    _shownResult(id) {
+        const res = this._poller.result(id);
+        return res ? displayResult(getAdapter(id), res, this._config) : res;
+    }
+
     _paintSegment(id) {
-        this._segments.paint(id, this._poller.result(id), {config: this._config, theme: this._theme});
+        this._segments.paint(id, this._shownResult(id), {config: this._config, theme: this._theme});
     }
 
     // A click or tap on the button focuses the nearest segment's vendor. The

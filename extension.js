@@ -7,6 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {readConfig} from './lib/config.js';
 import {disposeSession, setUserAgent} from './lib/http.js';
+import {autoEnable} from './ui/autoEnable.js';
 import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
 
@@ -22,6 +23,8 @@ export default class AiUsagebarExtension extends Extension {
             'changed::panel-box', () => this._queuePlace(),
             'changed::panel-index', () => this._queuePlace(),
             this);
+        // Before the first poll, so a vendor it turns on is fetched once.
+        autoEnable(this._settings);
         this._place();
 
         // Bound here, not on the indicator, so it survives _place() rebuilds.

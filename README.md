@@ -29,12 +29,15 @@
 | **OpenAI (Codex)** | 5h and weekly usage, code review, credits | Be logged in to [Codex CLI](https://github.com/openai/codex) |
 | **Z.AI / GLM** | Plan usage and reset times | API key |
 | **OpenRouter** | Credit balance and usage | API key |
-| **DeepSeek** | Balance | API key |
+| **DeepSeek** | Balance, optional tank bar | API key |
 | **Kimi** | Weekly quota and 5h window, plan | API key |
 | **Ollama Cloud** | Session and weekly usage, or monthly credits | API key ([create one](https://ollama.com/settings/keys)) |
+| **Moonshot** | API balance (global or China), optional tank bar | API key |
+| **MiniMax** | Token Plan interval and weekly usage, video pool | Token Plan API key |
+| **Mistral** | Monthly API and Vibe Code budgets | API key with billing read access |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
-Claude and Codex need no setup: the extension reads the login those tools already saved.
+Claude and Codex need no setup: the extension reads the login those tools already saved. The first time it sees a provider, it also turns it on if its login file or API key env var is already there; turn one off and it stays off.
 
 ## 📦 Install
 
@@ -74,7 +77,7 @@ Open the settings with the ⚙️ button at the bottom of the popup (or run
 | ⌨️ **Shortcut** | `Super+U` opens the popup. |
 | ⏸ **Offline** | If a refresh fails, the last numbers stay on screen with a `⏸` mark for up to 7 days. |
 | ⏳ **Refresh** | Every 5 minutes at most (providers block faster checks). If a provider asks to slow down, it waits 5 minutes. |
-| 🔔 **Alerts** | One notification per window at 97% (you can change it). Another only after usage drops or resets. |
+| 🔔 **Alerts** | One notification per window at 97% (you can change it). Another only after usage drops or resets. A weekly window that will reset with half its quota unused also warns you, once, the day before. |
 | ▲ **Outages** | When Claude or Codex has an incident, its name turns yellow, orange or red in the popup. |
 | 🆕 **Updates** | A link appears in the popup when a new version is out. |
 

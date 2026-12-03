@@ -34,6 +34,24 @@ describe('readConfig: schema defaults', () => {
     it('zai plan tier unset → null', () => assertEqual(cfg.vendors.zai.planTier, null));
     it('openrouter api key unset → null', () => assertEqual(cfg.vendors.openrouter.apiKey, null));
     it('deepseek api key unset → null', () => assertEqual(cfg.vendors.deepseek.apiKey, null));
+    it('mistral: off by default', () => {
+        assertEqual(cfg.vendors.mistral.enabled, false);
+        assertEqual(cfg.vendors.mistral.apiKeyEnv, 'MISTRAL_API_KEY');
+    });
+    it('minimax: off, global', () => {
+        assertEqual(cfg.vendors.minimax.enabled, false);
+        assertEqual(cfg.vendors.minimax.apiKeyEnv, 'MINIMAX_API_KEY');
+        assertEqual(cfg.vendors.minimax.region, 'global');
+    });
+    it('the unused quota alert is on at 50% and 24h', () =>
+        assertDeepEqual(cfg.notifications.unusedAlert, {enabled: true, percent: 50, hours: 24}));
+    it('moonshot: off, global, no tank', () => {
+        assertEqual(cfg.vendors.moonshot.enabled, false);
+        assertEqual(cfg.vendors.moonshot.apiKeyEnv, 'MOONSHOT_API_KEY');
+        assertEqual(cfg.vendors.moonshot.region, 'global');
+        assertEqual(cfg.vendors.moonshot.displayLimit, null);
+    });
+    it('deepseek has no balance tank by default', () => assertEqual(cfg.vendors.deepseek.displayLimit, null));
     it('kimi disabled by default', () => assertEqual(cfg.vendors.kimi.enabled, false));
     it('kimi env var name default', () => assertEqual(cfg.vendors.kimi.apiKeyEnv, 'KIMI_API_KEY'));
     it('kimi api key unset → null', () => assertEqual(cfg.vendors.kimi.apiKey, null));
@@ -71,6 +89,7 @@ describe('readConfig: overrides', () => {
     settings.set_string('openrouter-api-key', 'ork');
     settings.set_string('openrouter-management-key', 'orm');
     settings.set_string('deepseek-api-key', 'dsk');
+    settings.set_int('deepseek-display-limit', 200);
     settings.set_string('active-vendor', 'zai');
     settings.set_boolean('show-pace-marker', true);
     settings.set_boolean('show-pace-arrows', true);
@@ -96,6 +115,7 @@ describe('readConfig: overrides', () => {
         assertEqual(cfg.vendors.openrouter.apiKey, 'ork'));
     it('passes a non-empty openrouter management key through', () =>
         assertEqual(cfg.vendors.openrouter.managementKey, 'orm'));
+    it('reads the deepseek balance tank', () => assertEqual(cfg.vendors.deepseek.displayLimit, 200));
     it('passes a non-empty deepseek key through', () =>
         assertEqual(cfg.vendors.deepseek.apiKey, 'dsk'));
     it('honors the active-vendor override', () => assertEqual(cfg.activeVendor, 'zai'));
@@ -179,7 +199,7 @@ describe('readConfig: panel vendors', () => {
 });
 
 describe('readConfig: cleared fields', () => {
-    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom'];
+    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot', 'minimax', 'mistral'];
 
     it('a cleared env var name is null for every keyed vendor', () => {
         const settings = makeSettings();

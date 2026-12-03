@@ -18,6 +18,7 @@ const SHAPE = {
     notifyRows: 'function',
     resetCredits: 'function',
     buildSection: 'function',
+    display: 'function',
 };
 
 // Optional, dev-only hooks an adapter may expose (e.g. AI_USAGEBAR_FAKE_PCT).

@@ -1,5 +1,7 @@
 import system from 'system';
 
+import {withTank} from '../../../../lib/balance.js';
+
 import {
     parseBalance, deepseekSeverity, deepseekPeakUsage, placeholders, SchemaError,
     snapshotToCacheJson, parseCacheJson, CACHE_VERSION, fakeSnapshot, notifyRows, resetCredits,
@@ -153,6 +155,35 @@ describe('notifyRows / resetCredits', () => {
         const snap = {isAvailable: true, balance: 0.5, granted: 0, toppedUp: 0.5, currency: 'USD'};
         assertEqual(notifyRows(snap).length, 0);
         assertEqual(resetCredits(snap).length, 0);
+    });
+});
+
+describe('balance tank', () => {
+    const snap = {isAvailable: true, balance: 50, granted: 50, toppedUp: 0, currency: 'USD'};
+    it('fakeSnapshot(40) with a $100 tank is 40% consumed', () => {
+        const s = withTank(fakeSnapshot(40), 100);
+        assertEqual(s.tank.pct, 40);
+        assertEqual(placeholders(s, new Date()).get('ds_pct'), '40');
+    });
+    it('without a tank the same snapshot has no percentage', () => {
+        const s = withTank(fakeSnapshot(40), null);
+        assertEqual(s.tank, undefined);
+        assertEqual(placeholders(s, new Date()).get('ds_pct'), '');
+        assertEqual(placeholders(s, new Date()).get('session_pct'), '0');
+        assertEqual(deepseekPeakUsage(s).percent, null);
+    });
+    it('session_pct and ds_pct carry the consumed share', () => {
+        const m = placeholders(withTank(snap, 200), new Date());
+        assertEqual(m.get('session_pct'), '75');
+        assertEqual(m.get('ds_pct'), '75');
+    });
+    it('severity follows the consumed share with a tank', () => {
+        // $50 left is LOW on the money scale but 75% of a $200 tank is HIGH.
+        assertEqual(deepseekSeverity(snap), Severity.LOW);
+        assertEqual(deepseekSeverity(withTank(snap, 200)), Severity.HIGH);
+    });
+    it('an unavailable API stays critical with a tank', () => {
+        assertEqual(deepseekSeverity(withTank({...snap, isAvailable: false}, 200)), Severity.CRITICAL);
     });
 });
 

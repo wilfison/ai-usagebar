@@ -14,6 +14,9 @@ All vendors plug in through the [vendor adapter](/architecture/vendor-adapters.m
 * [DeepSeek](deepseek.md) - Account balance only.
 * [Kimi](kimi.md) - Weekly quota and 5h window.
 * [Ollama Cloud](ollama.md) - Usage windows or monthly credits.
+* [Moonshot](moonshot.md) - Moonshot API balance by region, optional tank.
+* [MiniMax](minimax.md) - Token Plan interval and weekly quota by region.
+* [Mistral](mistral.md) - Monthly API and Vibe Code budgets.
 
 # User-mapped
 
