@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:04-0300\n"
+"POT-Creation-Date: 2026-12-02 22:07-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -324,6 +324,18 @@ msgstr "套餐名称（可选）"
 msgid "Moonshot"
 msgstr "Moonshot"
 
+#: lib/prefs-pages.js
+msgid "MiniMax"
+msgstr "MiniMax"
+
+#: lib/prefs-pages.js
+msgid ""
+"Needs a Token Plan key: a pay-as-you-go key does not work. Global and China "
+"are separate instances; a key works on its own region only."
+msgstr ""
+"需要 Token Plan 密钥:按量付费的密钥无法使用。全球和中国是不同的实例,密钥只能"
+"在所属区域使用。"
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -331,14 +343,16 @@ msgid "%s minor units %s"
 msgstr "%s 最小单位 %s"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js
 msgid "Session"
 msgstr "会话"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
+#: lib/vendors/zai/section.js
 msgid "Weekly"
 msgstr "每周"
 
@@ -512,6 +526,14 @@ msgstr "每月"
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
+
+#: lib/vendors/minimax/parser.js
+msgid "Video"
+msgstr "视频"
+
+#: lib/vendors/minimax/parser.js
+msgid "Video weekly"
+msgstr "视频每周"
 
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js

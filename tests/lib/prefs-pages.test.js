@@ -29,6 +29,7 @@ const LAYOUT = {
         ['switch', 'moonshot-enabled'], ['entry', 'moonshot-api-key-env'], ['password', 'moonshot-api-key'],
         ['combo', 'moonshot-region'], ['spin', 'moonshot-display-limit'],
     ],
+    minimax: [['switch', 'minimax-enabled'], ['entry', 'minimax-api-key-env'], ['password', 'minimax-api-key'], ['combo', 'minimax-region']],
 };
 
 describe('vendorPageSpec: coverage', () => {

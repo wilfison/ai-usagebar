@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:04-0300\n"
+"POT-Creation-Date: 2026-12-02 22:07-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -324,6 +324,16 @@ msgstr ""
 msgid "Moonshot"
 msgstr ""
 
+#: lib/prefs-pages.js
+msgid "MiniMax"
+msgstr ""
+
+#: lib/prefs-pages.js
+msgid ""
+"Needs a Token Plan key: a pay-as-you-go key does not work. Global and China "
+"are separate instances; a key works on its own region only."
+msgstr ""
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -331,14 +341,16 @@ msgid "%s minor units %s"
 msgstr ""
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js
 msgid "Session"
 msgstr ""
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
+#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
+#: lib/vendors/zai/section.js
 msgid "Weekly"
 msgstr ""
 
@@ -512,6 +524,14 @@ msgstr ""
 #: lib/vendors/kimi/section.js
 #, javascript-format
 msgid "Kimi %s"
+msgstr ""
+
+#: lib/vendors/minimax/parser.js
+msgid "Video"
+msgstr ""
+
+#: lib/vendors/minimax/parser.js
+msgid "Video weekly"
 msgstr ""
 
 #. Translators: %s are money amounts (cash, voucher credit).
