@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:01-0300\n"
+"POT-Creation-Date: 2026-12-02 22:04-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -181,6 +181,19 @@ msgstr ""
 msgid "API key (inline)"
 msgstr ""
 
+#: lib/prefs-pages.js
+msgid "Region"
+msgstr ""
+
+#. Translators: "China" is the mainland China API region of a vendor.
+#: lib/prefs-pages.js
+msgid "Global"
+msgstr ""
+
+#: lib/prefs-pages.js
+msgid "China"
+msgstr ""
+
 #: lib/prefs-pages.js lib/vendors/section-common.js
 msgid "Balance tank"
 msgstr ""
@@ -304,6 +317,11 @@ msgstr ""
 
 #: lib/prefs-pages.js
 msgid "Plan name (optional)"
+msgstr ""
+
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Moonshot"
 msgstr ""
 
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
@@ -462,8 +480,8 @@ msgstr ""
 msgid "Custom provider"
 msgstr ""
 
-#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
-#: lib/vendors/openrouter/section.js
+#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
+#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
 msgid "Balance"
 msgstr ""
 
@@ -494,6 +512,16 @@ msgstr ""
 #: lib/vendors/kimi/section.js
 #, javascript-format
 msgid "Kimi %s"
+msgstr ""
+
+#. Translators: %s are money amounts (cash, voucher credit).
+#: lib/vendors/moonshot/section.js
+#, javascript-format
+msgid "cash %s · voucher %s"
+msgstr ""
+
+#: lib/vendors/moonshot/section.js
+msgid "Out of credit: inference blocked"
 msgstr ""
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js

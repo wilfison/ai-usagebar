@@ -6,7 +6,7 @@ import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js
 import {extensionSchema} from '../_harness.js';
 
 const SCHEMA = extensionSchema();
-const TYPE_OF_ROW = {[RowType.SWITCH]: 'b', [RowType.ENTRY]: 's', [RowType.PASSWORD]: 's', [RowType.SPIN]: 'i'};
+const TYPE_OF_ROW = {[RowType.SWITCH]: 'b', [RowType.ENTRY]: 's', [RowType.PASSWORD]: 's', [RowType.SPIN]: 'i', [RowType.COMBO]: 's'};
 const fake = s => `<${s}>`;
 const rowsOf = spec => spec.groups.flatMap(g => g.rows);
 
@@ -25,6 +25,10 @@ const LAYOUT = {
     deepseek: [['switch', 'deepseek-enabled'], ['entry', 'deepseek-api-key-env'], ['password', 'deepseek-api-key'], ['spin', 'deepseek-display-limit']],
     kimi: [['switch', 'kimi-enabled'], ['entry', 'kimi-api-key-env'], ['password', 'kimi-api-key']],
     ollama: [['switch', 'ollama-enabled'], ['entry', 'ollama-api-key-env'], ['password', 'ollama-api-key'], ['entry', 'ollama-plan']],
+    moonshot: [
+        ['switch', 'moonshot-enabled'], ['entry', 'moonshot-api-key-env'], ['password', 'moonshot-api-key'],
+        ['combo', 'moonshot-region'], ['spin', 'moonshot-display-limit'],
+    ],
 };
 
 describe('vendorPageSpec: coverage', () => {
@@ -64,6 +68,19 @@ for (const [id, layout] of Object.entries(LAYOUT)) {
         });
     });
 }
+
+describe('vendorPageSpec: combo rows', () => {
+    it('label every schema choice, and only those', () => {
+        for (const id of Object.keys(LAYOUT)) {
+            for (const row of rowsOf(vendorPageSpec(id)).filter(r => r.type === RowType.COMBO))
+                assertDeepEqual(Object.keys(row.labels).sort(), [...schemaChoices(SCHEMA, row.key)].sort(), row.key);
+        }
+    });
+    it('the Moonshot region offers Global and China', () => {
+        const row = rowsOf(vendorPageSpec('moonshot', fake)).find(r => r.type === RowType.COMBO);
+        assertDeepEqual(row, {type: 'combo', key: 'moonshot-region', title: '<Region>', labels: {global: '<Global>', cn: '<China>'}});
+    });
+});
 
 describe('vendorPageSpec: details', () => {
     it('the Z.AI page', () => {

@@ -34,6 +34,12 @@ describe('readConfig: schema defaults', () => {
     it('zai plan tier unset → null', () => assertEqual(cfg.vendors.zai.planTier, null));
     it('openrouter api key unset → null', () => assertEqual(cfg.vendors.openrouter.apiKey, null));
     it('deepseek api key unset → null', () => assertEqual(cfg.vendors.deepseek.apiKey, null));
+    it('moonshot: off, global, no tank', () => {
+        assertEqual(cfg.vendors.moonshot.enabled, false);
+        assertEqual(cfg.vendors.moonshot.apiKeyEnv, 'MOONSHOT_API_KEY');
+        assertEqual(cfg.vendors.moonshot.region, 'global');
+        assertEqual(cfg.vendors.moonshot.displayLimit, null);
+    });
     it('deepseek has no balance tank by default', () => assertEqual(cfg.vendors.deepseek.displayLimit, null));
     it('kimi disabled by default', () => assertEqual(cfg.vendors.kimi.enabled, false));
     it('kimi env var name default', () => assertEqual(cfg.vendors.kimi.apiKeyEnv, 'KIMI_API_KEY'));
@@ -182,7 +188,7 @@ describe('readConfig: panel vendors', () => {
 });
 
 describe('readConfig: cleared fields', () => {
-    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom'];
+    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot'];
 
     it('a cleared env var name is null for every keyed vendor', () => {
         const settings = makeSettings();

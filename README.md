@@ -32,6 +32,7 @@
 | **DeepSeek** | Balance, optional tank bar | API key |
 | **Kimi** | Weekly quota and 5h window, plan | API key |
 | **Ollama Cloud** | Session and weekly usage, or monthly credits | API key ([create one](https://ollama.com/settings/keys)) |
+| **Moonshot** | API balance (global or China), optional tank bar | API key |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
 Claude and Codex need no setup: the extension reads the login those tools already saved.

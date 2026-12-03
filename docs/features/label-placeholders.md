@@ -46,7 +46,7 @@ Every vendor provides:
 | `{session_elapsed}`, `{weekly_elapsed}` | Share of the window already passed |
 | `{session_pace}`, `{weekly_pace}` | `↑` ahead of pace, `→` on track, `↓` under (only vendors with a reset time) |
 
-OpenRouter and DeepSeek have no usage windows. There `{session_pct}` / `{weekly_pct}` hold the consumed share (OpenRouter) or `0` (DeepSeek; its consumed share once a [balance tank](/vendors/deepseek.md) is set), the `*_reset` tokens are `-` and the `*_elapsed` ones `0`.[^openrouter][^deepseek] See [pace](/features/pace.md) for what the arrows mean.
+OpenRouter, DeepSeek and Moonshot have no usage windows. There `{session_pct}` / `{weekly_pct}` hold the consumed share (OpenRouter) or `0` (DeepSeek and Moonshot; `{session_pct}` is the consumed share once a [balance tank](/vendors/deepseek.md) is set), the `*_reset` tokens are `-` and the `*_elapsed` ones `0`.[^openrouter][^deepseek] See [pace](/features/pace.md) for what the arrows mean.
 
 # Vendor tokens
 
@@ -59,6 +59,7 @@ OpenRouter and DeepSeek have no usage windows. There `{session_pct}` / `{weekly_
 | DeepSeek | `{ds_balance}`, `{ds_granted}`, `{ds_topped_up}`, `{ds_available}`, `{currency}`; `{ds_pct}` (share of the balance tank consumed, empty without a tank) |
 | Kimi | `{kimi_plan}`, `{kimi_window_pct}`, `{kimi_window_reset}`, `{kimi_weekly_pct}`, `{kimi_weekly_reset}`, `{kimi_monthly_pct}`, `{kimi_monthly_reset}` |
 | Ollama Cloud | `{oll_plan}`; `{oll_session_*}`, `{oll_weekly_*}`, `{oll_monthly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`; on a credits plan `{oll_balance}`, `{oll_allowance}`, `{oll_purchased}`; `{oll_cost}` is always `-`, kept so older formats render[^ollama] |
+| Moonshot | `{mns_balance}` (available), `{mns_voucher}`, `{mns_cash}`, `{mns_pct}` (share of the balance tank consumed, empty without a tank), `{currency}` |
 | Custom provider | `{custom_plan}`, `{custom_<i>_pct}`, `{custom_<i>_reset}` for each metric, counting from 0 ([custom provider setup](/features/custom-provider-setup.md)) |
 
 # Examples

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:01-0300\n"
+"POT-Creation-Date: 2026-12-02 22:04-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -180,6 +180,19 @@ msgstr "Variable d’environnement de la clé d’API"
 msgid "API key (inline)"
 msgstr "Clé d’API (en ligne)"
 
+#: lib/prefs-pages.js
+msgid "Region"
+msgstr "Région"
+
+#. Translators: "China" is the mainland China API region of a vendor.
+#: lib/prefs-pages.js
+msgid "Global"
+msgstr "Mondial"
+
+#: lib/prefs-pages.js
+msgid "China"
+msgstr "Chine"
+
 #: lib/prefs-pages.js lib/vendors/section-common.js
 msgid "Balance tank"
 msgstr "Réservoir de solde"
@@ -316,6 +329,11 @@ msgstr "Ollama Cloud"
 #: lib/prefs-pages.js
 msgid "Plan name (optional)"
 msgstr "Nom de l’offre (facultatif)"
+
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Moonshot"
+msgstr "Moonshot"
 
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
@@ -474,8 +492,8 @@ msgstr "%s sur %s"
 msgid "Custom provider"
 msgstr "Fournisseur personnalisé"
 
-#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
-#: lib/vendors/openrouter/section.js
+#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
+#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
 msgid "Balance"
 msgstr "Solde"
 
@@ -507,6 +525,16 @@ msgstr "Mensuel"
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
+
+#. Translators: %s are money amounts (cash, voucher credit).
+#: lib/vendors/moonshot/section.js
+#, javascript-format
+msgid "cash %s · voucher %s"
+msgstr "espèces %s · bon %s"
+
+#: lib/vendors/moonshot/section.js
+msgid "Out of credit: inference blocked"
+msgstr "Plus de crédit : inférence bloquée"
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js
 msgid "Credits"

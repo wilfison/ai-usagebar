@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:01-0300\n"
+"POT-Creation-Date: 2026-12-02 22:04-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -180,6 +180,19 @@ msgstr "Переменная окружения с ключом API"
 msgid "API key (inline)"
 msgstr "Ключ API (значение)"
 
+#: lib/prefs-pages.js
+msgid "Region"
+msgstr "Регион"
+
+#. Translators: "China" is the mainland China API region of a vendor.
+#: lib/prefs-pages.js
+msgid "Global"
+msgstr "Глобальный"
+
+#: lib/prefs-pages.js
+msgid "China"
+msgstr "Китай"
+
 #: lib/prefs-pages.js lib/vendors/section-common.js
 msgid "Balance tank"
 msgstr "Объём баланса"
@@ -318,6 +331,11 @@ msgstr "Ollama Cloud"
 #: lib/prefs-pages.js
 msgid "Plan name (optional)"
 msgstr "Название тарифа (необязательно)"
+
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Moonshot"
+msgstr "Moonshot"
 
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
@@ -476,8 +494,8 @@ msgstr "%s из %s"
 msgid "Custom provider"
 msgstr "Пользовательский провайдер"
 
-#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
-#: lib/vendors/openrouter/section.js
+#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
+#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
 msgid "Balance"
 msgstr "Баланс"
 
@@ -509,6 +527,16 @@ msgstr "Месяц"
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
+
+#. Translators: %s are money amounts (cash, voucher credit).
+#: lib/vendors/moonshot/section.js
+#, javascript-format
+msgid "cash %s · voucher %s"
+msgstr "наличные %s · ваучер %s"
+
+#: lib/vendors/moonshot/section.js
+msgid "Out of credit: inference blocked"
+msgstr "Нет средств: инференс заблокирован"
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js
 msgid "Credits"

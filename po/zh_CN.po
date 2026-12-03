@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:01-0300\n"
+"POT-Creation-Date: 2026-12-02 22:04-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -177,6 +177,19 @@ msgstr "API 密钥环境变量"
 msgid "API key (inline)"
 msgstr "API 密钥（直接填写）"
 
+#: lib/prefs-pages.js
+msgid "Region"
+msgstr "区域"
+
+#. Translators: "China" is the mainland China API region of a vendor.
+#: lib/prefs-pages.js
+msgid "Global"
+msgstr "全球"
+
+#: lib/prefs-pages.js
+msgid "China"
+msgstr "中国"
+
 #: lib/prefs-pages.js lib/vendors/section-common.js
 msgid "Balance tank"
 msgstr "余额额度"
@@ -305,6 +318,11 @@ msgstr "Ollama Cloud"
 #: lib/prefs-pages.js
 msgid "Plan name (optional)"
 msgstr "套餐名称（可选）"
+
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Moonshot"
+msgstr "Moonshot"
 
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
@@ -461,8 +479,8 @@ msgstr "%s / %s"
 msgid "Custom provider"
 msgstr "自定义服务商"
 
-#: lib/vendors/deepseek/section.js lib/vendors/openrouter/parser.js
-#: lib/vendors/openrouter/section.js
+#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
+#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
 msgid "Balance"
 msgstr "余额"
 
@@ -494,6 +512,16 @@ msgstr "每月"
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
+
+#. Translators: %s are money amounts (cash, voucher credit).
+#: lib/vendors/moonshot/section.js
+#, javascript-format
+msgid "cash %s · voucher %s"
+msgstr "现金 %s · 代金券 %s"
+
+#: lib/vendors/moonshot/section.js
+msgid "Out of credit: inference blocked"
+msgstr "余额不足:推理已被阻止"
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js
 msgid "Credits"
