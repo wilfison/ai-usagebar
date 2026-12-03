@@ -11,6 +11,7 @@
     <value nick="custom" value="7"/>
     <value nick="moonshot" value="8"/>
     <value nick="minimax" value="9"/>
+    <value nick="mistral" value="10"/>
   </enum>
 
   <schema id="org.gnome.shell.extensions.ai-usagebar"
@@ -381,6 +382,24 @@
       <default>'global'</default>
       <summary>MiniMax region</summary>
       <description>global reads api.minimax.io; cn reads api.minimaxi.com. The two are separate instances, and a key works on one only.</description>
+    </key>
+
+    <key name="mistral-enabled" type="b">
+      <default>false</default>
+      <summary>Enable Mistral</summary>
+      <description>Whether the Mistral monthly API and Vibe Code budgets are polled and shown. Off by default; requires an API key allowed to read billing usage.</description>
+    </key>
+
+    <key name="mistral-api-key-env" type="s">
+      <default>'MISTRAL_API_KEY'</default>
+      <summary>Mistral API key environment variable</summary>
+      <description>Name of the environment variable holding the Mistral API key (takes precedence over the inline key).</description>
+    </key>
+
+    <key name="mistral-api-key" type="s">
+      <default>''</default>
+      <summary>Mistral inline API key</summary>
+      <description>Inline Mistral API key used when the environment variable is unset. Empty means none.</description>
     </key>
 
     <key name="custom-enabled" type="b">

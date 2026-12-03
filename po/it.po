@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:07-0300\n"
+"POT-Creation-Date: 2026-12-02 22:11-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -345,6 +345,20 @@ msgstr ""
 "Richiede una chiave Token Plan: una chiave a consumo non funziona. Globale e "
 "Cina sono istanze separate; una chiave funziona solo nella sua regione."
 
+#. Translators: "Mistral" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Mistral"
+msgstr "Mistral"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. The key must be allowed to read billing usage: the "
+"organization needs the see_org_inference_usage permission."
+msgstr ""
+"Disattivato per impostazione predefinita. La chiave deve poter leggere "
+"l'utilizzo di fatturazione: l'organizzazione ha bisogno del permesso "
+"see_org_inference_usage."
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -546,6 +560,24 @@ msgstr "Video"
 msgid "Video weekly"
 msgstr "Video settimanale"
 
+#: lib/vendors/mistral/parser.js
+msgid "API budget"
+msgstr "Budget API"
+
+#: lib/vendors/mistral/parser.js
+msgid "Vibe Code budget"
+msgstr "Budget Vibe Code"
+
+#. Translators: %s is a monthly budget amount, e.g. "$15.00".
+#: lib/vendors/mistral/section.js
+#, javascript-format
+msgid "of %s"
+msgstr "di %s"
+
+#: lib/vendors/mistral/section.js
+msgid "pay-as-you-go on"
+msgstr "pagamento a consumo attivo"
+
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js
 #, javascript-format
@@ -695,6 +727,17 @@ msgid ""
 msgstr ""
 "La mappatura o le intestazioni aggiuntive del provider personalizzato non "
 "sono valide; correggile nelle preferenze."
+
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral ha accettato la chiave ma l'account non può leggere l'utilizzo di "
+"fatturazione. L'organizzazione ha bisogno del permesso "
+"`see_org_inference_usage`; chiedilo a un amministratore."
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

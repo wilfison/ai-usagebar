@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:07-0300\n"
+"POT-Creation-Date: 2026-12-02 22:11-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -340,6 +340,19 @@ msgstr ""
 "Token Plan のキーが必要です。従量課金のキーは使えません。グローバルと中国は別"
 "のインスタンスで、キーは自分のリージョンでのみ使えます。"
 
+#. Translators: "Mistral" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Mistral"
+msgstr "Mistral"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. The key must be allowed to read billing usage: the "
+"organization needs the see_org_inference_usage permission."
+msgstr ""
+"既定では無効です。キーには請求利用状況を読む権限が必要です。組織に "
+"see_org_inference_usage 権限が必要です。"
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -539,6 +552,24 @@ msgstr "動画"
 msgid "Video weekly"
 msgstr "動画 週間"
 
+#: lib/vendors/mistral/parser.js
+msgid "API budget"
+msgstr "API 予算"
+
+#: lib/vendors/mistral/parser.js
+msgid "Vibe Code budget"
+msgstr "Vibe Code 予算"
+
+#. Translators: %s is a monthly budget amount, e.g. "$15.00".
+#: lib/vendors/mistral/section.js
+#, javascript-format
+msgid "of %s"
+msgstr "%s 中"
+
+#: lib/vendors/mistral/section.js
+msgid "pay-as-you-go on"
+msgstr "従量課金オン"
+
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js
 #, javascript-format
@@ -686,6 +717,17 @@ msgid ""
 msgstr ""
 "カスタムプロバイダーのマッピングまたは追加ヘッダーが無効です。設定で修正して"
 "ください。"
+
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral はキーを受け付けましたが、このアカウントは請求利用状況を読めません。"
+"組織に `see_org_inference_usage` 権限が必要です。管理者に付与を依頼してくださ"
+"い。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

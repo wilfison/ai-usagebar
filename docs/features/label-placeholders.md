@@ -61,6 +61,7 @@ OpenRouter, DeepSeek and Moonshot have no usage windows. There `{session_pct}` /
 | Ollama Cloud | `{oll_plan}`; `{oll_session_*}`, `{oll_weekly_*}`, `{oll_monthly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`; on a credits plan `{oll_balance}`, `{oll_allowance}`, `{oll_purchased}`; `{oll_cost}` is always `-`, kept so older formats render[^ollama] |
 | Moonshot | `{mns_balance}` (available), `{mns_voucher}`, `{mns_cash}`, `{mns_pct}` (share of the balance tank consumed, empty without a tank), `{currency}` |
 | MiniMax | `{mnx_session_*}`, `{mnx_weekly_*}`, `{mnx_video_*}`, `{mnx_video_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator` (the video ones empty when the plan has no video pool); `{plan}` is `MiniMax Token Plan` |
+| Mistral | `{mis_api_pct}`, `{mis_api_reset}`, `{mis_vibe_pct}`, `{mis_vibe_reset}`, `{mis_api_budget}`, `{mis_vibe_budget}`, `{mis_payg}` (`on`/`off`), `{mis_plan}`; `session_*` is the API budget and `weekly_*` Vibe Code, with no pace |
 | Custom provider | `{custom_plan}`, `{custom_<i>_pct}`, `{custom_<i>_reset}` for each metric, counting from 0 ([custom provider setup](/features/custom-provider-setup.md)) |
 
 # Examples

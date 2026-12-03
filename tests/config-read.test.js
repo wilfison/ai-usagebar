@@ -34,6 +34,10 @@ describe('readConfig: schema defaults', () => {
     it('zai plan tier unset → null', () => assertEqual(cfg.vendors.zai.planTier, null));
     it('openrouter api key unset → null', () => assertEqual(cfg.vendors.openrouter.apiKey, null));
     it('deepseek api key unset → null', () => assertEqual(cfg.vendors.deepseek.apiKey, null));
+    it('mistral: off by default', () => {
+        assertEqual(cfg.vendors.mistral.enabled, false);
+        assertEqual(cfg.vendors.mistral.apiKeyEnv, 'MISTRAL_API_KEY');
+    });
     it('minimax: off, global', () => {
         assertEqual(cfg.vendors.minimax.enabled, false);
         assertEqual(cfg.vendors.minimax.apiKeyEnv, 'MINIMAX_API_KEY');
@@ -193,7 +197,7 @@ describe('readConfig: panel vendors', () => {
 });
 
 describe('readConfig: cleared fields', () => {
-    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot', 'minimax'];
+    const KEYED = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot', 'minimax', 'mistral'];
 
     it('a cleared env var name is null for every keyed vendor', () => {
         const settings = makeSettings();

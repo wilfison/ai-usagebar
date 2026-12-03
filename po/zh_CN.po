@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:07-0300\n"
+"POT-Creation-Date: 2026-12-02 22:11-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -336,6 +336,18 @@ msgstr ""
 "需要 Token Plan 密钥:按量付费的密钥无法使用。全球和中国是不同的实例,密钥只能"
 "在所属区域使用。"
 
+#. Translators: "Mistral" is a brand name, usually keep untranslated.
+#: lib/prefs-pages.js
+msgid "Mistral"
+msgstr "Mistral"
+
+#: lib/prefs-pages.js
+msgid ""
+"Disabled by default. The key must be allowed to read billing usage: the "
+"organization needs the see_org_inference_usage permission."
+msgstr ""
+"默认关闭。密钥必须能读取账单用量:组织需要 see_org_inference_usage 权限。"
+
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
 #, javascript-format
@@ -535,6 +547,24 @@ msgstr "视频"
 msgid "Video weekly"
 msgstr "视频每周"
 
+#: lib/vendors/mistral/parser.js
+msgid "API budget"
+msgstr "API 预算"
+
+#: lib/vendors/mistral/parser.js
+msgid "Vibe Code budget"
+msgstr "Vibe Code 预算"
+
+#. Translators: %s is a monthly budget amount, e.g. "$15.00".
+#: lib/vendors/mistral/section.js
+#, javascript-format
+msgid "of %s"
+msgstr "共 %s"
+
+#: lib/vendors/mistral/section.js
+msgid "pay-as-you-go on"
+msgstr "按量付费已开启"
+
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js
 #, javascript-format
@@ -678,6 +708,16 @@ msgid ""
 "The custom provider mapping or extra headers are not valid; fix them in the "
 "preferences."
 msgstr "自定义服务商的映射或额外标头无效；请在首选项中修正。"
+
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/section-common.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral 接受了密钥,但该账户无法读取账单用量。组织需要 "
+"`see_org_inference_usage` 权限;请联系管理员授予。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

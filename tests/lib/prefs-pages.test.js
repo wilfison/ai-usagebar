@@ -30,6 +30,7 @@ const LAYOUT = {
         ['combo', 'moonshot-region'], ['spin', 'moonshot-display-limit'],
     ],
     minimax: [['switch', 'minimax-enabled'], ['entry', 'minimax-api-key-env'], ['password', 'minimax-api-key'], ['combo', 'minimax-region']],
+    mistral: [['switch', 'mistral-enabled'], ['entry', 'mistral-api-key-env'], ['password', 'mistral-api-key']],
 };
 
 describe('vendorPageSpec: coverage', () => {

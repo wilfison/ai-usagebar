@@ -34,6 +34,7 @@
 | **Ollama Cloud** | Session and weekly usage, or monthly credits | API key ([create one](https://ollama.com/settings/keys)) |
 | **Moonshot** | API balance (global or China), optional tank bar | API key |
 | **MiniMax** | Token Plan interval and weekly usage, video pool | Token Plan API key |
+| **Mistral** | Monthly API and Vibe Code budgets | API key with billing read access |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
 Claude and Codex need no setup: the extension reads the login those tools already saved.
