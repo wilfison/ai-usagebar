@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.1] - 2026-12-04
+
+### Fixed
+
+- **A provider that answered "too many requests" (HTTP 429) no longer stops
+  updating until you log out.** The request never finished, so that provider
+  kept its last reading and was not fetched again until GNOME Shell restarted.
+  Now the 429 is handled as intended: the last reading is shown as stale and
+  the provider is asked again after a 5 minute pause.
+- **Replacing an API key no longer shows the old key's usage.** For Z.AI,
+  OpenRouter, DeepSeek, Kimi, Ollama Cloud and the custom provider, a new key
+  is fetched at once instead of showing the old key's reading for up to a
+  minute, and if the new key fails you see its error instead of the old
+  reading marked stale. A failure with the same key still keeps its last good
+  reading. Readings cached before this update are fetched again once.
+- **A new API key no longer waits out the old key's rate limit.** The 5 minute
+  pause after a 429 now applies only to the key that got it, for every API-key
+  provider.
+- **OpenRouter forgets the recent models when the management key changes.**
+  Changing or removing the management key no longer shows the models used by
+  the previous one.
+
 ## [1.12.0] - 2026-12-02
 
 ### Added
