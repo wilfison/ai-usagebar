@@ -26,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **OpenRouter forgets the recent models when the management key changes.**
   Changing or removing the management key no longer shows the models used by
   the previous one.
+- **Signing in to another Claude or ChatGPT account no longer shows the
+  previous account's usage.** After a new `claude` or `codex login`, the usage
+  is fetched for the new account at once, its errors are shown instead of the
+  old account's reading, and it does not wait out the old account's rate
+  limit. A token refresh on the same account keeps the cached reading. For
+  Claude, two organizations of one account count as two accounts. Readings
+  cached before this update are fetched again once.
 
 ## [1.12.0] - 2026-12-02
 
