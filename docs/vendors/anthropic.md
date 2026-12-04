@@ -5,7 +5,7 @@ description: Session and weekly usage from the Claude OAuth usage endpoint, usin
 tags: [oauth, vendors]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-25T15:00:00Z
+  at: 2026-12-04T15:00:00Z
 sources:
   - id: main
     title: lib/vendors/anthropic/main.js
@@ -24,4 +24,4 @@ Reads `~/.claude/.credentials.json` (OAuth) and calls `https://api.anthropic.com
 
 Shows session and weekly usage (no session row on a verified Ultra plan), model-scoped caps, extra usage, cloud session credits, usage credits, banked resets and plan.[^parser][^section] Optionally the [context monitor](/features/context-monitor.md) adds the Claude Code sessions. While `status.claude.com` flags Claude Code or the Claude API, the card carries the [provider status](/features/provider-status.md) mark.
 
-`tools/smoke-anthropic-refresh.js` is a manual smoke for the refresh path. Snapshot `CACHE_VERSION` is 3 ([cache](/architecture/cache.md)).
+`tools/smoke-anthropic-refresh.js` is a manual smoke for the refresh path. Snapshot `CACHE_VERSION` is 4, bound to the signed-in account and organization from `.claude.json`, so a new `claude` login never shows the previous account's usage while a token refresh keeps the cache ([cache](/architecture/cache.md)).

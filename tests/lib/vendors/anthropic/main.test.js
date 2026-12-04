@@ -4,8 +4,9 @@ import system from 'system';
 import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/anthropic/parser.js';
 import {fetchSnapshot, USAGE_URL, USAGE_BETA_HEADER, USAGE_USER_AGENT} from '../../../../lib/vendors/anthropic/main.js';
 import {readCreds, TOKEN_URL} from '../../../../lib/oauth/anthropic.js';
+import {accountTarget, claudeIdentity} from '../../../../lib/oauth/identity.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, resTransport, chmod, backdate, writeText, withCacheHome, retryArmed, isStale} from '../../../_harness.js';
+import {runSync, httpStub, res, resTransport, chmod, backdate, writeText, withCacheHome, retryArmed, isStale, describeKeyBoundCache} from '../../../_harness.js';
 
 const USAGE = JSON.stringify({
     five_hour: {utilization: 42, resets_at: '2026-05-23T17:30:00Z'},
@@ -17,7 +18,8 @@ const STALE_USAGE = JSON.stringify({
     seven_day: {utilization: 77},
 });
 
-const cached = (raw) => snapshotToCacheJson(parseUsage(raw, 'Pro'));
+// No .claude.json beside the temp credentials: the account is unknown.
+const cached = (raw, identity = null) => snapshotToCacheJson(parseUsage(raw, 'Pro'), accountTarget(identity));
 
 function writeCreds(dir, rel, {expiresAt, subscriptionType = 'pro', rateLimitTier = ''}) {
     const doc = {claudeAiOauth: {accessToken: 'at', refreshToken: 'rt', expiresAt, subscriptionType, rateLimitTier}};
@@ -160,7 +162,7 @@ describe('fetchSnapshot', () => {
     }));
 
     it('a cached snapshot takes its plan from the current credentials', withTemp(({cache, credsPath}) => {
-        runSync(cache.writePayload(snapshotToCacheJson(parseUsage(USAGE, 'Old Plan'))));
+        runSync(cache.writePayload(snapshotToCacheJson(parseUsage(USAGE, 'Old Plan'), accountTarget(null))));
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(200, USAGE)), credsPath}));
         assertEqual(r.ok, true);
         assertEqual(r.snapshot.plan, 'Pro');
@@ -323,6 +325,21 @@ describe('fetchSnapshot: a failure that quotes the token', () => {
         assertEqual(onDisk.body.includes(NEW), false);
         assertEqual(onDisk.body.includes(REFRESH), false);
     }));
+});
+
+// The "key" is the signed-in account: a fresh token each time, and the
+// .claude.json beside the credentials names the account.
+const login = account => ({oauthAccount: {accountUuid: account, organizationUuid: 'org'}});
+let logins = 0;
+describeKeyBoundCache('anthropic', {
+    seed: account => cached(USAGE, claudeIdentity(login(account))),
+    fetch: (cache, http, account, dir) => {
+        writeText(GLib.build_filenamev([dir, '.claude.json']), JSON.stringify(login(account)));
+        const credsPath = writeText(GLib.build_filenamev([dir, '.credentials.json']), JSON.stringify(
+            {claudeAiOauth: {accessToken: `at-${++logins}`, refreshToken: `rt-${logins}`, expiresAt: 9_999_999_999_000}}));
+        return fetchSnapshot({cache, http, credsPath});
+    },
+    live: () => httpStub(res(200, USAGE)),
 });
 
 system.exit(summary());

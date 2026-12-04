@@ -197,51 +197,61 @@ export function testSettings(overrides = {}) {
     return settings;
 }
 
-// The cases every account-bound vendor shares: a replaced key never shows the
+// The cases every account-bound vendor shares: a replaced key (or account) never shows the
 // old key's reading, fresh or stale, nor inherits its 429 backoff, while the
 // same key keeps both. `seed(key)` is a cache payload of that key; `fetch(cache,
-// http, key)` runs the vendor; `live()` answers a successful fetch.
+// http, key, dir)` runs the vendor (`dir`: a temp dir for credentials);
+// `live()` answers a successful fetch.
 export function describeKeyBoundCache(vendor, {seed, fetch, live}) {
     const withTemp = fn => withCacheHome(vendor, fn);
     const fail = status => httpStub(res(status, '{}'));
     describe(`fetchSnapshot (${vendor}): the cache is bound to the key`, () => {
-        it('a replaced key inside the TTL is fetched, not served the old reading', withTemp(({cache}) => {
+        it('a replaced key inside the TTL is fetched, not served the old reading', withTemp(({cache, dir}) => {
             runSync(cache.writePayload(seed('old-key')));
             const http = live();
-            const r = runSync(fetch(cache, http, 'new-key'));
+            const r = runSync(fetch(cache, http, 'new-key', dir));
             assertEqual(http.calls.length > 0, true);
             assertEqual(r.ok, true);
             assertEqual(r.stale, false);
             assertEqual(new TextDecoder().decode(runSync(cache.maybePayload())).includes('new-key'), false);
         }));
 
-        it('a refused replaced key shows the error, never the old reading', withTemp(({cache}) => {
+        it('a refused replaced key shows the error, never the old reading', withTemp(({cache, dir}) => {
             runSync(cache.writePayload(seed('old-key')));
             backdate(cache, 120);
             for (const status of [401, 500]) {
-                const r = runSync(fetch(cache, fail(status), 'new-key'));
+                const r = runSync(fetch(cache, fail(status), 'new-key', dir));
                 assertEqual(r.ok, false, `HTTP ${status}`);
             }
         }));
 
-        it('the same key still falls back to its reading, marked stale', withTemp(({cache}) => {
+        it('the same key inside the TTL is served from the cache', withTemp(({cache, dir}) => {
+            runSync(cache.writePayload(seed('k')));
+            const http = live();
+            const r = runSync(fetch(cache, http, 'k', dir));
+            assertEqual(http.calls.length, 0);
+            assertEqual(r.ok, true);
+            assertEqual(r.stale, false);
+        }));
+
+        it('the same key still falls back to its reading, marked stale', withTemp(({cache, dir}) => {
             runSync(cache.writePayload(seed('k')));
             backdate(cache, 120);
-            const r = runSync(fetch(cache, fail(500), 'k'));
+            const r = runSync(fetch(cache, fail(500), 'k', dir));
             assertEqual(r.ok, true);
             assertEqual(r.stale, true);
         }));
 
-        it('a 429 holds back that key only', withTemp(({cache}) => {
+        it('a 429 holds back that key only', withTemp(({cache, dir}) => {
             runSync(cache.writePayload(seed('old-key')));
             backdate(cache, 120);
-            runSync(fetch(cache, fail(429), 'old-key'));
+            runSync(fetch(cache, fail(429), 'old-key', dir));
             const held = live();
-            const again = runSync(fetch(cache, held, 'old-key'));
+            const again = runSync(fetch(cache, held, 'old-key', dir));
             assertEqual(held.calls.length, 0);
             assertEqual(again.stale, true);
             const http = live();
-            const r = runSync(fetch(cache, http, 'new-key'));
+            const r = runSync(fetch(cache, http, 'new-key', dir));
             assertEqual(http.calls.length > 0, true);
             assertEqual(r.ok, true);
             assertEqual(r.stale, false);

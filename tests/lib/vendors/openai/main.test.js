@@ -4,8 +4,9 @@ import system from 'system';
 import {parseUsage, snapshotToCacheJson, CACHE_VERSION} from '../../../../lib/vendors/openai/parser.js';
 import {fetchSnapshot, resetCreditsUrl, USAGE_URL, USER_AGENT} from '../../../../lib/vendors/openai/main.js';
 import {TOKEN_URL} from '../../../../lib/oauth/openai.js';
+import {accountTarget} from '../../../../lib/oauth/identity.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, resTransport, chmod, backdate, readText, writeText, withCacheHome, fakeJwt, retryArmed} from '../../../_harness.js';
+import {runSync, httpStub, res, resTransport, chmod, backdate, readText, writeText, withCacheHome, fakeJwt, retryArmed, describeKeyBoundCache} from '../../../_harness.js';
 
 const USAGE = JSON.stringify({
     plan_type: 'plus',
@@ -19,7 +20,8 @@ const CACHED = JSON.stringify({
     rate_limit: {primary_window: {used_percent: 50, limit_window_seconds: 18000}},
 });
 
-const cached = (raw) => snapshotToCacheJson(parseUsage(raw, null));
+// The test credentials name workspace `acc` and no user.
+const cached = (raw, identity = '|acc') => snapshotToCacheJson(parseUsage(raw, null), accountTarget(identity));
 
 function writeAuth(path, {accessToken = 'AT', refreshToken = 'RT', idToken}) {
     const doc = {tokens: {access_token: accessToken, refresh_token: refreshToken, id_token: idToken, account_id: 'acc'}};
@@ -322,6 +324,21 @@ describe('fetchSnapshot (openai): a failure that quotes the token', () => {
         assertEqual(onDisk.body.includes(TOKEN), false);
         assertEqual(onDisk.body.includes('[key]'), true);
     }));
+});
+
+// The "key" is the ChatGPT user in workspace `acc`, with a fresh token each time.
+let logins = 0;
+describeKeyBoundCache('openai', {
+    seed: user => cached(CACHED, `${user}|acc`),
+    fetch: (cache, http, user, dir) => {
+        ++logins;
+        const credsPath = writeAuth(GLib.build_filenamev([dir, 'auth.json']), {
+            accessToken: `AT-${logins}`, refreshToken: `RT-${logins}`,
+            idToken: fakeJwt({exp: Math.trunc(Date.now() / 1000) + 3600, 'https://api.openai.com/auth': {chatgpt_user_id: user}}),
+        });
+        return fetchSnapshot({cache, http, credsPath});
+    },
+    live: () => httpStub(res(200, USAGE)),
 });
 
 system.exit(summary());
