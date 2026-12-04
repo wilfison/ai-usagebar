@@ -88,6 +88,15 @@ describe('http.request', () => {
         }
     ));
 
+    it('HTTP 429, outside the Soup.Status enum, still resolves', withServer(
+        () => ({status: 429, body: 'slow down'}),
+        (url) => {
+            const res = runSync(request({url, timeoutMs: 1000}));
+            assertEqual(res.status, 429);
+            assertEqual(res.error, null);
+        }
+    ));
+
     it('HTTP 5xx is not an error', withServer(
         () => ({status: 500, body: 'boom'}),
         (url) => {

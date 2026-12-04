@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-04
+
+- HTTP: a real 429 never settled the request. `lib/http.js` read the status through `get_status()`, a `Soup.Status`, and gjs throws on a code outside that enum (429 is one), inside the Soup callback; the promise stayed pending and, through the per-vendor mutex, froze that vendor until the shell restarted, so the 429 backoff never armed. The status is now read from `status_code`. Found checking the key-bound cache live against a local server.
+
 ## 2026-12-02
 
 - Dev tooling: `tools/lint.sh` rejects the em dash in every tracked text file; `tests/lib/vendors/contract.test.js` checks every adapter against the shared contract; `tools/headless.sh` gains `set`/`get`, `popup open|close`, `refresh [ID]`, `notifications` and `reload`, and `prefs` closes the popup first; `make docs-check` (`tools/docs-check.py`, also in CI) checks this bundle's frontmatter, footnotes, links, index listings and log order. The account-bound caches of Moonshot, MiniMax and Mistral share `encodeTargeted` / `decodeTargeted`. `tools/new-vendor.py` scaffolds an API-key vendor and wires it everywhere a vendor is listed. Updated testing, headless, release, cache and vendor adapters.
