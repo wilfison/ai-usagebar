@@ -206,7 +206,7 @@ describe('plan label', () => {
         assertThrows(() => parseCacheJson(MONTHLY)));
 
     it('a cache of the count-based shape is refused', () => {
-        assertEqual(CACHE_VERSION, 2);
+        assertEqual(CACHE_VERSION, 3);
         assertThrows(() => parseCacheJson(JSON.stringify({cacheVersion: 1, snapshot: {plan: null, weekly: null, monthly: null,
             window: {limit: 0, used: 0, remaining: 0, resetAt: null}}})));
     });

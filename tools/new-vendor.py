@@ -107,9 +107,10 @@ def main():
 
     print(f"""new-vendor: {vid} scaffolded. Left to do:
   - lib/vendors/{vid}/main.js: the real endpoint(s), headers and error text
-  - lib/vendors/{vid}/parser.js: parseUsage(), its windows, own tokens; a cache tied to
-    an account or region goes through encodeTargeted() / decodeTargeted()
-  - tests/lib/vendors/{vid}/: port the upstream payloads (parser, main, section)
+  - lib/vendors/{vid}/parser.js: parseUsage(), its windows, own tokens; the cache is
+    already bound to the key (keyTarget); add the region if the figures depend on it
+  - tests/lib/vendors/{vid}/: port the upstream payloads (parser, main, section), and
+    describeKeyBoundCache() in main.test.js
   - icons/{vid}-symbolic.svg + icons/README.md row, then drop genericIcon in lib/vendors.js
   - docs/vendors/{vid}.md, its line in docs/vendors/index.md, docs/features/label-placeholders.md,
     README.md providers table, docs/log.md

@@ -1,16 +1,18 @@
 import system from 'system';
 
-import {fetchSnapshot} from '../../../../lib/vendors/openrouter/main.js';
-import {balance, snapshotToCacheJson} from '../../../../lib/vendors/openrouter/parser.js';
+import {fetchSnapshot, BASE_URL} from '../../../../lib/vendors/openrouter/main.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
+import {balance, snapshotToCacheJson, modelsTargetKey} from '../../../../lib/vendors/openrouter/parser.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, routeStub, withCacheHome} from '../../../_harness.js';
+import {runSync, httpStub, res, backdate, routeStub, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const CREDITS = '{"data":{"total_credits":100.0,"total_usage":25.5}}';
 const KEY = '{"data":{"label":"prod","limit":50.0,"limit_remaining":24.5,"usage":25.5,"usage_daily":1.0,"usage_weekly":7.0,"usage_monthly":25.5,"is_free_tier":false}}';
-const SEED = snapshotToCacheJson({
+const seed = (key = 'k', {recentModels = [], managementKey = null} = {}) => snapshotToCacheJson({
     label: 'OpenRouter - seed', totalCredits: 50, totalUsage: 10,
-    usageDaily: 1, usageWeekly: 3, usageMonthly: 10, isFreeTier: false, limit: null, limitRemaining: null, recentModels: [],
-});
+    usageDaily: 1, usageWeekly: 3, usageMonthly: 10, isFreeTier: false, limit: null, limitRemaining: null, recentModels,
+}, keyTarget(`${BASE_URL}/credits`, key), modelsTargetKey(managementKey));
+const SEED = seed();
 
 const withTemp = fn => withCacheHome('openrouter', fn);
 
@@ -83,6 +85,24 @@ describe('fetchSnapshot (openrouter): recent models', () => {
         const again = runSync(fetchSnapshot({cache, http: byPath({}), apiKey: 'k', managementKey: 'm'}));
         assertEqual(again.snapshot.recentModels[0].requests, 42);
     }));
+
+    it('a replaced or removed management key drops the cached models, not the usage', withTemp(({cache}) => {
+        const models = [{name: 'gpt-5-codex', costUsd: 1.25, requests: 42}];
+        for (const managementKey of ['m2', undefined]) {
+            runSync(cache.writePayload(seed('k', {recentModels: models, managementKey: 'm'})));
+            const http = byPath({});
+            const r = runSync(fetchSnapshot({cache, http, apiKey: 'k', managementKey}));
+            assertEqual(http.calls.length, 0);
+            assertEqual(r.snapshot.totalCredits, 50);
+            assertEqual(r.snapshot.recentModels.length, 0);
+        }
+    }));
+});
+
+describeKeyBoundCache('openrouter', {
+    seed,
+    fetch: (cache, http, apiKey) => fetchSnapshot({cache, http, apiKey}),
+    live: () => byPath({'/credits': res(200, CREDITS), '/key': res(200, KEY)}),
 });
 
 system.exit(summary());

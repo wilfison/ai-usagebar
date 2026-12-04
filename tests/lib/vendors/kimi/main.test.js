@@ -1,9 +1,10 @@
 import system from 'system';
 
 import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/kimi/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, USAGES_URL, ME_URL} from '../../../../lib/vendors/kimi/main.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, routeStub, withCacheHome} from '../../../_harness.js';
+import {runSync, httpStub, res, backdate, routeStub, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const LIVE = JSON.stringify({
     user: {membership: {level: 'LEVEL_PRO'}},
@@ -17,7 +18,7 @@ const LIVE = JSON.stringify({
 });
 const SEED = JSON.stringify({usage: {limit: '100', used: '10', remaining: '90'}});
 
-const cached = (raw) => snapshotToCacheJson(parseUsage(raw));
+const cached = (raw, key = 'k') => snapshotToCacheJson(parseUsage(raw), keyTarget(USAGES_URL, key));
 
 const withTemp = fn => withCacheHome('kimi', fn);
 
@@ -108,6 +109,12 @@ describe('fetchSnapshot (kimi)', () => {
         assertEqual(r.kind, 'error');
         assertEqual(runSync(cache.maybePayload()), null);
     }));
+});
+
+describeKeyBoundCache('kimi', {
+    seed: key => cached(SEED, key),
+    fetch: (cache, http, apiKey) => fetchSnapshot({cache, http, apiKey}),
+    live: () => httpStub(res(200, LIVE)),
 });
 
 system.exit(summary());

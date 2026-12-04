@@ -200,6 +200,16 @@ describe('Cache retry_after sidecar', () => {
         assertEqual(until >= before + 5 * 60 * 1000 && until <= Date.now() + 5 * 60 * 1000 + 1000, true);
     }));
 
+    it('a scoped marker holds back its own scope only', withTempCache(() => {
+        const c = new Cache('rt');
+        runSync(c.writeLastError(429, 'x', 'aaaa'));
+        assertEqual(runSync(c.readRetryAfter('aaaa')) > Date.now(), true);
+        assertEqual(runSync(c.readRetryAfter('bbbb')), null);
+        assertEqual(runSync(c.readRetryAfter()) > Date.now(), true);
+        runSync(c.writeRetryAfter(Date.now() + 60_000));
+        assertEqual(runSync(c.readRetryAfter('bbbb')) > Date.now(), true);
+    }));
+
     it('writePayload and clearLastError clear it', withTempCache(() => {
         const c = new Cache('rt');
         runSync(c.writeLastError(429, 'x'));

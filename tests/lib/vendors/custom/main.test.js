@@ -1,18 +1,18 @@
 import system from 'system';
 
-import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/custom/parser.js';
+import {parseUsage, snapshotToCacheJson, targetKey} from '../../../../lib/vendors/custom/parser.js';
 import {requestHeaders} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
 import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, withCacheHome} from '../../../_harness.js';
+import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const URL = 'https://api.example.com/usage';
 const MAPPING = {planPath: '/account/tier', metrics: [{label: 'Requests', used: '/usage/used', limit: '/usage/limit'}]};
 const LIVE = JSON.stringify({account: {tier: 'Team', email: 'someone@example.com'}, usage: {used: 42, limit: 100}});
 const SEED = JSON.stringify({account: {tier: 'Seed'}, usage: {used: 10, limit: 100}});
 const HEADERS = requestHeaders({authHeader: 'Authorization', authScheme: 'Bearer', extraHeaders: {'X-Team': 'core'}}, 'k');
-const cached = (raw) => snapshotToCacheJson({...parseUsage(raw, MAPPING), name: 'Team API'});
+const cached = (raw, key) => snapshotToCacheJson({...parseUsage(raw, MAPPING), name: 'Team API'}, targetKey(URL, key));
 
 const withTemp = fn => withCacheHome('custom', fn);
 
@@ -125,6 +125,12 @@ describe('customAdapter.fetchSnapshot', () => {
     it('the badge comes from the name', () => {
         assertEqual(customAdapter.shortCode(config({name: 'My Tool'})), 'MYT');
     });
+});
+
+describeKeyBoundCache('custom', {
+    seed: key => cached(SEED, key),
+    fetch: (cache, http, apiKey) => fetchSnapshot(deps(cache, http, {apiKey})),
+    live: () => httpStub(res(200, LIVE)),
 });
 
 system.exit(summary());

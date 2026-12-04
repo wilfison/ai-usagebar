@@ -3,6 +3,7 @@
 ## 2026-12-04
 
 - HTTP: a real 429 never settled the request. `lib/http.js` read the status through `get_status()`, a `Soup.Status`, and gjs throws on a code outside that enum (429 is one), inside the Soup callback; the promise stayed pending and, through the per-vendor mutex, froze that vendor until the shell restarted, so the 429 backoff never armed. The status is now read from `status_code`. Found checking the key-bound cache live against a local server.
+- Upstream sync to v1.57.2 (#721, #728): every API-key vendor binds its cache to the key. Z.AI, OpenRouter, DeepSeek, Kimi, Ollama Cloud and the custom provider join Moonshot, MiniMax and Mistral on `encodeTargeted` / `decodeTargeted` through the shared `keyTarget()`, with their `CACHE_VERSION` bumped: a replaced key is fetched at once instead of showing the old key's reading, fresh or as the stale fallback. OpenRouter's recent models are bound to the management key too. `runFetch` takes the `target` and scopes the `.retry_after` backoff to it, so a new key does not inherit the old one's 429. `tools/new-vendor.py` scaffolds the binding. The Codex relative-reset fix (upstream 76a9a336) does not apply, as this cache stores absolute resets; the GNOME "Checked" wording (#719) neither, as the footer already shows the reading's own time. The rest is Antigravity, TUI, macOS, Windows, tray and packaging. Last synced tag is now v1.57.2. Updated cache, upstream sync, Z.AI, OpenRouter, DeepSeek, Kimi, Ollama Cloud and custom provider.
 
 ## 2026-12-02
 

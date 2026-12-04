@@ -1,9 +1,10 @@
 import system from 'system';
 
 import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/ollama/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, USAGE_URL} from '../../../../lib/vendors/ollama/main.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, withCacheHome} from '../../../_harness.js';
+import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const LIVE = JSON.stringify({
     included: {
@@ -20,7 +21,7 @@ const SEED = JSON.stringify({
 });
 // The request/token history `/api/usage` returns now.
 const HISTORY = JSON.stringify({range: '7d', totals: {request_count: 213, usage_usd: 0.2}, buckets: []});
-const cached = (raw) => snapshotToCacheJson(parseUsage(raw));
+const cached = (raw, key = 'k') => snapshotToCacheJson(parseUsage(raw), keyTarget(USAGE_URL, key));
 
 const withTemp = fn => withCacheHome('ollama', fn);
 
@@ -128,6 +129,12 @@ describe('fetchSnapshot (ollama)', () => {
         assertEqual(r.kind, 'error');
         assertEqual(runSync(cache.maybePayload()), null);
     }));
+});
+
+describeKeyBoundCache('ollama', {
+    seed: key => cached(SEED, key),
+    fetch: (cache, http, apiKey) => fetchSnapshot({cache, http, apiKey}),
+    live: () => httpStub(res(200, LIVE)),
 });
 
 system.exit(summary());

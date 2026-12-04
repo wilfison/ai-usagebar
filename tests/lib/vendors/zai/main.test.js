@@ -1,9 +1,10 @@
 import system from 'system';
 
 import {parseEnvelope, snapshotToCacheJson} from '../../../../lib/vendors/zai/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, QUOTA_URL} from '../../../../lib/vendors/zai/main.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, withCacheHome} from '../../../_harness.js';
+import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const LIVE = JSON.stringify({
     code: 200, msg: 'Operation successful',
@@ -20,7 +21,7 @@ const SEED = JSON.stringify({
     code: 200, data: {limits: [{type: 'TOKENS_LIMIT', unit: 3, percentage: 10}], level: 'lite'}, success: true,
 });
 
-const cached = (raw) => snapshotToCacheJson(parseEnvelope(raw, null));
+const cached = (raw, key = 'k') => snapshotToCacheJson(parseEnvelope(raw, null), keyTarget(QUOTA_URL, key));
 
 const withTemp = fn => withCacheHome('zai', fn);
 
@@ -115,13 +116,19 @@ describe('fetchSnapshot (zai): a failure that quotes the key', () => {
     }));
 
     it('a stale fallback shows the redacted error too', withTemp(({cache}) => {
-        runSync(cache.writePayload(cached(SEED)));
+        runSync(cache.writePayload(cached(SEED, KEY)));
         backdate(cache, 120);
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(200, ECHO)), apiKey: KEY}));
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(JSON.stringify(r).includes(KEY), false);
     }));
+});
+
+describeKeyBoundCache('zai', {
+    seed: key => cached(SEED, key),
+    fetch: (cache, http, apiKey) => fetchSnapshot({cache, http, apiKey}),
+    live: () => httpStub(res(200, LIVE)),
 });
 
 system.exit(summary());
