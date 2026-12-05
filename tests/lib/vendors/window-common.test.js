@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {windowRows, windowNotifyRows, windowPeak, windowPlaceholders} from '../../../lib/vendors/window-common.js';
-import {WINDOW_SUFFIXES} from '../../../lib/vendors/placeholder-common.js';
+import {Missing, WINDOW_SUFFIXES} from '../../../lib/vendors/placeholder-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 
 const HOUR = 3_600_000;
@@ -22,21 +22,21 @@ describe('windowRows', () => {
         const rows = windowRows(WINDOWS, {session: win(40), weekly: null, extraPool: win(7, null, null)}, {now: NOW, theme, _: up});
         assertDeepEqual(rows.map(r => [r.kind, r.icon, r.title, r.pct]), [['window', 'i-s', 'SESSION', 40], ['window', 'i-x', 'EXTRA', 7]]);
     });
-    it('no window is no row', () => assertEqual(windowRows(WINDOWS, {}, {now: NOW, theme}).length, 0));
+    it('no window is no row', () => assertEqual(windowRows(WINDOWS, {}, {now: NOW, theme, _: s => s}).length, 0));
 });
 
 describe('windowNotifyRows', () => {
     const snap = {session: win(90), weekly: win(10, null), extraPool: win(5, IN_1H, null)};
 
     it('a row per window present; windowMs only when known', () => {
-        assertDeepEqual(windowNotifyRows(WINDOWS, snap, up), [
+        assertDeepEqual(windowNotifyRows(WINDOWS, snap, {_: up}), [
             {key: 'session', label: 'SESSION', percent: 90, resetsAt: IN_1H, windowMs: 5 * HOUR},
             {key: 'weekly', label: 'WEEKLY', percent: 10, resetsAt: null, windowMs: 5 * HOUR},
             {key: 'extra-pool', label: 'EXTRA', percent: 5, resetsAt: IN_1H},
         ]);
     });
     it('needsReset drops the windows without one', () =>
-        assertEqual(windowNotifyRows(WINDOWS, snap, up, {needsReset: true}).map(r => r.key).join(','), 'session,extra-pool'));
+        assertEqual(windowNotifyRows(WINDOWS, snap, {_: up}, {needsReset: true}).map(r => r.key).join(','), 'session,extra-pool'));
 });
 
 describe('windowPeak', () => {
@@ -54,7 +54,7 @@ describe('windowPeak', () => {
 describe('windowPlaceholders', () => {
     const fill = (snapshot, opts) => {
         const m = new Map();
-        windowPlaceholders(m, WINDOWS, snapshot, NOW, {prefix: 'zz', ...opts});
+        windowPlaceholders(m, WINDOWS, snapshot, {now: NOW}, {prefix: 'zz', missing: Missing.BLANK, ...opts});
         return m;
     };
 
@@ -68,25 +68,41 @@ describe('windowPlaceholders', () => {
         assertEqual(m.has('session_pace_indicator'), false);
         assertEqual(m.has('extra_pct'), false);
     });
-    it('a missing window is blank by default', () => {
+    it('the missing rule must be named', () => {
+        let threw = false;
+        try {
+            // Every window present: still checked, so a test catches it.
+            windowPlaceholders(new Map(), WINDOWS, {session: win(1), weekly: win(1), extraPool: win(1)}, {now: NOW}, {prefix: 'zz'});
+        } catch (e) {
+            threw = e instanceof TypeError;
+        }
+        assertEqual(threw, true);
+    });
+    it("missing: 'blank' renders empty strings", () => {
         const m = fill({});
         assertEqual(m.get('zz_session_pct'), '');
         assertEqual(m.get('session_pct'), '');
         assertEqual(m.get('session_reset'), '');
     });
     it("missing: 'zero' renders 0% against the fallback length", () => {
-        const m = fill({}, {missing: 'zero'});
+        const m = fill({}, {missing: Missing.ZERO});
         assertEqual(m.get('zz_weekly_pct'), '0');
         assertEqual(m.get('weekly_pct'), '0');
         assertEqual(m.get('weekly_elapsed'), fill({weekly: win(0, null, 168 * HOUR)}).get('weekly_elapsed'));
     });
     it('sharedMissing differs from the vendor keys', () => {
-        const m = fill({}, {sharedMissing: 'zero'});
+        const m = fill({}, {sharedMissing: Missing.ZERO});
         assertEqual(m.get('zz_session_pct'), '');
         assertEqual(m.get('session_pct'), '0');
     });
     it('sharedSuffixes can carry the pace indicator', () =>
         assertEqual(fill({session: win(40)}, {sharedSuffixes: WINDOW_SUFFIXES}).has('session_pace_indicator'), true));
+    it('suffixes narrows the vendor keys', () => {
+        const m = fill({session: win(40)}, {suffixes: ['pct', 'reset']});
+        assertEqual(m.has('zz_session_pct'), true);
+        assertEqual(m.has('zz_session_elapsed'), false);
+        assertEqual(m.has('session_elapsed'), true);
+    });
     it('a window without its own length takes the fallback', () => {
         const own = fill({session: win(40, IN_1H, 5 * HOUR)});
         assertEqual(fill({session: {utilizationPct: 40, resetsAt: IN_1H}}).get('session_elapsed'), own.get('session_elapsed'));

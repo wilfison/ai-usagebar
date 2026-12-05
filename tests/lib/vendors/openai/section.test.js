@@ -6,6 +6,7 @@ import {calc} from '../../../../lib/pacing.js';
 import {localDateHm, format as formatCountdown} from '../../../../lib/countdown.js';
 import {defaultTheme} from '../../../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const theme = defaultTheme();
 const NOW = new Date('2026-06-05T12:00:00Z');
@@ -29,7 +30,7 @@ const META = {stale: false, lastError: null, fetchedAt: NOW};
 
 describe('buildSection (openai)', () => {
     it('uses the plan as the title and shows the two Codex windows', () => {
-        const m = buildSection(base(), META, NOW, theme);
+        const m = buildSection(base(), META, renderCtx({now: NOW, theme}));
         assertEqual(m.title, 'ChatGPT Plus');
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'footer']);
         assertEqual(m.rows[0].title, 'Codex 5h');
@@ -39,7 +40,7 @@ describe('buildSection (openai)', () => {
     it('adds a code-review window when present', () => {
         const s = base();
         s.codeReview = win(20, 4 * 24 * 60, WEEKLY_MS);
-        const m = buildSection(s, META, NOW, theme);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'window', 'footer']);
         assertEqual(m.rows[2].title, 'Code review (weekly)');
     });
@@ -48,7 +49,7 @@ describe('buildSection (openai)', () => {
         const s = base();
         s.credits = {balance: '62500', hasCredits: true, unlimited: false,
             approxLocalMessages: [100, 200], approxCloudMessages: [30, 50]};
-        const m = buildSection(s, META, NOW, theme);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'text', 'text', 'footer']);
         assertEqual(m.rows[2].text, 'Credits');
         assertEqual(m.rows[3].text, 'balance: 62,500');
@@ -67,7 +68,7 @@ describe('buildSection (openai)', () => {
         const s = base();
         s.credits = {balance: '$0.00', hasCredits: false, unlimited: true,
             approxLocalMessages: null, approxCloudMessages: null};
-        const m = buildSection(s, META, NOW, theme);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'text', 'text', 'footer']);
         assertEqual(m.rows[3].text, 'balance: unlimited');
     });
@@ -75,7 +76,7 @@ describe('buildSection (openai)', () => {
     it('names an absent session window as not reported (weekly-only response)', () => {
         const s = base();
         s.session = null;
-        const m = buildSection(s, META, NOW, theme);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['text', 'window', 'footer']);
         assertEqual(m.rows[0].text, 'Codex 5h: not reported');
         assertEqual(m.rows[0].tone, 'dim');
@@ -85,32 +86,32 @@ describe('buildSection (openai)', () => {
     it('names an absent weekly window as not reported', () => {
         const s = base();
         s.weekly = null;
-        const m = buildSection(s, META, NOW, theme);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'text', 'footer']);
         assertEqual(m.rows[0].title, 'Codex 5h');
         assertEqual(m.rows[1].text, 'Codex weekly: not reported');
-        assertEqual(buildSection(s, META, NOW, theme, t => `«${t}»`).rows[1].text, '«Codex weekly: not reported»');
+        assertEqual(buildSection(s, META, renderCtx({now: NOW, theme, _: t => `«${t}»`})).rows[1].text, '«Codex weekly: not reported»');
     });
 
     it('says no usage windows were reported when both are absent', () => {
         const s = base();
         s.session = null;
         s.weekly = null;
-        const m = buildSection(s, META, NOW, theme);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['text', 'footer']);
         assertEqual(m.rows[0].text, 'no usage windows reported');
-        assertEqual(buildSection(s, META, NOW, theme, (t) => `«${t}»`).rows[0].text, '«no usage windows reported»');
+        assertEqual(buildSection(s, META, renderCtx({now: NOW, theme, _: (t) => `«${t}»`})).rows[0].text, '«no usage windows reported»');
     });
 
     it('appends an http-error row before the footer', () => {
         const meta = {stale: true, lastError: {code: 'http', status: 503, message: 'upstream down'}, fetchedAt: NOW};
-        const m = buildSection(base(), meta, NOW, theme);
+        const m = buildSection(base(), meta, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'http-error', 'footer']);
         assertEqual(m.rows[2].status, 'HTTP 503');
     });
 
     it('window rows carry elapsedPct equal to calc().elapsedPct', () => {
-        const m = buildSection(base(), META, NOW, theme);
+        const m = buildSection(base(), META, renderCtx({now: NOW, theme}));
         const expected = calc({usagePct: 1, reset: win(1, 90, SESSION_MS).resetsAt, now: NOW, windowMs: SESSION_MS}).elapsedPct;
         assertEqual(m.rows[0].elapsedPct, expected);
     });
@@ -123,7 +124,7 @@ describe('buildSection (openai): injected translator', () => {
         const s = base();
         s.credits = {balance: '5', hasCredits: true, unlimited: false,
             approxLocalMessages: [100, 200], approxCloudMessages: [30, 50]};
-        const m = buildSection(s, META, NOW, theme, T);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme, _: T}));
         assertEqual(m.rows[0].title, '«Codex 5h»');
         assertEqual(m.rows[2].text, '«Credits»');
         assertEqual(m.rows[3].text, '«balance: 5»');
@@ -133,7 +134,7 @@ describe('buildSection (openai): injected translator', () => {
         const s = base();
         s.credits = {balance: '$0.00', hasCredits: false, unlimited: true,
             approxLocalMessages: null, approxCloudMessages: null};
-        const m = buildSection(s, META, NOW, theme, T);
+        const m = buildSection(s, META, renderCtx({now: NOW, theme, _: T}));
         assertEqual(m.rows[3].text, '«balance: «unlimited»»');
     });
 });
@@ -153,25 +154,25 @@ describe('buildSection (openai): reset credits', () => {
     }
 
     it('a stated zero says None available', () => {
-        const rows = resetRows(buildSection(withResets({available: 0, credits: []}), META, NOW, theme));
+        const rows = resetRows(buildSection(withResets({available: 0, credits: []}), META, renderCtx({now: NOW, theme})));
         assertEqual(rows[0].label, 'Resets');
         assertEqual(rows[1].text, 'None available');
     });
 
     it('a block that was not reported renders no heading', () => {
-        const model = buildSection(withResets(null), META, NOW, theme);
+        const model = buildSection(withResets(null), META, renderCtx({now: NOW, theme}));
         assertEqual(model.rows.some(r => r.kind === 'group-heading'), false);
     });
 
     it('an older snapshot without resetCredits renders no heading', () => {
-        assertEqual(buildSection(base(), META, NOW, theme).rows.some(r => r.kind === 'group-heading'), false);
+        assertEqual(buildSection(base(), META, renderCtx({now: NOW, theme})).rows.some(r => r.kind === 'group-heading'), false);
     });
 
     it('one line per credit, sorted by expiry, same titles not collapsed', () => {
         const model = buildSection(withResets({
             available: 2,
             credits: [{title: 'Full reset', expiresAt: later}, {title: 'Full reset', expiresAt: sooner}],
-        }), META, NOW, theme);
+        }), META, renderCtx({now: NOW, theme}));
         const rows = resetRows(model);
         assertDeepEqual(rows[0], {kind: 'group-heading', label: 'Resets'});
         assertEqual(rows.length, 3);
@@ -180,12 +181,12 @@ describe('buildSection (openai): reset credits', () => {
     });
 
     it('an untitled credit reads "Reset credit"', () => {
-        const model = buildSection(withResets({available: 1, credits: [{title: null, expiresAt: null}]}), META, NOW, theme);
+        const model = buildSection(withResets({available: 1, credits: [{title: null, expiresAt: null}]}), META, renderCtx({now: NOW, theme}));
         assertDeepEqual(resetRows(model)[1], {kind: 'text', text: 'Reset credit', subtitle: 'No expiry reported'});
     });
 
     it('a count without detail (second call failed) is a single summary line', () => {
-        const model = buildSection(withResets({available: 2, credits: []}), META, NOW, theme);
+        const model = buildSection(withResets({available: 2, credits: []}), META, renderCtx({now: NOW, theme}));
         const rows = resetRows(model);
         assertEqual(rows.length, 2);
         assertEqual(rows[1].text, '2 resets available');
@@ -193,14 +194,14 @@ describe('buildSection (openai): reset credits', () => {
 
     it('the summary line goes through the injected ngettext', () => {
         const ngettext = (one, many, n) => (n === 1 ? `<${one}>` : `<${many}>`);
-        const model = buildSection(withResets({available: 1, credits: []}), META, NOW, theme, s => s, ngettext);
+        const model = buildSection(withResets({available: 1, credits: []}), META, renderCtx({now: NOW, theme, _: s => s, ngettext}));
         assertEqual(resetRows(model)[1].text, '<1 reset available>');
     });
 });
 
 describe('buildSection (openai): pace footnote', () => {
     it('both Codex windows carry a footnote', () => {
-        const rows = buildSection(base(), META, NOW, theme).rows.filter(r => r.kind === 'window');
+        const rows = buildSection(base(), META, renderCtx({now: NOW, theme})).rows.filter(r => r.kind === 'window');
         assertEqual(rows.length, 2);
         for (const r of rows)
             assertEqual(r.paceFootnote.includes('elapsed'), true);

@@ -10,8 +10,8 @@ describe('redactingCache', () => {
     it('scrubs every .last_error write and delegates the rest', () => {
         const cache = {...memCache(), readLastError: () => 'x'};
         const wrapped = redactingCache(cache, [KEY]);
-        runSync(wrapped.writeLastError({code: 'failed', message: `zai: API reported failure: bad key ${KEY}`}, 'S'));
-        assertDeepEqual(cache.log, [['lastError', {code: 'failed', message: 'zai: API reported failure: bad key [key]'}, 'S']]);
+        runSync(wrapped.writeLastError({code: 'failed', message: `zai: API reported failure: bad key ${KEY}`}));
+        assertDeepEqual(cache.log, [['lastError', {code: 'failed', message: 'zai: API reported failure: bad key [key]'}]]);
         assertEqual(wrapped.dir, '/mem');
         assertEqual(wrapped.readLastError(), 'x');
     });
@@ -19,7 +19,7 @@ describe('redactingCache', () => {
     it('an error without a message is written as is', () => {
         const cache = memCache();
         runSync(redactingCache(cache, [KEY]).writeLastError({code: 'auth-rejected', status: 401}));
-        assertDeepEqual(cache.log, [['lastError', {code: 'auth-rejected', status: 401}, null]]);
+        assertDeepEqual(cache.log, [['lastError', {code: 'auth-rejected', status: 401}]]);
     });
 
     it('every other call runs on the cache itself, so its state outlives the wrapper', () => {

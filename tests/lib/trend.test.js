@@ -198,9 +198,9 @@ describe('attachTrends', () => {
             if (!adapter.fakeSnapshot)
                 continue;
             const snap = adapter.fakeSnapshot(40, now, config);
-            const model = adapter.buildSection(snap, {stale: false, lastError: null, fetchedAt: now}, now, defaultTheme(), s => s, ngettext);
+            const model = adapter.buildSection(snap, {stale: false, lastError: null, fetchedAt: now}, {now, theme: defaultTheme(), _: s => s, ngettext});
             const titles = new Set(model.rows.filter(r => r.kind === 'window').map(r => r.title));
-            const unmatched = [...titles].filter(t => !adapter.notifyRows(snap, s => s).some(r => r.label === t));
+            const unmatched = [...titles].filter(t => !adapter.notifyRows(snap, {_: s => s}).some(r => r.label === t));
             assertDeepEqual([id, unmatched], [id, []]);
         }
     });

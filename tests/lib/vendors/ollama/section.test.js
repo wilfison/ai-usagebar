@@ -4,6 +4,7 @@ import {buildSection} from '../../../../lib/vendors/ollama/section.js';
 import {parseUsage} from '../../../../lib/vendors/ollama/parser.js';
 import {defaultTheme} from '../../../../lib/theme.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const theme = defaultTheme();
 const NOW = new Date('2026-10-08T17:00:00Z');
@@ -22,7 +23,7 @@ const texts = model => model.rows.filter(r => r.kind === 'text').map(r => r.text
 const windows = model => model.rows.filter(r => r.kind === 'window');
 
 describe('buildSection (ollama): quota account', () => {
-    const model = buildSection(parseUsage(QUOTA, 'Pro'), META, NOW, theme);
+    const model = buildSection(parseUsage(QUOTA, 'Pro'), META, renderCtx({now: NOW, theme}));
 
     it('titles with the plan', () => assertEqual(model.title, 'Ollama Pro'));
     it('one row per window, in order', () =>
@@ -46,7 +47,7 @@ describe('buildSection (ollama): quota account', () => {
 });
 
 describe('buildSection (ollama): credits account', () => {
-    const model = buildSection(parseUsage(CREDITS), META, NOW, theme);
+    const model = buildSection(parseUsage(CREDITS), META, renderCtx({now: NOW, theme}));
 
     it('falls back to the vendor name without a plan', () => assertEqual(model.title, 'Ollama'));
     it('shows the month only', () => assertEqual(windows(model).map(r => r.title).join(','), 'Monthly'));
@@ -59,11 +60,11 @@ describe('buildSection (ollama): credits account', () => {
     it('no purchased line without purchased credits', () => {
         const body = JSON.parse(CREDITS);
         delete body.purchased;
-        const t = texts(buildSection(parseUsage(JSON.stringify(body)), META, NOW, theme));
+        const t = texts(buildSection(parseUsage(JSON.stringify(body)), META, renderCtx({now: NOW, theme})));
         assertEqual(t.some(x => x.startsWith('Purchased')), false);
     });
     it('the translator reaches every string', () => {
-        const wrapped = buildSection(parseUsage(CREDITS), META, NOW, theme, s => `«${s}»`);
+        const wrapped = buildSection(parseUsage(CREDITS), META, renderCtx({now: NOW, theme, _: s => `«${s}»`}));
         assertEqual(texts(wrapped).includes('«Credits»'), true);
     });
 });
@@ -71,7 +72,7 @@ describe('buildSection (ollama): credits account', () => {
 describe('buildSection (ollama): zero allowance', () => {
     const z = parseUsage(JSON.stringify({included: {balance_usd: 0, allowance_usd: 0,
         period: {from: '2026-10-01T00:00:00Z', until: '2026-11-01T00:00:00Z'}}}));
-    const model = buildSection(z, META, NOW, theme);
+    const model = buildSection(z, META, renderCtx({now: NOW, theme}));
     it('says no window is reported, still shows the balance', () => {
         assertEqual(texts(model).includes('no usage windows reported'), true);
         assertEqual(texts(model).includes('$0.00 remaining of $0.00'), true);

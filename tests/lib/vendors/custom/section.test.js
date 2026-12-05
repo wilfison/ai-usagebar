@@ -4,6 +4,7 @@ import {buildSection} from '../../../../lib/vendors/custom/section.js';
 import {defaultTheme} from '../../../../lib/theme.js';
 import {resetClock} from '../../../../lib/countdown.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const theme = defaultTheme();
 const NOW = new Date('2026-06-05T12:00:00Z');
@@ -23,7 +24,7 @@ function snapshot() {
 }
 
 describe('buildSection (custom)', () => {
-    const m = buildSection(snapshot(), META, NOW, theme);
+    const m = buildSection(snapshot(), META, renderCtx({now: NOW, theme}));
 
     it('one window row per metric, one text row per text, then the footer', () => {
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'window', 'text', 'footer']);
@@ -46,12 +47,12 @@ describe('buildSection (custom)', () => {
     it('falls back to a translated title without a plan', () => {
         const s = snapshot();
         s.plan = null;
-        assertEqual(buildSection(s, META, NOW, theme, t => `«${t}»`).title, '«Custom provider»');
+        assertEqual(buildSection(s, META, renderCtx({now: NOW, theme, _: t => `«${t}»`})).title, '«Custom provider»');
     });
 
     it('appends an http-error row before the footer', () => {
         const meta = {stale: true, lastError: {code: 'http', status: 500, message: 'down'}, fetchedAt: NOW};
-        const kinds = buildSection(snapshot(), meta, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(snapshot(), meta, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertDeepEqual(kinds.slice(-2), ['http-error', 'footer']);
     });
 });

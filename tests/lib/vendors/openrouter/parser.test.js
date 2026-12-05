@@ -8,6 +8,7 @@ import {
 import {substitute} from '../../../../lib/format.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 describe('parseCredits / parseKey', () => {
     it('parses the credits envelope', () => {
@@ -85,7 +86,7 @@ describe('severity: negative balance', () => {
     it('a usage overrun shows a negative balance and is critical', () => {
         const snap = overrun(10, 15.71);
         assertEqual(balance(snap), 10 - 15.71);
-        assertEqual(placeholders(snap, new Date()).get('or_balance'), '-$5.71');
+        assertEqual(placeholders(snap, renderCtx({now: new Date()})).get('or_balance'), '-$5.71');
         assertEqual(severity(snap), Severity.CRITICAL);
     });
 
@@ -110,7 +111,7 @@ describe('placeholders', () => {
         {label: 'prod', limit: 50, limitRemaining: 24.5, usageDaily: 1, usageWeekly: 7, usageMonthly: 25.5, isFreeTier: false});
 
     it('emits money-formatted or_* keys + cross-vendor aliases', () => {
-        const m = placeholders(snap, new Date());
+        const m = placeholders(snap, renderCtx({now: new Date()}));
         assertEqual(m.get('or_balance'), '$74.50');
         assertEqual(m.get('or_used_today'), '$1.00');
         assertEqual(m.get('or_limit'), '$50.00');
@@ -122,11 +123,11 @@ describe('placeholders', () => {
     it('absent limit → unlimited', () => {
         const noLimit = combine({totalCredits: 10, totalUsage: 1},
             {label: '', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: true});
-        assertEqual(placeholders(noLimit, new Date()).get('or_limit'), 'unlimited');
+        assertEqual(placeholders(noLimit, renderCtx({now: new Date()})).get('or_limit'), 'unlimited');
     });
 
     it('renders the shared cross-vendor format', () =>
-        assertEqual(substitute('{vendor_short} {session_pct}%', placeholders(snap, new Date())), 'opr 26%'));
+        assertEqual(substitute('{vendor_short} {session_pct}%', placeholders(snap, renderCtx({now: new Date()}))), 'opr 26%'));
 });
 
 describe('fakeSnapshot', () => {
@@ -146,7 +147,7 @@ describe('placeholders: elapsed aliases', () => {
     it('no window → 0', () => {
         const snap = combine({totalCredits: 100, totalUsage: 25.5},
             {label: 'prod', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
-        const m = placeholders(snap, new Date());
+        const m = placeholders(snap, renderCtx({now: new Date()}));
         assertEqual(m.get('session_elapsed'), '0');
         assertEqual(m.get('weekly_elapsed'), '0');
     });
@@ -156,7 +157,7 @@ describe('notifyRows', () => {
     it('one Balance row with the consumed percentage', () => {
         const snap = combine({totalCredits: 100, totalUsage: 98},
             {label: 'prod', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
-        const rows = notifyRows(snap);
+        const rows = notifyRows(snap, renderCtx());
         assertEqual(rows.length, 1);
         assertEqual(rows[0].key, 'balance');
         assertEqual(rows[0].percent, 98);

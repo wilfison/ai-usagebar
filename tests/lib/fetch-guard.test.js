@@ -4,38 +4,33 @@ import {FetchGuard} from '../../lib/fetch-guard.js';
 import {describe, it, assertEqual, summary} from '../_assert.js';
 
 describe('FetchGuard', () => {
-    it('a lone run is current and settles without a rerun', () => {
+    it('a lone run settles without a rerun', () => {
         const g = new FetchGuard();
-        const t = g.begin();
+        assertEqual(g.begin(), true);
         assertEqual(g.busy, true);
-        assertEqual(g.isCurrent(t), true);
-        assertEqual(g.end(t), false);
+        assertEqual(g.end(), false);
         assertEqual(g.busy, false);
     });
 
     it('requests made while busy coalesce into one pending rerun', () => {
         const g = new FetchGuard();
-        const t = g.begin();
-        assertEqual(g.begin(), null);
-        assertEqual(g.begin(), null);
+        g.begin();
+        assertEqual(g.begin(), false);
+        assertEqual(g.begin(), false);
         assertEqual(g.pending, true);
-        assertEqual(g.end(t), true);
+        assertEqual(g.end(), true);
         assertEqual(g.pending, false);
         assertEqual(g.busy, false);
     });
 
-    it('a settled token is not released twice', () => {
+    it('end with no run in flight does nothing', () => {
         const g = new FetchGuard();
-        const t = g.begin();
-        g.end(t);
-        const next = g.begin();
-        assertEqual(g.end(t), false);
-        assertEqual(g.busy, true);
-        assertEqual(g.end(next), false);
+        assertEqual(g.end(), false);
+        g.begin();
+        g.end();
+        assertEqual(g.end(), false);
+        assertEqual(g.begin(), true);
     });
-
-    it('a null token is never current', () =>
-        assertEqual(new FetchGuard().isCurrent(null), false));
 });
 
 system.exit(summary());

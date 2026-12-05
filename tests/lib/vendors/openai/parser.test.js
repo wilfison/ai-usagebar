@@ -8,6 +8,7 @@ import {openaiAdapter} from '../../../../lib/vendors/openai/adapter.js';
 import {substitute} from '../../../../lib/format.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const REAL = JSON.stringify({
     user_id: 'u', account_id: 'a', email: 'e',
@@ -220,12 +221,12 @@ describe('placeholders', () => {
 
     it('renders the shared cross-vendor format', () => {
         const s = parseUsage(REAL, null);
-        assertEqual(substitute('{vendor_short} {session_pct}% · {session_reset}', placeholders(s, now)),
-            `gpt 1% · ${placeholders(s, now).get('session_reset')}`);
+        assertEqual(substitute('{vendor_short} {session_pct}% · {session_reset}', placeholders(s, renderCtx({now}))),
+            `gpt 1% · ${placeholders(s, renderCtx({now})).get('session_reset')}`);
     });
 
     it('emits the oai_* family with credit balance n/a when absent', () => {
-        const m = placeholders(parseUsage(REAL, null), now);
+        const m = placeholders(parseUsage(REAL, null), renderCtx({now}));
         assertEqual(m.get('oai_plan'), 'ChatGPT Plus');
         assertEqual(m.get('oai_session_pct'), '1');
         assertEqual(m.get('oai_code_review_pct'), '0');
@@ -240,7 +241,7 @@ describe('placeholders: absent windows', () => {
     it('resolves the weekly family to empty when the weekly window is absent', () => {
         const m = placeholders(parseUsage(JSON.stringify({
             rate_limit: {primary_window: {used_percent: 7, limit_window_seconds: 18000}},
-        }), null), now);
+        }), null), renderCtx({now}));
         assertEqual(m.get('oai_session_pct'), '7');
         assertEqual(m.get('oai_weekly_pct'), '');
         assertEqual(m.get('weekly_pct'), '');
@@ -251,7 +252,7 @@ describe('placeholders: absent windows', () => {
     it('resolves the session family to empty for a weekly-only response', () => {
         const m = placeholders(parseUsage(JSON.stringify({
             rate_limit: {primary_window: {used_percent: 66, limit_window_seconds: 604800}},
-        }), null), now);
+        }), null), renderCtx({now}));
         assertEqual(m.get('session_pct'), '');
         assertEqual(m.get('oai_session_reset'), '');
         assertEqual(m.get('oai_weekly_pct'), '66');
@@ -340,8 +341,8 @@ describe('reset credits', () => {
         const s = codec.decode(codec.encode(parseUsage('{"plan_type":"plus"}', null)));
         assertEqual(s.resetCredits, null);
         assertEqual(resetCredits(s).length, 0);
-        assertEqual(placeholders(s, new Date()).get('oai_resets_available'), '0');
-        assertEqual(notifyRows(s).length, 0);
+        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('oai_resets_available'), '0');
+        assertEqual(notifyRows(s, renderCtx()).length, 0);
     });
 
     it('a 90-character title is dropped, the credit kept', () => {
@@ -401,22 +402,22 @@ describe('reset credits', () => {
 
     it('placeholders expose the count and its phrase', () => {
         const now = new Date('2026-06-05T12:00:00Z');
-        const m = placeholders(parseUsage(withResetBlock({available_count: 2}), null), now);
+        const m = placeholders(parseUsage(withResetBlock({available_count: 2}), null), renderCtx({now}));
         assertEqual(m.get('oai_resets_available'), '2');
         assertEqual(m.get('oai_resets'), '2 resets available');
-        const one = placeholders(parseUsage(withResetBlock({available_count: 1}), null), now);
+        const one = placeholders(parseUsage(withResetBlock({available_count: 1}), null), renderCtx({now}));
         assertEqual(one.get('oai_resets'), '1 reset available');
     });
 
     it('placeholders with no credits → 0', () => {
-        const m = placeholders(parseUsage('{"plan_type":"plus"}', null), new Date());
+        const m = placeholders(parseUsage('{"plan_type":"plus"}', null), renderCtx({now: new Date()}));
         assertEqual(m.get('oai_resets_available'), '0');
         assertEqual(m.get('oai_resets'), '0 resets available');
     });
 
     it('placeholders use the injected ngettext', () => {
         const ngettext = (one, many, n) => (n === 1 ? `<${one}>` : `<${many}>`);
-        const m = placeholders(parseUsage(withResetBlock({available_count: 2}), null), new Date(), ngettext);
+        const m = placeholders(parseUsage(withResetBlock({available_count: 2}), null), renderCtx({now: new Date(), ngettext}));
         assertEqual(m.get('oai_resets'), '<2 resets available>');
     });
 });
@@ -432,7 +433,7 @@ describe('placeholders: session_/weekly_ pace aliases', () => {
         codeReview: null,
         credits: null,
     };
-    const m = placeholders(snap, PACE_NOW);
+    const m = placeholders(snap, renderCtx({now: PACE_NOW}));
 
     it('mirror the oai_ keys', () => {
         assertEqual(m.get('session_elapsed'), m.get('oai_session_elapsed'));
@@ -443,7 +444,7 @@ describe('placeholders: session_/weekly_ pace aliases', () => {
     });
 
     it('a window at its cap shows no pace glyph', () => {
-        const capped = placeholders({...snap, session: {...snap.session, utilizationPct: 100}}, PACE_NOW);
+        const capped = placeholders({...snap, session: {...snap.session, utilizationPct: 100}}, renderCtx({now: PACE_NOW}));
         assertEqual(capped.get('session_pace'), '');
         assertEqual(capped.get('oai_session_pace'), '');
     });
@@ -453,7 +454,7 @@ describe('notifyRows / resetCredits', () => {
     const w = pct => ({utilizationPct: pct, resetsAt: null, windowMs: WEEKLY_MS});
 
     it('rows only for the windows present', () => {
-        const rows = notifyRows({plan: 'x', session: null, weekly: w(98), codeReview: w(10), credits: null});
+        const rows = notifyRows({plan: 'x', session: null, weekly: w(98), codeReview: w(10), credits: null}, renderCtx());
         assertEqual(rows.map(r => r.key).join(','), 'weekly,code-review');
         assertEqual(rows[0].label, 'Codex weekly');
         assertEqual(rows[0].percent, 98);
@@ -469,11 +470,11 @@ describe('notifyRows / resetCredits', () => {
 describe('placeholders: credit balance', () => {
     it('oai_credit_balance carries the bare count', () => {
         const s = parseUsage('{"credits":{"balance":"62500","has_credits":true,"unlimited":false}}', null);
-        assertEqual(placeholders(s, new Date()).get('oai_credit_balance'), '62500');
+        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('oai_credit_balance'), '62500');
     });
     it('the message estimates stay available as placeholders', () => {
         const s = parseUsage('{"credits":{"balance":1,"approx_local_messages":[100,200],"approx_cloud_messages":[30,50]}}', null);
-        const m = placeholders(s, new Date());
+        const m = placeholders(s, renderCtx({now: new Date()}));
         assertEqual(m.get('oai_local_msgs'), '100-200');
         assertEqual(m.get('oai_cloud_msgs'), '30-50');
     });

@@ -28,19 +28,26 @@ describe('settleRefresh', () => {
         const cache = memCache();
         const r = settle({ok: true}, cache, () => Promise.resolve({rotated: true, saved: {ok: false, message: 'EACCES'}}));
         assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message:
-            'refreshed token could not be saved (EACCES); the rotated refresh token is lost; re-run `claude`'}, null]]);
+            'refreshed token could not be saved (EACCES); the rotated refresh token is lost; re-run `claude`'}]]);
         assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate'});
     });
     it('an HTTP refusal records its status', () => {
         const cache = memCache();
         const r = settle({ok: false, kind: 'http', status: 400, body: 'invalid_grant'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 400, message: 'invalid_grant'}, null]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 400, message: 'invalid_grant'}]]);
         assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate', status: 400});
+    });
+    it('a 429 refusal backs off the given scope, on the given clock', () => {
+        const cache = memCache();
+        const now = new Date(1_800_000_000_000);
+        runSync(settleRefresh({ok: false, kind: 'http', status: 429, body: 'slow'}, cache,
+            {loginCommand: 'claude', apply: () => null, retryScope: 'acct', now}));
+        assertDeepEqual(writes(cache)[0], ['retryAfter', now.getTime() + 5 * 60 * 1000, 'acct']);
     });
     it('a 401 refusal keeps no body', () => {
         const cache = memCache();
         settle({ok: false, kind: 'http', status: 401, body: 'secret'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', {code: 'auth-rejected', status: 401}, null]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'auth-rejected', status: 401}]]);
     });
     it('a transport failure is silent loading', () => {
         const cache = memCache();
@@ -52,7 +59,7 @@ describe('settleRefresh', () => {
     it('a schema failure records its message', () => {
         const cache = memCache();
         const r = settle({ok: false, kind: 'schema', message: 'missing access_token'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message: 'missing access_token'}, null]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message: 'missing access_token'}]]);
         assertEqual(r.kind, 'error');
         assertEqual('status' in r, false);
     });

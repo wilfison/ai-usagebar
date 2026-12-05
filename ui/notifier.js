@@ -5,7 +5,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-import {decide, Urgency} from '../lib/notify.js';
+import {decide, parseState, serializeState, Urgency, NOTIFIED_FILE} from '../lib/notify.js';
 import {vendorLabel, GENERIC_ICON} from '../lib/vendors.js';
 
 // Desktop notifications for usage thresholds and expiring reset credits. Owned
@@ -29,18 +29,18 @@ export class Notifier {
             const vendor = vendorLabel(adapter.id, config);
             const {fired, state} = decide({
                 vendor,
-                rows: adapter.notifyRows(res.snapshot, _),
+                rows: adapter.notifyRows(res.snapshot, {_}),
                 credits: adapter.resetCredits(res.snapshot),
                 threshold: config.notifications.threshold,
                 unusedAlert: config.notifications.unusedAlert,
                 trend,
-                previous: await cache.readNotified(),
+                previous: parseState(await cache.readText(NOTIFIED_FILE)),
                 now: new Date(),
                 _,
             });
             if (this._destroyed)
                 return;
-            await cache.writeNotified(state);
+            await cache.writeText(NOTIFIED_FILE, serializeState(state));
             // The write is async: disable() may have run meanwhile.
             if (this._destroyed)
                 return;

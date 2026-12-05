@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {buildSection} from '../../../../lib/vendors/anthropic/section.js';
-import {wrapWords} from '../../../../lib/vendors/section-common.js';
+import {wrapWords, renderCtx} from '../../../../lib/vendors/section-common.js';
 import {SESSION_MS, WEEKLY_MS} from '../../../../lib/vendors/anthropic/parser.js';
 import {calc} from '../../../../lib/pacing.js';
 import {resetClock, localDateHm, format as formatCountdown} from '../../../../lib/countdown.js';
@@ -35,7 +35,7 @@ const PACE_GLYPHS = ['↑', '→', '↓'];
 
 describe('buildSection: full snapshot', () => {
     const meta = {stale: false, lastError: {code: 'http', status: 503, message: 'upstream down'}, fetchedAt: NOW};
-    const model = buildSection(fullSnapshot(), meta, NOW, theme);
+    const model = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme}));
 
     it('carries the plan label', () => assertEqual(model.plan, 'Max 5x'));
 
@@ -88,25 +88,25 @@ describe('buildSection: omissions', () => {
     it('omits sonnet when absent', () => {
         const s = fullSnapshot();
         s.sonnet = null;
-        const kinds = buildSection(s, meta, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(s, meta, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertDeepEqual(kinds, ['window', 'window', 'gauge', 'footer']);
     });
 
     it('extra with no cap → gauge with the spend, no bar, "none reported"', () => {
         const s = fullSnapshot();
         s.extra = {limitCents: null, spentCents: 14157, currency: 'BRL', decimalPlaces: 2};
-        const g = buildSection(s, meta, NOW, theme).rows.find(r => r.kind === 'gauge');
+        const g = buildSection(s, meta, renderCtx({now: NOW, theme})).rows.find(r => r.kind === 'gauge');
         assertEqual(g.value, 'R$141.57');
         assertEqual(g.subLine, 'Limit: none reported');
         assertEqual('pct' in g, false);
-        assertEqual(buildSection(s, meta, NOW, theme, (t) => `«${t}»`).rows.find(r => r.kind === 'gauge').subLine,
+        assertEqual(buildSection(s, meta, renderCtx({now: NOW, theme, _: (t) => `«${t}»`})).rows.find(r => r.kind === 'gauge').subLine,
             '«Limit: none reported»');
     });
 
     it('extra with a cap renders its currency', () => {
         const s = fullSnapshot();
         s.extra = {limitCents: 50000, spentCents: 14157, currency: 'BRL', decimalPlaces: 2};
-        const g = buildSection(s, meta, NOW, theme).rows.find(r => r.kind === 'gauge');
+        const g = buildSection(s, meta, renderCtx({now: NOW, theme})).rows.find(r => r.kind === 'gauge');
         assertEqual(g.value, 'R$141.57');
         assertEqual(g.subLine, 'Limit: R$500.00');
         assertEqual(g.pct, 28);
@@ -115,18 +115,18 @@ describe('buildSection: omissions', () => {
     it('omits extra when absent', () => {
         const s = fullSnapshot();
         s.extra = null;
-        const kinds = buildSection(s, meta, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(s, meta, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertDeepEqual(kinds, ['window', 'window', 'window', 'footer']);
     });
 
     it('omits http-error when lastError is null', () => {
-        const kinds = buildSection(fullSnapshot(), meta, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertEqual(kinds.includes('http-error'), false);
     });
 
     it('omits http-error when code is 0 (transport/schema)', () => {
         const m = {stale: true, lastError: {code: 'failed', message: 'parse failed'}, fetchedAt: NOW};
-        const kinds = buildSection(fullSnapshot(), m, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(fullSnapshot(), m, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertEqual(kinds.includes('http-error'), false);
     });
 });
@@ -137,14 +137,14 @@ describe('buildSection: scoped windows', () => {
     it('inserts a window row per scoped entry, after sonnet and before the gauge', () => {
         const s = fullSnapshot();
         s.scoped = [scopedWin('Fable', 84, 2 * 24 * 60)];
-        const kinds = buildSection(s, meta, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(s, meta, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertDeepEqual(kinds, ['window', 'window', 'window', 'window', 'gauge', 'footer']);
     });
 
     it('renders every scoped entry in order (no cap), labelled by the API display name', () => {
         const s = fullSnapshot();
         s.scoped = [scopedWin('Fable', 84, 10), scopedWin('Opus', 20, 20)];
-        const titles = buildSection(s, meta, NOW, theme).rows
+        const titles = buildSection(s, meta, renderCtx({now: NOW, theme})).rows
             .filter(r => r.kind === 'window').map(r => r.title);
         assertDeepEqual(titles, ['Session', 'Weekly', 'Sonnet only', 'Fable', 'Opus']);
     });
@@ -152,7 +152,7 @@ describe('buildSection: scoped windows', () => {
     it('scoped row: pct, high→orange, and a weekly pace marker (elapsedPct)', () => {
         const s = fullSnapshot();
         s.scoped = [scopedWin('Fable', 84, 2 * 24 * 60)];
-        const r = buildSection(s, meta, NOW, theme).rows[3];
+        const r = buildSection(s, meta, renderCtx({now: NOW, theme})).rows[3];
         assertEqual(r.icon, 'x-office-calendar-symbolic');
         assertEqual(r.pct, 84);
         assertEqual(r.color, theme.orange);
@@ -163,14 +163,14 @@ describe('buildSection: scoped windows', () => {
     it('label is kept verbatim while the reset subtitle routes through _()', () => {
         const s = fullSnapshot();
         s.scoped = [scopedWin('Fable', 84, 90)];
-        const r = buildSection(s, meta, NOW, theme, t => `«${t}»`).rows[3];
+        const r = buildSection(s, meta, renderCtx({now: NOW, theme, _: t => `«${t}»`})).rows[3];
         assertEqual(r.title, 'Fable'); // brand/model label: not translated
         // prose + countdown routed; the clock is locale data, not translated
         assertEqual(r.subtitle, `«Resets in «1h 30m» · ${resetClock(s.scoped[0].resetsAt, NOW)}»`);
     });
 
     it('absent scoped → unchanged layout (no extra rows)', () => {
-        const kinds = buildSection(fullSnapshot(), meta, NOW, theme).rows.map(r => r.kind);
+        const kinds = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme})).rows.map(r => r.kind);
         assertDeepEqual(kinds, ['window', 'window', 'window', 'gauge', 'footer']);
     });
 });
@@ -178,7 +178,7 @@ describe('buildSection: scoped windows', () => {
 describe('buildSection: http-error icon/color split', () => {
     function errorRow(status, message) {
         const m = {stale: true, lastError: {code: 'http', status, message}, fetchedAt: NOW};
-        return buildSection(fullSnapshot(), m, NOW, theme).rows.find(r => r.kind === 'http-error');
+        return buildSection(fullSnapshot(), m, renderCtx({now: NOW, theme})).rows.find(r => r.kind === 'http-error');
     }
 
     it('429 → client icon in orange', () => {
@@ -208,21 +208,21 @@ describe('buildSection: footer pinned to fetchedAt', () => {
     it('shows HH:MM of fetchedAt (not now)', () => {
         const fetchedAt = new Date(NOW.getTime() - 47 * MIN);
         const m = {stale: false, lastError: null, fetchedAt};
-        const footer = buildSection(fullSnapshot(), m, NOW, theme).rows.at(-1);
+        const footer = buildSection(fullSnapshot(), m, renderCtx({now: NOW, theme})).rows.at(-1);
         assertEqual(footer.kind, 'footer');
         assertEqual(footer.updated, localTimeHm(fetchedAt));
     });
 
     it('shows - when fetchedAt is null', () => {
         const m = {stale: false, lastError: null, fetchedAt: null};
-        const footer = buildSection(fullSnapshot(), m, NOW, theme).rows.at(-1);
+        const footer = buildSection(fullSnapshot(), m, renderCtx({now: NOW, theme})).rows.at(-1);
         assertEqual(footer.updated, '-');
     });
 });
 
 describe('buildSection: elapsedPct marker data', () => {
     const meta = {stale: false, lastError: null, fetchedAt: NOW};
-    const model = buildSection(fullSnapshot(), meta, NOW, theme);
+    const model = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme}));
 
     it('session row elapsedPct equals calc().elapsedPct', () => {
         const r = model.rows[0];
@@ -261,7 +261,7 @@ describe('buildSection: injected translator', () => {
     // builder threads the same translator into formatCountdown.
     const T = (s) => `«${s}»`;
     const meta = {stale: true, lastError: {code: 'http', status: 503, message: 'down'}, fetchedAt: NOW};
-    const model = buildSection(fullSnapshot(), meta, NOW, theme, T);
+    const model = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme, _: T}));
 
     it('routes the header title (with the plan kept verbatim)', () =>
         assertEqual(model.title, '«Claude Max 5x»'));
@@ -320,13 +320,13 @@ describe('buildSection: resets', () => {
     }
 
     it('no grants → no heading and no reset rows', () => {
-        const model = buildSection(withResets([]), meta, NOW, theme);
+        const model = buildSection(withResets([]), meta, renderCtx({now: NOW, theme}));
         assertEqual(model.rows.some(r => r.kind === 'group-heading'), false);
         assertEqual(model.rows.some(r => r.kind === 'text'), false);
     });
 
     it('a snapshot without the resets field renders no reset rows', () => {
-        const model = buildSection(fullSnapshot(), meta, NOW, theme);
+        const model = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme}));
         assertEqual(model.rows.some(r => r.kind === 'group-heading'), false);
     });
 
@@ -334,7 +334,7 @@ describe('buildSection: resets', () => {
         const model = buildSection(withResets([
             {label: 'Later', resetsLeft: 1, endsAt: later},
             {label: 'Sooner', resetsLeft: 2, endsAt: sooner},
-        ]), meta, NOW, theme);
+        ]), meta, renderCtx({now: NOW, theme}));
         const rows = resetRows(model);
         assertDeepEqual(rows[0], {kind: 'group-heading', label: 'Resets'});
         assertDeepEqual(rows[1], {kind: 'text', text: 'Sooner', subtitle: `Expires ${localDateHm(sooner)} (${formatCountdown(sooner, NOW)})`});
@@ -345,30 +345,30 @@ describe('buildSection: resets', () => {
         const model = buildSection(withResets([
             {label: 'Dated', resetsLeft: 1, endsAt: later},
             {label: 'Open', resetsLeft: 1, endsAt: null},
-        ]), meta, NOW, theme);
+        ]), meta, renderCtx({now: NOW, theme}));
         const rows = resetRows(model);
         assertDeepEqual(rows[1], {kind: 'text', text: 'Open', subtitle: 'No expiry reported'});
     });
 
     it('an expiry in the past reads "Expired <date>"', () => {
-        const model = buildSection(withResets([{label: 'Old', resetsLeft: 1, endsAt: past}]), meta, NOW, theme);
+        const model = buildSection(withResets([{label: 'Old', resetsLeft: 1, endsAt: past}]), meta, renderCtx({now: NOW, theme}));
         assertEqual(resetRows(model)[1].subtitle, `Expired ${localDateHm(past)}`);
     });
 
     it('a grant without a label shows the capitalized expiry alone', () => {
-        const model = buildSection(withResets([{label: null, resetsLeft: 1, endsAt: null}]), meta, NOW, theme);
+        const model = buildSection(withResets([{label: null, resetsLeft: 1, endsAt: null}]), meta, renderCtx({now: NOW, theme}));
         assertEqual(resetRows(model)[1].text, 'No expiry reported');
     });
 
     it('reset rows come before the footer', () => {
-        const model = buildSection(withResets([{label: 'X', resetsLeft: 1, endsAt: later}]), meta, NOW, theme);
+        const model = buildSection(withResets([{label: 'X', resetsLeft: 1, endsAt: later}]), meta, renderCtx({now: NOW, theme}));
         assertEqual(model.rows[model.rows.length - 1].kind, 'footer');
         assertEqual(model.rows[model.rows.length - 2].kind, 'text');
     });
 
     it('translates the heading and expiry through the injected translator', () => {
         const tr = s => `<${s}>`;
-        const model = buildSection(withResets([{label: 'X', resetsLeft: 1, endsAt: null}]), meta, NOW, theme, tr);
+        const model = buildSection(withResets([{label: 'X', resetsLeft: 1, endsAt: null}]), meta, renderCtx({now: NOW, theme, _: tr}));
         const rows = resetRows(model);
         assertEqual(rows[0].label, '<Resets>');
         assertEqual(rows[1].subtitle, '<no expiry reported>');
@@ -379,7 +379,7 @@ describe('buildSection: pace footnote', () => {
     const meta = {stale: false, lastError: null, fetchedAt: NOW};
 
     it('paced windows carry a footnote; the unpaced Sonnet row does not', () => {
-        const rows = buildSection(fullSnapshot(), meta, NOW, theme).rows;
+        const rows = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme})).rows;
         assertEqual(typeof rows[0].paceFootnote, 'string');
         assertEqual(rows[0].paceFootnote.includes('elapsed'), true);
         assertEqual('paceFootnote' in rows[2], false);
@@ -387,7 +387,7 @@ describe('buildSection: pace footnote', () => {
 
     it('a weekly window a few minutes old reads Estimating…', () => {
         const snap = {...fullSnapshot(), weekly: {utilizationPct: 7, resetsAt: new Date(NOW.getTime() + WEEKLY_MS - 5 * MIN)}};
-        const weekly = buildSection(snap, meta, NOW, theme).rows[1];
+        const weekly = buildSection(snap, meta, renderCtx({now: NOW, theme})).rows[1];
         assertEqual(weekly.paceFootnote, 'Estimating…');
         assertEqual(weekly.paceGlyph, '');
     });
@@ -402,12 +402,12 @@ describe('buildSection: Claude Code sessions', () => {
     const tokens = (inputTokens, windowTokens) => ({
         state: 'tokens', inputTokens, windowTokens, percent: windowTokens ? Math.floor(inputTokens * 100 / windowTokens) : null,
     });
-    const build = scan => buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW, sessions: scan}, NOW, theme);
+    const build = scan => buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW, sessions: scan}, renderCtx({now: NOW, theme}));
     const sessionRows = model => model.rows.filter(r => r.kind === 'grouped');
     const fmt = n => new Intl.NumberFormat().format(n);
 
     it('no scan (option off) → no Sessions heading', () => {
-        const model = buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW}, NOW, theme);
+        const model = buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW}, renderCtx({now: NOW, theme}));
         assertEqual(model.rows.some(r => r.kind === 'group-heading'), false);
         assertEqual(model.rows.some(r => r.kind === 'spacer'), false);
     });
@@ -482,7 +482,7 @@ describe('buildSection: Claude Code sessions', () => {
 
 describe('buildSection: Ultra without a five-hour limit', () => {
     const meta = {stale: false, lastError: null, fetchedAt: NOW};
-    const model = buildSection({...fullSnapshot(), plan: 'Ultra', session: null}, meta, NOW, theme);
+    const model = buildSection({...fullSnapshot(), plan: 'Ultra', session: null}, meta, renderCtx({now: NOW, theme}));
     const titles = model.rows.filter(r => r.kind === 'window').map(r => r.title);
 
     it('has no Session row', () => assertEqual(titles.includes('Session'), false));
@@ -496,25 +496,25 @@ describe('buildSection: extra usage status and credits', () => {
     const texts = model => model.rows.filter(r => r.kind === 'text').map(r => r.text);
 
     it('an active extra usage has no note', () => {
-        const m = buildSection({...fullSnapshot(), extra: {limitCents: 5000, spentCents: 2500, status: 'active'}}, meta, NOW, theme);
+        const m = buildSection({...fullSnapshot(), extra: {limitCents: 5000, spentCents: 2500, status: 'active'}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(gauge(m, 'Extra usage').subLine, 'Limit: $50.00');
     });
 
     it('each provider-disabled state appends its reason', () => {
         for (const [status, note] of [['out-of-credits', 'out of credits'], ['monthly-limit-reached', 'monthly limit reached'], ['unavailable', 'currently unavailable']]) {
-            const m = buildSection({...fullSnapshot(), extra: {limitCents: 5000, spentCents: 5000, status}}, meta, NOW, theme);
+            const m = buildSection({...fullSnapshot(), extra: {limitCents: 5000, spentCents: 5000, status}}, meta, renderCtx({now: NOW, theme}));
             assertEqual(gauge(m, 'Extra usage').subLine, `Limit: $50.00 · ${note}`, status);
         }
     });
 
     it('the reason also follows an uncapped spend', () => {
-        const m = buildSection({...fullSnapshot(), extra: {limitCents: null, spentCents: 900, status: 'out-of-credits'}}, meta, NOW, theme);
+        const m = buildSection({...fullSnapshot(), extra: {limitCents: null, spentCents: 900, status: 'out-of-credits'}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(gauge(m, 'Extra usage').subLine, 'Limit: none reported · out of credits');
     });
 
     it('cloud session credits: remaining as the value, the spent share as the bar', () => {
         const expiresAt = new Date(NOW.getTime() + 3 * 24 * 60 * MIN);
-        const m = buildSection({...fullSnapshot(), cloudCredits: {limitCents: 25000, remainingCents: 15000, expiresAt, locked: false}}, meta, NOW, theme);
+        const m = buildSection({...fullSnapshot(), cloudCredits: {limitCents: 25000, remainingCents: 15000, expiresAt, locked: false}}, meta, renderCtx({now: NOW, theme}));
         const row = gauge(m, 'Cloud session credits');
         assertEqual(row.value, '$150.00');
         assertEqual(row.pct, 40);
@@ -522,20 +522,20 @@ describe('buildSection: extra usage status and credits', () => {
     });
 
     it('locked credits say so; no expiry says so too', () => {
-        const m = buildSection({...fullSnapshot(), cloudCredits: {limitCents: 25000, remainingCents: 25000, expiresAt: null, locked: true}}, meta, NOW, theme);
+        const m = buildSection({...fullSnapshot(), cloudCredits: {limitCents: 25000, remainingCents: 25000, expiresAt: null, locked: true}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(gauge(m, 'Cloud session credits').subLine, '$0.00 of $250.00 used (0%) · no expiry reported · locked');
     });
 
     it('a remaining above the limit is the headline as sent, the bar empty', () => {
-        const m = buildSection({...fullSnapshot(), cloudCredits: {limitCents: 25000, remainingCents: 30000, expiresAt: null, locked: false}}, meta, NOW, theme);
+        const m = buildSection({...fullSnapshot(), cloudCredits: {limitCents: 25000, remainingCents: 30000, expiresAt: null, locked: false}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(gauge(m, 'Cloud session credits').value, '$300.00');
         assertEqual(gauge(m, 'Cloud session credits').pct, 0);
     });
 
     it('usage credits list the balance and auto-reload only when reported', () => {
-        const on = buildSection({...fullSnapshot(), usageCredits: {amountMinor: 750, decimalPlaces: 2, currency: 'USD', autoReload: true}}, meta, NOW, theme);
+        const on = buildSection({...fullSnapshot(), usageCredits: {amountMinor: 750, decimalPlaces: 2, currency: 'USD', autoReload: true}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(texts(on).join('|').includes('Usage credits|balance: $7.50|auto-reload: on'), true);
-        const unknown = buildSection({...fullSnapshot(), usageCredits: {amountMinor: 500, decimalPlaces: 0, currency: 'KRW', autoReload: null}}, meta, NOW, theme);
+        const unknown = buildSection({...fullSnapshot(), usageCredits: {amountMinor: 500, decimalPlaces: 0, currency: 'KRW', autoReload: null}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(texts(unknown).some(t => t.startsWith('auto-reload')), false);
         assertEqual(texts(unknown).includes('balance: 500 KRW'), true);
     });
@@ -543,13 +543,13 @@ describe('buildSection: extra usage status and credits', () => {
     it('order: windows, extra usage, cloud credits, usage credits', () => {
         const m = buildSection({...fullSnapshot(), extra: {limitCents: 5000, spentCents: 2500, status: 'active'},
             cloudCredits: {limitCents: 25000, remainingCents: 25000, expiresAt: null, locked: false},
-            usageCredits: {amountMinor: 750, decimalPlaces: 2, currency: 'USD', autoReload: null}}, meta, NOW, theme);
+            usageCredits: {amountMinor: 750, decimalPlaces: 2, currency: 'USD', autoReload: null}}, meta, renderCtx({now: NOW, theme}));
         const order = m.rows.map(r => r.title ?? r.text).filter(t => ['Extra usage', 'Cloud session credits', 'Usage credits'].includes(t));
         assertEqual(order.join(','), 'Extra usage,Cloud session credits,Usage credits');
     });
 
     it('no credits blocks, no credit rows', () => {
-        const m = buildSection(fullSnapshot(), meta, NOW, theme);
+        const m = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme}));
         assertEqual(gauge(m, 'Cloud session credits'), undefined);
         assertEqual(texts(m).includes('Usage credits'), false);
     });

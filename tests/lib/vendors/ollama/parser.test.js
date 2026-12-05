@@ -8,6 +8,7 @@ import {ollamaAdapter} from '../../../../lib/vendors/ollama/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
 import {substitute} from '../../../../lib/format.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 // Real `/api/balance` captures pinned by the upstream project
 // (tests/fixtures/ollama/balance_quota.json and balance_credits.json).
@@ -127,7 +128,7 @@ describe('peak usage and severity', () => {
 
 describe('placeholders', () => {
     it('quota windows get real resets, elapsed and pace', () => {
-        const m = placeholders(parseUsage(QUOTA, 'Pro'), NOW);
+        const m = placeholders(parseUsage(QUOTA, 'Pro'), renderCtx({now: NOW}));
         assertEqual(m.get('oll_weekly_pct'), '41');
         assertEqual(m.get('weekly_pct'), '41');
         assertEqual(m.get('oll_session_reset'), '2h 00m');
@@ -140,40 +141,40 @@ describe('placeholders', () => {
         assertEqual(m.get('oll_monthly_pace'), '');
     });
     it('a window present at 0% renders 0, an absent one stays empty', () => {
-        const m = placeholders(parseUsage(QUOTA), NOW);
+        const m = placeholders(parseUsage(QUOTA), renderCtx({now: NOW}));
         assertEqual(m.get('oll_session_pct'), '0');
         assertEqual(m.get('oll_monthly_pct'), '');
     });
     it('credits placeholders format as money', () => {
-        const m = placeholders(parseUsage(CREDITS), NOW);
+        const m = placeholders(parseUsage(CREDITS), renderCtx({now: NOW}));
         assertEqual(substitute('{oll_balance} / {oll_allowance} +{oll_purchased}', m), '$45.00 / $60.00 +$12.50');
         assertEqual(m.get('oll_monthly_pct'), '25');
         assertEqual(m.get('session_pct'), '');
         assertEqual(m.get('session_pace'), '');
     });
     it('credits placeholders are empty on a quota account', () => {
-        const m = placeholders(parseUsage(QUOTA), NOW);
+        const m = placeholders(parseUsage(QUOTA), renderCtx({now: NOW}));
         assertEqual(m.get('oll_balance'), '');
         assertEqual(m.get('oll_allowance'), '');
         assertEqual(m.get('oll_purchased'), '');
     });
     it('oll_cost keeps a saved format rendering', () =>
-        assertEqual(placeholders(parseUsage(QUOTA), NOW).get('oll_cost'), '-'));
+        assertEqual(placeholders(parseUsage(QUOTA), renderCtx({now: NOW})).get('oll_cost'), '-'));
     it('plan falls back to the vendor name', () => {
-        assertEqual(placeholders(parseUsage(QUOTA), NOW).get('plan'), 'Ollama');
+        assertEqual(placeholders(parseUsage(QUOTA), renderCtx({now: NOW})).get('plan'), 'Ollama');
         assertEqual(planLabel({plan: 'Max'}), 'Max');
     });
 });
 
 describe('notifyRows', () => {
     it('one row per present window, with its real reset', () => {
-        const rows = notifyRows(parseUsage(QUOTA));
+        const rows = notifyRows(parseUsage(QUOTA), renderCtx());
         assertEqual(rows.map(r => r.key).join(','), 'session,weekly');
         assertEqual(rows[1].percent, 41);
         assertEqual(rows[1].resetsAt.toISOString(), '2026-10-12T00:00:00.000Z');
     });
     it('a credits account notifies on its month', () =>
-        assertEqual(notifyRows(parseUsage(CREDITS)).map(r => r.key).join(','), 'monthly'));
+        assertEqual(notifyRows(parseUsage(CREDITS), renderCtx()).map(r => r.key).join(','), 'monthly'));
 });
 
 describe('cache round-trip', () => {

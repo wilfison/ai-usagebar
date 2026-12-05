@@ -8,6 +8,7 @@ import {
 } from '../../../../lib/vendors/deepseek/parser.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 describe('parseBalance', () => {
     it('prefers the USD info', () => {
@@ -112,9 +113,9 @@ describe('cache JSON round-trip', () => {
 
 describe('placeholders', () => {
     it('emits ds_* family + cross-vendor aliases', () => {
-        const m = placeholders({isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'}, new Date());
+        const m = placeholders({isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'}, renderCtx({now: new Date()}));
         assertEqual(m.get('ds_balance'), '$5.00');
-        assertEqual(placeholders({isAvailable: true, balance: -5.71, granted: 0, toppedUp: 0, currency: 'CNY'}, new Date())
+        assertEqual(placeholders({isAvailable: true, balance: -5.71, granted: 0, toppedUp: 0, currency: 'CNY'}, renderCtx({now: new Date()}))
             .get('ds_balance'), '-¥5.71');
         assertEqual(m.get('ds_available'), 'up');
         assertEqual(m.get('currency'), 'USD');
@@ -144,7 +145,7 @@ describe('fakeSnapshot: per-kind percentages', () => {
 
 describe('placeholders: elapsed aliases', () => {
     it('no window → 0', () => {
-        const m = placeholders({isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'}, new Date());
+        const m = placeholders({isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'}, renderCtx({now: new Date()}));
         assertEqual(m.get('session_elapsed'), '0');
         assertEqual(m.get('weekly_elapsed'), '0');
     });
@@ -153,7 +154,7 @@ describe('placeholders: elapsed aliases', () => {
 describe('notifyRows', () => {
     it('a balance has nothing to notify', () => {
         const snap = {isAvailable: true, balance: 0.5, granted: 0, toppedUp: 0.5, currency: 'USD'};
-        assertEqual(notifyRows(snap).length, 0);
+        assertEqual(notifyRows(snap, renderCtx()).length, 0);
     });
 });
 
@@ -162,17 +163,17 @@ describe('balance tank', () => {
     it('fakeSnapshot(40) with a $100 tank is 40% consumed', () => {
         const s = withTank(fakeSnapshot(40), 100);
         assertEqual(s.tank.pct, 40);
-        assertEqual(placeholders(s, new Date()).get('ds_pct'), '40');
+        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('ds_pct'), '40');
     });
     it('without a tank the same snapshot has no percentage', () => {
         const s = withTank(fakeSnapshot(40), null);
         assertEqual(s.tank, undefined);
-        assertEqual(placeholders(s, new Date()).get('ds_pct'), '');
-        assertEqual(placeholders(s, new Date()).get('session_pct'), '0');
+        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('ds_pct'), '');
+        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('session_pct'), '0');
         assertEqual(peakUsage(s).percent, null);
     });
     it('session_pct and ds_pct carry the consumed share', () => {
-        const m = placeholders(withTank(snap, 200), new Date());
+        const m = placeholders(withTank(snap, 200), renderCtx({now: new Date()}));
         assertEqual(m.get('session_pct'), '75');
         assertEqual(m.get('ds_pct'), '75');
     });

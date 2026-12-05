@@ -54,7 +54,7 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
 - **Config.** GSettings is the only source of truth, read through `lib/config.js` `readConfig()`;
   resolution helpers in `lib/config-resolve.js`. `primary-vendor` is the default, `active-vendor` the
   scroll/click selected one.
-- **Cache.** `lib/cache.js`: per-vendor dir with payload + `.stale` / `.last_error` / `.retry_after`.
+- **Cache.** `lib/cache.js`: per-vendor dir with payload + `.last_error` / `.retry_after`, plus the owners' `.notified` / `.trend` through `readText` / `writeText`; storage only, no policy.
   Payload is always the projected snapshot; bump the vendor's `CACHE_VERSION` when
   its shape changes.
 - **HTTP.** `lib/http.js` is the only Soup user, async. Never block the main loop.

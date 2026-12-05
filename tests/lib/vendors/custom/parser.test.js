@@ -9,6 +9,7 @@ import {amountText} from '../../../../lib/vendors/custom/section.js';
 import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const NOW = new Date('2026-06-05T12:00:00Z');
 
@@ -138,7 +139,7 @@ describe('placeholders / peak / severity', () => {
     ]});
 
     it('indexes every metric and aliases the first two', () => {
-        const m = placeholders(s, NOW);
+        const m = placeholders(s, renderCtx({now: NOW}));
         assertEqual(m.get('custom_plan'), 'Team');
         assertEqual(m.get('custom_0_pct'), '12');
         assertEqual(m.get('custom_1_pct'), '43');
@@ -149,7 +150,7 @@ describe('placeholders / peak / severity', () => {
     });
 
     it('session_elapsed/weekly_elapsed: 0 without a window to pace against', () => {
-        const m = placeholders(s, NOW);
+        const m = placeholders(s, renderCtx({now: NOW}));
         assertEqual(m.get('session_elapsed'), '0');
         assertEqual(m.get('weekly_elapsed'), '0');
     });
@@ -158,7 +159,18 @@ describe('placeholders / peak / severity', () => {
         const paced = parse({metrics: [
             {label: 'A', used: '/usage/used', limit: '/usage/limit', resetsAfterSeconds: '/usage/left', windowSecs: 7200},
         ]});
-        assertEqual(placeholders(paced, NOW).get('session_elapsed'), '50');
+        const m = placeholders(paced, renderCtx({now: NOW}));
+        assertEqual(m.get('session_elapsed'), '50');
+        assertEqual(m.get('session_pace').length > 0, true);
+        // One metric: the weekly alias reads blank, never a literal token.
+        for (const suffix of ['pct', 'reset', 'elapsed', 'pace'])
+            assertEqual(m.get(`weekly_${suffix}`), '', suffix);
+    });
+
+    it('session_pace/weekly_pace are blank without a window to pace against', () => {
+        const m = placeholders(s, renderCtx({now: NOW}));
+        assertEqual(m.get('session_pace'), '');
+        assertEqual(m.get('weekly_pace'), '');
     });
 
     it('peak and severity follow the highest metric', () => {
@@ -195,7 +207,7 @@ describe('notifyRows / cache / vendor_short', () => {
     const s = {...parse({metrics: [{label: 'A', percent: '/usage/pct'}]}), name: 'My Tool'};
 
     it('one notify row per metric', () => {
-        assertDeepEqual(notifyRows(s), [{key: 'metric:A', label: 'A', percent: 43, resetsAt: null}]);
+        assertDeepEqual(notifyRows(s, renderCtx()), [{key: 'metric:A', label: 'A', percent: 43, resetsAt: null}]);
     });
 
     it('round-trips through the cache', () => {
@@ -203,8 +215,8 @@ describe('notifyRows / cache / vendor_short', () => {
     });
 
     it('{vendor_short} comes from the name', () => {
-        assertEqual(placeholders(s, NOW).get('vendor_short'), 'myt');
-        assertEqual(placeholders({...s, name: undefined}, NOW).get('vendor_short'), 'cst');
+        assertEqual(placeholders(s, renderCtx({now: NOW})).get('vendor_short'), 'myt');
+        assertEqual(placeholders({...s, name: undefined}, renderCtx({now: NOW})).get('vendor_short'), 'cst');
     });
 });
 
@@ -272,7 +284,7 @@ describe('fakeSnapshot', () => {
     it('round-trips through the cache', () =>
         assertDeepEqual(codec.decode(codec.encode(s)).metrics.map(m => m.label), ['Requests', 'Budget']));
     it('feeds placeholders and severity', () => {
-        assertEqual(placeholders(s, NOW).get('session_pct'), '84');
+        assertEqual(placeholders(s, renderCtx({now: NOW})).get('session_pct'), '84');
         assertEqual(customAdapter.severity(fakeSnapshot(95, NOW)), Severity.CRITICAL);
     });
 });

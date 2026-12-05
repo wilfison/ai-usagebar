@@ -20,6 +20,7 @@ import {
     ICON_WEEKLY,
     closingRows,
     noWindowsRow,
+    renderCtx,
 } from '../lib/vendors/section-common.js';
 import {localTimeHm, PARTIAL_ECHO_NOTE} from '../lib/format.js';
 import {NO_ACCESS_TOKEN, TOKEN_REFRESH_FAILED} from '../lib/vendors/fetch-error.js';
@@ -466,14 +467,26 @@ describe('windowRow', () => {
     });
 });
 
+describe('renderCtx', () => {
+    it('fills every field a caller leaves out, the theme included', () => {
+        const now = new Date('2026-06-05T12:00:00Z');
+        const ctx = renderCtx({now});
+        assertEqual(ctx.now, now);
+        assertDeepEqual(ctx.theme, defaultTheme());
+        assertEqual(ctx._('x'), 'x');
+        assertEqual(ctx.ngettext('a', 'b', 1), 'a');
+        assertEqual(closingRows({lastError: {code: 'http', status: 500, message: 'x'}}, renderCtx()).length, 2);
+    });
+});
+
 describe('closingRows', () => {
     const meta = {fetchedAt: new Date(2026, 0, 1, 9, 5), lastError: null};
     it('is just the footer without an error', () => {
-        assertDeepEqual(closingRows(meta, theme, bracket), [footerRow(meta, bracket)]);
+        assertDeepEqual(closingRows(meta, {theme, _: bracket}), [footerRow(meta, bracket)]);
     });
     it('puts the HTTP error above the footer', () => {
         const m = {...meta, lastError: {code: 'http', status: 503, message: 'down'}};
-        assertDeepEqual(closingRows(m, theme, bracket), [httpErrorRow(m, theme, bracket), footerRow(m, bracket)]);
+        assertDeepEqual(closingRows(m, {theme, _: bracket}), [httpErrorRow(m, theme, bracket), footerRow(m, bracket)]);
     });
 });
 

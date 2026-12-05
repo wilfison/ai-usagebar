@@ -7,6 +7,7 @@ import {
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
 import {budget, SUBSCRIPTION} from './fixtures.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const SUB = parseSubscription(SUBSCRIPTION);
 const errorOf = fn => {
@@ -119,7 +120,7 @@ describe('cache', () => {
 describe('placeholders', () => {
     const now = new Date('2026-11-20T00:00:00Z');
     it('session is the API budget, weekly Vibe Code, no pace', () => {
-        const m = placeholders(parseBudget(budget(), SUB), now);
+        const m = placeholders(parseBudget(budget(), SUB), renderCtx({now}));
         assertEqual(m.get('session_pct'), '16');
         assertEqual(m.get('weekly_pct'), '0');
         assertEqual(m.get('session_elapsed'), '0');
@@ -136,7 +137,7 @@ describe('placeholders', () => {
     it('without the API budget its tokens are empty and the plan falls back', () => {
         const m = placeholders(parseBudget(budget(b => {
             delete b.api_budget;
-        })), now);
+        })), renderCtx({now}));
         assertEqual(m.get('mis_api_pct'), '');
         assertEqual(m.get('mis_api_budget'), '');
         assertEqual(m.get('session_pct'), '0');
@@ -148,7 +149,7 @@ describe('placeholders', () => {
 
 describe('notifyRows / peak', () => {
     it('both budgets notify', () => {
-        assertEqual(notifyRows(parseBudget(budget())).map(r => `${r.key}:${r.percent}`).join(','), 'api:16,vibe:0');
+        assertEqual(notifyRows(parseBudget(budget()), renderCtx()).map(r => `${r.key}:${r.percent}`).join(','), 'api:16,vibe:0');
     });
     it('the peak is the busier budget', () => assertEqual(peakUsage(parseBudget(budget())).percent, 16));
 });

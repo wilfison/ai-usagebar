@@ -15,6 +15,7 @@ import {anthropicAdapter} from '../../../../lib/vendors/anthropic/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
 import {substitute} from '../../../../lib/format.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const FULL = JSON.stringify({
     five_hour: {utilization: 42.7, resets_at: '2026-05-23T17:30:00Z'},
@@ -296,17 +297,17 @@ describe('placeholders', () => {
     };
 
     it('renders the default bar format', () => {
-        const out = substitute('{vendor_short} {session_pct}% · {session_reset}', placeholders(s, now));
+        const out = substitute('{vendor_short} {session_pct}% · {session_reset}', placeholders(s, renderCtx({now})));
         assertEqual(out, 'cld 42% · 1h 30m');
     });
 
     it('renders a custom format using a pace key', () => {
-        const out = substitute('{session_pct}% ({session_pace_pts})', placeholders(s, now));
+        const out = substitute('{session_pct}% ({session_pace_pts})', placeholders(s, renderCtx({now})));
         assertEqual(out, '42% (28pts under)');
     });
 
     it('sonnet-absent defaults present; *_bar keys omitted', () => {
-        const m = placeholders(s, now);
+        const m = placeholders(s, renderCtx({now}));
         assertEqual(m.get('sonnet_pct'), '0');
         assertEqual(m.get('sonnet_reset'), '-');
         assertEqual(m.get('sonnet_elapsed'), '0');
@@ -320,14 +321,14 @@ describe('placeholders', () => {
 
     it('includes extra spent/limit/pct when extra present', () => {
         const withExtra = {...s, extra: {limitCents: 5000, spentCents: 250}};
-        const m = placeholders(withExtra, now);
+        const m = placeholders(withExtra, renderCtx({now}));
         assertEqual(m.get('extra_spent'), '$2.50');
         assertEqual(m.get('extra_limit'), '$50.00');
         assertEqual(m.get('extra_pct'), '5'); // 250*100/5000
     });
 
     it('no cap: extra_limit is - and extra_pct is 0', () => {
-        const m = placeholders({...s, extra: {limitCents: null, spentCents: 14157, currency: 'BRL', decimalPlaces: 2}}, now);
+        const m = placeholders({...s, extra: {limitCents: null, spentCents: 14157, currency: 'BRL', decimalPlaces: 2}}, renderCtx({now}));
         assertEqual(m.get('extra_spent'), 'R$141.57');
         assertEqual(m.get('extra_limit'), '-');
         assertEqual(m.get('extra_pct'), '0');
@@ -483,18 +484,18 @@ describe('placeholders: resets', () => {
     it('sums resets_left across grants', () => {
         const s = parseUsage(withGrants({eligible: true, grants: [grant(), grant({resets_left: 1})]}), 'Team');
         assertEqual(resetsAvailable(s), 3);
-        const m = placeholders(s, NOW);
+        const m = placeholders(s, renderCtx({now: NOW}));
         assertEqual(m.get('resets_available'), '3');
         assertEqual(m.get('resets'), '3 resets available');
     });
 
     it('one reset is singular', () => {
         const s = parseUsage(withGrants({eligible: true, grants: [grant({resets_left: 1})]}), 'Team');
-        assertEqual(placeholders(s, NOW).get('resets'), '1 reset available');
+        assertEqual(placeholders(s, renderCtx({now: NOW})).get('resets'), '1 reset available');
     });
 
     it('no grants → 0', () => {
-        const m = placeholders(parseUsage(withGrants(undefined), 'Team'), NOW);
+        const m = placeholders(parseUsage(withGrants(undefined), 'Team'), renderCtx({now: NOW}));
         assertEqual(m.get('resets_available'), '0');
         assertEqual(m.get('resets'), '0 resets available');
     });
@@ -502,13 +503,13 @@ describe('placeholders: resets', () => {
     it('uses the injected ngettext', () => {
         const s = parseUsage(withGrants({eligible: true, grants: [grant({resets_left: 1})]}), 'Team');
         const ngettext = (one, many, n) => (n === 1 ? `[${one}]` : `[${many}]`);
-        assertEqual(placeholders(s, NOW, ngettext).get('resets'), '[1 reset available]');
+        assertEqual(placeholders(s, renderCtx({now: NOW, ngettext})).get('resets'), '[1 reset available]');
     });
 
     it('a snapshot without resets (fake, old shape) → 0', () => {
         const s = parseUsage(withGrants(undefined), 'Team');
         delete s.resets;
-        assertEqual(placeholders(s, NOW).get('resets_available'), '0');
+        assertEqual(placeholders(s, renderCtx({now: NOW})).get('resets_available'), '0');
     });
 });
 
@@ -525,7 +526,7 @@ describe('notifyRows / resetCredits', () => {
     };
 
     it('one row per window with a stable key and a translated label', () => {
-        const rows = notifyRows(s, t => `<${t}>`);
+        const rows = notifyRows(s, renderCtx({_: t => `<${t}>`}));
         assertEqual(rows.map(r => r.key).join(','), 'session,weekly,sonnet,scoped:Fable');
         assertEqual(rows[0].label, '<Session>');
         assertEqual(rows[0].percent, 97);
@@ -534,7 +535,7 @@ describe('notifyRows / resetCredits', () => {
     });
 
     it('no Sonnet row when the window is absent', () => {
-        assertEqual(notifyRows({...s, sonnet: null, scoped: []}).length, 2);
+        assertEqual(notifyRows({...s, sonnet: null, scoped: []}, renderCtx()).length, 2);
     });
 
     it('grants become {title, expiresAt}', () => {
@@ -608,7 +609,7 @@ describe('parseUsage: Ultra without a five-hour limit', () => {
     });
 
     it('every session_* placeholder is empty', () => {
-        const m = placeholders(parseUsage(ULTRA_VERIFIED, ULTRA), now);
+        const m = placeholders(parseUsage(ULTRA_VERIFIED, ULTRA), renderCtx({now}));
         for (const suffix of ['pct', 'reset', 'elapsed', 'pace', 'pace_indicator', 'pace_pct', 'pace_pts', 'pace_delta', 'pace_abs_delta'])
             assertEqual(m.get(`session_${suffix}`), '', suffix);
         assertEqual(m.get('weekly_pct'), '41');
@@ -616,13 +617,13 @@ describe('parseUsage: Ultra without a five-hour limit', () => {
     });
 
     it('a missing sonnet window keeps its 0 / - placeholders', () => {
-        const m = placeholders(parseUsage(ULTRA_VERIFIED, ULTRA), now);
+        const m = placeholders(parseUsage(ULTRA_VERIFIED, ULTRA), renderCtx({now}));
         assertEqual(m.get('sonnet_pct'), '0');
         assertEqual(m.get('sonnet_reset'), '-');
     });
 
     it('notifyRows leaves the session out', () => {
-        const keys = notifyRows(parseUsage(ULTRA_VERIFIED, ULTRA)).map(r => r.key);
+        const keys = notifyRows(parseUsage(ULTRA_VERIFIED, ULTRA), renderCtx()).map(r => r.key);
         assertEqual(keys.includes('session'), false);
         assertEqual(keys[0], 'weekly');
     });

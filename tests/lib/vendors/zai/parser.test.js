@@ -7,6 +7,7 @@ import {zaiAdapter} from '../../../../lib/vendors/zai/adapter.js';
 import {substitute} from '../../../../lib/format.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const REAL = JSON.stringify({
     code: 200, msg: 'Operation successful',
@@ -202,11 +203,11 @@ describe('placeholders', () => {
 
     it('renders the shared cross-vendor format', () => {
         const s = parseEnvelope(env([{type: 'TOKENS_LIMIT', unit: 3, percentage: 42}]), null);
-        assertEqual(substitute('{vendor_short} {session_pct}%', placeholders(s, now)), 'zai 42%');
+        assertEqual(substitute('{vendor_short} {session_pct}%', placeholders(s, renderCtx({now}))), 'zai 42%');
     });
 
     it('absent session → session_reset is -', () => {
-        const m = placeholders(parseEnvelope(env([]), null), now);
+        const m = placeholders(parseEnvelope(env([]), null), renderCtx({now}));
         assertEqual(m.get('session_pct'), '0');
         assertEqual(m.get('session_reset'), '-');
         assertEqual(m.get('zai_mcp_pct'), '0');
@@ -217,7 +218,7 @@ describe('placeholders', () => {
         // session window reports no reset time.
         const DEFAULT = '{session_pct}% · {session_reset}';
         const s = parseEnvelope(env([{type: 'TOKENS_LIMIT', unit: 3, percentage: 42}]), null);
-        assertEqual(substitute(DEFAULT, placeholders(s, now)), '42% · -');
+        assertEqual(substitute(DEFAULT, placeholders(s, renderCtx({now}))), '42% · -');
     });
 });
 
@@ -251,7 +252,7 @@ describe('placeholders: pace', () => {
         weekly: {utilizationPct: 20, resetsAt: halfway(WEEKLY_MS), windowMs: WEEKLY_MS},
         mcp: {utilizationPct: 100, resetsAt: halfway(MCP_MS), windowMs: MCP_MS},
     };
-    const m = placeholders(snap, PACE_NOW);
+    const m = placeholders(snap, renderCtx({now: PACE_NOW}));
 
     it('zai_* elapsed, pace and pace_indicator for each window', () => {
         assertEqual(m.get('zai_session_elapsed'), '50');
@@ -274,7 +275,7 @@ describe('placeholders: pace', () => {
     });
 
     it('an absent window → 0 elapsed, no glyph', () => {
-        const empty = placeholders({plan: 'Pro', session: null, weekly: null, mcp: null}, PACE_NOW);
+        const empty = placeholders({plan: 'Pro', session: null, weekly: null, mcp: null}, renderCtx({now: PACE_NOW}));
         assertEqual(empty.get('zai_session_elapsed'), '0');
         assertEqual(empty.get('zai_session_pace'), '');
     });
@@ -283,7 +284,7 @@ describe('placeholders: pace', () => {
 describe('notifyRows', () => {
     it('rows for session, weekly and mcp when present', () => {
         const w = pct => ({utilizationPct: pct, resetsAt: null, windowMs: SESSION_MS});
-        const rows = notifyRows({plan: 'Pro', session: w(1), weekly: null, mcp: w(99)});
+        const rows = notifyRows({plan: 'Pro', session: w(1), weekly: null, mcp: w(99)}, renderCtx());
         assertEqual(rows.map(r => r.key).join(','), 'session,mcp');
         assertEqual(rows[1].label, 'MCP tools (monthly)');
     });

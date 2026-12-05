@@ -48,7 +48,7 @@ describe('sharedBalancePlaceholders', () => {
         sharedBalancePlaceholders(m, {plan: 'ZZ'});
         assertDeepEqual([...m], [
             ['session_pct', '0'], ['session_reset', '-'], ['weekly_pct', '0'], ['weekly_reset', '-'],
-            ['session_elapsed', '0'], ['weekly_elapsed', '0'], ['plan', 'ZZ'],
+            ['session_elapsed', '0'], ['weekly_elapsed', '0'], ['session_pace', ''], ['weekly_pace', ''], ['plan', 'ZZ'],
         ]);
     });
     it('carries a consumed share where the vendor has one', () => {
@@ -61,7 +61,7 @@ describe('sharedBalancePlaceholders', () => {
 
 describe('balanceSection', () => {
     const section = (snapshot, more = {}) =>
-        balanceSection({title: 'ZZ', snapshot, severity: Severity.LOW, subLine: 'sub', ...more}, META, theme, s => s.toUpperCase());
+        balanceSection({title: 'ZZ', snapshot, severity: Severity.LOW, subLine: 'sub', ...more}, META, {theme, _: s => s.toUpperCase()});
 
     it('a balance gauge with no bar, titled by the vendor', () => {
         const s = section({balance: 12.5, currency: 'USD'});

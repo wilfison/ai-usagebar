@@ -7,13 +7,12 @@ import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/ext
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {Cache} from '../lib/cache.js';
+import {Cache, removeLegacyMirror} from '../lib/cache.js';
 import {readConfig} from '../lib/config.js';
 import {VendorPoller} from '../lib/vendor-poller.js';
 import {
     normalizeActive, cycleVendor, enabledVendors, isPinnedMode, pollVendors,
 } from '../lib/config-resolve.js';
-import {writeActiveVendorMirror} from '../lib/active-vendor.js';
 import {request} from '../lib/http.js';
 import {getAdapter} from '../lib/vendors/registry.js';
 import {displayResult} from '../lib/vendors/adapter-common.js';
@@ -30,7 +29,7 @@ import {scanSessions} from '../lib/context/scan.js';
 import {defaultTheme, withOverrides, luminance, legibleOnDark} from '../lib/theme.js';
 import {settingsEffects} from '../lib/settings-effect.js';
 import {fetchIncident, incidentStatusLabel, statusPageFor} from '../lib/incident.js';
-import {emptyTrend, seedTrend} from '../lib/trend.js';
+import {emptyTrend, parseTrend, seedTrend, serializeTrend, TREND_FILE} from '../lib/trend.js';
 import {TrendStore} from '../lib/trend-store.js';
 import {cardModel} from '../lib/card-model.js';
 
@@ -89,8 +88,8 @@ class Indicator extends PanelMenu.Button {
         this._vendorItems = new Map();  // vendorId -> VendorCard
         this._trends = new TrendStore({
             load: (id, snapshot) => this._readTrend(id, snapshot),
-            save: (id, trend) => (this._devFetch.fakesUsage(getAdapter(id)) ? Promise.resolve() : this._cacheFor(id).writeTrend(trend)),
-            rowsOf: (id, snapshot) => getAdapter(id).notifyRows(snapshot, _),
+            save: (id, trend) => (this._devFetch.fakesUsage(getAdapter(id)) ? Promise.resolve() : this._cacheFor(id).writeText(TREND_FILE, serializeTrend(trend))),
+            rowsOf: (id, snapshot) => getAdapter(id).notifyRows(snapshot, {_}),
             isOn: () => !this._destroyed && this._config.usageTrend,
             onChange: id => this._renderVendorSection(id),
         });
@@ -134,6 +133,7 @@ class Indicator extends PanelMenu.Button {
 
         this._refresh().catch(warnOnFailure('refresh'));
         this._rearmPollTimer(this._config.refreshIntervalSecs);
+        removeLegacyMirror();
         this._checkForUpdate();
     }
 
@@ -210,11 +210,9 @@ class Indicator extends PanelMenu.Button {
         this._reRenderFromCache();
     }
 
-    // The mirror is for out-of-shell readers; the settings change comes back
-    // through _onSettingsChanged.
+    // The settings change comes back through _onSettingsChanged.
     _setActiveVendor(id) {
         this._settings.set_string('active-vendor', id);
-        writeActiveVendorMirror(id).catch(warnOnFailure('active vendor mirror'));
     }
 
     // The custom provider's name is its card title and the logos toggle swaps
@@ -407,10 +405,10 @@ class Indicator extends PanelMenu.Button {
         const adapter = getAdapter(id);
         if (this._devFetch.fakesUsage(adapter)) {
             return Promise.resolve(snapshot && this._devFetch.seedsTrend(adapter)
-                ? seedTrend(adapter.notifyRows(snapshot, _), new Date())
+                ? seedTrend(adapter.notifyRows(snapshot, {_}), new Date())
                 : emptyTrend());
         }
-        return this._cacheFor(id).readTrend();
+        return this._cacheFor(id).readText(TREND_FILE).then(parseTrend);
     }
 
     // Turning the option off hides the sessions at once, before any refresh.

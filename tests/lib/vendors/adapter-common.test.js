@@ -40,9 +40,24 @@ describe('vendorAdapter', () => {
         assertEqual(a.icon, 'i');
         assertEqual(a.vendorShort, 'abc');
         assertEqual(a.fetchSnapshot, fetch);
-        assertEqual(a.placeholders, parser.placeholders);
         assertEqual(a.fakeSnapshot, parser.fakeSnapshot);
-        assertEqual(a.buildSection, buildSection);
+    });
+    it('fills the render context of the parser and section calls', () => {
+        const seen = [];
+        const spy = name => (...args) => {
+            seen.push([name, args.at(-1)]);
+            return name === 'placeholders' ? new Map() : [];
+        };
+        const a = vendorAdapter({id: 'zz', parser: {...parser, placeholders: spy('placeholders'), notifyRows: spy('notifyRows')},
+            buildSection: spy('buildSection'), fetchSnapshot: () => null});
+        const now = new Date(0);
+        a.placeholders({}, {now});
+        a.notifyRows({});
+        a.buildSection({}, {}, {theme: 'T'});
+        assertEqual(seen[0][1].now, now);
+        assertEqual(seen[1][1]._('x'), 'x');
+        assertEqual(seen[2][1].theme, 'T');
+        assertEqual(seen[2][1].ngettext('a', 'b', 2), 'b');
     });
     it('leaves fakeSnapshot out when the parser has none', () => {
         const {fakeSnapshot: _f, ...plain} = parser;

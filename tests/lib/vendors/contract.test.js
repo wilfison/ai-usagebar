@@ -34,14 +34,14 @@ for (const [id, adapter] of Object.entries(ADAPTERS)) {
         const snap = adapter.display(adapter.fakeSnapshot(40, NOW, CONFIG), CONFIG);
 
         it('fills every shared token', () => {
-            const values = adapter.placeholders(snap, NOW, (s, p, n) => (n === 1 ? s : p));
+            const values = adapter.placeholders(snap, {now: NOW, ngettext: (s, p, n) => (n === 1 ? s : p)});
             for (const key of SHARED)
                 assertEqual(values.has(key), true, `${id}: {${key}}`);
         });
         it('renders the default bar format', () =>
-            checkLabel(id, adapter.placeholders(snap, NOW, (s, p, n) => (n === 1 ? s : p))));
+            checkLabel(id, adapter.placeholders(snap, {now: NOW, ngettext: (s, p, n) => (n === 1 ? s : p)})));
         it('builds a section with a title and rows', () => {
-            const model = adapter.buildSection(snap, META, NOW, theme);
+            const model = adapter.buildSection(snap, META, {now: NOW, theme});
             assertEqual(typeof model.title, 'string');
             assertEqual(Array.isArray(model.rows) && model.rows.length > 0, true);
         });
@@ -66,7 +66,7 @@ for (const [id, adapter] of Object.entries(ADAPTERS)) {
 describe('contract: edge snapshots', () => {
     it('Mistral without an API budget renders the default bar format', () => {
         const snap = parseBudget('{"vibe_budget":{"usage_percentage":10,"initial_budget":150}}');
-        checkLabel('mistral', ADAPTERS.mistral.placeholders(snap, NOW));
+        checkLabel('mistral', ADAPTERS.mistral.placeholders(snap, {now: NOW}));
     });
 });
 

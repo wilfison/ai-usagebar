@@ -2,10 +2,9 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import system from 'system';
 
-import {Cache, atomicWrite, isNotFound} from '../lib/cache.js';
-import {emptyTrend, recordTrend, trendPoints} from '../lib/trend.js';
+import {Cache, atomicWrite, isNotFound, removeLegacyMirror, cacheRoot} from '../lib/cache.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
-import {runSync, withCacheHome, isStale} from './_harness.js';
+import {runSync, withCacheHome} from './_harness.js';
 
 const withTempCache = fn => withCacheHome(null, ({dir}) => fn(dir));
 
@@ -62,15 +61,6 @@ describe('Cache', () => {
             throw new Error('freshPayload(age + 5_000) should return bytes');
     }));
 
-    it('markStale / isStale / writePayload clears .stale', withTempCache(() => {
-        const c = new Cache('test');
-        assertEqual(isStale(c), false);
-        runSync(c.markStale());
-        assertEqual(isStale(c), true);
-        runSync(c.writePayload('{}'));
-        assertEqual(isStale(c), false);
-    }));
-
     it('writeLastError / readLastError: a FetchError as JSON; writePayload clears .last_error', withTempCache((dir) => {
         const c = new Cache('test');
         const error = {code: 'http', status: 429, message: 'rate limited'};
@@ -100,45 +90,35 @@ describe('Cache', () => {
         }
     }));
 
-    it('writeNotified / readNotified round-trip JSON; absent or old format → empty; writePayload keeps .notified', withTempCache((dir) => {
+    it('readText / writeText: any other sidecar, in its owner\'s format; a payload write keeps it', withTempCache((dir) => {
         const c = new Cache('test');
-        const empty = {version: 2, entries: {}};
-        assertDeepEqual(runSync(c.readNotified()), empty);
-
-        const state = {version: 2, entries: {'Claude::session': {notifiedAt: 1700000000000, resetAt: null}}};
-        runSync(c.writeNotified(state));
-        assertDeepEqual(runSync(c.readNotified()), state);
-
-        const path = GLib.build_filenamev([dir, 'ai-usagebar', 'test', '.notified']);
-        const [ok, contents] = Gio.File.new_for_path(path).load_contents(null);
-        assertEqual(ok, true);
-        assertDeepEqual(JSON.parse(bytesToString(contents)), state);
-
-        // The dedupe state must survive a payload write (unlike .stale/.last_error).
+        assertEqual(runSync(c.readText('.notified')), null);
+        runSync(c.writeText('.notified', '{"version":2}'));
+        runSync(c.writeText('.trend', 'T'));
         runSync(c.writePayload('{}'));
-        assertDeepEqual(runSync(c.readNotified()), state);
-
-        // The three-line format of older releases is discarded.
-        Gio.File.new_for_path(path).replace_contents(new TextEncoder().encode('95\n1700000000000\n'),
-            null, false, Gio.FileCreateFlags.NONE, null);
-        assertDeepEqual(runSync(c.readNotified()), empty);
+        assertEqual(runSync(c.readText('.notified')), '{"version":2}');
+        assertEqual(runSync(c.readText('.trend')), 'T');
+        const [ok, contents] = Gio.File.new_for_path(GLib.build_filenamev([dir, 'ai-usagebar', 'test', '.notified'])).load_contents(null);
+        assertEqual(ok, true);
+        assertEqual(bytesToString(contents), '{"version":2}');
     }));
 
-    it('writeTrend / readTrend round-trip; absent or corrupt → empty; writePayload keeps .trend', withTempCache((dir) => {
+    it('a payload write removes an older release\'s .stale; removeLegacyMirror the root active_vendor', withTempCache(() => {
         const c = new Cache('test');
-        assertEqual(runSync(c.readTrend()).series.size, 0);
-
-        let trend = emptyTrend();
-        for (const [i, pct] of [10, 20, 30].entries())
-            trend = recordTrend(trend, [{key: 'weekly', percent: pct, resetsAt: null}], new Date(1700000000000 + i * 60000));
-        runSync(c.writeTrend(trend));
+        runSync(c.writeText('.stale', 'x'));
         runSync(c.writePayload('{}'));
-        assertDeepEqual(trendPoints(runSync(c.readTrend()), {key: 'weekly', resetsAt: null}), [10, 20, 30]);
+        assertEqual(runSync(c.readText('.stale')), null);
+        const mirror = Gio.File.new_for_path(GLib.build_filenamev([cacheRoot(), 'active_vendor']));
+        mirror.replace_contents(new TextEncoder().encode('zai\n'), null, false, 0, null);
+        runSync(removeLegacyMirror());
+        assertEqual(mirror.query_exists(null), false);
+        runSync(removeLegacyMirror());
+    }));
 
-        const path = GLib.build_filenamev([dir, 'ai-usagebar', 'test', '.trend']);
-        Gio.File.new_for_path(path).replace_contents(new TextEncoder().encode('garbage'),
-            null, false, Gio.FileCreateFlags.NONE, null);
-        assertEqual(runSync(c.readTrend()).series.size, 0);
+    it('writeLastError never arms the backoff: that is recordHttpError\'s rule', withTempCache(() => {
+        const c = new Cache('test');
+        runSync(c.writeLastError({code: 'http', status: 429, message: 'slow down'}));
+        assertEqual(runSync(c.readRetryAfter()), null);
     }));
 
     it('atomic write: orphan sibling tempfile leaves usage.json unchanged', withTempCache(() => {
@@ -205,19 +185,9 @@ describe('Cache retry_after sidecar', () => {
         assertEqual(runSync(c.readRetryAfter()), null);
     }));
 
-    it('writeLastError(429) arms it; other codes do not', withTempCache(() => {
-        const c = new Cache('rt');
-        runSync(c.writeLastError({code: 'http', status: 500, message: 'down'}));
-        assertEqual(runSync(c.readRetryAfter()), null);
-        const before = Date.now();
-        runSync(c.writeLastError({code: 'http', status: 429, message: 'slow down'}));
-        const until = runSync(c.readRetryAfter());
-        assertEqual(until >= before + 5 * 60 * 1000 && until <= Date.now() + 5 * 60 * 1000 + 1000, true);
-    }));
-
     it('a scoped marker holds back its own scope only', withTempCache(() => {
         const c = new Cache('rt');
-        runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}, 'aaaa'));
+        runSync(c.writeRetryAfter(Date.now() + 60_000, 'aaaa'));
         assertEqual(runSync(c.readRetryAfter('aaaa')) > Date.now(), true);
         assertEqual(runSync(c.readRetryAfter('bbbb')), null);
         assertEqual(runSync(c.readRetryAfter()) > Date.now(), true);
@@ -227,9 +197,10 @@ describe('Cache retry_after sidecar', () => {
 
     it('writePayload and clearLastError clear it', withTempCache(() => {
         const c = new Cache('rt');
-        runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}));
+        runSync(c.writeRetryAfter(Date.now() + 60_000));
         runSync(c.writePayload('{}'));
         assertEqual(runSync(c.readRetryAfter()), null);
+        runSync(c.writeRetryAfter(Date.now() + 60_000));
         runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}));
         runSync(c.clearLastError());
         assertEqual(runSync(c.readRetryAfter()), null);
@@ -242,10 +213,9 @@ describe('Cache writes never block the main loop', () => {
         const c = new Cache('async');
         for (const write of [
             () => c.writePayload('{}'),
-            () => c.markStale(),
             () => c.writeLastError({code: 'http', status: 500, message: 'x'}),
             () => c.writeRetryAfter(Date.now()),
-            () => c.writeNotified({version: 2, entries: {}}),
+            () => c.writeText('.notified', '{}'),
             () => c.clearLastError(),
             () => c.clearRetryAfter(),
         ]) {
@@ -269,7 +239,7 @@ describe('Cache writes never block the main loop', () => {
         runSync(c.writePayload('{}'));
         GLib.spawn_command_line_sync(`rm -rf ${GLib.build_filenamev([dir, 'ai-usagebar', 'gone'])}`);
         runSync(c.writePayload('{"x":1}'));
-        runSync(c.markStale());
+        runSync(c.writeText('.trend', 'T'));
         assertEqual(bytesToString(runSync(c.maybePayload())), '{"x":1}');
     }));
 

@@ -5,11 +5,14 @@ description: The {token} placeholders that fill the panel label (bar-format) and
 tags: [pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-05T20:00:00Z
 sources:
   - id: format
     title: lib/format.js
     resource: lib/format.js
+  - id: placeholder-common
+    title: lib/vendors/placeholder-common.js
+    resource: lib/vendors/placeholder-common.js
   - id: config
     title: prefs/general.js
     resource: prefs/general.js
@@ -31,7 +34,7 @@ Two settings take `{token}` placeholders, both under *General* in preferences:[^
 - **Bar format** under *Panel* (`bar-format`, default `{session_pct}% · {session_reset}`). Each pinned vendor fills its own segment.
 - **Popup format** under *Popup* (`tooltip-format`, extra popup rows, empty by default). One row per line.
 
-Each vendor's parser fills a map of values; `substitute()` swaps every `{token}` it knows. An unknown token is left as typed, and a window the vendor did not report resolves to an empty string.[^format] With **Pace arrows** on, the session arrow is appended to the label, unless the format already places a pace token.[^format]
+Each vendor's parser fills a map of values; `substitute()` swaps every `{token}` it knows. An unknown token is left as typed. A window the vendor did not report reads one of two ways, chosen per vendor (`Missing` in `lib/vendors/placeholder-common.js`, which every caller must name): blank (empty strings) in OpenAI, Kimi, Ollama Cloud, MiniMax's own tokens and Anthropic's session on a plan without one; zero (`0`, `-`, `0`, no pace) in Z.AI, MiniMax's shared `session_*` / `weekly_*`, Anthropic's other windows, and the shared keys of the windowless vendors (DeepSeek, Moonshot, OpenRouter, Mistral without an API budget). The custom provider maps its first two metrics to the shared keys, and one its mapping lacks reads blank.[^placeholder-common] With **Pace arrows** on, the session arrow is appended to the label, unless the format already places a pace token.[^format]
 
 # Shared tokens
 

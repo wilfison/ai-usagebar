@@ -107,18 +107,28 @@ describe('recordHttpError', () => {
     it('records the redacted FetchError and returns the result with the vendor message', () => {
         const cache = memCache();
         const r = runSync(recordHttpError(cache, 401, TOKEN_BODY, 'usage request failed (HTTP 401)'));
-        assertDeepEqual(cache.log, [['lastError', {code: 'auth-rejected', status: 401}, null]]);
+        assertDeepEqual(cache.log, [['lastError', {code: 'auth-rejected', status: 401}]]);
         assertDeepEqual(r, {ok: false, kind: 'error', code: 'auth-rejected', status: 401, message: 'HTTP 401: authentication rejected'});
 
         const r500 = runSync(recordHttpError(cache, 500, 'down', 'usage request failed (HTTP 500)', {retryScope: 'S'}));
-        assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, message: 'down'}, 'S']);
+        assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, message: 'down'}]);
         assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500)'});
+    });
+
+    it('a 429 arms the backoff for the scope, then records the error; nothing else does', () => {
+        const cache = memCache();
+        const now = new Date(1_800_000_000_000);
+        runSync(recordHttpError(cache, 429, 'slow', 'm', {retryScope: 'S', now}));
+        assertDeepEqual(cache.log, [['retryAfter', now.getTime() + RETRY_AFTER_MS, 'S'], ['lastError', {code: 'http', status: 429, message: 'slow'}]]);
+        const other = memCache();
+        runSync(recordHttpError(other, 503, 'down', 'm', {now}));
+        assertEqual(other.log.some(e => e[0] === 'retryAfter'), false);
     });
 
     it('a classified status is recorded and returned with its code', () => {
         const cache = memCache();
         const r = runSync(recordHttpError(cache, 403, 'body', 'msg', {classify: st => (st === 403 ? 'billing-permission' : null)}));
-        assertDeepEqual(cache.log, [['lastError', {code: 'billing-permission', status: 403}, null]]);
+        assertDeepEqual(cache.log, [['lastError', {code: 'billing-permission', status: 403}]]);
         assertEqual(r.code, 'billing-permission');
     });
 });
@@ -326,7 +336,7 @@ describe('runFetch: success', () => {
         const r = run(cache, {parse: () => {
             throw new Error('drift');
         }});
-        assertDeepEqual(writes(cache), [['markStale'], ['lastError', {code: 'failed', message: 'drift'}, null]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message: 'drift'}]]);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.text, 'P');
     });
@@ -342,13 +352,13 @@ describe('runFetch: HTTP error', () => {
     it('marks stale, records the body and names the status', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(503, 'busy'))});
-        assertDeepEqual(writes(cache), [['markStale'], ['lastError', {code: 'http', status: 503, message: 'busy'}, null]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 503, message: 'busy'}]]);
         assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503)'});
     });
     it('a 401 keeps only the status', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(401, 'key sk-123 is bad'))});
-        assertDeepEqual(writes(cache), [['markStale'], ['lastError', {code: 'auth-rejected', status: 401}, null]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'auth-rejected', status: 401}]]);
         assertEqual(r.code, 'auth-rejected');
     });
     it('the first failing response of a list is reported', () => {
@@ -358,26 +368,26 @@ describe('runFetch: HTTP error', () => {
     it('httpErrorBody replaces what is recorded', () => {
         const cache = memCache();
         run(cache, {request: () => Promise.resolve(res(500, 'raw')), httpErrorBody: () => 'generic'});
-        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'http', status: 500, message: 'generic'}, null]);
+        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: 'generic'}]);
     });
     it('keepErrorBody: false records the message, never the body', () => {
         const cache = memCache();
         run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
-        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'http', status: 500, message: 'request failed (HTTP 500)'}, null]);
+        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: 'request failed (HTTP 500)'}]);
     });
     it('classifyStatus names a status, in the result and the record', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(403, 'x')), classifyStatus: st => (st === 403 ? 'billing-permission' : null)});
         assertEqual(r.code, 'billing-permission');
-        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'billing-permission', status: 403}, null]);
+        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'billing-permission', status: 403}]);
     });
     it('a rejected credential is recorded with the login command of errorExtras', () => {
         const cache = memCache();
         run(cache, {request: () => Promise.resolve(res(401, 'x')), errorExtras: {loginCommand: 'claude', plan: 'Max'}});
-        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'auth-rejected', status: 401, loginCommand: 'claude'}, null]);
+        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'auth-rejected', status: 401, loginCommand: 'claude'}]);
         const other = memCache();
         run(other, {request: () => Promise.resolve(res(500, 'x')), errorExtras: {loginCommand: 'claude'}});
-        assertEqual('loginCommand' in writes(other)[1][1], false);
+        assertEqual('loginCommand' in writes(other)[0][1], false);
     });
     it('errorExtras ride on the error', () => {
         const r = run(memCache(), {request: () => Promise.resolve(res(500)), errorExtras: {plan: 'Pro'}});
@@ -425,7 +435,7 @@ describe('vendorFetch', () => {
         });
         const r = runSync(fetch({cache}));
         assertEqual(r.lastError.message, '[key]');
-        assertDeepEqual(cache.log, [['lastError', {code: 'failed', message: 'saw [key]'}, null]]);
+        assertDeepEqual(cache.log, [['lastError', {code: 'failed', message: 'saw [key]'}]]);
     });
 });
 

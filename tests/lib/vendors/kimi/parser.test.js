@@ -9,6 +9,7 @@ import {kimiAdapter} from '../../../../lib/vendors/kimi/adapter.js';
 import {substitute} from '../../../../lib/format.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const STRING_NUMS = JSON.stringify({
     user: {membership: {level: 'LEVEL_INTERMEDIATE'}},
@@ -254,7 +255,7 @@ describe('placeholders', () => {
     const now = new Date('2026-06-05T00:00:00Z');
 
     it('newer shape: weekly placeholders are empty, monthly ones resolve', () => {
-        const m = placeholders(parseUsage(MONTHLY), now);
+        const m = placeholders(parseUsage(MONTHLY), renderCtx({now}));
         assertEqual(m.get('kimi_weekly_pct'), '');
         assertEqual(m.get('kimi_weekly_reset'), '');
         assertEqual(m.get('weekly_pct'), '');
@@ -270,7 +271,7 @@ describe('placeholders', () => {
             usage: {limit: 100, used: 42, remaining: 58},
             limits: [{window: {duration: 300, timeUnit: 'MINUTE'}, detail: {limit: 100, used: 12, remaining: 88}}],
         }));
-        const m = placeholders(s, now);
+        const m = placeholders(s, renderCtx({now}));
         assertEqual(substitute('{vendor_short} {session_pct}% w{weekly_pct}%', m), 'kmi 12% w42%');
         assertEqual(m.get('kimi_window_pct'), '12');
         assertEqual(m.get('kimi_weekly_pct'), '42');
@@ -286,7 +287,7 @@ describe('placeholders', () => {
     for (const [shape, body] of [['legacy', legacyNoWindow], ['monthly', monthlyNoWindow]]) {
         for (const [what, limits] of [['absent', {}], ['null', {limits: null}], ['empty', {limits: []}]]) {
             it(`${shape} shape, ${what} limits: every 5h placeholder is empty`, () => {
-                const m = placeholders(parseUsage(body(limits)), now);
+                const m = placeholders(parseUsage(body(limits)), renderCtx({now}));
                 for (const key of NO_WINDOW_KEYS)
                     assertEqual(m.get(key), '', key);
             });
@@ -294,14 +295,14 @@ describe('placeholders', () => {
     }
 
     it('without a 5h window the default format renders no invented 0%', () => {
-        const m = placeholders(parseUsage('{"usage":{"limit":100,"used":0,"remaining":100}}'), now);
+        const m = placeholders(parseUsage('{"usage":{"limit":100,"used":0,"remaining":100}}'), renderCtx({now}));
         assertEqual(substitute('{session_pct}% · {session_reset}', m), '% · ');
         assertEqual(m.get('weekly_pct'), '0');
         assertEqual(m.get('plan'), '');
     });
 
     it('a real 5h window keeps its placeholders', () => {
-        const m = placeholders(parseUsage(STRING_NUMS), now);
+        const m = placeholders(parseUsage(STRING_NUMS), renderCtx({now}));
         assertEqual(m.get('session_pct'), '15');
         assertEqual(m.get('kimi_window_reset') !== '', true);
         assertEqual(m.get('session_elapsed') !== '', true);
@@ -336,13 +337,13 @@ describe('placeholders: elapsed aliases', () => {
     const block = windowMs => ({utilizationPct: 30, resetsAt: halfway(windowMs), windowMs});
 
     it('session_elapsed follows the 5h window, weekly_elapsed the weekly one', () => {
-        const m = placeholders({plan: 'Moderato', window: block(WINDOW_MS), weekly: block(WEEKLY_MS), monthly: null}, PACE_NOW);
+        const m = placeholders({plan: 'Moderato', window: block(WINDOW_MS), weekly: block(WEEKLY_MS), monthly: null}, renderCtx({now: PACE_NOW}));
         assertEqual(m.get('session_elapsed'), '50');
         assertEqual(m.get('weekly_elapsed'), '50');
     });
 
     it('no weekly block → empty weekly_elapsed', () => {
-        const m = placeholders({plan: 'Moderato', window: block(WINDOW_MS), weekly: null, monthly: null}, PACE_NOW);
+        const m = placeholders({plan: 'Moderato', window: block(WINDOW_MS), weekly: null, monthly: null}, renderCtx({now: PACE_NOW}));
         assertEqual(m.get('weekly_elapsed'), '');
     });
 });
@@ -350,13 +351,13 @@ describe('placeholders: elapsed aliases', () => {
 describe('notifyRows', () => {
     it('window, weekly and monthly rows', () => {
         const block = {utilizationPct: 98, resetsAt: null, windowMs: WINDOW_MS};
-        const rows = notifyRows({plan: 'x', window: block, weekly: block, monthly: {utilizationPct: 5, resetsAt: null, windowMs: null}});
+        const rows = notifyRows({plan: 'x', window: block, weekly: block, monthly: {utilizationPct: 5, resetsAt: null, windowMs: null}}, renderCtx());
         assertEqual(rows.map(r => r.key).join(','), 'window,weekly,monthly');
         assertEqual(rows[0].percent, 98);
     });
 
     it('an absent window is skipped', () => {
-        const rows = notifyRows({plan: 'x', window: null, weekly: null, monthly: null});
+        const rows = notifyRows({plan: 'x', window: null, weekly: null, monthly: null}, renderCtx());
         assertEqual(rows.length, 0);
     });
 });
@@ -385,12 +386,12 @@ describe('placeholders: pace', () => {
         limits: [{window: {duration: 300, timeUnit: 'MINUTE'}, detail: {limit: 100, used: 80, remaining: 20, resetTime: reset}}],
     });
 
-    it('session_pace follows the 5h window', () => assertEqual(placeholders(parseUsage(body), now).get('session_pace'), '↑'));
-    it('weekly_pace follows the weekly block', () => assertEqual(placeholders(parseUsage(body), now).get('weekly_pace'), '↓'));
+    it('session_pace follows the 5h window', () => assertEqual(placeholders(parseUsage(body), renderCtx({now})).get('session_pace'), '↑'));
+    it('weekly_pace follows the weekly block', () => assertEqual(placeholders(parseUsage(body), renderCtx({now})).get('weekly_pace'), '↓'));
     it('no 5h window → empty session_pace', () =>
-        assertEqual(placeholders(parseUsage(JSON.stringify({usage: {limit: 100, used: 1, remaining: 99}})), now).get('session_pace'), ''));
+        assertEqual(placeholders(parseUsage(JSON.stringify({usage: {limit: 100, used: 1, remaining: 99}})), renderCtx({now})).get('session_pace'), ''));
     it('the monthly shape has no weekly pace', () =>
-        assertEqual(placeholders(parseUsage(MONTHLY), now).get('weekly_pace'), ''));
+        assertEqual(placeholders(parseUsage(MONTHLY), renderCtx({now})).get('weekly_pace'), ''));
 });
 
 system.exit(summary());

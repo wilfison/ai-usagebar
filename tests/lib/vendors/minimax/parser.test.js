@@ -8,6 +8,7 @@ import {
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
 import {LIVE_BODY, GENERAL_ONLY} from './fixtures.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 const H = 3600 * 1000;
 
@@ -106,7 +107,7 @@ describe('cache', () => {
 describe('placeholders', () => {
     const now = new Date(1785182400000 - 2.5 * H);
     it('fills the shared and own window tokens', () => {
-        const m = placeholders(parseRemains(LIVE_BODY), now);
+        const m = placeholders(parseRemains(LIVE_BODY), renderCtx({now}));
         assertEqual(m.get('session_pct'), '1');
         assertEqual(m.get('session_elapsed'), '50');
         assertEqual(m.get('weekly_pct'), '20');
@@ -118,7 +119,7 @@ describe('placeholders', () => {
         assertEqual(typeof m.get('mnx_session_pace_indicator'), 'string');
     });
     it('a missing video bucket leaves its tokens empty', () => {
-        const m = placeholders(parseRemains(GENERAL_ONLY), now);
+        const m = placeholders(parseRemains(GENERAL_ONLY), renderCtx({now}));
         assertEqual(m.get('mnx_video_pct'), '');
         assertEqual(m.get('mnx_video_weekly_reset'), '');
     });
@@ -126,8 +127,8 @@ describe('placeholders', () => {
 
 describe('notifyRows / peak', () => {
     it('every window with a reset', () => {
-        assertEqual(notifyRows(parseRemains(LIVE_BODY)).map(r => r.key).join(','), 'session,weekly,videoSession,videoWeekly');
-        assertEqual(notifyRows(parseRemains(GENERAL_ONLY)).map(r => r.percent).join(','), '60,45');
+        assertEqual(notifyRows(parseRemains(LIVE_BODY), renderCtx()).map(r => r.key).join(','), 'session,weekly,videoSession,videoWeekly');
+        assertEqual(notifyRows(parseRemains(GENERAL_ONLY), renderCtx()).map(r => r.percent).join(','), '60,45');
     });
     it('the peak is the busier general window', () => {
         assertEqual(peakUsage(parseRemains(GENERAL_ONLY)).percent, 60);

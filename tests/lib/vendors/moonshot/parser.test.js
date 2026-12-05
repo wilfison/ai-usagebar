@@ -7,6 +7,7 @@ import {
 } from '../../../../lib/vendors/moonshot/parser.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 
 // Payloads from upstream src/moonshot/types.rs.
 const DOCUMENTED = `{"code":0,"data":{"available_balance":49.58894,"voucher_balance":46.58893,
@@ -88,7 +89,7 @@ describe('severity', () => {
 
 describe('placeholders', () => {
     it('without a tank', () => {
-        const m = placeholders({balance: 49.5, voucher: 46.5, cash: 3, currency: 'CNY'}, new Date());
+        const m = placeholders({balance: 49.5, voucher: 46.5, cash: 3, currency: 'CNY'}, renderCtx({now: new Date()}));
         assertEqual(m.get('mns_balance'), '¥49.50');
         assertEqual(m.get('mns_voucher'), '¥46.50');
         assertEqual(m.get('mns_cash'), '¥3.00');
@@ -100,11 +101,11 @@ describe('placeholders', () => {
         assertEqual(m.get('plan'), 'Moonshot');
     });
     it('with a tank', () => {
-        const m = placeholders(withTank({...fakeSnapshot(40), balance: 60}, 100), new Date());
+        const m = placeholders(withTank({...fakeSnapshot(40), balance: 60}, 100), renderCtx({now: new Date()}));
         assertEqual(m.get('mns_pct'), '40');
         assertEqual(m.get('session_pct'), '40');
     });
-    it('a balance raises no notification', () => assertEqual(notifyRows(snap(1)).length, 0));
+    it('a balance raises no notification', () => assertEqual(notifyRows(snap(1), renderCtx()).length, 0));
 });
 
 system.exit(summary());

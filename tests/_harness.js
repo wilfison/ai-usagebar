@@ -138,7 +138,7 @@ export function withCacheHome(vendor, fn, {setup = () => ({})} = {}) {
 }
 
 // A cache that keeps everything in memory and logs every write, for the
-// pure fetch helpers; a `.last_error` write logs `['lastError', error, scope]`.
+// pure fetch helpers; a `.last_error` write logs `['lastError', error]`.
 export function memCache({fresh = null, payload = null, ageMs = 0, lastError = null, retryAfter = null} = {}) {
     const log = [];
     return {
@@ -152,15 +152,11 @@ export function memCache({fresh = null, payload = null, ageMs = 0, lastError = n
         payloadAgeMs: () => ageMs,
         readLastError: () => lastError,
         readRetryAfter: () => retryAfter,
-        markStale: () => log.push(['markStale']),
-        writeLastError: (error, scope = null) => log.push(['lastError', error, scope]),
+        writeLastError: error => log.push(['lastError', error]),
+        writeRetryAfter: (untilMs, scope = null) => log.push(['retryAfter', untilMs, scope]),
         clearLastError: () => log.push(['clearLastError']),
         writePayload: bytes => log.push(['payload', bytes]),
     };
-}
-
-export function isStale(cache) {
-    return Gio.File.new_for_path(GLib.build_filenamev([cache.dir, '.stale'])).query_exists(null);
 }
 
 export function retryArmed(cache) {
