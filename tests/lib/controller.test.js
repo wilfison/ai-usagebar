@@ -358,6 +358,27 @@ describe('Controller: secrets from the keyring', () => {
         c.destroy();
     });
 
+    it('moves a plain-text key into the keyring before the first poll', () => {
+        const secretStore = memSecretStore();
+        const {c, settings, configs} = setup({...ZAI_ONLY, 'zai-api-key': 'sk-plain'}, {secretStore});
+        c.start();
+        settle();
+        assertEqual(secretStore.values.get('zai-api-key'), 'sk-plain');
+        assertEqual(settings.get_string('zai-api-key'), '');
+        assertEqual(configs[0].vendors.zai.apiKey, 'sk-plain');
+        c.destroy();
+    });
+
+    it('without a keyring the plain-text key stays and is used', () => {
+        const secretStore = memSecretStore({state: 'unavailable'});
+        const {c, settings, configs} = setup({...ZAI_ONLY, 'zai-api-key': 'sk-plain'}, {secretStore});
+        c.start();
+        settle();
+        assertEqual(settings.get_string('zai-api-key'), 'sk-plain');
+        assertEqual(configs[0].vendors.zai.apiKey, 'sk-plain');
+        c.destroy();
+    });
+
     it('a listed secret the keyring lost reads as unset', () => {
         const secretStore = memSecretStore();
         const {c} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
