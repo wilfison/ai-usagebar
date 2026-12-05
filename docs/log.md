@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Keyring, step 1: each vendor descriptor lists the settings that hold a secret (`META.secrets`: the inline API keys, OpenRouter's management key, the custom extra headers), checked against the schema by `tests/lib/vendors/meta.test.js`. The pure `lib/secrets.js` names them and lays keyring values over the settings `readConfig()` reads (`secretSettings()`); nothing uses it yet.
 - Tests: the fourteen tests left flat in `tests/` mirror their source path under `tests/lib/` (`config-read` becomes `config.test.js`, `tooltip-rows` becomes `format-tooltip-rows.test.js`, `section-common` goes to `tests/lib/vendors/`); only the harness's own tests stay at the top. `tools/new-vendor.py` edits `tests/lib/vendors.test.js`. Updated testing.
 - Refactor, settings: `settingsEffect(key)` and its `Effect` kinds fold into `settingsEffects(keys)`, which already turned them into four booleans. Nothing shown changes. Updated extension lifecycle.
 - Refactor: helpers that modules outside `lib/vendors/` use leave that folder. `fetch-error.js` moves to `lib/fetch-error.js` and takes `loading()` from `fetch-common.js`; `keyFingerprint()` moves from `parse-common.js` to `lib/key-fingerprint.js`, with its own test. The cache, the poller, the controller and `lib/oauth/identity.js` no longer import from `lib/vendors/`. Nothing shown changes. Updated fetch pipeline and vendor adapters.
