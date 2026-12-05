@@ -7,13 +7,15 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--dark] [--refresh-interval S] [--env NAME=VALUE]...
+#         [--dark] [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
 #                         --fake-elapsed: % of each fake window passed; --fake-trend:
 #                         seed each fake window's trend line; --dark: dark style;
-#                         --env: one more variable in the shell's environment)
+#                         --env: one more variable in the shell's environment;
+#                         --keyring: an unlocked gnome-keyring login collection;
+#                         without it there is no default collection: no keyring)
 #   stop                  stop the shell and its prefs process
 #   status                running or not, plus the JS error count
 #   eval CODE             run JS in the shell; prints the value (JSON unless a string)
@@ -35,6 +37,8 @@
 #   shot-popup NAME       screenshot of the open popup, cropped to its border
 #   shot-window NAME      screenshot of the first window (the preferences), frame only
 #   log [PATTERN]         the shell log, or its lines matching PATTERN
+#   keyring status|get KEY|set KEY VALUE|clear KEY|lock
+#                         the session's keyring (tools/keyring.js), never prompting
 #
 # The state dir is $AI_USAGEBAR_HEADLESS_DIR (default /tmp/ai-usagebar-headless).
 
@@ -139,7 +143,7 @@ PROBE='(() => {
 
 start() {
     local lang="" fake_pct="" fake_error="" fake_delay="" fake_incident="" kind
-    local fake_elapsed="" fake_trend="" dark="" refresh=""
+    local fake_elapsed="" fake_trend="" dark="" refresh="" keyring=""
     local -a fake_kind_envs=() extra_envs=()
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -148,6 +152,7 @@ start() {
         --fake-elapsed) fake_elapsed="$2"; shift 2 ;;
         --fake-trend) fake_trend=1; shift ;;
         --dark) dark=1; shift ;;
+        --keyring) keyring=1; shift ;;
         --refresh-interval) refresh="$2"; shift 2 ;;
         --fake-pct-*)
             kind="${1#--fake-pct-}"
@@ -215,6 +220,8 @@ gsettings --schemadir "$ROOT/schemas" set $SCHEMA update-check-enabled false
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA notify-enabled false
 ${dark:+gsettings set org.gnome.desktop.interface color-scheme prefer-dark}
 ${refresh:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA refresh-interval $refresh}
+# A non-empty password: with an empty one no login collection is made.
+${keyring:+printf headless | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1}
 exec gnome-shell --headless --virtual-monitor 1920x1080 --wayland-display $DISPLAY_NAME --no-x11
 EOF
     chmod +x "$STATE/session.sh"
@@ -408,6 +415,11 @@ shot-window)
         [r.x, r.y, r.width, r.height].join(" ")')" || die "$geometry"
     # shellcheck disable=SC2086  # four numbers.
     "$0" shot "$name" $geometry
+    ;;
+keyring)
+    running || die "not running"
+    DBUS_SESSION_BUS_ADDRESS="$(bus)" HOME="$STATE/home" XDG_RUNTIME_DIR="$STATE/run" \
+        gjs -m "$ROOT/tools/keyring.js" "$@"
     ;;
 log)
     if [ -n "${1:-}" ]; then

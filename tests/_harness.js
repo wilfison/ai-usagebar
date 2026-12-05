@@ -276,3 +276,40 @@ export function describeKeyBoundCache(vendor, {seed, fetch, live}) {
         }));
     });
 }
+
+// A keyring in memory, with SecretStore's API: `state` is 'ok', 'locked' or
+// 'unavailable' (and may change mid-test); `values` the stored secrets;
+// `calls` every store and clear, as [method, key].
+export function memSecretStore({state = 'ok', values = {}} = {}) {
+    const m = new Map(Object.entries(values));
+    const s = {
+        state,
+        values: m,
+        calls: [],
+        failStore: new Set(),
+        status: async () => s.state,
+        lookup: async key => {
+            if (s.state === 'unavailable')
+                return {state: 'unavailable'};
+            if (!m.has(key))
+                return {state: 'missing'};
+            return s.state === 'locked' ? {state: 'locked'} : {state: 'ok', value: m.get(key)};
+        },
+        store: async (key, value) => {
+            s.calls.push(['store', key]);
+            if (s.state !== 'ok' || s.failStore.has(key))
+                return false;
+            m.set(key, value);
+            return true;
+        },
+        clear: async key => {
+            s.calls.push(['clear', key]);
+            if (s.state !== 'ok')
+                return false;
+            m.delete(key);
+            return true;
+        },
+        destroy() {},
+    };
+    return s;
+}
