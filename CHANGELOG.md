@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-05
+
+### Added
+
+- **API keys are kept in your keyring.** Inline API keys, the OpenRouter
+  management key and the custom provider's extra headers are now stored in the
+  GNOME keyring (Secret Service) instead of plain text in dconf. Keys you
+  already saved move there automatically the next time the extension starts.
+  Without a keyring they stay in dconf as before, and the preferences show a
+  warning next to each key stored as plain text.
+- **A locked keyring never pops up a password prompt.** A provider whose key
+  is in a locked keyring shows "Keyring is locked" in its card and comes back
+  at the next poll after you unlock it. An API key environment variable still
+  takes precedence over the keyring.
+
+### Changed
+
+- "Reset all settings" also removes the keys stored in the keyring.
+- Downgrading to an earlier version after this update finds the moved keys
+  gone from dconf; enter them again in that version.
+
 ## [1.12.1] - 2026-12-04
 
 ### Fixed
