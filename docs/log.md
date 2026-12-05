@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- Tests: the fourteen tests left flat in `tests/` mirror their source path under `tests/lib/` (`config-read` becomes `config.test.js`, `tooltip-rows` becomes `format-tooltip-rows.test.js`, `section-common` goes to `tests/lib/vendors/`); only the harness's own tests stay at the top. `tools/new-vendor.py` edits `tests/lib/vendors.test.js`. Updated testing.
 - Refactor, settings: `settingsEffect(key)` and its `Effect` kinds fold into `settingsEffects(keys)`, which already turned them into four booleans. Nothing shown changes. Updated extension lifecycle.
 - Refactor: helpers that modules outside `lib/vendors/` use leave that folder. `fetch-error.js` moves to `lib/fetch-error.js` and takes `loading()` from `fetch-common.js`; `keyFingerprint()` moves from `parse-common.js` to `lib/key-fingerprint.js`, with its own test. The cache, the poller, the controller and `lib/oauth/identity.js` no longer import from `lib/vendors/`. Nothing shown changes. Updated fetch pipeline and vendor adapters.
 - Refactor, Anthropic: the formatting of extra usage and credit amounts (`formatMinor`, `formatExtraAmount`, `extraPercent`) moves from `parser.js` to `lib/vendors/anthropic/present.js`, with its tests. Nothing shown changes. Updated Anthropic.

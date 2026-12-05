@@ -31,7 +31,7 @@ make pack        # release zip
 ```
 
 CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New tests mirror the source path
-(`lib/x.js` → `tests/lib/x.test.js`; older ones sit flat in `tests/`); shared fixtures live in
+(`lib/x.js` → `tests/lib/x.test.js`); shared fixtures live in
 `tests/_harness.js`.
 
 ## Architecture

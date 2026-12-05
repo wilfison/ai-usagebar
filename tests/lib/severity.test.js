@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {severityFor, severityColor, Severity} from '../lib/severity.js';
-import {describe, it, assertEqual, summary} from './_assert.js';
+import {severityFor, severityColor, Severity} from '../../lib/severity.js';
+import {describe, it, assertEqual, summary} from '../_assert.js';
 
 // Local fixture palette; severityColor is theme-agnostic: it just reads the four keys.
 const palette = {

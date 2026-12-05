@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {defaultTheme, withOverrides, hexBlend, luminance, legibleOnDark} from '../lib/theme.js';
-import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from './_assert.js';
+import {defaultTheme, withOverrides, hexBlend, luminance, legibleOnDark} from '../../lib/theme.js';
+import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
 
 describe('defaultTheme', () => {
     it('exposes exactly the 9 expected keys', () => {

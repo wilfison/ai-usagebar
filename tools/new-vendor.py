@@ -96,10 +96,10 @@ def main():
 """)
 
     # Both pinned lists (ids, then labels) end with "']" before "\n        ));".
-    p = ROOT / "tests/vendors.test.js"
+    p = ROOT / "tests/lib/vendors.test.js"
     text, n = re.subn(r"'\]\n(        \)\);)", lambda m, it=iter([vid, label]): f"', '{next(it)}']\n{m.group(1)}", p.read_text())
     if n != 2:
-        die(f"tests/vendors.test.js: expected the two pinned lists, found {n}")
+        die(f"tests/lib/vendors.test.js: expected the two pinned lists, found {n}")
     p.write_text(text)
     insert("tests/lib/prefs-pages.test.js", "};\n\ndescribe('vendorPageSpec: coverage'",
            f"    {vid}: [['switch', '{vid}-enabled'], ['entry', '{vid}-api-key-env'], ['password', '{vid}-api-key']],\n")

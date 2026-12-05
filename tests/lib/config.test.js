@@ -1,9 +1,9 @@
 import system from 'system';
 
-import {readConfig, anthropicCredsPath, codexAuthPath} from '../lib/config.js';
-import {VENDOR_IDS} from '../lib/vendors.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
-import {testSettings as makeSettings} from './_harness.js';
+import {readConfig, anthropicCredsPath, codexAuthPath} from '../../lib/config.js';
+import {VENDOR_IDS} from '../../lib/vendors.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {testSettings as makeSettings} from '../_harness.js';
 
 describe('readConfig: schema defaults', () => {
     const cfg = readConfig(makeSettings());

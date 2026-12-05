@@ -2,9 +2,9 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import system from 'system';
 
-import {request, getSession, disposeSession, setUserAgent, _debug} from '../lib/http.js';
-import {startServer} from './_http-server.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+import {request, getSession, disposeSession, setUserAgent, _debug} from '../../lib/http.js';
+import {startServer} from '../_http-server.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 function runSync(promiseOrThunk) {
     const loop = GLib.MainLoop.new(null, false);

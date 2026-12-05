@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {tooltipRows} from '../lib/format.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+import {tooltipRows} from '../../lib/format.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 describe('tooltipRows', () => {
     it('empty template yields no rows', () => {
