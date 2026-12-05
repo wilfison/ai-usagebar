@@ -1,7 +1,7 @@
 import GLib from 'gi://GLib';
 import system from 'system';
 
-import {parseUsage, snapshotToCacheJson, CACHE_VERSION} from '../../../../lib/vendors/openai/parser.js';
+import {parseUsage, codec, CACHE_VERSION} from '../../../../lib/vendors/openai/parser.js';
 import {fetchSnapshot, resetCreditsUrl, USAGE_URL, USER_AGENT} from '../../../../lib/vendors/openai/main.js';
 import {TOKEN_URL} from '../../../../lib/oauth/openai.js';
 import {accountTarget} from '../../../../lib/oauth/identity.js';
@@ -21,7 +21,7 @@ const CACHED = JSON.stringify({
 });
 
 // The test credentials name workspace `acc` and no user.
-const cached = (raw, identity = '|acc') => snapshotToCacheJson(parseUsage(raw, null), accountTarget(identity));
+const cached = (raw, identity = '|acc') => codec.encode(parseUsage(raw, null), accountTarget(identity));
 
 function writeAuth(path, {accessToken = 'AT', refreshToken = 'RT', idToken}) {
     const doc = {tokens: {access_token: accessToken, refresh_token: refreshToken, id_token: idToken, account_id: 'acc'}};

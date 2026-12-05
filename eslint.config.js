@@ -69,7 +69,6 @@ const GI_BOUND_LIB = [
     'lib/oauth/creds-file.js',
     'lib/oauth/openai.js',
     'lib/update-store.js',
-    'lib/vendors/*/adapter.js',
 ];
 
 export default [

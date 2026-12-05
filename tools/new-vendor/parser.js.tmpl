@@ -1,9 +1,10 @@
 // __LABEL__ usage. TODO: describe the endpoint and its traps (see
 // docs/vendors/__ID__.md), port the upstream parser and its test payloads.
 import {fakeKindWindow} from '../fake.js';
-import {encodeTargeted, decodeTargeted} from '../snapshot-cache.js';
+import {targetedCodec} from '../snapshot-cache.js';
 import {SchemaError, isObject, decodeJsonObject, SESSION_MS, WEEKLY_MS} from '../parse-common.js';
-import {windowFields, setWindowPlaceholders, peakOf, NO_WINDOW, SHARED_SUFFIXES, windowOf} from '../placeholder-common.js';
+import {windowNotifyRows, windowPeak, windowPlaceholders} from '../window-common.js';
+import {WINDOWS} from './windows.js';
 
 export {SchemaError};
 
@@ -26,49 +27,26 @@ export function fakeSnapshot(pct, now = new Date()) {
     };
 }
 
-export function __CAMEL__PeakUsage(snapshot) {
-    return peakOf([snapshot.session, snapshot.weekly]
-        .filter(w => w && w.utilizationPct > 0)
-        .map(w => ({percent: w.utilizationPct, resetsAt: w.resetsAt})));
+// A window at 0% never wins, so an all-zero peak has no reset.
+export function peakUsage(snapshot) {
+    return windowPeak(WINDOWS, snapshot, {skipZero: true});
 }
 
+// A missing window still renders: 0%, no reset.
 export function placeholders(snapshot, now) {
     const m = new Map();
-    const fields = {
-        session: windowFields(snapshot.session ?? NO_WINDOW, now, snapshot.session?.windowMs ?? SESSION_MS),
-        weekly: windowFields(snapshot.weekly ?? NO_WINDOW, now, snapshot.weekly?.windowMs ?? WEEKLY_MS),
-    };
     m.set('icon', ICON);
     m.set('vendor_short', VENDOR_SHORT);
     m.set('plan', snapshot.plan);
-    for (const name of ['session', 'weekly']) {
-        setWindowPlaceholders(m, `__SHORT___${name}`, fields[name]);
-        setWindowPlaceholders(m, name, fields[name], SHARED_SUFFIXES);
-    }
+    windowPlaceholders(m, WINDOWS, snapshot, now, {prefix: '__SHORT__', missing: 'zero'});
     return m;
 }
 
-export function windowLabels(_ = (s) => s) {
-    return {session: _('Session'), weekly: _('Weekly')};
-}
-
 export function notifyRows(snapshot, _ = (s) => s) {
-    const labels = windowLabels(_);
-    return ['session', 'weekly'].filter(k => snapshot[k])
-        .map(k => ({key: k, label: labels[k], percent: snapshot[k].utilizationPct, resetsAt: snapshot[k].resetsAt, ...windowOf(snapshot[k])}));
-}
-
-export function resetCredits(_snapshot) {
-    return [];
+    return windowNotifyRows(WINDOWS, snapshot, _);
 }
 
 // Bound to the key (and endpoint) it was fetched for.
 export const CACHE_VERSION = 1;
 
-export function snapshotToCacheJson(snapshot, target) {
-    return encodeTargeted(snapshot, CACHE_VERSION, target);
-}
-
-export function parseCacheJson(bytesOrText, target) {
-    return decodeTargeted(bytesOrText, CACHE_VERSION, target);
-}
+export const codec = targetedCodec(CACHE_VERSION);

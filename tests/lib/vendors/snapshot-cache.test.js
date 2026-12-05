@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {encodeSnapshot, decodeSnapshot, encodeTargeted, decodeTargeted} from '../../../lib/vendors/snapshot-cache.js';
+import {encodeSnapshot, decodeSnapshot, encodeTargeted, decodeTargeted, targetedCodec} from '../../../lib/vendors/snapshot-cache.js';
 import {SchemaError} from '../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../_assert.js';
 
@@ -56,6 +56,25 @@ describe('encodeTargeted / decodeTargeted', () => {
         assertThrows(() => decodeTargeted(encodeTargeted({a: 1}, 2, 'x'), 2, 'y')));
     it('a cache without a target throws', () =>
         assertThrows(() => decodeTargeted(encodeSnapshot({a: 1}, 2), 2, 'x')));
+});
+
+describe('targetedCodec', () => {
+    it('round-trips at its version and target', () => {
+        const codec = targetedCodec(3);
+        assertDeepEqual(codec.decode(codec.encode({a: 1}, 't'), 't'), {a: 1});
+        assertDeepEqual(decodeTargeted(codec.encode({a: 1}, 't'), 3, 't'), {a: 1});
+        assertThrows(() => codec.decode(codec.encode({a: 1}, 't'), 'u'));
+        assertThrows(() => targetedCodec(4).decode(codec.encode({a: 1}, 't'), 't'));
+    });
+    it('validate checks and rebuilds what was read', () => {
+        const codec = targetedCodec(1, v => {
+            if (typeof v.a !== 'number')
+                throw new SchemaError('bad a');
+            return {a: v.a};
+        });
+        assertDeepEqual(codec.decode(codec.encode({a: 1, junk: true}, 't'), 't'), {a: 1});
+        assertThrows(() => codec.decode(codec.encode({a: 'x'}, 't'), 't'));
+    });
 });
 
 system.exit(summary());

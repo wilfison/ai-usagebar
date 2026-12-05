@@ -365,10 +365,10 @@ class Indicator extends PanelMenu.Button {
 
     _fetchVendor(id) {
         const adapter = getAdapter(id);
-        const cache = new Cache(adapter.cacheId);
+        const cache = new Cache(adapter.id);
         const config = this._config;
         return Promise.all([
-            this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable}),
+            this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable, getenv: GLib.getenv}),
             this._fetchIncident(id, config),
         ]).then(([res, incident]) => ({res, adapter, cache, config, incident}));
     }
@@ -461,7 +461,7 @@ class Indicator extends PanelMenu.Button {
         for (const id of this._vendorItems.keys()) {
             if (this._poller.result(id)?.ok) {
                 const adapter = getAdapter(id);
-                this._updateTrend(id, adapter, new Cache(adapter.cacheId), null);
+                this._updateTrend(id, adapter, new Cache(adapter.id), null);
             }
         }
     }

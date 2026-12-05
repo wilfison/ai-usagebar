@@ -54,7 +54,7 @@ def main():
 
     out = ROOT / "lib/vendors" / vid
     out.mkdir()
-    for part in ("adapter", "main", "parser", "section"):
+    for part in ("adapter", "main", "parser", "section", "windows"):
         (out / f"{part}.js").write_text(render(f"{part}.js.tmpl"))
     tests = ROOT / "tests/lib/vendors" / vid
     tests.mkdir(parents=True, exist_ok=True)
@@ -107,8 +107,9 @@ def main():
 
     print(f"""new-vendor: {vid} scaffolded. Left to do:
   - lib/vendors/{vid}/main.js: the real endpoint(s), headers and error text
-  - lib/vendors/{vid}/parser.js: parseUsage(), its windows, own tokens; the cache is
-    already bound to the key (keyTarget); add the region if the figures depend on it
+  - lib/vendors/{vid}/parser.js: parseUsage() and own tokens; the cache is already bound
+    to the key (keyTarget); add the region if the figures depend on it
+  - lib/vendors/{vid}/windows.js: the real windows (rows, notifications, peak, tokens)
   - tests/lib/vendors/{vid}/: port the upstream payloads (parser, main, section), and
     describeKeyBoundCache() in main.test.js
   - icons/{vid}-symbolic.svg + icons/README.md row, then drop genericIcon in lib/vendors.js

@@ -41,7 +41,8 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
   Everything created must be released on disable (widgets, GLib sources, signals, Soup session).
 - **Vendor adapters.** The indicator never branches per vendor. `lib/vendors/registry.js` maps an id
   to a uniform adapter. Each vendor is `lib/vendors/<vendor>/` with `adapter.js`, `main.js` (fetch via
-  `runFetch()` in `fetch-common.js`, never throws), `parser.js` and `section.js` (both pure). Shared
+  `runFetch()` in `fetch-common.js`, never throws), `parser.js` and `section.js` (both pure), plus
+  `windows.js` (its usage windows, read through `window-common.js`) where it has any. Shared
   helpers sit flat in `lib/vendors/`. Adding a vendor also means `lib/vendors.js` (append last: gschema
   enum order), gschema keys, a prefs page (`vendorPageSpec` in `lib/prefs-pages.js`) and an icon:
   `tools/new-vendor.py ID Label SHORT` scaffolds all of it and prints what is left.

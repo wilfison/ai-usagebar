@@ -1,14 +1,9 @@
-import {closingRows, pacedWindowRow, ICON_SESSION, ICON_WEEKLY} from '../section-common.js';
-import {windowLabels} from './parser.js';
+import {closingRows} from '../section-common.js';
+import {windowRows} from '../window-common.js';
+import {WINDOWS} from './windows.js';
 
 export function buildSection(snapshot, meta, now, theme, _ = (s) => s) {
-    const labels = windowLabels(_);
-    const rows = [];
-    for (const [key, icon] of [['session', ICON_SESSION], ['weekly', ICON_WEEKLY]]) {
-        const w = snapshot[key];
-        if (w)
-            rows.push(pacedWindowRow({icon, title: labels[key], pct: w.utilizationPct, resetsAt: w.resetsAt, windowMs: w.windowMs, now, theme, _}));
-    }
+    const rows = windowRows(WINDOWS, snapshot, {now, theme, _});
     rows.push(...closingRows(meta, theme, _));
     // __LABEL__ is a brand name, kept verbatim.
     return {title: '__LABEL__', plan: snapshot.plan, rows};

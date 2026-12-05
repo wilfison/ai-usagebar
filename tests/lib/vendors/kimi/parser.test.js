@@ -1,9 +1,9 @@
 import system from 'system';
 
 import {
-    parseUsage, kimiPeakUsage, placeholders, fakeSnapshot, pct,
-    humanizeLevel, planLabelFromMe, snapshotToCacheJson, parseCacheJson,
-    WEEKLY_MS, WINDOW_MS, SchemaError, notifyRows, resetCredits, CACHE_VERSION,
+    parseUsage, peakUsage, placeholders, fakeSnapshot, pct,
+    humanizeLevel, planLabelFromMe, codec,
+    WEEKLY_MS, WINDOW_MS, SchemaError, notifyRows, CACHE_VERSION,
 } from '../../../../lib/vendors/kimi/parser.js';
 import {kimiAdapter} from '../../../../lib/vendors/kimi/adapter.js';
 import {substitute} from '../../../../lib/format.js';
@@ -196,18 +196,18 @@ describe('plan label', () => {
     it('the plan survives the cache round-trip', () => {
         const snap = parseUsage(MONTHLY);
         snap.plan = 'Allegretto';
-        const back = parseCacheJson(snapshotToCacheJson(snap));
+        const back = codec.decode(codec.encode(snap));
         assertEqual(back.plan, 'Allegretto');
         assertEqual(back.monthly.resetsAt instanceof Date, true);
         assertEqual(back.monthly.utilizationPct, 43);
     });
 
     it('a raw /usages body in the cache is treated as corrupt', () =>
-        assertThrows(() => parseCacheJson(MONTHLY)));
+        assertThrows(() => codec.decode(MONTHLY)));
 
     it('a cache of the count-based shape is refused', () => {
         assertEqual(CACHE_VERSION, 3);
-        assertThrows(() => parseCacheJson(JSON.stringify({cacheVersion: 1, snapshot: {plan: null, weekly: null, monthly: null,
+        assertThrows(() => codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {plan: null, weekly: null, monthly: null,
             window: {limit: 0, used: 0, remaining: 0, resetAt: null}}})));
     });
 });
@@ -218,34 +218,34 @@ describe('pct', () => {
     it('zero limit → 0', () => assertEqual(pct(5, 0), 0));
 });
 
-describe('kimiSeverity / kimiPeakUsage', () => {
+describe('kimiSeverity / peakUsage', () => {
     it('picks the worse of weekly / window', () => {
         const s = parseUsage(JSON.stringify({
             usage: {limit: 100, used: 10, remaining: 90},
             limits: [{window: {duration: 300, timeUnit: 'MINUTE'}, detail: {limit: 100, used: 95, remaining: 5}}],
         }));
         assertEqual(kimiAdapter.severity(s), Severity.CRITICAL); // window 95
-        const p = kimiPeakUsage(s);
+        const p = peakUsage(s);
         assertEqual(p.percent, 95);
         assertEqual(p.resetsAt, s.window.resetsAt);
     });
 
     it('weekly wins when higher', () => {
         const s = parseUsage('{"usage":{"limit":100,"used":80,"remaining":20}}');
-        assertEqual(kimiPeakUsage(s).percent, 80);
+        assertEqual(peakUsage(s).percent, 80);
         assertEqual(kimiAdapter.severity(s), Severity.HIGH);
     });
 });
 
-describe('kimiPeakUsage: monthly shape', () => {
+describe('peakUsage: monthly shape', () => {
     it('the monthly pool alone can drive severity', () => {
         const s = parseUsage('{"usages":{"limit_month_total":{"used_ratio":0.95}}}');
-        assertEqual(kimiPeakUsage(s).percent, 95);
+        assertEqual(peakUsage(s).percent, 95);
         assertEqual(kimiAdapter.severity(s), Severity.CRITICAL);
     });
 
     it('the 5h window wins when higher than the monthly pool', () => {
-        const p = kimiPeakUsage(parseUsage(MONTHLY));
+        const p = peakUsage(parseUsage(MONTHLY));
         assertEqual(p.percent, 43);
     });
 });
@@ -313,7 +313,7 @@ describe('fakeSnapshot', () => {
         const s = fakeSnapshot(23);
         assertEqual(s.weekly.utilizationPct, 23);
         assertEqual(s.window.utilizationPct, 23);
-        assertEqual(kimiPeakUsage(s).percent, 23);
+        assertEqual(peakUsage(s).percent, 23);
         assertEqual(s.weekly.resetsAt instanceof Date, true);
         assertEqual(WEEKLY_MS > WINDOW_MS, true);
     });
@@ -325,7 +325,7 @@ describe('fakeSnapshot: per-kind percentages', () => {
         assertEqual(s.window.utilizationPct, 85);
         assertEqual(s.weekly.utilizationPct, 15);
         assertEqual(s.monthly, null);
-        assertEqual(kimiPeakUsage(s).percent, 85);
+        assertEqual(peakUsage(s).percent, 85);
     });
 });
 
@@ -347,13 +347,12 @@ describe('placeholders: elapsed aliases', () => {
     });
 });
 
-describe('notifyRows / resetCredits', () => {
+describe('notifyRows', () => {
     it('window, weekly and monthly rows', () => {
         const block = {utilizationPct: 98, resetsAt: null, windowMs: WINDOW_MS};
         const rows = notifyRows({plan: 'x', window: block, weekly: block, monthly: {utilizationPct: 5, resetsAt: null, windowMs: null}});
         assertEqual(rows.map(r => r.key).join(','), 'window,weekly,monthly');
         assertEqual(rows[0].percent, 98);
-        assertEqual(resetCredits({}).length, 0);
     });
 
     it('an absent window is skipped', () => {
@@ -362,15 +361,15 @@ describe('notifyRows / resetCredits', () => {
     });
 });
 
-describe('kimiPeakUsage: no 5h window', () => {
+describe('peakUsage: no 5h window', () => {
     it('only the windows the account reports compete', () => {
-        const peak = kimiPeakUsage(parseUsage(JSON.stringify({usages: {limit_month_total: {used_ratio: 0.3, reset_time: '2026-10-15T00:00:00Z'}}})));
+        const peak = peakUsage(parseUsage(JSON.stringify({usages: {limit_month_total: {used_ratio: 0.3, reset_time: '2026-10-15T00:00:00Z'}}})));
         assertEqual(peak.percent, 30);
         assertEqual(peak.resetsAt instanceof Date, true);
     });
 
     it('a zero weekly does not lose to an absent window', () => {
-        const peak = kimiPeakUsage(parseUsage('{"usage":{"limit":100,"used":0,"remaining":100,"resetTime":"2026-02-11T17:32:50Z"}}'));
+        const peak = peakUsage(parseUsage('{"usage":{"limit":100,"used":0,"remaining":100,"resetTime":"2026-02-11T17:32:50Z"}}'));
         assertEqual(peak.percent, 0);
         assertEqual(peak.resetsAt instanceof Date, true, 'the weekly reset, not the empty window one');
     });

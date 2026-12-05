@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:31-0300\n"
+"POT-Creation-Date: 2026-12-05 10:33-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -365,16 +365,13 @@ msgid "%s minor units %s"
 msgstr ""
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
-#: lib/vendors/ollama/section.js
+#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
 msgstr ""
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
-#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
-#: lib/vendors/zai/section.js
+#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
+#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
 msgid "Weekly"
 msgstr ""
 
@@ -506,6 +503,11 @@ msgstr ""
 msgid "Claude %s"
 msgstr ""
 
+#: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
+#: lib/vendors/openrouter/section.js
+msgid "Balance"
+msgstr ""
+
 #. Translators: "12 of 100": the used amount of a limit; both may be money.
 #: lib/vendors/custom/section.js
 #, javascript-format
@@ -514,11 +516,6 @@ msgstr ""
 
 #: lib/vendors/custom/section.js prefs/custom.js
 msgid "Custom provider"
-msgstr ""
-
-#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
-#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
-msgid "Balance"
 msgstr ""
 
 #. Translators: %s are money amounts (granted credit, topped-up credit).
@@ -535,35 +532,26 @@ msgstr ""
 msgid "API unavailable"
 msgstr ""
 
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-msgid "Window (5h)"
-msgstr ""
-
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-msgid "Monthly"
-msgstr ""
-
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js
 #, javascript-format
 msgid "Kimi %s"
 msgstr ""
 
-#: lib/vendors/minimax/parser.js
+#: lib/vendors/kimi/windows.js
+msgid "Window (5h)"
+msgstr ""
+
+#: lib/vendors/kimi/windows.js lib/vendors/ollama/windows.js
+msgid "Monthly"
+msgstr ""
+
+#: lib/vendors/minimax/windows.js
 msgid "Video"
 msgstr ""
 
-#: lib/vendors/minimax/parser.js
+#: lib/vendors/minimax/windows.js
 msgid "Video weekly"
-msgstr ""
-
-#: lib/vendors/mistral/parser.js
-msgid "API budget"
-msgstr ""
-
-#: lib/vendors/mistral/parser.js
-msgid "Vibe Code budget"
 msgstr ""
 
 #. Translators: %s is a monthly budget amount, e.g. "$15.00".
@@ -574,6 +562,14 @@ msgstr ""
 
 #: lib/vendors/mistral/section.js
 msgid "pay-as-you-go on"
+msgstr ""
+
+#: lib/vendors/mistral/windows.js
+msgid "API budget"
+msgstr ""
+
+#: lib/vendors/mistral/windows.js
+msgid "Vibe Code budget"
 msgstr ""
 
 #. Translators: %s are money amounts (cash, voucher credit).
@@ -607,18 +603,6 @@ msgstr ""
 msgid "Ollama %s"
 msgstr ""
 
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Codex 5h"
-msgstr ""
-
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Codex weekly"
-msgstr ""
-
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Code review (weekly)"
-msgstr ""
-
 #: lib/vendors/openai/section.js lib/vendors/section-common.js
 msgid "Resets"
 msgstr ""
@@ -637,6 +621,18 @@ msgstr ""
 
 #: lib/vendors/openai/section.js
 msgid "unlimited"
+msgstr ""
+
+#: lib/vendors/openai/windows.js
+msgid "Codex 5h"
+msgstr ""
+
+#: lib/vendors/openai/windows.js
+msgid "Codex weekly"
+msgstr ""
+
+#: lib/vendors/openai/windows.js
+msgid "Code review (weekly)"
 msgstr ""
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
@@ -829,11 +825,11 @@ msgstr ""
 msgid "%s%% of %s used (%s left)"
 msgstr ""
 
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/zai/windows.js
 msgid "Session (5h)"
 msgstr ""
 
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/zai/windows.js
 msgid "MCP tools (monthly)"
 msgstr ""
 

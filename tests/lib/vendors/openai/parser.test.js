@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    parseUsage, snapshotToCacheJson, parseCacheJson, openaiPeakUsage, placeholders, fakeSnapshot, SESSION_MS, WEEKLY_MS,
+    parseUsage, codec, peakUsage, placeholders, fakeSnapshot, SESSION_MS, WEEKLY_MS,
     parseResetCredits, mergeResetCredits, notifyRows, resetCredits, creditCount,
 } from '../../../../lib/vendors/openai/parser.js';
 import {openaiAdapter} from '../../../../lib/vendors/openai/adapter.js';
@@ -191,17 +191,17 @@ describe('openaiSeverity: absent windows', () => {
             code_review_rate_limit: {primary_window: {used_percent: 95}},
         }), null);
         assertEqual(openaiAdapter.severity(s), Severity.CRITICAL);
-        assertEqual(openaiPeakUsage(s).percent, 95);
+        assertEqual(peakUsage(s).percent, 95);
     });
 
     it('reports 0 with no reset when no window is present', () => {
-        const p = openaiPeakUsage(parseUsage('{}', null));
+        const p = peakUsage(parseUsage('{}', null));
         assertEqual(p.percent, 0);
         assertEqual(p.resetsAt, null);
     });
 });
 
-describe('openaiPeakUsage', () => {
+describe('peakUsage', () => {
     it('returns the peak percent and the winning window resets_at', () => {
         const s = parseUsage(JSON.stringify({
             rate_limit: {
@@ -209,7 +209,7 @@ describe('openaiPeakUsage', () => {
                 secondary_window: {used_percent: 95, reset_at: 1780184124},
             },
         }), null);
-        const p = openaiPeakUsage(s);
+        const p = peakUsage(s);
         assertEqual(p.percent, 95);
         assertEqual(p.resetsAt, s.weekly.resetsAt);
     });
@@ -262,13 +262,13 @@ describe('cache round-trip', () => {
     it('restores windows, dates and credits; rejects a raw body', () => {
         const snap = parseUsage(JSON.stringify(Object.assign(JSON.parse(REAL),
             {credits: {balance: '0', has_credits: false, unlimited: false, approx_local_messages: [1, 2]}})), null);
-        const back = parseCacheJson(snapshotToCacheJson(snap));
+        const back = codec.decode(codec.encode(snap));
         assertEqual(back.plan, 'ChatGPT Plus');
         assertEqual(back.session.resetsAt.getTime(), snap.session.resetsAt.getTime());
         assertEqual(back.weekly.windowMs, WEEKLY_MS);
         assertEqual(back.credits.balance, '0');
         assertDeepEqual(back.credits.approxLocalMessages, [1, 2]);
-        assertThrows(() => parseCacheJson(REAL));
+        assertThrows(() => codec.decode(REAL));
     });
 });
 
@@ -278,7 +278,7 @@ describe('fakeSnapshot', () => {
         assertEqual(s.session.utilizationPct, 23);
         assertEqual(s.weekly.utilizationPct, 23);
         assertEqual(s.codeReview.utilizationPct, 23);
-        assertEqual(openaiPeakUsage(s).percent, 23);
+        assertEqual(peakUsage(s).percent, 23);
         assertEqual(s.credits, null);
     });
 });
@@ -289,7 +289,7 @@ describe('fakeSnapshot: per-kind percentages', () => {
         assertEqual(s.session.utilizationPct, 70);
         assertEqual(s.weekly.utilizationPct, 20);
         assertEqual(s.codeReview.utilizationPct, 90);
-        assertEqual(openaiPeakUsage(s).percent, 90);
+        assertEqual(peakUsage(s).percent, 90);
     });
 });
 
@@ -319,7 +319,7 @@ describe('reset credits', () => {
     it('never keeps the redemption id', () => {
         const s = parseUsage(withResetBlock({available_count: 1, credits: [{id: 'secret-handle', status: 'available'}]}), null);
         assertEqual('id' in s.resetCredits.credits[0], false);
-        assertEqual(snapshotToCacheJson(s).includes('secret-handle'), false);
+        assertEqual(codec.encode(s).includes('secret-handle'), false);
     });
 
     it('credits: null keeps the count alone', () => {
@@ -337,7 +337,7 @@ describe('reset credits', () => {
     });
 
     it('a null block survives the cache round-trip and feeds every reader', () => {
-        const s = parseCacheJson(snapshotToCacheJson(parseUsage('{"plan_type":"plus"}', null)));
+        const s = codec.decode(codec.encode(parseUsage('{"plan_type":"plus"}', null)));
         assertEqual(s.resetCredits, null);
         assertEqual(resetCredits(s).length, 0);
         assertEqual(placeholders(s, new Date()).get('oai_resets_available'), '0');
@@ -391,7 +391,7 @@ describe('reset credits', () => {
                 {status: 'available', expires_at: null},
             ],
         }), null);
-        const back = parseCacheJson(snapshotToCacheJson(s));
+        const back = codec.decode(codec.encode(s));
         assertEqual(back.resetCredits.available, 2);
         assertEqual(back.resetCredits.credits[0].title, SAME_TITLE);
         assertEqual(back.resetCredits.credits[0].expiresAt.getTime(), Date.parse('2026-07-17T00:00:00Z'));

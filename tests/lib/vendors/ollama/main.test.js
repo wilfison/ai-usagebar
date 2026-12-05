@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/ollama/parser.js';
+import {parseUsage, codec} from '../../../../lib/vendors/ollama/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, USAGE_URL} from '../../../../lib/vendors/ollama/main.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
@@ -21,7 +21,7 @@ const SEED = JSON.stringify({
 });
 // The request/token history `/api/usage` returns now.
 const HISTORY = JSON.stringify({range: '7d', totals: {request_count: 213, usage_usd: 0.2}, buckets: []});
-const cached = (raw, key = 'k') => snapshotToCacheJson(parseUsage(raw), keyTarget(USAGE_URL, key));
+const cached = (raw, key = 'k') => codec.encode(parseUsage(raw), keyTarget(USAGE_URL, key));
 
 const withTemp = fn => withCacheHome('ollama', fn);
 

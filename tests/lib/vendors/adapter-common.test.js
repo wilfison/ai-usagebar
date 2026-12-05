@@ -11,9 +11,9 @@ const parser = {
     notifyRows: () => [],
     resetCredits: () => [],
     fakeSnapshot: () => ({fake: true}),
+    peakUsage: () => ({percent: 0, resetsAt: null}),
 };
 const severity = () => 'low';
-const peakUsage = () => ({percent: 0, resetsAt: null});
 const buildSection = () => ({rows: []});
 
 function recorder() {
@@ -31,13 +31,12 @@ const CTX = {cache: 'C', http: 'H', signal: 'S', now: 'N'};
 describe('vendorAdapter', () => {
     it('wires the parser, section and fetch into the adapter contract', () => {
         const fetch = () => null;
-        const a = vendorAdapter({id: 'zz', parser, severity, peakUsage, buildSection, fetchSnapshot: fetch});
+        const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: fetch});
         assertDeepEqual(Object.keys(a).sort(), [
-            'buildSection', 'cacheId', 'display', 'fakeSnapshot', 'fetchSnapshot', 'icon', 'id', 'notifyRows', 'peakUsage',
+            'buildSection', 'display', 'fakeSnapshot', 'fetchSnapshot', 'icon', 'id', 'notifyRows', 'peakUsage',
             'placeholders', 'resetCredits', 'severity', 'vendorShort',
         ]);
         assertEqual(a.id, 'zz');
-        assertEqual(a.cacheId, 'zz');
         assertEqual(a.icon, 'i');
         assertEqual(a.vendorShort, 'abc');
         assertEqual(a.fetchSnapshot, fetch);
@@ -47,11 +46,11 @@ describe('vendorAdapter', () => {
     });
     it('leaves fakeSnapshot out when the parser has none', () => {
         const {fakeSnapshot: _f, ...plain} = parser;
-        const a = vendorAdapter({id: 'zz', parser: plain, severity, peakUsage, buildSection, fetchSnapshot: () => null});
+        const a = vendorAdapter({id: 'zz', parser: plain, buildSection, fetchSnapshot: () => null});
         assertEqual('fakeSnapshot' in a, false);
     });
     it('passes extra fields through', () => {
-        const a = vendorAdapter({id: 'zz', parser, severity, peakUsage, buildSection, fetchSnapshot: () => null, extra: {shortCode: () => 'X'}});
+        const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: () => null, extra: {shortCode: () => 'X'}});
         assertEqual(a.shortCode(), 'X');
     });
 });
@@ -73,36 +72,41 @@ describe('guardedFetch', () => {
 });
 
 describe('apiKeyFetch', () => {
-    const config = cfg => ({...CTX, config: {vendors: {zz: cfg}}});
+    const config = (cfg, getenv) => ({...CTX, getenv, config: {vendors: {zz: cfg}}});
 
     it('the env var wins over the inline key', () => {
         const fetch = recorder();
         const getenv = name => (name === 'ZZ_KEY' ? 'from-env' : null);
-        runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch, getenv})(config({apiKeyEnv: 'ZZ_KEY', apiKey: 'inline'})));
+        runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch})(config({apiKeyEnv: 'ZZ_KEY', apiKey: 'inline'}, getenv)));
         assertEqual(fetch.calls[0].apiKey, 'from-env');
     });
     it('falls back to the inline key', () => {
         const fetch = recorder();
-        runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch, getenv: () => null})(config({apiKeyEnv: 'ZZ_KEY', apiKey: 'inline'})));
+        runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch})(config({apiKeyEnv: 'ZZ_KEY', apiKey: 'inline'}, () => null)));
         assertEqual(fetch.calls[0].apiKey, 'inline');
     });
     it('no key at all is an error naming the vendor', () => {
-        const r = runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: recorder(), getenv: () => null})(config({apiKeyEnv: 'ZZ_KEY', apiKey: null})));
+        const r = runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: recorder()})(config({apiKeyEnv: 'ZZ_KEY', apiKey: null}, () => null)));
         assertEqual(r.ok, false);
         assertEqual(r.message.startsWith('ZZ: no API key; export ZZ_KEY'), true, r.message);
     });
     it('without a label the error names the vendor by its display label', () => {
         const ctx = {...CTX, config: {vendors: {zai: {apiKeyEnv: null, apiKey: null}}}};
-        const r = runSync(apiKeyFetch({vendor: 'zai', fetchSnapshot: recorder(), getenv: () => null})(ctx));
+        const r = runSync(apiKeyFetch({vendor: 'zai', fetchSnapshot: recorder()})(ctx));
         assertEqual(r.message.startsWith('Z.AI: no API key'), true, r.message);
+    });
+    it('a ctx without getenv reads no variable', () => {
+        const fetch = recorder();
+        runSync(apiKeyFetch({label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch})(config({apiKeyEnv: 'ZZ_KEY', apiKey: 'inline'})));
+        assertEqual(fetch.calls[0].apiKey, 'inline');
     });
     it('adds what extra derives from the vendor config', () => {
         const fetch = recorder();
         const getenv = () => 'k';
         runSync(apiKeyFetch({
-            label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch, getenv,
+            label: 'ZZ', vendor: 'zz', fetchSnapshot: fetch,
             extra: (cfg, env) => ({plan: cfg.plan, sawGetenv: env === getenv}),
-        })(config({apiKeyEnv: 'E', apiKey: null, plan: 'Pro'})));
+        })(config({apiKeyEnv: 'E', apiKey: null, plan: 'Pro'}, getenv)));
         assertEqual(fetch.calls[0].plan, 'Pro');
         assertEqual(fetch.calls[0].sawGetenv, true);
         assertEqual(fetch.calls[0].cache, 'C');
@@ -110,16 +114,17 @@ describe('apiKeyFetch', () => {
 });
 
 describe('vendorAdapter: default severity', () => {
-    const make = peak => vendorAdapter({id: 'zz', parser, peakUsage: () => peak, buildSection, fetchSnapshot: () => null});
+    const make = (peak, more = {}) => vendorAdapter({id: 'zz', parser: {...parser, peakUsage: () => peak, ...more}, buildSection, fetchSnapshot: () => null});
 
     it('derives the severity from the peak usage', () => {
         assertEqual(make({percent: 95, resetsAt: null}).severity({}), 'critical');
         assertEqual(make({percent: 10, resetsAt: null}).severity({}), 'low');
     });
     it('no peak reads as low', () => assertEqual(make({percent: null, resetsAt: null}).severity({}), 'low'));
-    it('an explicit severity wins', () => {
-        const a = vendorAdapter({id: 'zz', parser, severity, peakUsage: () => ({percent: 99}), buildSection, fetchSnapshot: () => null});
-        assertEqual(a.severity({}), 'low');
+    it("the parser's own severity wins", () => assertEqual(make({percent: 99}, {severity}).severity({}), 'low'));
+    it('no resetCredits in the parser means none', () => {
+        const {resetCredits: _dropped, ...bare} = parser;
+        assertDeepEqual(vendorAdapter({id: 'zz', parser: bare, buildSection, fetchSnapshot: () => null}).resetCredits({}), []);
     });
 });
 
@@ -135,7 +140,7 @@ describe('displayResult', () => {
         assertEqual(displayResult(adapter, err, {}), err);
     });
     it('the default display is the identity', () => {
-        const a = vendorAdapter({id: 'x', parser: {}, peakUsage: () => ({percent: 0}), buildSection: () => null, fetchSnapshot: () => null});
+        const a = vendorAdapter({id: 'x', parser: {peakUsage: () => ({percent: 0})}, buildSection: () => null, fetchSnapshot: () => null});
         const snap = {a: 1};
         assertEqual(a.display(snap, {}), snap);
     });

@@ -1,7 +1,8 @@
 import system from 'system';
 
 import {fetchSnapshot, PERMISSION_MESSAGE} from '../../../../lib/vendors/mistral/main.js';
-import {parseBudget, snapshotToCacheJson, targetKey, BUDGET_URL, SUBSCRIPTION_URL} from '../../../../lib/vendors/mistral/parser.js';
+import {parseBudget, codec, BUDGET_URL, SUBSCRIPTION_URL} from '../../../../lib/vendors/mistral/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {BILLING_PERMISSION} from '../../../../lib/vendors/fetch-common.js';
 import {errorText, httpErrorRow} from '../../../../lib/vendors/section-common.js';
 import {defaultTheme} from '../../../../lib/theme.js';
@@ -12,7 +13,7 @@ import {budget, OTHER_BUDGET, SUBSCRIPTION} from './fixtures.js';
 const withTemp = fn => withCacheHome('mistral', fn);
 const routes = (b, s = res(200, SUBSCRIPTION)) => routeStub({[BUDGET_URL]: b, [SUBSCRIPTION_URL]: s});
 const prime = (cache, key, body = JSON.stringify(OTHER_BUDGET)) =>
-    runSync(cache.writePayload(snapshotToCacheJson(parseBudget(body), targetKey(BUDGET_URL, key))));
+    runSync(cache.writePayload(codec.encode(parseBudget(body), keyTarget(BUDGET_URL, key))));
 
 describe('fetchSnapshot (mistral)', () => {
     it('sends the Bearer key and parses both budgets with the plan', withTemp(({cache}) => {

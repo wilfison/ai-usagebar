@@ -8,7 +8,6 @@ import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert
 
 const SHAPE = {
     id: 'string',
-    cacheId: 'string',
     icon: 'string',
     vendorShort: 'string',
     fetchSnapshot: 'function',
@@ -58,9 +57,6 @@ describe('ADAPTERS structure', () => {
                 assertEqual(adapter.id, key);
             });
 
-            it('uses a non-empty cacheId', () => {
-                assertEqual(adapter.cacheId.length > 0, true);
-            });
         });
     }
 });

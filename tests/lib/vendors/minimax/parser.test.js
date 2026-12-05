@@ -1,10 +1,11 @@
 import system from 'system';
 
 import {
-    parseRemains, consumedPct, remainsUrl, targetKey, isAuthFailure, envelopeStatus,
-    snapshotToCacheJson, parseCacheJson, placeholders, notifyRows, minimaxPeakUsage,
+    parseRemains, consumedPct, remainsUrl, isAuthFailure, envelopeStatus,
+    codec, placeholders, notifyRows, peakUsage,
     INTERVAL_FALLBACK_MS, WEEKLY_FALLBACK_MS, PLAN_LABEL,
 } from '../../../../lib/vendors/minimax/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
 import {LIVE_BODY, GENERAL_ONLY} from './fixtures.js';
 
@@ -81,24 +82,24 @@ describe('regions', () => {
 });
 
 describe('cache', () => {
-    const T = targetKey(remainsUrl('global'), 'key-a');
+    const T = keyTarget(remainsUrl('global'), 'key-a');
     it('round-trips windows with reset and duration', () => {
         const s = parseRemains(LIVE_BODY);
-        const back = parseCacheJson(snapshotToCacheJson(s, T), T);
+        const back = codec.decode(codec.encode(s, T), T);
         assertEqual(back.session.resetsAt.getTime(), s.session.resetsAt.getTime());
         assertEqual(back.videoSession.windowMs, 24 * H);
     });
     it('never stores the key', () => {
-        assertEqual(snapshotToCacheJson(parseRemains(LIVE_BODY), T).includes('key-a'), false);
+        assertEqual(codec.encode(parseRemains(LIVE_BODY), T).includes('key-a'), false);
     });
     it('rejects another instance or another key', () => {
-        const text = snapshotToCacheJson(parseRemains(LIVE_BODY), T);
-        assertThrows(() => parseCacheJson(text, targetKey(remainsUrl('cn'), 'key-a')));
-        assertThrows(() => parseCacheJson(text, targetKey(remainsUrl('global'), 'key-b')));
+        const text = codec.encode(parseRemains(LIVE_BODY), T);
+        assertThrows(() => codec.decode(text, keyTarget(remainsUrl('cn'), 'key-a')));
+        assertThrows(() => codec.decode(text, keyTarget(remainsUrl('global'), 'key-b')));
     });
     it('rejects a non-positive window duration', () => {
         const s = parseRemains(LIVE_BODY);
-        assertThrows(() => parseCacheJson(snapshotToCacheJson({...s, session: {...s.session, windowMs: 0}}, T), T));
+        assertThrows(() => codec.decode(codec.encode({...s, session: {...s.session, windowMs: 0}}, T), T));
     });
 });
 
@@ -129,7 +130,7 @@ describe('notifyRows / peak', () => {
         assertEqual(notifyRows(parseRemains(GENERAL_ONLY)).map(r => r.percent).join(','), '60,45');
     });
     it('the peak is the busier general window', () => {
-        assertEqual(minimaxPeakUsage(parseRemains(GENERAL_ONLY)).percent, 60);
+        assertEqual(peakUsage(parseRemains(GENERAL_ONLY)).percent, 60);
     });
 });
 

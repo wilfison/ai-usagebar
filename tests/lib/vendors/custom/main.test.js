@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {parseUsage, snapshotToCacheJson, targetKey} from '../../../../lib/vendors/custom/parser.js';
+import {parseUsage, codec, targetKey} from '../../../../lib/vendors/custom/parser.js';
 import {requestHeaders} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
 import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
@@ -12,7 +12,7 @@ const MAPPING = {planPath: '/account/tier', metrics: [{label: 'Requests', used: 
 const LIVE = JSON.stringify({account: {tier: 'Team', email: 'someone@example.com'}, usage: {used: 42, limit: 100}});
 const SEED = JSON.stringify({account: {tier: 'Seed'}, usage: {used: 10, limit: 100}});
 const HEADERS = requestHeaders({authHeader: 'Authorization', authScheme: 'Bearer', extraHeaders: {'X-Team': 'core'}}, 'k');
-const cached = (raw, key) => snapshotToCacheJson({...parseUsage(raw, MAPPING), name: 'Team API'}, targetKey(URL, key));
+const cached = (raw, key) => codec.encode({...parseUsage(raw, MAPPING), name: 'Team API'}, targetKey(URL, key));
 
 const withTemp = fn => withCacheHome('custom', fn);
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:31-0300\n"
+"POT-Creation-Date: 2026-12-05 10:33-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -373,16 +373,13 @@ msgid "%s minor units %s"
 msgstr "%s (最小単位 %s)"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
-#: lib/vendors/ollama/section.js
+#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
 msgstr "セッション"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
-#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
-#: lib/vendors/zai/section.js
+#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
+#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
 msgid "Weekly"
 msgstr "週間"
 
@@ -513,6 +510,11 @@ msgstr "自動チャージ: オフ"
 msgid "Claude %s"
 msgstr "Claude %s"
 
+#: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
+#: lib/vendors/openrouter/section.js
+msgid "Balance"
+msgstr "残高"
+
 #. Translators: "12 of 100": the used amount of a limit; both may be money.
 #: lib/vendors/custom/section.js
 #, javascript-format
@@ -522,11 +524,6 @@ msgstr "%s / %s"
 #: lib/vendors/custom/section.js prefs/custom.js
 msgid "Custom provider"
 msgstr "カスタムプロバイダー"
-
-#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
-#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
-msgid "Balance"
-msgstr "残高"
 
 #. Translators: %s are money amounts (granted credit, topped-up credit).
 #: lib/vendors/deepseek/section.js
@@ -542,36 +539,27 @@ msgstr "API 利用可能"
 msgid "API unavailable"
 msgstr "API 利用不可"
 
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-msgid "Window (5h)"
-msgstr "ウィンドウ (5時間)"
-
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-msgid "Monthly"
-msgstr "月間"
-
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
 
-#: lib/vendors/minimax/parser.js
+#: lib/vendors/kimi/windows.js
+msgid "Window (5h)"
+msgstr "ウィンドウ (5時間)"
+
+#: lib/vendors/kimi/windows.js lib/vendors/ollama/windows.js
+msgid "Monthly"
+msgstr "月間"
+
+#: lib/vendors/minimax/windows.js
 msgid "Video"
 msgstr "動画"
 
-#: lib/vendors/minimax/parser.js
+#: lib/vendors/minimax/windows.js
 msgid "Video weekly"
 msgstr "動画 週間"
-
-#: lib/vendors/mistral/parser.js
-msgid "API budget"
-msgstr "API 予算"
-
-#: lib/vendors/mistral/parser.js
-msgid "Vibe Code budget"
-msgstr "Vibe Code 予算"
 
 #. Translators: %s is a monthly budget amount, e.g. "$15.00".
 #: lib/vendors/mistral/section.js
@@ -582,6 +570,14 @@ msgstr "%s 中"
 #: lib/vendors/mistral/section.js
 msgid "pay-as-you-go on"
 msgstr "従量課金オン"
+
+#: lib/vendors/mistral/windows.js
+msgid "API budget"
+msgstr "API 予算"
+
+#: lib/vendors/mistral/windows.js
+msgid "Vibe Code budget"
+msgstr "Vibe Code 予算"
 
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js
@@ -614,18 +610,6 @@ msgstr "購入済みクレジット: %s"
 msgid "Ollama %s"
 msgstr "Ollama %s"
 
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Codex 5h"
-msgstr "Codex 5時間"
-
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Codex weekly"
-msgstr "Codex 週間"
-
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Code review (weekly)"
-msgstr "コードレビュー (週間)"
-
 #: lib/vendors/openai/section.js lib/vendors/section-common.js
 msgid "Resets"
 msgstr "リセット"
@@ -645,6 +629,18 @@ msgstr "Codex 週間: 報告なし"
 #: lib/vendors/openai/section.js
 msgid "unlimited"
 msgstr "無制限"
+
+#: lib/vendors/openai/windows.js
+msgid "Codex 5h"
+msgstr "Codex 5時間"
+
+#: lib/vendors/openai/windows.js
+msgid "Codex weekly"
+msgstr "Codex 週間"
+
+#: lib/vendors/openai/windows.js
+msgid "Code review (weekly)"
+msgstr "コードレビュー (週間)"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -843,11 +839,11 @@ msgstr "%d%% 使用済み"
 msgid "%s%% of %s used (%s left)"
 msgstr "%s%% 使用済み (%s 中、残り %s)"
 
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/zai/windows.js
 msgid "Session (5h)"
 msgstr "セッション (5時間)"
 
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/zai/windows.js
 msgid "MCP tools (monthly)"
 msgstr "MCP ツール (月間)"
 

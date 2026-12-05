@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    parseEnvelope, validateEnvelope, snapshotToCacheJson, parseCacheJson, SchemaError, zaiPeakUsage, placeholders, fakeSnapshot, SESSION_MS, WEEKLY_MS, MCP_MS, notifyRows, resetCredits,
+    parseEnvelope, validateEnvelope, codec, SchemaError, peakUsage, placeholders, fakeSnapshot, SESSION_MS, WEEKLY_MS, MCP_MS, notifyRows,
 } from '../../../../lib/vendors/zai/parser.js';
 import {zaiAdapter} from '../../../../lib/vendors/zai/adapter.js';
 import {substitute} from '../../../../lib/format.js';
@@ -126,12 +126,12 @@ describe('parseEnvelope', () => {
 describe('cache round-trip', () => {
     it('restores every window with its reset; rejects a raw envelope', () => {
         const snap = parseEnvelope(REAL, null);
-        const back = parseCacheJson(snapshotToCacheJson(snap));
+        const back = codec.decode(codec.encode(snap));
         assertEqual(back.plan, 'GLM Coding Pro');
         assertEqual(back.weekly.resetsAt.getTime(), snap.weekly.resetsAt.getTime());
         assertEqual(back.mcp.windowMs, MCP_MS);
         assertEqual(back.session.resetsAt, null);
-        assertThrows(() => parseCacheJson(REAL));
+        assertThrows(() => codec.decode(REAL));
     });
 });
 
@@ -180,18 +180,18 @@ describe('zaiSeverity', () => {
         assertEqual(zaiAdapter.severity(parseEnvelope(env([]), null)), Severity.LOW));
 });
 
-describe('zaiPeakUsage', () => {
+describe('peakUsage', () => {
     it('returns the peak percent and the winning window resets_at', () => {
         const s = parseEnvelope(env([
             {type: 'TOKENS_LIMIT', unit: 3, percentage: 10},
             {type: 'TOKENS_LIMIT', unit: 6, percentage: 95, nextResetTime: 1779792169974},
         ]), null);
-        const p = zaiPeakUsage(s);
+        const p = peakUsage(s);
         assertEqual(p.percent, 95);
         assertEqual(p.resetsAt, s.weekly.resetsAt);
     });
     it('all windows absent → 0 percent, null reset', () => {
-        const p = zaiPeakUsage(parseEnvelope(env([]), null));
+        const p = peakUsage(parseEnvelope(env([]), null));
         assertEqual(p.percent, 0);
         assertEqual(p.resetsAt, null);
     });
@@ -227,7 +227,7 @@ describe('fakeSnapshot', () => {
         assertEqual(s.session.utilizationPct, 23);
         assertEqual(s.weekly.utilizationPct, 23);
         assertEqual(s.mcp.utilizationPct, 23);
-        assertEqual(zaiPeakUsage(s).percent, 23);
+        assertEqual(peakUsage(s).percent, 23);
     });
 });
 
@@ -237,7 +237,7 @@ describe('fakeSnapshot: per-kind percentages', () => {
         assertEqual(s.session.utilizationPct, 5);
         assertEqual(s.weekly.utilizationPct, 40);
         assertEqual(s.mcp.utilizationPct, 100);
-        assertEqual(zaiPeakUsage(s).percent, 100);
+        assertEqual(peakUsage(s).percent, 100);
     });
 });
 
@@ -280,13 +280,12 @@ describe('placeholders: pace', () => {
     });
 });
 
-describe('notifyRows / resetCredits', () => {
+describe('notifyRows', () => {
     it('rows for session, weekly and mcp when present', () => {
         const w = pct => ({utilizationPct: pct, resetsAt: null, windowMs: SESSION_MS});
         const rows = notifyRows({plan: 'Pro', session: w(1), weekly: null, mcp: w(99)});
         assertEqual(rows.map(r => r.key).join(','), 'session,mcp');
         assertEqual(rows[1].label, 'MCP tools (monthly)');
-        assertEqual(resetCredits({}).length, 0);
     });
 });
 

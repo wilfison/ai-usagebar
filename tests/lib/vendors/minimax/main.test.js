@@ -1,7 +1,8 @@
 import system from 'system';
 
 import {fetchSnapshot} from '../../../../lib/vendors/minimax/main.js';
-import {parseRemains, snapshotToCacheJson, targetKey, remainsUrl} from '../../../../lib/vendors/minimax/parser.js';
+import {parseRemains, codec, remainsUrl} from '../../../../lib/vendors/minimax/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, httpStub, res, backdate, withCacheHome} from '../../../_harness.js';
 import {LIVE_BODY} from './fixtures.js';
@@ -33,7 +34,7 @@ describe('fetchSnapshot (minimax)', () => {
     }));
 
     it('a cache from the other instance is refetched', withTemp(({cache}) => {
-        runSync(cache.writePayload(snapshotToCacheJson(seventySeven(), targetKey(remainsUrl('cn'), 'k'))));
+        runSync(cache.writePayload(codec.encode(seventySeven(), keyTarget(remainsUrl('cn'), 'k'))));
         const http = httpStub(res(200, LIVE_BODY));
         const r = runSync(fetchSnapshot({cache, http, apiKey: 'k', region: 'global'}));
         assertEqual(http.calls.length, 1);
@@ -41,7 +42,7 @@ describe('fetchSnapshot (minimax)', () => {
     }));
 
     it('a cache from another key is refetched and the key never cached', withTemp(({cache}) => {
-        runSync(cache.writePayload(snapshotToCacheJson(seventySeven(), targetKey(remainsUrl('global'), 'old-key'))));
+        runSync(cache.writePayload(codec.encode(seventySeven(), keyTarget(remainsUrl('global'), 'old-key'))));
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(200, LIVE_BODY)), apiKey: 'new-key', region: 'global'}));
         assertEqual(r.snapshot.session.utilizationPct, 1);
         assertEqual(new TextDecoder().decode(runSync(cache.maybePayload())).includes('new-key'), false);
@@ -49,7 +50,7 @@ describe('fetchSnapshot (minimax)', () => {
 
     it('an HTTP error falls back to the matching cache', withTemp(({cache}) => {
         const s = parseRemains(LIVE_BODY);
-        runSync(cache.writePayload(snapshotToCacheJson({...s, session: {...s.session, utilizationPct: 42}}, targetKey(remainsUrl('global'), 'k'))));
+        runSync(cache.writePayload(codec.encode({...s, session: {...s.session, utilizationPct: 42}}, keyTarget(remainsUrl('global'), 'k'))));
         backdate(cache, 120);
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(500, '<html>secret</html>')), apiKey: 'k', region: 'global'}));
         assertEqual(r.ok, true);

@@ -4,8 +4,8 @@ title: Moonshot
 description: Moonshot (Kimi API platform) account balance by region, with an optional user-set balance tank.
 tags: [api-key, vendors]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  by: claude/fable-5-2
+  at: 2026-12-05T14:00:00Z
 sources:
   - id: main
     title: lib/vendors/moonshot/main.js
@@ -30,8 +30,8 @@ The API answers HTTP 200 even on failure, so a body without `status: true` and `
 
 # Cache
 
-The snapshot stores a target (`balance URL|currency|key:` plus an FNV-1a fingerprint of the key, never the key); a cache written for the other region or another key is discarded, both as a fresh answer and as a stale fallback, so a CNY figure is never shown as USD.[^parser][^main] `CACHE_VERSION` is 1.
+The snapshot stores a target (`balance URL|currency|key:` plus an FNV-1a fingerprint of the key, never the key); a cache written for the other region or another key is discarded, both as a fresh answer and as a stale fallback, so a CNY figure is never shown as USD.[^parser][^main] `CACHE_VERSION` is 2: the snapshot names the amount `balance`, as DeepSeek's does, so both share the tank and the card; a version 1 cache is fetched again once.
 
 # Display
 
-Severity is critical once `available <= 0` (inference is blocked, and the card says so); otherwise the DeepSeek money scale, CNY scaled. `moonshot-display-limit` sets a balance tank exactly as for [DeepSeek](/vendors/deepseek.md): a consumption bar, `{session_pct}`/`{mns_pct}` and severity from the consumed share.[^parser][^adapter] Tokens are listed in [label placeholders](/features/label-placeholders.md).
+Severity is critical once the balance is 0 or less (inference is blocked, and the card says so); otherwise the money scale shared with DeepSeek (`balanceSeverity()`), CNY scaled. `moonshot-display-limit` sets a balance tank exactly as for [DeepSeek](/vendors/deepseek.md): a consumption bar, `{session_pct}`/`{mns_pct}` and severity from the consumed share.[^parser][^adapter] Tokens are listed in [label placeholders](/features/label-placeholders.md).

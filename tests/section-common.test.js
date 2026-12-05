@@ -495,6 +495,11 @@ describe('pacedWindowRow', () => {
         const r = pacedWindowRow({icon: 'x', title: 'W', pct: 60, resetsAt, windowMs, now, theme: t, footnote: false});
         assertEqual('paceAlert' in r, false);
     });
+    it('a window object stands for its three figures', () => {
+        const win = {utilizationPct: 60, resetsAt, windowMs};
+        assertDeepEqual(pacedWindowRow({icon: 'x', title: 'W', win, now, theme: t}),
+            pacedWindowRow({icon: 'x', title: 'W', pct: 60, resetsAt, windowMs, now, theme: t}));
+    });
 });
 
 system.exit(summary());

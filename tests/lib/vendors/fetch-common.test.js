@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, underBackoff, backoffResult, redactHttpError, recordHttpError,
-    redactingCache, redactResult, redactedFetch, runFetch, errorResult, loading, CACHE_TTL_MS, HTTP_TIMEOUT_MS, settleRefresh, authorizeOAuth, vendorFetch, httpGet, optionalRequest,
+    redactingCache, redactResult, redactedFetch, runFetch, errorResult, loading, CACHE_TTL_MS, HTTP_TIMEOUT_MS, settleRefresh, authorizeOAuth, vendorFetch, httpGet, bearerGet, optionalRequest,
 } from '../../../lib/vendors/fetch-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync, res, resTransport} from '../../_harness.js';
@@ -257,15 +257,14 @@ const parseBody = r => ({from: 'net', body: bodyText(r)});
 const writes = cache => cache.log.filter(e => e[0] !== 'fresh?');
 
 function run(cache, opts = {}) {
-    return runSync(runFetch({
-        cache,
-        now: NOW,
+    const {cacheTtlMs, ...rest} = opts;
+    return runSync(runFetch({cache, now: NOW, cacheTtlMs}, {
         parseCached,
         request: () => Promise.resolve(res(200, 'live')),
         parse: parseBody,
         toCache: snap => `cached:${snap.body}`,
         httpErrorMessage: status => `request failed (HTTP ${status})`,
-        ...opts,
+        ...rest,
     }));
 }
 
@@ -428,6 +427,11 @@ describe('runFetch: HTTP error', () => {
         const cache = memCache();
         run(cache, {request: () => Promise.resolve(res(500, 'raw')), httpErrorBody: () => 'generic'});
         assertDeepEqual(writes(cache)[1], ['lastError', 500, 'generic']);
+    });
+    it('keepErrorBody: false records the message, never the body', () => {
+        const cache = memCache();
+        run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
+        assertDeepEqual(writes(cache)[1], ['lastError', 500, 'request failed (HTTP 500)']);
     });
     it('errorExtras ride on the error', () => {
         const r = run(memCache(), {request: () => Promise.resolve(res(500)), errorExtras: {plan: 'Pro'}});
@@ -612,6 +616,42 @@ describe('httpGet', () => {
         const calls = [];
         httpGet({http: req => calls.push(req), signal: null}, 'u', {});
         assertEqual(calls[0].cancellable, undefined);
+    });
+});
+
+describe('bearerGet', () => {
+    const sent = (deps, ...args) => {
+        const calls = [];
+        bearerGet({http: req => calls.push(req), ...deps}, ...args);
+        return calls[0].headers;
+    };
+    it('sends the fetch key as a bearer token, asking for JSON', () =>
+        assertDeepEqual(sent({apiKey: 'k'}, 'u'), {Authorization: 'Bearer k', Accept: 'application/json'}));
+    it('another key can be named', () => assertEqual(sent({apiKey: 'k'}, 'u', 'm').Authorization, 'Bearer m'));
+});
+
+describe('runFetch: codec', () => {
+    const codec = {encode: (snap, target) => `${target}:${snap.body}`, decode: (text, target) => ({text: String(text), target})};
+    const viaCodec = (cache, opts = {}) => runSync(runFetch({cache, now: NOW}, {
+        target: 'T', codec, request: () => Promise.resolve(res(200, 'live')), parse: parseBody, httpErrorMessage: () => 'failed', ...opts,
+    }));
+
+    it('reads and writes the cache for the target', () => {
+        assertDeepEqual(viaCodec(memCache({fresh: 'F'})).snapshot, {text: 'F', target: 'T'});
+        const cache = memCache();
+        viaCodec(cache);
+        assertDeepEqual(writes(cache).at(-1), ['payload', 'T:live']);
+    });
+    it('parseCached and toCache still win', () => {
+        const cache = memCache();
+        viaCodec(cache, {toCache: () => 'own'});
+        assertDeepEqual(writes(cache).at(-1), ['payload', 'own']);
+        assertEqual(viaCodec(memCache({fresh: 'F'}), {parseCached: () => 'own'}).snapshot, 'own');
+    });
+    it('the TTL and the clock default when deps leave them out', () => {
+        const cache = memCache();
+        runSync(runFetch({cache}, {codec, request: () => Promise.resolve(res(200, 'live')), parse: parseBody, httpErrorMessage: () => 'failed'}));
+        assertDeepEqual(cache.log[0], ['fresh?', CACHE_TTL_MS]);
     });
 });
 

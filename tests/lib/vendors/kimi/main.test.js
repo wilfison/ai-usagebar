@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/kimi/parser.js';
+import {parseUsage, codec} from '../../../../lib/vendors/kimi/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, USAGES_URL, ME_URL} from '../../../../lib/vendors/kimi/main.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
@@ -18,7 +18,7 @@ const LIVE = JSON.stringify({
 });
 const SEED = JSON.stringify({usage: {limit: '100', used: '10', remaining: '90'}});
 
-const cached = (raw, key = 'k') => snapshotToCacheJson(parseUsage(raw), keyTarget(USAGES_URL, key));
+const cached = (raw, key = 'k') => codec.encode(parseUsage(raw), keyTarget(USAGES_URL, key));
 
 const withTemp = fn => withCacheHome('kimi', fn);
 

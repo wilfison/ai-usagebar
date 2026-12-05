@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-02 22:31-0300\n"
+"POT-Creation-Date: 2026-12-05 10:33-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -380,16 +380,13 @@ msgid "%s minor units %s"
 msgstr "%s unità minime %s"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
-#: lib/vendors/ollama/section.js
+#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
 msgstr "Sessione"
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/minimax/parser.js lib/vendors/ollama/parser.js
-#: lib/vendors/ollama/section.js lib/vendors/zai/parser.js
-#: lib/vendors/zai/section.js
+#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
+#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
 msgid "Weekly"
 msgstr "Settimanale"
 
@@ -522,6 +519,11 @@ msgstr "ricarica automatica: disattivata"
 msgid "Claude %s"
 msgstr "Claude %s"
 
+#: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
+#: lib/vendors/openrouter/section.js
+msgid "Balance"
+msgstr "Saldo"
+
 #. Translators: "12 of 100": the used amount of a limit; both may be money.
 #: lib/vendors/custom/section.js
 #, javascript-format
@@ -531,11 +533,6 @@ msgstr "%s di %s"
 #: lib/vendors/custom/section.js prefs/custom.js
 msgid "Custom provider"
 msgstr "Provider personalizzato"
-
-#: lib/vendors/deepseek/section.js lib/vendors/moonshot/section.js
-#: lib/vendors/openrouter/parser.js lib/vendors/openrouter/section.js
-msgid "Balance"
-msgstr "Saldo"
 
 #. Translators: %s are money amounts (granted credit, topped-up credit).
 #: lib/vendors/deepseek/section.js
@@ -551,36 +548,27 @@ msgstr "API disponibile"
 msgid "API unavailable"
 msgstr "API non disponibile"
 
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-msgid "Window (5h)"
-msgstr "Finestra (5h)"
-
-#: lib/vendors/kimi/parser.js lib/vendors/kimi/section.js
-#: lib/vendors/ollama/parser.js lib/vendors/ollama/section.js
-msgid "Monthly"
-msgstr "Mensile"
-
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js
 #, javascript-format
 msgid "Kimi %s"
 msgstr "Kimi %s"
 
-#: lib/vendors/minimax/parser.js
+#: lib/vendors/kimi/windows.js
+msgid "Window (5h)"
+msgstr "Finestra (5h)"
+
+#: lib/vendors/kimi/windows.js lib/vendors/ollama/windows.js
+msgid "Monthly"
+msgstr "Mensile"
+
+#: lib/vendors/minimax/windows.js
 msgid "Video"
 msgstr "Video"
 
-#: lib/vendors/minimax/parser.js
+#: lib/vendors/minimax/windows.js
 msgid "Video weekly"
 msgstr "Video settimanale"
-
-#: lib/vendors/mistral/parser.js
-msgid "API budget"
-msgstr "Budget API"
-
-#: lib/vendors/mistral/parser.js
-msgid "Vibe Code budget"
-msgstr "Budget Vibe Code"
 
 #. Translators: %s is a monthly budget amount, e.g. "$15.00".
 #: lib/vendors/mistral/section.js
@@ -591,6 +579,14 @@ msgstr "di %s"
 #: lib/vendors/mistral/section.js
 msgid "pay-as-you-go on"
 msgstr "pagamento a consumo attivo"
+
+#: lib/vendors/mistral/windows.js
+msgid "API budget"
+msgstr "Budget API"
+
+#: lib/vendors/mistral/windows.js
+msgid "Vibe Code budget"
+msgstr "Budget Vibe Code"
 
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js
@@ -623,18 +619,6 @@ msgstr "Crediti acquistati: %s"
 msgid "Ollama %s"
 msgstr "Ollama %s"
 
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Codex 5h"
-msgstr "Codex 5h"
-
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Codex weekly"
-msgstr "Codex settimanale"
-
-#: lib/vendors/openai/parser.js lib/vendors/openai/section.js
-msgid "Code review (weekly)"
-msgstr "Revisione del codice (settimanale)"
-
 #: lib/vendors/openai/section.js lib/vendors/section-common.js
 msgid "Resets"
 msgstr "Reset"
@@ -654,6 +638,18 @@ msgstr "Codex settimanale: non indicato"
 #: lib/vendors/openai/section.js
 msgid "unlimited"
 msgstr "illimitato"
+
+#: lib/vendors/openai/windows.js
+msgid "Codex 5h"
+msgstr "Codex 5h"
+
+#: lib/vendors/openai/windows.js
+msgid "Codex weekly"
+msgstr "Codex settimanale"
+
+#: lib/vendors/openai/windows.js
+msgid "Code review (weekly)"
+msgstr "Revisione del codice (settimanale)"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -853,11 +849,11 @@ msgstr "%d%% utilizzato"
 msgid "%s%% of %s used (%s left)"
 msgstr "%s%% di %s utilizzati (%s rimanenti)"
 
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/zai/windows.js
 msgid "Session (5h)"
 msgstr "Sessione (5h)"
 
-#: lib/vendors/zai/parser.js lib/vendors/zai/section.js
+#: lib/vendors/zai/windows.js
 msgid "MCP tools (monthly)"
 msgstr "Strumenti MCP (mensile)"
 

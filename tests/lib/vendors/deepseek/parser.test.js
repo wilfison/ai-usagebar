@@ -3,8 +3,8 @@ import system from 'system';
 import {withTank} from '../../../../lib/balance.js';
 
 import {
-    parseBalance, deepseekSeverity, deepseekPeakUsage, placeholders, SchemaError,
-    snapshotToCacheJson, parseCacheJson, CACHE_VERSION, fakeSnapshot, notifyRows, resetCredits,
+    parseBalance, severity, peakUsage, placeholders, SchemaError,
+    codec, CACHE_VERSION, fakeSnapshot, notifyRows,
 } from '../../../../lib/vendors/deepseek/parser.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
@@ -49,28 +49,28 @@ describe('parseBalance', () => {
     });
 });
 
-describe('deepseekSeverity', () => {
+describe('severity', () => {
     it('unavailable → critical', () =>
-        assertEqual(deepseekSeverity({isAvailable: false, balance: 999, currency: 'USD'}), Severity.CRITICAL));
+        assertEqual(severity({isAvailable: false, balance: 999, currency: 'USD'}), Severity.CRITICAL));
 
     it('USD thresholds (1/5/20)', () => {
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 0.5, currency: 'USD'}), Severity.CRITICAL);
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 3, currency: 'USD'}), Severity.HIGH);
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 10, currency: 'USD'}), Severity.MID);
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 50, currency: 'USD'}), Severity.LOW);
+        assertEqual(severity({isAvailable: true, balance: 0.5, currency: 'USD'}), Severity.CRITICAL);
+        assertEqual(severity({isAvailable: true, balance: 3, currency: 'USD'}), Severity.HIGH);
+        assertEqual(severity({isAvailable: true, balance: 10, currency: 'USD'}), Severity.MID);
+        assertEqual(severity({isAvailable: true, balance: 50, currency: 'USD'}), Severity.LOW);
     });
 
     it('CNY thresholds (7/35/140)', () => {
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 5, currency: 'CNY'}), Severity.CRITICAL);
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 20, currency: 'CNY'}), Severity.HIGH);
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 100, currency: 'CNY'}), Severity.MID);
-        assertEqual(deepseekSeverity({isAvailable: true, balance: 200, currency: 'CNY'}), Severity.LOW);
+        assertEqual(severity({isAvailable: true, balance: 5, currency: 'CNY'}), Severity.CRITICAL);
+        assertEqual(severity({isAvailable: true, balance: 20, currency: 'CNY'}), Severity.HIGH);
+        assertEqual(severity({isAvailable: true, balance: 100, currency: 'CNY'}), Severity.MID);
+        assertEqual(severity({isAvailable: true, balance: 200, currency: 'CNY'}), Severity.LOW);
     });
 });
 
-describe('deepseekPeakUsage', () => {
+describe('peakUsage', () => {
     it('has no percentage or reset window (notifies via severity)', () => {
-        const p = deepseekPeakUsage({isAvailable: true, balance: 0.5, currency: 'USD'});
+        const p = peakUsage({isAvailable: true, balance: 0.5, currency: 'USD'});
         assertEqual(p.percent, null);
         assertEqual(p.resetsAt, null);
     });
@@ -84,25 +84,25 @@ describe('corrupt payloads throw instead of coining a zero balance', () => {
             balance_infos: [{currency: 'USD', total_balance: 'lots', granted_balance: '0', topped_up_balance: '0'}]})));
     });
 
-    it('parseCacheJson rejects a corrupt cache', () => {
+    it('codec.decode rejects a corrupt cache', () => {
         const v = snapshot => JSON.stringify({cacheVersion: CACHE_VERSION, snapshot});
-        assertThrows(() => parseCacheJson('{'));
-        assertThrows(() => parseCacheJson('null'));
-        assertThrows(() => parseCacheJson(v({isAvailable: true, balance: '5', granted: 0, toppedUp: 0, currency: 'USD'})));
-        assertThrows(() => parseCacheJson(v({isAvailable: true, balance: 5, granted: 0, toppedUp: 0, currency: ''})));
+        assertThrows(() => codec.decode('{'));
+        assertThrows(() => codec.decode('null'));
+        assertThrows(() => codec.decode(v({isAvailable: true, balance: '5', granted: 0, toppedUp: 0, currency: 'USD'})));
+        assertThrows(() => codec.decode(v({isAvailable: true, balance: 5, granted: 0, toppedUp: 0, currency: ''})));
     });
 
     it('the cache is versioned; an unversioned one from an older release is refused', () => {
         const snap = {isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'};
-        assertEqual(JSON.parse(snapshotToCacheJson(snap)).cacheVersion, CACHE_VERSION);
-        assertThrows(() => parseCacheJson('{"is_available":true,"balance":3,"granted":3,"topped_up":0,"currency":"USD"}'));
+        assertEqual(JSON.parse(codec.encode(snap)).cacheVersion, CACHE_VERSION);
+        assertThrows(() => codec.decode('{"is_available":true,"balance":3,"granted":3,"topped_up":0,"currency":"USD"}'));
     });
 });
 
 describe('cache JSON round-trip', () => {
-    it('snapshotToCacheJson → parseCacheJson is identity', () => {
+    it('codec.encode → codec.decode is identity', () => {
         const snap = {isAvailable: true, balance: 5.5, granted: 5, toppedUp: 0.5, currency: 'USD'};
-        const round = parseCacheJson(snapshotToCacheJson(snap));
+        const round = codec.decode(codec.encode(snap));
         assertEqual(round.isAvailable, true);
         assertEqual(round.balance, 5.5);
         assertEqual(round.toppedUp, 0.5);
@@ -130,11 +130,11 @@ describe('fakeSnapshot', () => {
         assertEqual(s.isAvailable, true);
         assertEqual(s.balance, 77);
         assertEqual(s.currency, 'USD');
-        assertEqual(deepseekSeverity(s), Severity.LOW);
+        assertEqual(severity(s), Severity.LOW);
     });
 
     it('leaves a critical balance at high pct', () => {
-        assertEqual(deepseekSeverity(fakeSnapshot(100)), Severity.CRITICAL);
+        assertEqual(severity(fakeSnapshot(100)), Severity.CRITICAL);
     });
 });
 
@@ -150,11 +150,10 @@ describe('placeholders: elapsed aliases', () => {
     });
 });
 
-describe('notifyRows / resetCredits', () => {
+describe('notifyRows', () => {
     it('a balance has nothing to notify', () => {
         const snap = {isAvailable: true, balance: 0.5, granted: 0, toppedUp: 0.5, currency: 'USD'};
         assertEqual(notifyRows(snap).length, 0);
-        assertEqual(resetCredits(snap).length, 0);
     });
 });
 
@@ -170,7 +169,7 @@ describe('balance tank', () => {
         assertEqual(s.tank, undefined);
         assertEqual(placeholders(s, new Date()).get('ds_pct'), '');
         assertEqual(placeholders(s, new Date()).get('session_pct'), '0');
-        assertEqual(deepseekPeakUsage(s).percent, null);
+        assertEqual(peakUsage(s).percent, null);
     });
     it('session_pct and ds_pct carry the consumed share', () => {
         const m = placeholders(withTank(snap, 200), new Date());
@@ -179,11 +178,11 @@ describe('balance tank', () => {
     });
     it('severity follows the consumed share with a tank', () => {
         // $50 left is LOW on the money scale but 75% of a $200 tank is HIGH.
-        assertEqual(deepseekSeverity(snap), Severity.LOW);
-        assertEqual(deepseekSeverity(withTank(snap, 200)), Severity.HIGH);
+        assertEqual(severity(snap), Severity.LOW);
+        assertEqual(severity(withTank(snap, 200)), Severity.HIGH);
     });
     it('an unavailable API stays critical with a tank', () => {
-        assertEqual(deepseekSeverity(withTank({...snap, isAvailable: false}, 200)), Severity.CRITICAL);
+        assertEqual(severity(withTank({...snap, isAvailable: false}, 200)), Severity.CRITICAL);
     });
 });
 

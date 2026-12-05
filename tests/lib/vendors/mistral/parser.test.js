@@ -1,9 +1,10 @@
 import system from 'system';
 
 import {
-    parseBudget, parseSubscription, snapshotToCacheJson, parseCacheJson, targetKey,
-    placeholders, notifyRows, mistralPeakUsage, BUDGET_URL,
+    parseBudget, parseSubscription, codec,
+    placeholders, notifyRows, peakUsage, BUDGET_URL,
 } from '../../../../lib/vendors/mistral/parser.js';
+import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
 import {budget, SUBSCRIPTION} from './fixtures.js';
 
@@ -101,17 +102,17 @@ describe('parseBudget', () => {
 });
 
 describe('cache', () => {
-    const T = targetKey(BUDGET_URL, 'key-a');
+    const T = keyTarget(BUDGET_URL, 'key-a');
     it('round-trips without the key', () => {
-        const text = snapshotToCacheJson(parseBudget(budget(), SUB), T);
+        const text = codec.encode(parseBudget(budget(), SUB), T);
         assertEqual(text.includes('key-a'), false);
-        const back = parseCacheJson(text, T);
+        const back = codec.decode(text, T);
         assertEqual(back.api.utilizationPct, 16);
         assertEqual(back.plan, 'EDU');
         assertEqual(back.vibe.resetsAt.getTime(), Date.parse('2026-12-01T00:00:00Z'));
     });
     it('another key\'s cache is rejected', () => {
-        assertThrows(() => parseCacheJson(snapshotToCacheJson(parseBudget(budget()), T), targetKey(BUDGET_URL, 'key-b')));
+        assertThrows(() => codec.decode(codec.encode(parseBudget(budget()), T), keyTarget(BUDGET_URL, 'key-b')));
     });
 });
 
@@ -149,7 +150,7 @@ describe('notifyRows / peak', () => {
     it('both budgets notify', () => {
         assertEqual(notifyRows(parseBudget(budget())).map(r => `${r.key}:${r.percent}`).join(','), 'api:16,vibe:0');
     });
-    it('the peak is the busier budget', () => assertEqual(mistralPeakUsage(parseBudget(budget())).percent, 16));
+    it('the peak is the busier budget', () => assertEqual(peakUsage(parseBudget(budget())).percent, 16));
 });
 
 system.exit(summary());

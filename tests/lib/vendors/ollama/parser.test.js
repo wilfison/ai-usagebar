@@ -1,8 +1,8 @@
 import system from 'system';
 
 import {
-    parseUsage, placeholders, ollamaPeakUsage, notifyRows, resetCredits, fakeSnapshot,
-    snapshotToCacheJson, parseCacheJson, planLabel, SchemaError, SESSION_MS, WEEKLY_MS, MONTHLY_MS,
+    parseUsage, placeholders, peakUsage, notifyRows, fakeSnapshot,
+    codec, planLabel, SchemaError, SESSION_MS, WEEKLY_MS, MONTHLY_MS,
 } from '../../../../lib/vendors/ollama/parser.js';
 import {ollamaAdapter} from '../../../../lib/vendors/ollama/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
@@ -112,15 +112,15 @@ describe('parseUsage: rejected shapes', () => {
 
 describe('peak usage and severity', () => {
     it('the highest window and its reset win', () => {
-        const peak = ollamaPeakUsage(parseUsage(QUOTA));
+        const peak = peakUsage(parseUsage(QUOTA));
         assertEqual(peak.percent, 41);
         assertEqual(peak.resetsAt.toISOString(), '2026-10-12T00:00:00.000Z');
     });
-    it('a credits account peaks on its month', () => assertEqual(ollamaPeakUsage(parseUsage(CREDITS)).percent, 25));
+    it('a credits account peaks on its month', () => assertEqual(peakUsage(parseUsage(CREDITS)).percent, 25));
     it('no window at all is 0%', () => {
         const z = parseUsage(JSON.stringify({included: {balance_usd: 0, allowance_usd: 0,
             period: {from: '2026-10-01T00:00:00Z', until: '2026-11-01T00:00:00Z'}}}));
-        assertEqual(ollamaPeakUsage(z).percent, 0);
+        assertEqual(peakUsage(z).percent, 0);
         assertEqual(ollamaAdapter.severity(z), Severity.LOW);
     });
 });
@@ -165,7 +165,7 @@ describe('placeholders', () => {
     });
 });
 
-describe('notifyRows / resetCredits', () => {
+describe('notifyRows', () => {
     it('one row per present window, with its real reset', () => {
         const rows = notifyRows(parseUsage(QUOTA));
         assertEqual(rows.map(r => r.key).join(','), 'session,weekly');
@@ -174,18 +174,17 @@ describe('notifyRows / resetCredits', () => {
     });
     it('a credits account notifies on its month', () =>
         assertEqual(notifyRows(parseUsage(CREDITS)).map(r => r.key).join(','), 'monthly'));
-    it('no banked resets', () => assertEqual(resetCredits(parseUsage(QUOTA)).length, 0));
 });
 
 describe('cache round-trip', () => {
     it('keeps dates, windows and credits', () => {
-        const back = parseCacheJson(snapshotToCacheJson(parseUsage(CREDITS, 'Pro')));
+        const back = codec.decode(codec.encode(parseUsage(CREDITS, 'Pro')));
         assertEqual(back.monthly.resetsAt instanceof Date, true);
         assertEqual(back.credits.purchasedUsd, 12.5);
         assertEqual(back.plan, 'Pro');
     });
     it('a version 1 cache is refused', () =>
-        assertThrows(() => parseCacheJson('{"cacheVersion":1,"snapshot":{"session":null}}'), SchemaError));
+        assertThrows(() => codec.decode('{"cacheVersion":1,"snapshot":{"session":null}}'), SchemaError));
 });
 
 describe('fakeSnapshot', () => {

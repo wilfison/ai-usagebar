@@ -2,8 +2,8 @@ import system from 'system';
 
 import {withTank} from '../../../../lib/balance.js';
 import {
-    parseBalance, parseCacheJson, snapshotToCacheJson, targetKey, regionOf, fakeSnapshot,
-    moonshotSeverity, moonshotPeakUsage, placeholders, notifyRows, SchemaError,
+    parseBalance, codec, targetKey, regionOf, fakeSnapshot,
+    severity, peakUsage, placeholders, notifyRows, SchemaError,
 } from '../../../../lib/vendors/moonshot/parser.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
@@ -11,18 +11,18 @@ import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert
 // Payloads from upstream src/moonshot/types.rs.
 const DOCUMENTED = `{"code":0,"data":{"available_balance":49.58894,"voucher_balance":46.58893,
     "cash_balance":3.00001},"scode":"0x0","status":true}`;
-const snap = (available, currency = 'USD') => ({available, voucher: 0, cash: available, currency});
+const snap = (balance, currency = 'USD') => ({balance, voucher: 0, cash: balance, currency});
 
 describe('parseBalance', () => {
     it('reads the documented envelope', () => {
         const s = parseBalance(DOCUMENTED, 'USD');
-        assertEqual(s.available, 49.58894);
+        assertEqual(s.balance, 49.58894);
         assertEqual(s.voucher, 46.58893);
         assertEqual(s.cash, 3.00001);
         assertEqual(s.currency, 'USD');
     });
     it('a missing message field is fine', () => {
-        assertEqual(parseBalance('{"code":0,"data":{"available_balance":1.0,"voucher_balance":0.0,"cash_balance":1.0},"status":true}', 'USD').available, 1);
+        assertEqual(parseBalance('{"code":0,"data":{"available_balance":1.0,"voucher_balance":0.0,"cash_balance":1.0},"status":true}', 'USD').balance, 1);
     });
     it('an in-band failure is rejected, never a zero balance', () => {
         assertThrows(() => parseBalance('{"code":40100,"data":{"available_balance":0.0,"voucher_balance":0.0,"cash_balance":0.0},"status":false}', 'USD'));
@@ -59,36 +59,36 @@ describe('regions', () => {
 describe('cache', () => {
     const T = targetKey('https://api.moonshot.ai/v1/users/me/balance', 'USD', 'k');
     it('round-trips for the same target and never stores a tank', () => {
-        const text = snapshotToCacheJson({...snap(7), tank: {limit: 10, pct: 30}}, T);
+        const text = codec.encode({...snap(7), tank: {limit: 10, pct: 30}}, T);
         assertEqual(text.includes('tank'), false);
-        assertEqual(parseCacheJson(text, T).available, 7);
+        assertEqual(codec.decode(text, T).balance, 7);
     });
     it('a cache of the other region is discarded', () => {
         const other = targetKey('https://api.moonshot.cn/v1/users/me/balance', 'CNY', 'k');
-        assertThrows(() => parseCacheJson(snapshotToCacheJson(snap(7, 'CNY'), other), T));
+        assertThrows(() => codec.decode(codec.encode(snap(7, 'CNY'), other), T));
     });
 });
 
 describe('severity', () => {
     it('no credit left is critical', () => {
-        assertEqual(moonshotSeverity(snap(0)), Severity.CRITICAL);
-        assertEqual(moonshotSeverity(withTank({...snap(0), balance: 0}, 100)), Severity.CRITICAL);
+        assertEqual(severity(snap(0)), Severity.CRITICAL);
+        assertEqual(severity(withTank({...snap(0), balance: 0}, 100)), Severity.CRITICAL);
     });
     it('follows the money scale, CNY scaled', () => {
-        assertEqual(moonshotSeverity(snap(30)), Severity.LOW);
-        assertEqual(moonshotSeverity(snap(30, 'CNY')), Severity.HIGH);
+        assertEqual(severity(snap(30)), Severity.LOW);
+        assertEqual(severity(snap(30, 'CNY')), Severity.HIGH);
     });
     it('a tank switches to the consumed share', () => {
-        const s = withTank({...snap(30), balance: 30}, 200);
+        const s = withTank(snap(30), 200);
         assertEqual(s.tank.pct, 85);
-        assertEqual(moonshotSeverity(s), Severity.HIGH);
-        assertEqual(moonshotPeakUsage(s).percent, 85);
+        assertEqual(severity(s), Severity.HIGH);
+        assertEqual(peakUsage(s).percent, 85);
     });
 });
 
 describe('placeholders', () => {
     it('without a tank', () => {
-        const m = placeholders({available: 49.5, voucher: 46.5, cash: 3, currency: 'CNY'}, new Date());
+        const m = placeholders({balance: 49.5, voucher: 46.5, cash: 3, currency: 'CNY'}, new Date());
         assertEqual(m.get('mns_balance'), '¥49.50');
         assertEqual(m.get('mns_voucher'), '¥46.50');
         assertEqual(m.get('mns_cash'), '¥3.00');

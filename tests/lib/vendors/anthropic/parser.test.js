@@ -2,10 +2,9 @@ import system from 'system';
 
 import {
     parseUsage,
-    anthropicPeakUsage,
+    peakUsage,
     formatMinor,
-    snapshotToCacheJson,
-    parseCacheJson,
+    codec,
     formatExtraAmount,
     placeholders,
     fakeSnapshot,
@@ -226,15 +225,15 @@ describe('anthropicSeverity', () => {
         // No unscoped window at cap; only the scoped 100 triggers the cap-hit
         // path, promoting extra (spent 150% of limit) into the peak.
         const s = snap(10, 50, null, [10000, 15000], [100]);
-        assertEqual(anthropicPeakUsage(s).percent, 150);
+        assertEqual(peakUsage(s).percent, 150);
         assertEqual(anthropicAdapter.severity(s), Severity.CRITICAL);
     });
 });
 
-describe('anthropicPeakUsage', () => {
+describe('peakUsage', () => {
     it('returns the peak percent and the winning window resets_at', () => {
         const s = parseUsage(FULL, 'Max 5x'); // session 42.7→43 is the max
-        const p = anthropicPeakUsage(s);
+        const p = peakUsage(s);
         assertEqual(p.percent, 43);
         assertEqual(p.resetsAt, s.session.resetsAt);
     });
@@ -243,7 +242,7 @@ describe('anthropicPeakUsage', () => {
             five_hour: {utilization: 10, resets_at: '2026-05-23T17:30:00Z'},
             seven_day: {utilization: 80, resets_at: '2026-05-30T12:00:00Z'},
         }), 'Pro');
-        const p = anthropicPeakUsage(s);
+        const p = peakUsage(s);
         assertEqual(p.percent, 80);
         assertEqual(p.resetsAt, s.weekly.resetsAt);
     });
@@ -341,13 +340,13 @@ describe('cache round-trip', () => {
             extra_usage: {is_enabled: true, monthly_limit: null, used_credits: 14157, currency: 'BRL', decimal_places: 2},
             limits: [{kind: 'weekly_scoped', percent: 30, resets_at: '2026-05-30T12:00:00Z', scope: {model: {display_name: 'Fable'}}}],
         })), 'Max 5x');
-        const back = parseCacheJson(snapshotToCacheJson(snap));
+        const back = codec.decode(codec.encode(snap));
         assertEqual(back.session.resetsAt.getTime(), snap.session.resetsAt.getTime());
         assertEqual(back.scoped[0].label, 'Fable');
         assertEqual(back.scoped[0].resetsAt instanceof Date, true);
         assertEqual(back.extra.limitCents, null);
         assertEqual(back.extra.currency, 'BRL');
-        assertThrows(() => parseCacheJson(FULL));
+        assertThrows(() => codec.decode(FULL));
     });
 });
 
@@ -359,7 +358,7 @@ describe('fakeSnapshot', () => {
         assertEqual(s.sonnet.utilizationPct, 23);
         assertEqual(s.scoped[0].label, 'Fable');
         assertEqual(s.scoped[0].utilizationPct, 23);
-        assertEqual(anthropicPeakUsage(s).percent, 23);
+        assertEqual(peakUsage(s).percent, 23);
         assertEqual(s.extra, null);
     });
 });
@@ -371,7 +370,7 @@ describe('fakeSnapshot: per-kind percentages', () => {
         assertEqual(s.weekly.utilizationPct, 95);
         assertEqual(s.sonnet.utilizationPct, 30);
         assertEqual(s.scoped[0].utilizationPct, 50);
-        assertEqual(anthropicPeakUsage(s).percent, 95);
+        assertEqual(peakUsage(s).percent, 95);
     });
     it('cloud credits follow credits', () => assertEqual(s.cloudCredits.remainingCents, 5000));
 });
@@ -413,7 +412,7 @@ describe('parseUsage: cedar_ember resets', () => {
     it('never keeps the redemption id', () => {
         const s = parseUsage(withGrants({eligible: true, grants: [grant()]}), 'Team');
         assertEqual('id' in s.resets[0], false);
-        assertEqual(snapshotToCacheJson(s).includes('a-redemption-handle'), false);
+        assertEqual(codec.encode(s).includes('a-redemption-handle'), false);
     });
 
     it('a grant missing usable_now is not counted', () => {
@@ -459,7 +458,7 @@ describe('parseUsage: cedar_ember resets', () => {
 
     it('grants survive the cache round-trip', () => {
         const s = parseUsage(withGrants({eligible: true, grants: [grant(), grant({label: 'Second', resets_left: 1})]}), 'Team');
-        const back = parseCacheJson(snapshotToCacheJson(s));
+        const back = codec.decode(codec.encode(s));
         assertEqual(back.resets.length, 2);
         assertEqual(back.resets[1].label, 'Second');
         assertEqual(back.resets[1].resetsLeft, 1);
@@ -470,7 +469,7 @@ describe('parseUsage: cedar_ember resets', () => {
     it('a cache from the previous version is refused', () => {
         let thrown = false;
         try {
-            parseCacheJson(JSON.stringify({cacheVersion: 1, snapshot: {}}));
+            codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {}}));
         } catch (e) {
             thrown = e instanceof SchemaError;
         }
@@ -597,7 +596,7 @@ describe('parseUsage: Ultra without a five-hour limit', () => {
 
     it('peak usage and severity ignore the absent session', () => {
         const s = parseUsage(ULTRA_VERIFIED, ULTRA);
-        const peak = anthropicPeakUsage(s);
+        const peak = peakUsage(s);
         assertEqual(peak.percent, 41);
         assertEqual(peak.resetsAt instanceof Date, true);
         assertEqual(anthropicAdapter.severity(s), Severity.LOW);
@@ -605,7 +604,7 @@ describe('parseUsage: Ultra without a five-hour limit', () => {
 
     it('the extra-usage fallback still works without a session', () => {
         const s = {...parseUsage(ULTRA_VERIFIED, ULTRA), weekly: win(100), extra: {limitCents: 1000, spentCents: 900}};
-        assertEqual(anthropicPeakUsage(s).percent, 100);
+        assertEqual(peakUsage(s).percent, 100);
     });
 
     it('every session_* placeholder is empty', () => {
@@ -629,7 +628,7 @@ describe('parseUsage: Ultra without a five-hour limit', () => {
     });
 
     it('the cache keeps session: null', () => {
-        const back = parseCacheJson(snapshotToCacheJson(parseUsage(ULTRA_VERIFIED, ULTRA)));
+        const back = codec.decode(codec.encode(parseUsage(ULTRA_VERIFIED, ULTRA)));
         assertEqual(back.session, null);
         assertEqual(back.weekly.utilizationPct, 41);
     });
@@ -729,7 +728,7 @@ describe('parseUsage: cloud session credits', () => {
     it('a non-empty locked_reason locks the credits; its text is not kept', () => {
         const s = withBlocks({iguana_necktie: {limit_dollars: 250, remaining_dollars: 250, locked_reason: '<b>org_migrating</b>'}});
         assertEqual(s.cloudCredits.locked, true);
-        assertEqual(snapshotToCacheJson(s).includes('org_migrating'), false);
+        assertEqual(codec.encode(s).includes('org_migrating'), false);
         for (const reason of ['', 42, [1]])
             assertEqual(withBlocks({iguana_necktie: {limit_dollars: 250, remaining_dollars: 250, locked_reason: reason}}).cloudCredits.locked, false);
     });
@@ -826,13 +825,13 @@ describe('cache: new Anthropic fields', () => {
             extra_usage: {is_enabled: false, used_credits: 10, disabled_reason: 'out_of_credits'},
             spend: {balance: {amount: 750, currency: 'USD'}},
         }), 'Max');
-        const back = parseCacheJson(snapshotToCacheJson(s));
+        const back = codec.decode(codec.encode(s));
         assertEqual(back.extra.status, ExtraStatus.OUT_OF_CREDITS);
         assertEqual(back.cloudCredits.expiresAt instanceof Date, true);
         assertEqual(back.usageCredits.amountMinor, 750);
     });
     it('a version 2 cache is refused', () =>
-        assertThrows(() => parseCacheJson(JSON.stringify({cacheVersion: 2, snapshot: {}})), SchemaError));
+        assertThrows(() => codec.decode(JSON.stringify({cacheVersion: 2, snapshot: {}})), SchemaError));
 });
 
 describe('credsPlanLabel: current plan names', () => {

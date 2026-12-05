@@ -1,5 +1,5 @@
-import {vendorFetch, httpGet, runFetch} from '../fetch-common.js';
-import {parseUsage, snapshotToCacheJson, parseCacheJson} from './parser.js';
+import {vendorFetch, bearerGet, runFetch} from '../fetch-common.js';
+import {parseUsage, codec} from './parser.js';
 import {keyTarget} from '../parse-common.js';
 
 // TODO: the real endpoint.
@@ -8,21 +8,17 @@ export const USAGE_URL = 'https://api.example.com/v1/usage';
 const errorMessage = status => `__LABEL__ API returned HTTP ${status}`;
 
 function doFetch(deps) {
-    const {cache, apiKey} = deps;
+    const {apiKey} = deps;
     const url = deps.endpoints?.usage ?? USAGE_URL;
     const target = keyTarget(url, apiKey);
-    return runFetch({
-        cache,
-        now: deps.now,
-        cacheTtlMs: deps.cacheTtlMs,
+    return runFetch(deps, {
         target,
-        parseCached: bytes => parseCacheJson(bytes, target),
-        request: () => httpGet(deps, url, {Authorization: `Bearer ${apiKey}`, Accept: 'application/json'}),
+        codec,
+        request: () => bearerGet(deps, url),
         parse: res => parseUsage(res.bodyBytes),
-        toCache: snap => snapshotToCacheJson(snap, target),
         httpErrorMessage: errorMessage,
         // A response body can carry the key: never stored.
-        httpErrorBody: res => errorMessage(res.status),
+        keepErrorBody: false,
     });
 }
 

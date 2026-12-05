@@ -1,8 +1,8 @@
 import system from 'system';
 
 import {
-    parseUsage, placeholders, customPeakUsage, formatNumber, SchemaError,
-    shortCode, notifyRows, resetCredits, snapshotToCacheJson, parseCacheJson, fakeSnapshot, CACHE_VERSION,
+    parseUsage, placeholders, peakUsage, formatNumber, SchemaError,
+    shortCode, notifyRows, codec, fakeSnapshot, CACHE_VERSION,
 } from '../../../../lib/vendors/custom/parser.js';
 import {validateMapping} from '../../../../lib/vendors/custom/mapping.js';
 import {amountText} from '../../../../lib/vendors/custom/section.js';
@@ -162,9 +162,9 @@ describe('placeholders / peak / severity', () => {
     });
 
     it('peak and severity follow the highest metric', () => {
-        assertEqual(customPeakUsage(s).percent, 43);
+        assertEqual(peakUsage(s).percent, 43);
         assertEqual(customAdapter.severity(s), Severity.LOW);
-        assertEqual(customPeakUsage({metrics: []}).percent, null);
+        assertEqual(peakUsage({metrics: []}).percent, null);
     });
 });
 
@@ -191,16 +191,15 @@ describe('shortCode', () => {
     });
 });
 
-describe('notifyRows / resetCredits / cache / vendor_short', () => {
+describe('notifyRows / cache / vendor_short', () => {
     const s = {...parse({metrics: [{label: 'A', percent: '/usage/pct'}]}), name: 'My Tool'};
 
     it('one notify row per metric', () => {
         assertDeepEqual(notifyRows(s), [{key: 'metric:A', label: 'A', percent: 43, resetsAt: null}]);
-        assertEqual(resetCredits(s).length, 0);
     });
 
     it('round-trips through the cache', () => {
-        assertDeepEqual(parseCacheJson(snapshotToCacheJson(s)), s);
+        assertDeepEqual(codec.decode(codec.encode(s)), s);
     });
 
     it('{vendor_short} comes from the name', () => {
@@ -228,7 +227,7 @@ describe('currency', () => {
         assertEqual(CACHE_VERSION, 3);
         let threw = false;
         try {
-            parseCacheJson(JSON.stringify({cacheVersion: 1, snapshot: {metrics: [], texts: []}}));
+            codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {metrics: [], texts: []}}));
         } catch (_) {
             threw = true;
         }
@@ -271,7 +270,7 @@ describe('fakeSnapshot', () => {
         assertEqual(s.metrics[0].resetsAt.getTime() - NOW.getTime(), 5 * 3600_000);
     });
     it('round-trips through the cache', () =>
-        assertDeepEqual(parseCacheJson(snapshotToCacheJson(s)).metrics.map(m => m.label), ['Requests', 'Budget']));
+        assertDeepEqual(codec.decode(codec.encode(s)).metrics.map(m => m.label), ['Requests', 'Budget']));
     it('feeds placeholders and severity', () => {
         assertEqual(placeholders(s, NOW).get('session_pct'), '84');
         assertEqual(customAdapter.severity(fakeSnapshot(95, NOW)), Severity.CRITICAL);

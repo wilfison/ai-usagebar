@@ -1,7 +1,7 @@
 import GLib from 'gi://GLib';
 import system from 'system';
 
-import {parseUsage, snapshotToCacheJson} from '../../../../lib/vendors/anthropic/parser.js';
+import {parseUsage, codec} from '../../../../lib/vendors/anthropic/parser.js';
 import {fetchSnapshot, USAGE_URL, USAGE_BETA_HEADER, USAGE_USER_AGENT} from '../../../../lib/vendors/anthropic/main.js';
 import {readCreds, TOKEN_URL} from '../../../../lib/oauth/anthropic.js';
 import {accountTarget, claudeIdentity} from '../../../../lib/oauth/identity.js';
@@ -19,7 +19,7 @@ const STALE_USAGE = JSON.stringify({
 });
 
 // No .claude.json beside the temp credentials: the account is unknown.
-const cached = (raw, identity = null) => snapshotToCacheJson(parseUsage(raw, 'Pro'), accountTarget(identity));
+const cached = (raw, identity = null) => codec.encode(parseUsage(raw, 'Pro'), accountTarget(identity));
 
 function writeCreds(dir, rel, {expiresAt, subscriptionType = 'pro', rateLimitTier = ''}) {
     const doc = {claudeAiOauth: {accessToken: 'at', refreshToken: 'rt', expiresAt, subscriptionType, rateLimitTier}};
@@ -162,7 +162,7 @@ describe('fetchSnapshot', () => {
     }));
 
     it('a cached snapshot takes its plan from the current credentials', withTemp(({cache, credsPath}) => {
-        runSync(cache.writePayload(snapshotToCacheJson(parseUsage(USAGE, 'Old Plan'), accountTarget(null))));
+        runSync(cache.writePayload(codec.encode(parseUsage(USAGE, 'Old Plan'), accountTarget(null))));
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(200, USAGE)), credsPath}));
         assertEqual(r.ok, true);
         assertEqual(r.snapshot.plan, 'Pro');

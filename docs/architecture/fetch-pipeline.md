@@ -4,8 +4,8 @@ title: Fetch pipeline
 description: runFetch() is the shared fetch state machine; every vendor resolves to a FetchResult and never throws.
 tags: [cache, errors, polling]
 generated:
-  by: claude/opus-5-5
-  at: 2026-11-22T12:00:00Z
+  by: claude/fable-5-2
+  at: 2026-12-05T14:00:00Z
 sources:
   - id: fetch-common
     title: lib/vendors/fetch-common.js
@@ -20,7 +20,7 @@ sources:
 
 # Overview
 
-Each vendor's `fetchSnapshot` is a call to `runFetch()`.[^fetch-common] Before it, the adapter and `main.js` stop early on missing credentials (`apiKeyFetch` / `guardedFetch`, the OAuth credential read) or, for the custom provider, an invalid URL or mapping. Then `runFetch()` steps, in order:
+Each vendor's `fetchSnapshot` is a call to `runFetch(deps, options)`.[^fetch-common] `deps` is what the adapter handed the fetch and gives the cache, `now` and `cacheTtlMs`; the options name the `target`, the parser's `codec` (which reads and writes the cache for that target, unless `parseCached` / `toCache` are given: a vendor that re-applies a pref to a cached snapshot, or OpenRouter's second target), the request and the parser. Before it, the adapter and `main.js` stop early on missing credentials (`apiKeyFetch` / `guardedFetch`, the OAuth credential read) or, for the custom provider, an invalid URL or mapping. Then `runFetch()` steps, in order:
 
 1. **Fresh cache**: a payload under 60 s old is returned without HTTP (a corrupt one falls through).
 2. **Backoff**: inside a 429 window no request is made ([snapshot cache](/architecture/cache.md)).
@@ -30,7 +30,7 @@ Each vendor's `fetchSnapshot` is a call to `runFetch()`.[^fetch-common] Before i
 6. **Parse** (before any cache write): a parse error also marks stale and writes `.last_error` with code 0.
 7. **`enrich`** hook, then **write** the projected snapshot.
 
-Other hooks: `httpErrorBody` and `errorExtras`. "Stale-or-X" means the cached payload if usable (`staleResult`), else X. HTTP timeout is 10 s. Each fetch is also serialized per cache directory (`withMutex`); every vendor's `fetchSnapshot` is built by `vendorFetch()`, which adds the mutex and the redaction below. GETs go through `httpGet()` and the optional side requests (Kimi `/me`, OpenAI reset credits, OpenRouter `/activity`) through `optionalRequest()`, whose failure never costs the fetch. The API-key vendors and the custom provider also run inside `redactedFetch`, which keeps every secret it was handed out of the cache and the result. The OAuth vendors use `redactedRun` with the tokens read from their credentials file, plus any a refresh rotates in.
+Other hooks: `errorExtras`, and what is recorded as the body of an HTTP error: the response body by default, the status message alone with `keepErrorBody: false` (Kimi, MiniMax, Mistral and Moonshot, whose upstream or proxy bodies may carry credentials), or whatever `httpErrorBody` returns (the custom provider). "Stale-or-X" means the cached payload if usable (`staleResult`), else X. HTTP timeout is 10 s. Each fetch is also serialized per cache directory (`withMutex`); every vendor's `fetchSnapshot` is built by `vendorFetch()`, which adds the mutex and the redaction below. GETs go through `httpGet()`, or `bearerGet()` for the usual `Authorization: Bearer` plus `Accept: application/json` pair, and the optional side requests (Kimi `/me`, OpenAI reset credits, OpenRouter `/activity`) through `optionalRequest()`, whose failure never costs the fetch. The API-key vendors and the custom provider also run inside `redactedFetch`, which keeps every secret it was handed out of the cache and the result. The OAuth vendors use `redactedRun` with the tokens read from their credentials file, plus any a refresh rotates in.
 
 # FetchResult
 

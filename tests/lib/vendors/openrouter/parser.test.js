@@ -2,8 +2,8 @@ import system from 'system';
 
 import {
     parseCredits, parseKey, combine, balance, consumedPct,
-    snapshotToCacheJson, parseCacheJson, CACHE_VERSION, openrouterSeverity, openrouterPeakUsage, placeholders,
-    fakeSnapshot, notifyRows, resetCredits, parseActivity, recentModels, shortenModelId,
+    snapshotToCacheJson, parseCacheJson, CACHE_VERSION, severity, peakUsage, placeholders,
+    fakeSnapshot, notifyRows, parseActivity, recentModels, shortenModelId,
 } from '../../../../lib/vendors/openrouter/parser.js';
 import {substitute} from '../../../../lib/format.js';
 import {Severity} from '../../../../lib/severity.js';
@@ -69,16 +69,16 @@ describe('cache JSON round-trip', () => {
     });
 });
 
-describe('openrouterSeverity', () => {
+describe('severity', () => {
     it('keys on consumed percentage', () => {
         const crit = combine({totalCredits: 100, totalUsage: 92}, {label: '', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
-        assertEqual(openrouterSeverity(crit), Severity.CRITICAL);
+        assertEqual(severity(crit), Severity.CRITICAL);
         const mid = combine({totalCredits: 100, totalUsage: 60}, {label: '', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
-        assertEqual(openrouterSeverity(mid), Severity.MID);
+        assertEqual(severity(mid), Severity.MID);
     });
 });
 
-describe('openrouterSeverity: negative balance', () => {
+describe('severity: negative balance', () => {
     const overrun = (credits, usage) => combine({totalCredits: credits, totalUsage: usage},
         {label: '', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
 
@@ -86,20 +86,20 @@ describe('openrouterSeverity: negative balance', () => {
         const snap = overrun(10, 15.71);
         assertEqual(balance(snap), 10 - 15.71);
         assertEqual(placeholders(snap, new Date()).get('or_balance'), '-$5.71');
-        assertEqual(openrouterSeverity(snap), Severity.CRITICAL);
+        assertEqual(severity(snap), Severity.CRITICAL);
     });
 
     it('is critical even with no credits (consumedPct 0)', () => {
         const snap = overrun(0, 5);
         assertEqual(consumedPct(snap), 0);
-        assertEqual(openrouterSeverity(snap), Severity.CRITICAL);
+        assertEqual(severity(snap), Severity.CRITICAL);
     });
 });
 
-describe('openrouterPeakUsage', () => {
+describe('peakUsage', () => {
     it('returns consumed percentage with no reset window', () => {
         const snap = combine({totalCredits: 100, totalUsage: 92}, {label: '', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
-        const p = openrouterPeakUsage(snap);
+        const p = peakUsage(snap);
         assertEqual(p.percent, 92);
         assertEqual(p.resetsAt, null);
     });
@@ -134,7 +134,7 @@ describe('fakeSnapshot', () => {
         const s = fakeSnapshot(23);
         assertEqual(consumedPct(s), 23);
         assertEqual(balance(s), 77);
-        assertEqual(openrouterPeakUsage(s).percent, 23);
+        assertEqual(peakUsage(s).percent, 23);
     });
 });
 
@@ -152,7 +152,7 @@ describe('placeholders: elapsed aliases', () => {
     });
 });
 
-describe('notifyRows / resetCredits', () => {
+describe('notifyRows', () => {
     it('one Balance row with the consumed percentage', () => {
         const snap = combine({totalCredits: 100, totalUsage: 98},
             {label: 'prod', limit: null, limitRemaining: null, usageDaily: 0, usageWeekly: 0, usageMonthly: 0, isFreeTier: false});
@@ -161,7 +161,6 @@ describe('notifyRows / resetCredits', () => {
         assertEqual(rows[0].key, 'balance');
         assertEqual(rows[0].percent, 98);
         assertEqual(rows[0].resetsAt, null);
-        assertEqual(resetCredits(snap).length, 0);
     });
 });
 

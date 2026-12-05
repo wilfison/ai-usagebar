@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {parseEnvelope, snapshotToCacheJson} from '../../../../lib/vendors/zai/parser.js';
+import {parseEnvelope, codec} from '../../../../lib/vendors/zai/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, QUOTA_URL} from '../../../../lib/vendors/zai/main.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
@@ -21,7 +21,7 @@ const SEED = JSON.stringify({
     code: 200, data: {limits: [{type: 'TOKENS_LIMIT', unit: 3, percentage: 10}], level: 'lite'}, success: true,
 });
 
-const cached = (raw, key = 'k') => snapshotToCacheJson(parseEnvelope(raw, null), keyTarget(QUOTA_URL, key));
+const cached = (raw, key = 'k') => codec.encode(parseEnvelope(raw, null), keyTarget(QUOTA_URL, key));
 
 const withTemp = fn => withCacheHome('zai', fn);
 
