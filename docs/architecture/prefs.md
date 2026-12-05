@@ -4,8 +4,8 @@ title: Preferences window
 description: prefs.js runs in its own process with pure imports only and replaces the stock tabs with a sidebar split view.
 tags: [gnome-shell]
 generated:
-  by: claude/fable-5-2
-  at: 2026-11-15T18:40:34Z
+  by: claude/opus-5-5
+  at: 2026-12-05T16:00:00Z
 sources:
   - id: prefs
     title: prefs.js
@@ -24,7 +24,7 @@ sources:
 
 # Pages
 
-Pages live in `prefs/` (`general.js`, `custom.js`) built from `prefs/widgets.js`. Built-in vendor pages are data: `vendorPageSpec` in `lib/prefs-pages.js`[^pages] rendered by `specPage()`; an entry with a `validate(text, _)` becomes an apply-button row saved only when that finds no problem. `make pack` ships `prefs/` through `--extra-source`, so a new top-level directory needs one too.
+Pages live in `prefs/` (`general.js`, `custom.js`) built from `prefs/widgets.js`. Built-in vendor pages are data: each vendor's descriptor (`lib/vendors/<id>/meta.js`) carries its groups as `prefs(_)`, built from the row helpers in `lib/prefs-rows.js`, and `vendorPageSpec` in `lib/prefs-pages.js`[^pages] hands them to `specPage()`; the custom provider has none and keeps its hand-built page; an entry with a `validate(text, _)` becomes an apply-button row saved only when that finds no problem. `make pack` ships `prefs/` through `--extra-source`, so a new top-level directory needs one too.
 
 # Sidebar
 

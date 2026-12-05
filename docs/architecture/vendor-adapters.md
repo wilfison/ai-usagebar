@@ -4,8 +4,8 @@ title: Vendor adapters
 description: The indicator drives every vendor through one uniform Adapter; each vendor is a directory with adapter, main, parser and section modules.
 tags: [vendors, pure-modules]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-05T14:00:00Z
+  by: claude/opus-5-5
+  at: 2026-12-05T16:00:00Z
 sources:
   - id: new-vendor
     title: tools/new-vendor.py
@@ -19,6 +19,9 @@ sources:
   - id: vendors-js
     title: lib/vendors.js
     resource: lib/vendors.js
+  - id: meta-test
+    title: tests/lib/vendors/meta.test.js
+    resource: tests/lib/vendors/meta.test.js
   - id: window-common
     title: lib/vendors/window-common.js
     resource: lib/vendors/window-common.js
@@ -37,6 +40,7 @@ Each vendor lives in `lib/vendors/<vendor>/`:
 
 | Module | Role | Purity |
 | --- | --- | --- |
+| `meta.js` | The descriptor `META`: `label`, icon (`genericIcon`), `named(config)`, `detectable`, `config(reader)` (its `readConfig().vendors` entry) and `prefs(_)` (its preferences groups). `lib/vendors.js` lists the eleven in gschema enum order, and the label list, `readConfig()`, the prefs pages and auto-enable all derive from that one list | Pure, imported by the prefs process too |
 | `adapter.js` | Wires the others with `vendorAdapter()`;[^adapter-common] `apiKeyFetch()` / `guardedFetch()` turn a credential resolution error into the standard error result (the custom adapter uses neither: its key is optional). The environment is read through the `getenv` the indicator puts in the fetch `ctx` (`envOf()`) | No `gi://` of its own; imports `main.js`, so the whole registry loads under `gjs -m` |
 | `main.js` | `fetchSnapshot`, a call to `runFetch()` (see [fetch pipeline](/architecture/fetch-pipeline.md)) with the vendor's request, parser and hooks | Cache and HTTP injected, tested against a temp cache; gi-bound only through `lib/oauth/` (Anthropic, OpenAI) |
 | `parser.js` | The response parser (`parseUsage` in most vendors, with vendor arguments; `parseEnvelope`, `parseBalance`, `parseCredits`/`parseKey`/`parseActivity` elsewhere), `peakUsage` (plus `severity` for the balance vendors), `placeholders` (`ngettext` injected where plurals occur), `notifyRows`, `resetCredits` where the vendor has reset credits, the cache `codec` (`targetedCodec()`, with a validator where the reader checks what it read; OpenRouter, bound to a second target, keeps its own `snapshotToCacheJson` / `parseCacheJson`), `ICON`, `VENDOR_SHORT` | Pure |
@@ -53,10 +57,12 @@ The pure `section.js` builders produce already-translated rows; the renderer `ui
 
 # Adding a vendor
 
-`tools/new-vendor.py ID Label SHORT` scaffolds an API-key vendor with windows from `tools/new-vendor/*.tmpl` and does steps 1 to 3 below, plus the tests that pin the vendor list and a doc stub; what it leaves (the real parser, its payload tests, the icon, the docs, i18n) is printed at the end and marked `TODO`.[^new-vendor] The [contract test](/development/testing.md) covers the new adapter from the start.
+`tools/new-vendor.py ID Label SHORT` scaffolds an API-key vendor with windows from `tools/new-vendor/*.tmpl` and does steps 1 to 3 below (a `meta.js` with `config: r => r.keyed()` and one key group), plus the tests that pin the vendor list and a doc stub; what it leaves (the real parser, its payload tests, the icon, the docs, i18n) is printed at the end and marked `TODO`.[^new-vendor] The [contract test](/development/testing.md) covers the new adapter from the start.
 
-1. Create `lib/vendors/<vendor>/` with the quad (and `windows.js`) and register the adapter in `ADAPTERS`.
-2. Append a row (`id`, `label`) to `VENDORS` in `lib/vendors.js`,[^vendors-js] which `VENDOR_IDS` / `VENDOR_LABELS` are read from: **append last**, because the gschema enum ordinal and the prefs combo index follow that order.
-3. Add the gschema keys, a prefs page (a `vendorPageSpec` entry, see [preferences](/architecture/prefs.md)), and `icons/<id>-symbolic.svg` or set `genericIcon: true` on its row. A vendor the user names gets a `named(config)` reader there, which labels it and rebuilds its badges. `tests/lib/vendors/registry.test.js` checks the shape and the icon.
+1. Create `lib/vendors/<vendor>/` with `meta.js`, the quad (and `windows.js`), and register the adapter in `ADAPTERS`.
+2. Import its `META` into `VENDORS` in `lib/vendors.js`,[^vendors-js] which `VENDOR_IDS` / `VENDOR_LABELS` are read from: **append last**, because the gschema enum ordinal and the prefs combo index follow that order.
+3. Add the gschema keys, and `icons/<id>-symbolic.svg` or keep `genericIcon: true` in its `META`. The config entry and the prefs page come from `META.config` and `META.prefs` (see [preferences](/architecture/prefs.md)). A vendor the user names gets a `named(config)` reader there, which labels it and rebuilds its badges.
+
+The gschema stays hand-written, since GNOME needs the XML. `tests/lib/vendors/meta.test.js` closes the gap: with a recording reader it checks that every key a descriptor reads or shows exists in the compiled schema with its type, that every `<id>-` key of the schema is read, that a vendor with a prefs spec shows every key it reads, and that each vendor directory has a descriptor of that id.[^meta-test] `tests/lib/vendors/registry.test.js` checks the adapter shape and the icon.
 
 The current vendors are listed in [vendors](/vendors/).

@@ -5,11 +5,14 @@ description: GSettings is the single source of truth, snapshotted by readConfig(
 tags: [pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-15T18:57:13Z
+  at: 2026-12-05T16:00:00Z
 sources:
   - id: config
     title: lib/config.js
     resource: lib/config.js
+  - id: vendors-js
+    title: lib/vendors.js
+    resource: lib/vendors.js
   - id: schema
     title: gschema
     resource: schemas/org.gnome.shell.extensions.ai-usagebar.gschema.xml
@@ -18,6 +21,9 @@ sources:
 # Overview
 
 All settings live in the gschema `org.gnome.shell.extensions.ai-usagebar`.[^schema] `readConfig(settings)` in `lib/config.js`[^config] snapshots them into a plain `ConfigSnapshot` (optional `''` keys become `null`) that all pure code reads, which keeps it testable. Raw key access is limited to the gi-bound edges: the indicator reads `primary-vendor` and writes `active-vendor`, `extension.js` watches `panel-box` / `panel-index` and binds `toggle-menu`, and the prefs pages bind keys directly.
+
+
+`readConfig().vendors` is built from the vendor descriptors: each `META.config(reader)` in `lib/vendors/<id>/meta.js` reads its own keys through `vendorReader()`, which drops the `<id>-` prefix and offers the shared shapes (`keyed()` for enabled, env var and inline key; `tank()` for a balance tank; `optStr()` for a field where empty means unset).[^config][^vendors-js]
 
 # active-vendor vs primary-vendor
 

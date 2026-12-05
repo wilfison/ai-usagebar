@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Scaffold an API-key vendor: tools/new-vendor.py ID Label SHORT
 
-Writes lib/vendors/ID/ (adapter, main, parser, section) from
+Writes lib/vendors/ID/ (meta, adapter, main, parser, section, windows) from
 tools/new-vendor/*.tmpl, a parser test, docs/vendors/ID.md, and wires the id
-everywhere a vendor is listed: lib/vendors.js (last: gschema enum order),
-the registry, readConfig(), the gschema enum and keys, the prefs page and
-the tests that pin the vendor list. The result passes `make test`; the
-parser is a stub that throws, and every TODO left is printed at the end.
+where a vendor is listed: lib/vendors.js (last: gschema enum order), the
+registry, the gschema enum and keys, and the tests that pin the vendor list.
+The descriptor (meta.js) gives readConfig() and the prefs page. The result
+passes `make test`; the parser is a stub that throws, and every TODO left is
+printed at the end.
 """
 import datetime
 import re
@@ -54,20 +55,22 @@ def main():
 
     out = ROOT / "lib/vendors" / vid
     out.mkdir()
-    for part in ("adapter", "main", "parser", "section", "windows"):
+    for part in ("meta", "adapter", "main", "parser", "section", "windows"):
         (out / f"{part}.js").write_text(render(f"{part}.js.tmpl"))
     tests = ROOT / "tests/lib/vendors" / vid
     tests.mkdir(parents=True, exist_ok=True)
     (tests / "parser.test.js").write_text(render("parser.test.js.tmpl"))
     (ROOT / "docs/vendors" / f"{vid}.md").write_text(render("doc.md.tmpl"))
 
-    # lib/vendors.js: append last. No mark yet, so the generic icon.
-    insert("lib/vendors.js", "].map(Object.freeze));", f"    {{id: '{vid}', label: '{label}', genericIcon: true}},\n")
+    # lib/vendors.js: append last (gschema enum order).
+    vend = (ROOT / "lib/vendors.js").read_text()
+    last_meta = re.findall(r"^import \{META as \w+\} from '\./vendors/\w+/meta\.js';\n", vend, re.M)[-1]
+    insert("lib/vendors.js", last_meta, f"import {{META as {vid}}} from './vendors/{vid}/meta.js';\n", before=False)
+    insert("lib/vendors.js", "]);\n\nexport const VENDOR_IDS", f"    {vid},\n")
     reg = (ROOT / "lib/vendors/registry.js").read_text()
     last_import = re.findall(r"^import \{\w+\} from '\./\w+/adapter\.js';\n", reg, re.M)[-1]
     insert("lib/vendors/registry.js", last_import, f"import {{{camel}Adapter}} from './{vid}/adapter.js';\n", before=False)
     insert("lib/vendors/registry.js", "});\n\nexport function getAdapter", f"    {vid}: {camel}Adapter,\n")
-    insert("lib/config.js", "            custom: {", f"            {vid}: keyed('{vid}'),\n")
 
     schema = "schemas/org.gnome.shell.extensions.ai-usagebar.gschema.xml"
     values = [int(v) for v in re.findall(r'<value nick="\w+" value="(\d+)"/>', (ROOT / schema).read_text())]
@@ -91,9 +94,6 @@ def main():
       <description>Inline {label} API key used when the environment variable is unset. Empty means none.</description>
     </key>
 """)
-    insert("lib/prefs-pages.js", "};\n\n// The page of a built-in vendor",
-           f"    // Translators: \"{label}\" is a brand name, usually keep untranslated.\n"
-           f"    {vid}: _ => [keyGroup('{vid}', _('{label}'), _, {{optIn: true}})],\n")
 
     # Both pinned lists (ids, then labels) end with "']" before "\n        ));".
     p = ROOT / "tests/vendors.test.js"
@@ -112,7 +112,8 @@ def main():
   - lib/vendors/{vid}/windows.js: the real windows (rows, notifications, peak, tokens)
   - tests/lib/vendors/{vid}/: port the upstream payloads (parser, main, section), and
     describeKeyBoundCache() in main.test.js
-  - icons/{vid}-symbolic.svg + icons/README.md row, then drop genericIcon in lib/vendors.js
+  - lib/vendors/{vid}/meta.js: its other settings (config, prefs) next to their gschema keys
+  - icons/{vid}-symbolic.svg + icons/README.md row, then drop genericIcon in its meta.js
   - docs/vendors/{vid}.md, its line in docs/vendors/index.md, docs/features/label-placeholders.md,
     README.md providers table, docs/log.md
   - make pot && make update-po, translate, make i18n-check

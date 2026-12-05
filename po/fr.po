@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 10:33-0300\n"
+"POT-Creation-Date: 2026-12-05 10:49-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -180,36 +180,37 @@ msgstr "Fournisseurs"
 msgid "Custom"
 msgstr "Personnalisé"
 
-#: lib/prefs-pages.js prefs/custom.js
+#: lib/prefs-rows.js lib/vendors/anthropic/meta.js lib/vendors/openai/meta.js
+#: prefs/custom.js
 msgid "Enabled"
 msgstr "Activé"
 
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid "API key env var"
 msgstr "Variable d’environnement de la clé d’API"
 
-#: lib/prefs-pages.js prefs/custom.js
+#: lib/prefs-rows.js prefs/custom.js
 msgid "API key (inline)"
 msgstr "Clé d’API (en ligne)"
 
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid "Region"
 msgstr "Région"
 
 #. Translators: "China" is the mainland China API region of a vendor.
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid "Global"
 msgstr "Mondial"
 
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid "China"
 msgstr "Chine"
 
-#: lib/prefs-pages.js lib/vendors/section-common.js
+#: lib/prefs-rows.js lib/vendors/section-common.js
 msgid "Balance tank"
 msgstr "Réservoir de solde"
 
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid ""
 "How much you put in, in the account currency; shows a consumption bar. 0 "
 "turns it off."
@@ -217,36 +218,36 @@ msgstr ""
 "Combien vous avez versé, dans la devise du compte ; affiche une barre de "
 "consommation. 0 la désactive."
 
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid "Disabled by default; requires an API key (env var or inline)."
 msgstr ""
 "Désactivé par défaut ; nécessite une clé d’API (variable d’environnement ou "
 "en ligne)."
 
-#: lib/prefs-pages.js
+#: lib/prefs-rows.js
 msgid "Set the API key inline or via the environment variable (env wins)."
 msgstr ""
 "Définissez la clé d’API en ligne ou via la variable d’environnement "
 "(l’environnement l’emporte)."
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Anthropic"
 msgstr "Anthropic"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Credentials path: empty uses ~/.claude/.credentials.json."
 msgstr "Chemin des identifiants : vide utilise ~/.claude/.credentials.json."
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Credentials path"
 msgstr "Chemin des identifiants"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Context monitor"
 msgstr "Moniteur de contexte"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid ""
 "Lists recent Claude Code sessions in the Claude section, with how much of "
 "the context window each one used. Transcripts are read only while this is on."
@@ -255,124 +256,25 @@ msgstr ""
 "de la fenêtre de contexte utilisée par chacune. Les transcriptions ne sont "
 "lues que lorsque cette option est activée."
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Show session context"
 msgstr "Afficher le contexte des sessions"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Projects directory (empty: ~/.claude/projects)"
 msgstr "Dossier des projets (vide : ~/.claude/projects)"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Default context window (tokens)"
 msgstr "Fenêtre de contexte par défaut (jetons)"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "0 shows raw token counts instead of a percentage"
 msgstr "0 affiche le nombre brut de jetons au lieu d’un pourcentage"
 
-#: lib/prefs-pages.js
+#: lib/vendors/anthropic/meta.js
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "Fenêtre par modèle (JSON, p. ex. {\"claude-opus-5\": 1000000})"
-
-#. Translators: "OpenAI" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "OpenAI"
-msgstr "OpenAI"
-
-#: lib/prefs-pages.js
-msgid "Codex auth path: empty uses ~/.codex/auth.json."
-msgstr "Chemin d’authentification Codex : vide utilise ~/.codex/auth.json."
-
-#: lib/prefs-pages.js
-msgid "Codex auth path"
-msgstr "Chemin d’authentification Codex"
-
-#. Translators: "Z.AI" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "Z.AI"
-msgstr "Z.AI"
-
-#: lib/prefs-pages.js
-msgid "Plan tier (lite/pro/max)"
-msgstr "Niveau du forfait (lite/pro/max)"
-
-#. Translators: "OpenRouter" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "OpenRouter"
-msgstr "OpenRouter"
-
-#: lib/prefs-pages.js lib/vendors/openrouter/section.js
-msgid "Recent models"
-msgstr "Modèles récents"
-
-#: lib/prefs-pages.js
-msgid ""
-"Optional. A management key lists the two most recently used models; it is "
-"sent only to the activity endpoint, never with usage requests."
-msgstr ""
-"Facultatif. Une clé de gestion liste les deux modèles utilisés le plus "
-"récemment ; elle n’est envoyée qu’au point d’accès d’activité, jamais avec "
-"les requêtes d’utilisation."
-
-#: lib/prefs-pages.js
-msgid "Management key env var"
-msgstr "Variable d’environnement de la clé de gestion"
-
-#: lib/prefs-pages.js
-msgid "Management key (inline)"
-msgstr "Clé de gestion (en ligne)"
-
-#. Translators: "DeepSeek" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "DeepSeek"
-msgstr "DeepSeek"
-
-#. Translators: "Kimi" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "Kimi"
-msgstr "Kimi"
-
-#. Translators: "Ollama" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "Ollama Cloud"
-msgstr "Ollama Cloud"
-
-#: lib/prefs-pages.js
-msgid "Plan name (optional)"
-msgstr "Nom de l’offre (facultatif)"
-
-#. Translators: "Moonshot" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "Moonshot"
-msgstr "Moonshot"
-
-#: lib/prefs-pages.js
-msgid "MiniMax"
-msgstr "MiniMax"
-
-#: lib/prefs-pages.js
-msgid ""
-"Disabled by default. Needs a Token Plan key: a pay-as-you-go key does not "
-"work. Global and China are separate instances; a key works on its own region "
-"only."
-msgstr ""
-"Désactivé par défaut. Nécessite une clé Token Plan : une clé à l'usage ne "
-"fonctionne pas. Mondial et Chine sont des instances distinctes ; une clé ne "
-"fonctionne que dans sa région."
-
-#. Translators: "Mistral" is a brand name, usually keep untranslated.
-#: lib/prefs-pages.js
-msgid "Mistral"
-msgstr "Mistral"
-
-#: lib/prefs-pages.js
-msgid ""
-"Disabled by default. The key must be allowed to read billing usage: the "
-"organization needs the see_org_inference_usage permission."
-msgstr ""
-"Désactivé par défaut. La clé doit pouvoir lire l'usage de facturation : "
-"l'organisation a besoin de l'autorisation see_org_inference_usage."
 
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/parser.js
@@ -535,6 +437,11 @@ msgstr "%s sur %s"
 msgid "Custom provider"
 msgstr "Fournisseur personnalisé"
 
+#. Translators: "DeepSeek" is a brand name, usually keep untranslated.
+#: lib/vendors/deepseek/meta.js
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
 #. Translators: %s are money amounts (granted credit, topped-up credit).
 #: lib/vendors/deepseek/section.js
 #, javascript-format
@@ -548,6 +455,11 @@ msgstr "API disponible"
 #: lib/vendors/deepseek/section.js
 msgid "API unavailable"
 msgstr "API indisponible"
+
+#. Translators: "Kimi" is a brand name, usually keep untranslated.
+#: lib/vendors/kimi/meta.js
+msgid "Kimi"
+msgstr "Kimi"
 
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js
@@ -563,6 +475,20 @@ msgstr "Fenêtre (5h)"
 msgid "Monthly"
 msgstr "Mensuel"
 
+#: lib/vendors/minimax/meta.js
+msgid "MiniMax"
+msgstr "MiniMax"
+
+#: lib/vendors/minimax/meta.js
+msgid ""
+"Disabled by default. Needs a Token Plan key: a pay-as-you-go key does not "
+"work. Global and China are separate instances; a key works on its own region "
+"only."
+msgstr ""
+"Désactivé par défaut. Nécessite une clé Token Plan : une clé à l'usage ne "
+"fonctionne pas. Mondial et Chine sont des instances distinctes ; une clé ne "
+"fonctionne que dans sa région."
+
 #: lib/vendors/minimax/windows.js
 msgid "Video"
 msgstr "Vidéo"
@@ -570,6 +496,19 @@ msgstr "Vidéo"
 #: lib/vendors/minimax/windows.js
 msgid "Video weekly"
 msgstr "Vidéo hebdomadaire"
+
+#. Translators: "Mistral" is a brand name, usually keep untranslated.
+#: lib/vendors/mistral/meta.js
+msgid "Mistral"
+msgstr "Mistral"
+
+#: lib/vendors/mistral/meta.js
+msgid ""
+"Disabled by default. The key must be allowed to read billing usage: the "
+"organization needs the see_org_inference_usage permission."
+msgstr ""
+"Désactivé par défaut. La clé doit pouvoir lire l'usage de facturation : "
+"l'organisation a besoin de l'autorisation see_org_inference_usage."
 
 #. Translators: %s is a monthly budget amount, e.g. "$15.00".
 #: lib/vendors/mistral/section.js
@@ -589,6 +528,11 @@ msgstr "Budget API"
 msgid "Vibe Code budget"
 msgstr "Budget Vibe Code"
 
+#. Translators: "Moonshot" is a brand name, usually keep untranslated.
+#: lib/vendors/moonshot/meta.js
+msgid "Moonshot"
+msgstr "Moonshot"
+
 #. Translators: %s are money amounts (cash, voucher credit).
 #: lib/vendors/moonshot/section.js
 #, javascript-format
@@ -598,6 +542,15 @@ msgstr "espèces %s · bon %s"
 #: lib/vendors/moonshot/section.js
 msgid "Out of credit: inference blocked"
 msgstr "Plus de crédit : inférence bloquée"
+
+#. Translators: "Ollama" is a brand name, usually keep untranslated.
+#: lib/vendors/ollama/meta.js
+msgid "Ollama Cloud"
+msgstr "Ollama Cloud"
+
+#: lib/vendors/ollama/meta.js
+msgid "Plan name (optional)"
+msgstr "Nom de l’offre (facultatif)"
 
 #: lib/vendors/ollama/section.js lib/vendors/openai/section.js
 msgid "Credits"
@@ -619,6 +572,19 @@ msgstr "Crédits achetés : %s"
 #, javascript-format
 msgid "Ollama %s"
 msgstr "Ollama %s"
+
+#. Translators: "OpenAI" is a brand name, usually keep untranslated.
+#: lib/vendors/openai/meta.js
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#: lib/vendors/openai/meta.js
+msgid "Codex auth path: empty uses ~/.codex/auth.json."
+msgstr "Chemin d’authentification Codex : vide utilise ~/.codex/auth.json."
+
+#: lib/vendors/openai/meta.js
+msgid "Codex auth path"
+msgstr "Chemin d’authentification Codex"
 
 #: lib/vendors/openai/section.js lib/vendors/section-common.js
 msgid "Resets"
@@ -651,6 +617,32 @@ msgstr "Codex hebdomadaire"
 #: lib/vendors/openai/windows.js
 msgid "Code review (weekly)"
 msgstr "Revue de code (hebdomadaire)"
+
+#. Translators: "OpenRouter" is a brand name, usually keep untranslated.
+#: lib/vendors/openrouter/meta.js
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+#: lib/vendors/openrouter/meta.js lib/vendors/openrouter/section.js
+msgid "Recent models"
+msgstr "Modèles récents"
+
+#: lib/vendors/openrouter/meta.js
+msgid ""
+"Optional. A management key lists the two most recently used models; it is "
+"sent only to the activity endpoint, never with usage requests."
+msgstr ""
+"Facultatif. Une clé de gestion liste les deux modèles utilisés le plus "
+"récemment ; elle n’est envoyée qu’au point d’accès d’activité, jamais avec "
+"les requêtes d’utilisation."
+
+#: lib/vendors/openrouter/meta.js
+msgid "Management key env var"
+msgstr "Variable d’environnement de la clé de gestion"
+
+#: lib/vendors/openrouter/meta.js
+msgid "Management key (inline)"
+msgstr "Clé de gestion (en ligne)"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -848,6 +840,15 @@ msgstr "%d%% utilisé"
 #, javascript-format
 msgid "%s%% of %s used (%s left)"
 msgstr "%s%% sur %s utilisé (%s restant)"
+
+#. Translators: "Z.AI" is a brand name, usually keep untranslated.
+#: lib/vendors/zai/meta.js
+msgid "Z.AI"
+msgstr "Z.AI"
+
+#: lib/vendors/zai/meta.js
+msgid "Plan tier (lite/pro/max)"
+msgstr "Niveau du forfait (lite/pro/max)"
 
 #: lib/vendors/zai/windows.js
 msgid "Session (5h)"
