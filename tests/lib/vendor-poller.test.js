@@ -49,7 +49,7 @@ describe('VendorPoller', () => {
     it('a throwing run becomes an error result', () => {
         const {p} = poller({run: () => Promise.reject(new Error('boom'))});
         runSync(p.refresh('a'));
-        assertDeepEqual(p.result('a'), {ok: false, kind: 'error', message: 'boom'});
+        assertDeepEqual(p.result('a'), {ok: false, kind: 'error', code: 'failed', message: 'boom'});
     });
 
     it('requests during a fetch coalesce into one rerun for a polled vendor', () => {

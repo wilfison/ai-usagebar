@@ -3,7 +3,7 @@ import system from 'system';
 import {fetchSnapshot, PERMISSION_MESSAGE} from '../../../../lib/vendors/mistral/main.js';
 import {parseBudget, codec, BUDGET_URL, SUBSCRIPTION_URL} from '../../../../lib/vendors/mistral/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
-import {BILLING_PERMISSION} from '../../../../lib/vendors/fetch-common.js';
+import {BILLING_PERMISSION} from '../../../../lib/vendors/fetch-error.js';
 import {errorText, httpErrorRow} from '../../../../lib/vendors/section-common.js';
 import {defaultTheme} from '../../../../lib/theme.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
@@ -57,7 +57,8 @@ describe('fetchSnapshot (mistral)', () => {
             const r = runSync(fetchSnapshot({cache, http: routes(res(status, '{"detail":"secret body"}')), apiKey: 'k'}));
             assertEqual(r.ok, true);
             assertEqual(r.stale, true);
-            assertEqual(r.lastError.code, status);
+            assertEqual(r.lastError.status, status);
+            assertEqual(r.lastError.code, status === 403 ? BILLING_PERMISSION : 'auth-rejected');
             assertEqual(JSON.stringify(r.lastError).includes('secret body'), false);
         }));
     }
@@ -66,7 +67,7 @@ describe('fetchSnapshot (mistral)', () => {
         prime(cache, 'k');
         backdate(cache, 120);
         const r = runSync(fetchSnapshot({cache, http: routes(res(403, 'x')), apiKey: 'k'}));
-        assertEqual(r.lastError.reason, BILLING_PERMISSION);
+        assertEqual(r.lastError.code, BILLING_PERMISSION);
         assertEqual(httpErrorRow({lastError: r.lastError}, defaultTheme()).status, PERMISSION_MESSAGE);
     }));
 
@@ -74,7 +75,7 @@ describe('fetchSnapshot (mistral)', () => {
         prime(cache, 'k');
         backdate(cache, 120);
         const r = runSync(fetchSnapshot({cache, http: routes(res(401, 'x')), apiKey: 'k'}));
-        assertEqual(r.lastError.reason, undefined);
+        assertEqual(r.lastError.code, 'auth-rejected');
     }));
 
     it('a 403 with no cache explains the billing permission', withTemp(({cache}) => {

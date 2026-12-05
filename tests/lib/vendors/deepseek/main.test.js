@@ -67,7 +67,7 @@ describe('fetchSnapshot (deepseek)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.balance, 3);
-        assertEqual(r.lastError.code, 401);
+        assertEqual(r.lastError.status, 401);
     }));
 });
 

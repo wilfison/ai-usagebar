@@ -137,6 +137,28 @@ export function withCacheHome(vendor, fn, {setup = () => ({})} = {}) {
     };
 }
 
+// A cache that keeps everything in memory and logs every write, for the
+// pure fetch helpers; a `.last_error` write logs `['lastError', error, scope]`.
+export function memCache({fresh = null, payload = null, ageMs = 0, lastError = null, retryAfter = null} = {}) {
+    const log = [];
+    return {
+        log,
+        dir: '/mem',
+        freshPayload: ttl => {
+            log.push(['fresh?', ttl]);
+            return fresh;
+        },
+        maybePayload: () => payload,
+        payloadAgeMs: () => ageMs,
+        readLastError: () => lastError,
+        readRetryAfter: () => retryAfter,
+        markStale: () => log.push(['markStale']),
+        writeLastError: (error, scope = null) => log.push(['lastError', error, scope]),
+        clearLastError: () => log.push(['clearLastError']),
+        writePayload: bytes => log.push(['payload', bytes]),
+    };
+}
+
 export function isStale(cache) {
     return Gio.File.new_for_path(GLib.build_filenamev([cache.dir, '.stale'])).query_exists(null);
 }

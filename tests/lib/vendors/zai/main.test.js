@@ -50,7 +50,7 @@ describe('fetchSnapshot (zai)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.session.utilizationPct, 10);
-        assertEqual(r.lastError.code, 401);
+        assertEqual(r.lastError.status, 401);
     }));
 
     it('a 200 with success:false is not cached and falls back to the good cache', withTemp(({cache}) => {
@@ -111,8 +111,8 @@ describe('fetchSnapshot (zai): a failure that quotes the key', () => {
         assertEqual(r.message.includes(KEY), false);
         assertEqual(r.message.includes('[key]'), true);
         const onDisk = runSync(cache.readLastError());
-        assertEqual(onDisk.body.includes(KEY), false);
-        assertEqual(onDisk.body.includes('1000'), true);
+        assertEqual(onDisk.message.includes(KEY), false);
+        assertEqual(onDisk.message.includes('1000'), true);
     }));
 
     it('a stale fallback shows the redacted error too', withTemp(({cache}) => {

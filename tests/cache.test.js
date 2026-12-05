@@ -71,18 +71,33 @@ describe('Cache', () => {
         assertEqual(isStale(c), false);
     }));
 
-    it('writeLastError / readLastError; on-disk format is first-line code + body; writePayload clears .last_error', withTempCache((dir) => {
+    it('writeLastError / readLastError: a FetchError as JSON; writePayload clears .last_error', withTempCache((dir) => {
         const c = new Cache('test');
-        runSync(c.writeLastError(429, 'rate limited'));
-        assertDeepEqual(runSync(c.readLastError()), {code: 429, body: 'rate limited'});
+        const error = {code: 'http', status: 429, message: 'rate limited'};
+        runSync(c.writeLastError(error));
+        assertDeepEqual(runSync(c.readLastError()), error);
 
         const errPath = GLib.build_filenamev([dir, 'ai-usagebar', 'test', '.last_error']);
         const [ok, contents] = Gio.File.new_for_path(errPath).load_contents(null);
         assertEqual(ok, true);
-        assertEqual(bytesToString(contents), '429\nrate limited');
+        assertDeepEqual(JSON.parse(bytesToString(contents)), error);
 
         runSync(c.writePayload('{}'));
         assertEqual(runSync(c.readLastError()), null);
+        assertEqual(runSync(c.readRetryAfter()), null);
+    }));
+
+    it('readLastError: an older release\'s text is read; anything not a FetchError is null', withTempCache((dir) => {
+        const c = new Cache('test');
+        runSync(c.writeLastError({code: 'failed', message: 'x'}));
+        const errPath = GLib.build_filenamev([dir, 'ai-usagebar', 'test', '.last_error']);
+        const put = text => Gio.File.new_for_path(errPath).replace_contents(new TextEncoder().encode(text), null, false, 0, null);
+        put('503\nbody');
+        assertDeepEqual(runSync(c.readLastError()), {code: 'http', status: 503, message: 'body'});
+        for (const text of ['{"code":"nope"}', '[1]', 'null', 'junk']) {
+            put(text);
+            assertEqual(runSync(c.readLastError()), null, text);
+        }
     }));
 
     it('writeNotified / readNotified round-trip JSON; absent or old format → empty; writePayload keeps .notified', withTempCache((dir) => {
@@ -192,17 +207,17 @@ describe('Cache retry_after sidecar', () => {
 
     it('writeLastError(429) arms it; other codes do not', withTempCache(() => {
         const c = new Cache('rt');
-        runSync(c.writeLastError(500, 'down'));
+        runSync(c.writeLastError({code: 'http', status: 500, message: 'down'}));
         assertEqual(runSync(c.readRetryAfter()), null);
         const before = Date.now();
-        runSync(c.writeLastError(429, 'slow down'));
+        runSync(c.writeLastError({code: 'http', status: 429, message: 'slow down'}));
         const until = runSync(c.readRetryAfter());
         assertEqual(until >= before + 5 * 60 * 1000 && until <= Date.now() + 5 * 60 * 1000 + 1000, true);
     }));
 
     it('a scoped marker holds back its own scope only', withTempCache(() => {
         const c = new Cache('rt');
-        runSync(c.writeLastError(429, 'x', 'aaaa'));
+        runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}, 'aaaa'));
         assertEqual(runSync(c.readRetryAfter('aaaa')) > Date.now(), true);
         assertEqual(runSync(c.readRetryAfter('bbbb')), null);
         assertEqual(runSync(c.readRetryAfter()) > Date.now(), true);
@@ -212,10 +227,10 @@ describe('Cache retry_after sidecar', () => {
 
     it('writePayload and clearLastError clear it', withTempCache(() => {
         const c = new Cache('rt');
-        runSync(c.writeLastError(429, 'x'));
+        runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}));
         runSync(c.writePayload('{}'));
         assertEqual(runSync(c.readRetryAfter()), null);
-        runSync(c.writeLastError(429, 'x'));
+        runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}));
         runSync(c.clearLastError());
         assertEqual(runSync(c.readRetryAfter()), null);
         assertEqual(runSync(c.readLastError()), null);
@@ -228,7 +243,7 @@ describe('Cache writes never block the main loop', () => {
         for (const write of [
             () => c.writePayload('{}'),
             () => c.markStale(),
-            () => c.writeLastError(500, 'x'),
+            () => c.writeLastError({code: 'http', status: 500, message: 'x'}),
             () => c.writeRetryAfter(Date.now()),
             () => c.writeNotified({version: 2, entries: {}}),
             () => c.clearLastError(),

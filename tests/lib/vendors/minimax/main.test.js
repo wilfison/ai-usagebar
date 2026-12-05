@@ -56,7 +56,7 @@ describe('fetchSnapshot (minimax)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.session.utilizationPct, 42);
-        assertEqual(r.lastError.code, 500);
+        assertEqual(r.lastError.status, 500);
         assertEqual(JSON.stringify(r.lastError).includes('secret'), false);
     }));
 });

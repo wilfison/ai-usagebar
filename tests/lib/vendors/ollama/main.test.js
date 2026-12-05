@@ -62,7 +62,7 @@ describe('fetchSnapshot (ollama)', () => {
         assertEqual(r.code, 'auth-rejected');
         assertEqual(r.status, 401);
         assertEqual(JSON.stringify(r).includes('do-not-leak'), false);
-        assertEqual(runSync(cache.readLastError()).body, '');
+        assertEqual(runSync(cache.readLastError()).message, undefined);
     }));
 
     it('HTTP 401 with a cache → stale, lastError 401 with no body', withTemp(({cache}) => {
@@ -71,8 +71,8 @@ describe('fetchSnapshot (ollama)', () => {
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(401, 'do-not-leak')), apiKey: 'k'}));
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
-        assertEqual(r.lastError.code, 401);
-        assertEqual(r.lastError.body, '');
+        assertEqual(r.lastError.status, 401);
+        assertEqual(r.lastError.message, undefined);
     }));
 
     it('after a 429 the next poll makes no request', withTemp(({cache}) => {
@@ -80,7 +80,7 @@ describe('fetchSnapshot (ollama)', () => {
         backdate(cache, 120);
         const first = runSync(fetchSnapshot({cache, http: httpStub(res(429, 'slow down')), apiKey: 'k'}));
         assertEqual(first.stale, true);
-        assertEqual(first.lastError.code, 429);
+        assertEqual(first.lastError.status, 429);
         const http = httpStub(res(200, LIVE));
         const second = runSync(fetchSnapshot({cache, http, apiKey: 'k'}));
         assertEqual(http.calls.length, 0);

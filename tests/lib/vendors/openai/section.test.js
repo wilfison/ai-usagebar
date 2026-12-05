@@ -103,10 +103,10 @@ describe('buildSection (openai)', () => {
     });
 
     it('appends an http-error row before the footer', () => {
-        const meta = {stale: true, lastError: {code: 503, body: 'upstream down'}, fetchedAt: NOW};
+        const meta = {stale: true, lastError: {code: 'http', status: 503, message: 'upstream down'}, fetchedAt: NOW};
         const m = buildSection(base(), meta, NOW, theme);
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'http-error', 'footer']);
-        assertEqual(m.rows[2].code, 503);
+        assertEqual(m.rows[2].status, 'HTTP 503');
     });
 
     it('window rows carry elapsedPct equal to calc().elapsedPct', () => {

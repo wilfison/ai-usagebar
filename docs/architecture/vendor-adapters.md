@@ -5,7 +5,7 @@ description: The indicator drives every vendor through one uniform Adapter; each
 tags: [vendors, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T16:00:00Z
+  at: 2026-12-05T18:00:00Z
 sources:
   - id: new-vendor
     title: tools/new-vendor.py
@@ -47,7 +47,7 @@ Each vendor lives in `lib/vendors/<vendor>/`:
 | `section.js` | `buildSection(snapshot, meta, now, theme, _[, ngettext])` (`ngettext` in Anthropic, OpenAI, OpenRouter) returns an ordered list of typed rows | Pure |
 | `windows.js` | Only in a vendor with usage windows (Z.AI, Kimi, Ollama Cloud, MiniMax, Mistral, OpenAI): the `WINDOWS` table, one entry per window with its snapshot `key`, icon, `label` and, where it applies, placeholder `name`, shared `session` / `weekly` key and fallback length | Pure |
 
-Shared helpers stay flat in `lib/vendors/`: `fetch-common.js`, `parse-common.js` (`SchemaError`, JSON decode, `parseInstant`, window lengths), `placeholder-common.js`, `section-common.js` (`windowRow()`, `pacedWindowRow()`, `closingRows()`, `noWindowsRow()`, `errorText()`), `snapshot-cache.js`, `window-common.js` and `balance-common.js`. The OAuth refresh both CLIs share is `lib/oauth/refresh.js`.
+Shared helpers stay flat in `lib/vendors/`: `fetch-common.js` (`runFetch()`, `vendorFetch()`), `fetch-error.js` (the error shape and codes), `redact.js`, `oauth-authorize.js`, `parse-common.js` (`SchemaError`, JSON decode, `parseInstant`, window lengths), `placeholder-common.js`, `section-common.js` (`windowRow()`, `pacedWindowRow()`, `closingRows()`, `noWindowsRow()`, `errorText()`), `snapshot-cache.js`, `window-common.js` and `balance-common.js`. The OAuth refresh both CLIs share is `lib/oauth/refresh.js`.
 
 A window used to be listed once per consumer (popup rows, notifications, peak, placeholders), each with its own keys and labels. `window-common.js` reads the vendor's `WINDOWS` table instead: `windowRows()`, `windowNotifyRows()`, `windowPeak()` and `windowPlaceholders()`.[^window-common] A label is a function of the translator (`_ => _('Weekly')`), so the literal stays inside `_()` for xgettext. What used to differ silently between vendors is now an option at the call: `skipZero` (Z.AI, MiniMax and Mistral leave a 0% window out of the peak, so an all-zero peak has no reset; Kimi, Ollama Cloud and OpenAI keep it), `missing` / `sharedMissing` (an absent window is `'zero'` in Z.AI's tokens and in MiniMax's shared ones, `'blank'` elsewhere) and `needsReset` (MiniMax notifies only windows that state a reset). Kimi, Mistral and OpenAI still write `placeholders()` by hand, because their token sets do not follow the table; Anthropic has no table (scoped windows and extra usage).
 

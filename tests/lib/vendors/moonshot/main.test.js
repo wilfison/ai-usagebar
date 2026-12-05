@@ -46,7 +46,7 @@ describe('fetchSnapshot (moonshot)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.balance, 49);
-        assertEqual(r.lastError.code, 401);
+        assertEqual(r.lastError.status, 401);
     }));
 
     it('an in-band failure on 200 is an error, not a zero balance', withTemp(({cache}) => {

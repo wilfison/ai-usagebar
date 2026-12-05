@@ -50,7 +50,7 @@ describe('buildSection (custom)', () => {
     });
 
     it('appends an http-error row before the footer', () => {
-        const meta = {stale: true, lastError: {code: 500, body: 'down'}, fetchedAt: NOW};
+        const meta = {stale: true, lastError: {code: 'http', status: 500, message: 'down'}, fetchedAt: NOW};
         const kinds = buildSection(snapshot(), meta, NOW, theme).rows.map(r => r.kind);
         assertDeepEqual(kinds.slice(-2), ['http-error', 'footer']);
     });

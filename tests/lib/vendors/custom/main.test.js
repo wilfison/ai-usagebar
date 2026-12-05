@@ -82,15 +82,15 @@ describe('fetchSnapshot (custom)', () => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(500, `boom \u001b[31m${'x'.repeat(400)}`)))));
         assertEqual(r.ok, false);
         const err = runSync(cache.readLastError());
-        assertEqual(err.code, 500);
-        assertEqual(err.body.length <= 200, true);
-        assertEqual(err.body.includes('\u001b'), false);
+        assertEqual(err.status, 500);
+        assertEqual(err.message.length <= 200, true);
+        assertEqual(err.message.includes('\u001b'), false);
     }));
 
     it('a 401 never keeps its body', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(401, 'token=do-not-leak')))));
         assertEqual(r.code, 'auth-rejected');
-        assertEqual(runSync(cache.readLastError()).body, '');
+        assertEqual(runSync(cache.readLastError()).message, undefined);
     }));
 });
 

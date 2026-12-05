@@ -4,12 +4,21 @@ title: Fetch pipeline
 description: runFetch() is the shared fetch state machine; every vendor resolves to a FetchResult and never throws.
 tags: [cache, errors, polling]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-05T14:00:00Z
+  by: claude/opus-5-5
+  at: 2026-12-05T18:00:00Z
 sources:
   - id: fetch-common
     title: lib/vendors/fetch-common.js
     resource: lib/vendors/fetch-common.js
+  - id: fetch-error
+    title: lib/vendors/fetch-error.js
+    resource: lib/vendors/fetch-error.js
+  - id: redact
+    title: lib/vendors/redact.js
+    resource: lib/vendors/redact.js
+  - id: oauth-authorize
+    title: lib/vendors/oauth-authorize.js
+    resource: lib/vendors/oauth-authorize.js
   - id: fetch-guard
     title: lib/fetch-guard.js
     resource: lib/fetch-guard.js
@@ -24,13 +33,13 @@ Each vendor's `fetchSnapshot` is a call to `runFetch(deps, options)`.[^fetch-com
 
 1. **Fresh cache**: a payload under 60 s old is returned without HTTP (a corrupt one falls through).
 2. **Backoff**: inside a 429 window no request is made ([snapshot cache](/architecture/cache.md)).
-3. **`authorize`** hook: the OAuth refresh (`authorizeOAuth()`, shared by both OAuth vendors: an empty refresh token is never sent, a blank access token stops with a login hint; with `retiredRefreshContinues`, set by both OAuth vendors, a token-endpoint 4xx other than 429 clears `.last_error` and goes on with the current access token), settled by `settleRefresh()`; a refusal returns stale-or-error (stale-or-`loading` when the refresh itself hit a transport error).
-4. **Request**: a transport error (network down, timeout, cancel) returns stale-or-`loading`.
+3. **`authorize`** hook: the OAuth refresh (`authorizeOAuth()` in `oauth-authorize.js`,[^oauth-authorize] shared by both OAuth vendors: an empty refresh token is never sent, a blank access token stops with a login hint; with `retiredRefreshContinues`, set by both OAuth vendors, a token-endpoint 4xx other than 429 clears `.last_error` and goes on with the current access token), settled by `settleRefresh()`; a refusal returns stale-or-error (stale-or-`loading` when the refresh itself hit a transport error).
+4. **Request**, with the optional `extra` beside it: a transport error (network down, timeout, cancel) returns stale-or-`loading`.
 5. **Non-2xx**: marks the cache stale, records the HTTP error in `.last_error`, returns stale-or-error with the vendor's `errorExtras`.
-6. **Parse** (before any cache write): a parse error also marks stale and writes `.last_error` with code 0.
+6. **Parse** (before any cache write): a parse error also marks stale and records a `failed` error.
 7. **`enrich`** hook, then **write** the projected snapshot.
 
-Other hooks: `errorExtras`, and what is recorded as the body of an HTTP error: the response body by default, the status message alone with `keepErrorBody: false` (Kimi, MiniMax, Mistral and Moonshot, whose upstream or proxy bodies may carry credentials), or whatever `httpErrorBody` returns (the custom provider). "Stale-or-X" means the cached payload if usable (`staleResult`), else X. HTTP timeout is 10 s. Each fetch is also serialized per cache directory (`withMutex`); every vendor's `fetchSnapshot` is built by `vendorFetch()`, which adds the mutex and the redaction below. GETs go through `httpGet()`, or `bearerGet()` for the usual `Authorization: Bearer` plus `Accept: application/json` pair, and the optional side requests (Kimi `/me`, OpenAI reset credits, OpenRouter `/activity`) through `optionalRequest()`, whose failure never costs the fetch. The API-key vendors and the custom provider also run inside `redactedFetch`, which keeps every secret it was handed out of the cache and the result. The OAuth vendors use `redactedRun` with the tokens read from their credentials file, plus any a refresh rotates in.
+`extra` is a detail that never fails (Kimi `/me`, the Mistral subscription, OpenRouter `/activity`, all through `optionalRequest()`); it runs only when the request does, and its value is the second argument of `parse` and `enrich`, so no vendor carries it from `request` in a variable. Other hooks: `errorExtras`, `classifyStatus` (Mistral records its 403 as `billing-permission`, so a stale fallback after it reads that code back), and what is recorded as the body of an HTTP error: the response body by default, the status message alone with `keepErrorBody: false` (Kimi, MiniMax, Mistral and Moonshot, whose upstream or proxy bodies may carry credentials), or whatever `httpErrorBody` returns (the custom provider). "Stale-or-X" means the cached payload if usable (`staleResult`), else X. HTTP timeout is 10 s. Each fetch is also serialized per cache directory (`withMutex`); every vendor's `fetchSnapshot` is built by `vendorFetch()`, which adds the mutex and the redaction below. GETs go through `httpGet()`, or `bearerGet()` for the usual `Authorization: Bearer` plus `Accept: application/json` pair, and the optional side requests (Kimi `/me`, OpenAI reset credits, OpenRouter `/activity`) through `optionalRequest()`, whose failure never costs the fetch. Redaction has one entry, `vendorFetch()`:[^redact] it wraps the cache so no `.last_error` write carries a secret and removes them from the result, reading a live `deps.secrets` list. The API-key vendors name their keys up front; the OAuth vendors push the tokens read from their credentials file, and any a refresh rotates in, onto `deps.secrets`.
 
 # FetchResult
 
@@ -40,9 +49,9 @@ An implicit discriminated union (there is no types module):
 | --- | --- |
 | `{ok:true, snapshot, stale, lastError, cacheAgeMs}` | Data; `stale` when served from cache after a failure |
 | `{ok:false, kind:'loading'}` | No result yet, or a transport failure with no usable cache |
-| `{ok:false, kind:'error', message?, code?, status?, retryInMs?, ...}` | Failure; vendor `errorExtras` (e.g. `plan`) may ride along |
+| `{ok:false, kind:'error', ...FetchError}` | Failure; vendor `errorExtras` (e.g. `plan`) may ride along |
 
-`code` is `rate-limited` (no `message`, carries `retryInMs`), `auth-rejected`, `invalid-mapping`, `no-access-token` or `token-refresh-failed`. The OAuth vendors add `loginCommand` to their errors, so a rejected token, a failed refresh or a signed-out file says which command signs in again. `main.js` has no translator, so the code becomes text later in `errorText()` in `section-common.js`. A network failure with an empty or expired cache therefore shows "Loading…", not an error.
+A failure has one shape, `FetchError` `{code, status?, message?, loginCommand?, retryInMs?}` in `fetch-error.js`,[^fetch-error] used both by an error result and by the `lastError` of a stale one (and stored as JSON in `.last_error`). `code` is always symbolic: `http` (any other status; `message` is the response body on disk, the vendor's text in a result), `failed` (no HTTP status: a parse error, unreadable credentials, a token that could not be saved), `rate-limited` (carries `retryInMs`), `auth-rejected` (a 401/403, never with its body), `billing-permission`, `invalid-mapping`, `no-access-token` or `token-refresh-failed`. `status` is the HTTP status when there was one. The OAuth vendors add `loginCommand` to their errors, so a rejected token, a failed refresh or a signed-out file says which command signs in again. `main.js` has no translator, so the code becomes text later, through one table per use in `section-common.js`: `errorText()` for an error result and `httpErrorRow()` for the row under a stale card (none for `failed`). A network failure with an empty or expired cache therefore shows "Loading…", not an error.
 
 # One fetch per vendor
 

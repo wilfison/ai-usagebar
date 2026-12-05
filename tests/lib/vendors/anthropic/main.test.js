@@ -111,7 +111,7 @@ describe('fetchSnapshot', () => {
         assertEqual(http.calls.length, 1);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.weekly.utilizationPct, 77);
-        assertEqual(r.lastError.code, 429);
+        assertEqual(r.lastError.status, 429);
         assertEqual(retryArmed(cache), true);
     }, {expiresAt: 0}));
 
@@ -140,7 +140,7 @@ describe('fetchSnapshot', () => {
             assertEqual(http.calls.length, 1);
             assertEqual(r.ok, true);
             assertEqual(r.stale, true);
-            assertEqual(r.lastError.body.startsWith('refreshed token could not be saved'), true);
+            assertEqual(r.lastError.message.startsWith('refreshed token could not be saved'), true);
         } finally {
             chmod(GLib.path_get_dirname(credsPath), 0o755);
         }
@@ -176,7 +176,7 @@ describe('fetchSnapshot', () => {
         assertEqual(http.calls.length, 1);
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
-        assertEqual(r.lastError.code, 429);
+        assertEqual(r.lastError.status, 429);
     }));
 
     it('after a 429 the next poll makes no request, token refresh included', withTemp(({cache, credsPath}) => {
@@ -234,7 +234,7 @@ describe('fetchSnapshot', () => {
         assertEqual(r.kind, 'error');
         assertEqual(runSync(cache.maybePayload()), null, 'unparseable 2xx body is never cached');
         assertEqual(isStale(cache), true);
-        assertEqual(runSync(cache.readLastError()).code, 0);
+        assertEqual(runSync(cache.readLastError()).code, 'failed');
     }));
 });
 
@@ -309,8 +309,8 @@ describe('fetchSnapshot: a failure that quotes the token', () => {
         assertEqual(r.ok, false);
         assertEqual(JSON.stringify(r).includes(TOKEN), false);
         const onDisk = runSync(cache.readLastError());
-        assertEqual(onDisk.body.includes(TOKEN), false);
-        assertEqual(onDisk.body.includes('[key]'), true);
+        assertEqual(onDisk.message.includes(TOKEN), false);
+        assertEqual(onDisk.message.includes('[key]'), true);
     }));
 
     it('a refreshed token is redacted too', withTemp(({cache, dir}) => {
@@ -322,8 +322,8 @@ describe('fetchSnapshot: a failure that quotes the token', () => {
         ]);
         runSync(fetchSnapshot({cache, http, credsPath}));
         const onDisk = runSync(cache.readLastError());
-        assertEqual(onDisk.body.includes(NEW), false);
-        assertEqual(onDisk.body.includes(REFRESH), false);
+        assertEqual(onDisk.message.includes(NEW), false);
+        assertEqual(onDisk.message.includes(REFRESH), false);
     }));
 });
 

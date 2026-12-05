@@ -1,10 +1,10 @@
 import system from 'system';
 
-import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, underBackoff, backoffResult, redactHttpError, recordHttpError,
-    redactingCache, redactResult, redactedFetch, runFetch, errorResult, loading, CACHE_TTL_MS, HTTP_TIMEOUT_MS, settleRefresh, authorizeOAuth, vendorFetch, httpGet, bearerGet, optionalRequest,
+import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, underBackoff, recordHttpError,
+    runFetch, loading, CACHE_TTL_MS, HTTP_TIMEOUT_MS, vendorFetch, httpGet, bearerGet, optionalRequest,
 } from '../../../lib/vendors/fetch-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
-import {runSync, res, resTransport} from '../../_harness.js';
+import {runSync, res, resTransport, memCache} from '../../_harness.js';
 import {bodyText} from '../../../lib/http-util.js';
 
 function fakeCache({payload = null, lastError = null, ageMs = null, retryAfter = null} = {}) {
@@ -30,13 +30,13 @@ describe('staleResult', () => {
     });
 
     it('builds a stale ok-result from a parseable payload', () => {
-        const cache = fakeCache({payload: 'x', lastError: {code: 429}, ageMs: 1234});
+        const cache = fakeCache({payload: 'x', lastError: {code: 'http', status: 429}, ageMs: 1234});
         const out = runSync(staleResult(cache, () => ({pct: 7}), NO_CACHE));
         assertDeepEqual(out, {
             ok: true,
             snapshot: {pct: 7},
             stale: true,
-            lastError: {code: 429},
+            lastError: {code: 'http', status: 429},
             cacheAgeMs: 1234,
         });
     });
@@ -44,6 +44,13 @@ describe('staleResult', () => {
     it('coerces a null cache age to 0', () => {
         const out = runSync(staleResult(fakeCache({payload: 'x', ageMs: null}), () => ({}), NO_CACHE));
         assertEqual(out.cacheAgeMs, 0);
+    });
+
+    it('an explicit lastError is carried instead of the recorded one; null too', () => {
+        const cache = fakeCache({payload: 'x', lastError: {code: 'http', status: 500}});
+        assertDeepEqual(runSync(staleResult(cache, () => ({}), NO_CACHE, {code: 'rate-limited', retryInMs: 5})).lastError,
+            {code: 'rate-limited', retryInMs: 5});
+        assertEqual(runSync(staleResult(cache, () => ({}), NO_CACHE, null)).lastError, null);
     });
 
     it('passes the raw payload bytes through to the parser', () => {
@@ -92,67 +99,27 @@ describe('429 backoff', () => {
         assertEqual(runSync(underBackoff(fakeCache(), NOW)), null);
     });
 
-    it('serves a usable payload stale, flagged rate-limited', () => {
-        const until = NOW.getTime() + 240_000;
-        const out = runSync(backoffResult(fakeCache({payload: 'x', ageMs: 1000}), () => ({v: 1}), until, NOW));
-        assertEqual(out.ok, true);
-        assertEqual(out.stale, true);
-        assertEqual(out.lastError.code, 'rate-limited');
-        assertEqual(out.lastError.retryInMs, 240_000);
-    });
-
-    it('with no usable payload returns a rate-limited error', () => {
-        const until = NOW.getTime() + 60_000;
-        for (const cache of [
-            fakeCache(),
-            fakeCache({payload: 'x', ageMs: MAX_STALE_MS + 1}),
-            fakeCache({payload: '{', ageMs: 1000}),
-        ]) {
-            const out = runSync(backoffResult(cache, (b) => {
-                if (b === '{')
-                    throw new Error('bad');
-                return {};
-            }, until, NOW));
-            assertEqual(out.ok, false);
-            assertEqual(out.kind, 'error');
-            assertEqual(out.code, 'rate-limited');
-            assertEqual(out.retryInMs, 60_000);
-        }
-    });
 });
 
-describe('redactHttpError / recordHttpError', () => {
+describe('recordHttpError', () => {
     const TOKEN_BODY = JSON.stringify({error: 'invalid_token', access_token: 'sk-ant-secret-123'});
 
-    it('a 401/403 keeps only the status', () => {
-        for (const status of [401, 403]) {
-            const e = redactHttpError(status, TOKEN_BODY);
-            assertEqual(e.code, 'auth-rejected');
-            assertEqual(e.status, status);
-            assertEqual(JSON.stringify(e).includes('sk-ant-secret-123'), false);
-        }
-    });
-
-    it('any other status keeps a sanitized, capped body', () => {
-        const e = redactHttpError(500, `boom‮${'x'.repeat(5000)}`);
-        assertEqual(e.code, 'http');
-        assertEqual(e.body.startsWith('boom'), true);
-        assertEqual(e.body.includes('‮'), false);
-        assertEqual(Array.from(e.body).length, 4096);
-    });
-
-    it('records the redacted pair and returns the matching result', () => {
-        const written = [];
-        const cache = {writeLastError: (code, msg) => written.push([code, msg])};
+    it('records the redacted FetchError and returns the result with the vendor message', () => {
+        const cache = memCache();
         const r = runSync(recordHttpError(cache, 401, TOKEN_BODY, 'usage request failed (HTTP 401)'));
-        assertDeepEqual(written, [[401, '']]);
-        assertEqual(r.code, 'auth-rejected');
-        assertEqual(JSON.stringify(r).includes('sk-ant-secret-123'), false);
+        assertDeepEqual(cache.log, [['lastError', {code: 'auth-rejected', status: 401}, null]]);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'auth-rejected', status: 401, message: 'HTTP 401: authentication rejected'});
 
-        const r500 = runSync(recordHttpError(cache, 500, 'down', 'usage request failed (HTTP 500)'));
-        assertDeepEqual(written[1], [500, 'down']);
-        assertEqual(r500.message, 'usage request failed (HTTP 500)');
-        assertEqual(r500.status, 500);
+        const r500 = runSync(recordHttpError(cache, 500, 'down', 'usage request failed (HTTP 500)', {retryScope: 'S'}));
+        assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, message: 'down'}, 'S']);
+        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500)'});
+    });
+
+    it('a classified status is recorded and returned with its code', () => {
+        const cache = memCache();
+        const r = runSync(recordHttpError(cache, 403, 'body', 'msg', {classify: st => (st === 403 ? 'billing-permission' : null)}));
+        assertDeepEqual(cache.log, [['lastError', {code: 'billing-permission', status: 403}, null]]);
+        assertEqual(r.code, 'billing-permission');
     });
 });
 
@@ -187,70 +154,6 @@ describe('withMutex', () => {
 });
 
 
-describe('redaction of the request secret', () => {
-    const KEY = 'sk-abcdefgh12345678';
-
-    it('redactingCache scrubs every .last_error write and delegates the rest', () => {
-        const writes = [];
-        const cache = {dir: '/c', writeLastError: (status, body) => writes.push([status, body]), readLastError: () => 'x'};
-        const wrapped = redactingCache(cache, [KEY]);
-        runSync(wrapped.writeLastError(0, `zai: API reported failure: bad key ${KEY}`));
-        assertDeepEqual(writes, [[0, 'zai: API reported failure: bad key [key]']]);
-        assertEqual(wrapped.dir, '/c');
-        assertEqual(wrapped.readLastError(), 'x');
-    });
-
-    it('redactResult scrubs the message and the stale lastError body', () => {
-        assertEqual(redactResult({ok: false, kind: 'error', message: `no ${KEY}`}, [KEY]).message, 'no [key]');
-        const stale = redactResult({ok: true, stale: true, lastError: {code: 0, body: KEY}}, [KEY]);
-        assertEqual(stale.lastError.body, '[key]');
-        assertEqual(redactResult({ok: false, kind: 'loading'}, [KEY]).kind, 'loading');
-    });
-
-    it('redactedFetch hands the wrapped cache in and redacts what comes out', () => {
-        const writes = [];
-        const cache = {writeLastError: (s, b) => writes.push(b)};
-        const r = runSync(redactedFetch([KEY, null], {cache}, async (deps) => {
-            await deps.cache.writeLastError(0, `echo ${KEY}`);
-            return {ok: false, kind: 'error', message: `echo ${KEY}`};
-        }));
-        assertEqual(r.message, 'echo [key]');
-        assertDeepEqual(writes, ['echo [key]']);
-    });
-
-    it('several secrets are all removed', () => {
-        const r = runSync(redactedFetch(['inference-key-123', 'management-key-456'], {cache: {}},
-            async () => ({ok: false, kind: 'error', message: 'inference-key-123 / management-key-456'})));
-        assertEqual(r.message, '[key] / [key]');
-    });
-
-    it('with no secret the fetch runs untouched', () => {
-        const cache = {};
-        const r = runSync(redactedFetch([null, ''], {cache}, async (deps) => ({same: deps.cache === cache})));
-        assertEqual(r.same, true);
-    });
-});
-
-// A cache that keeps everything in memory and logs every write.
-function memCache({fresh = null, payload = null, ageMs = 0, lastError = null, retryAfter = null} = {}) {
-    const log = [];
-    return {
-        log,
-        freshPayload: ttl => {
-            log.push(['fresh?', ttl]);
-            return fresh;
-        },
-        maybePayload: () => payload,
-        payloadAgeMs: () => ageMs,
-        readLastError: () => lastError,
-        readRetryAfter: () => retryAfter,
-        markStale: () => log.push(['markStale']),
-        writeLastError: (code, msg) => log.push(['lastError', code, msg]),
-        clearLastError: () => log.push(['clearLastError']),
-        writePayload: bytes => log.push(['payload', bytes]),
-    };
-}
-
 const NOW = new Date(1_800_000_000_000);
 const parseCached = text => ({from: 'cache', text: String(text)});
 const parseBody = r => ({from: 'net', body: bodyText(r)});
@@ -274,10 +177,6 @@ describe('helpers', () => {
         assertDeepEqual(a, {ok: false, kind: 'loading'});
         assertEqual(a === loading(), false);
         assertEqual(Object.isFrozen(a), false);
-    });
-    it('errorResult carries the message of an Error or a string', () => {
-        assertDeepEqual(errorResult(new Error('no key')), {ok: false, kind: 'error', message: 'no key'});
-        assertDeepEqual(errorResult('plain'), {ok: false, kind: 'error', message: 'plain'});
     });
     it('the shared TTL and timeout', () => {
         assertEqual(CACHE_TTL_MS, 60_000);
@@ -322,6 +221,13 @@ describe('runFetch: backoff', () => {
         assertEqual(r.stale, true);
         assertDeepEqual(r.lastError, {code: 'rate-limited', retryInMs: 60_000});
     });
+    it('with no usable payload it is a rate-limited error', () => {
+        for (const cache of [
+            memCache({retryAfter: NOW.getTime() + 60_000}),
+            memCache({payload: 'x', ageMs: MAX_STALE_MS + 1, retryAfter: NOW.getTime() + 60_000}),
+        ])
+            assertDeepEqual(run(cache), {ok: false, kind: 'error', code: 'rate-limited', retryInMs: 60_000});
+    });
     it('authorize is skipped under a backoff too', () => {
         let authorized = 0;
         run(memCache({retryAfter: NOW.getTime() + 1}), {authorize: () => {
@@ -339,7 +245,7 @@ describe('runFetch: authorize', () => {
     });
     it('a result stops before the request and falls back to the cache', () => {
         let asked = 0;
-        const r = run(memCache({payload: 'P', lastError: {code: 401}}), {
+        const r = run(memCache({payload: 'P', lastError: {code: 'auth-rejected', status: 401}}), {
             authorize: () => Promise.resolve({ok: false, kind: 'error', message: 'log in'}),
             request: () => {
                 asked++;
@@ -347,7 +253,7 @@ describe('runFetch: authorize', () => {
             },
         });
         assertEqual(asked, 0);
-        assertDeepEqual(r, {ok: true, snapshot: {from: 'cache', text: 'P'}, stale: true, lastError: {code: 401}, cacheAgeMs: 0});
+        assertDeepEqual(r, {ok: true, snapshot: {from: 'cache', text: 'P'}, stale: true, lastError: {code: 'auth-rejected', status: 401}, cacheAgeMs: 0});
     });
     it('without a cache the authorize result itself is returned', () => {
         const blocked = {ok: false, kind: 'loading'};
@@ -383,6 +289,32 @@ describe('runFetch: success', () => {
         });
         assertEqual(r.snapshot.body, 'a+b');
     });
+    it('extra runs beside the request and reaches parse and enrich', () => {
+        const seen = [];
+        const r = run(memCache(), {
+            extra: () => Promise.resolve('X'),
+            parse: (r2, more) => {
+                seen.push(['parse', more]);
+                return parseBody(r2);
+            },
+            enrich: (snap, more) => {
+                seen.push(['enrich', more]);
+                return snap;
+            },
+        });
+        assertEqual(r.snapshot.from, 'net');
+        assertDeepEqual(seen, [['parse', 'X'], ['enrich', 'X']]);
+    });
+    it('extra is not run on a fresh cache or under a backoff', () => {
+        let ran = 0;
+        const extra = () => {
+            ran++;
+            return Promise.resolve(null);
+        };
+        run(memCache({fresh: 'F'}), {extra});
+        run(memCache({retryAfter: NOW.getTime() + 1000}), {extra});
+        assertEqual(ran, 0);
+    });
     it('enrich runs after parse and before caching', () => {
         const cache = memCache();
         const r = run(cache, {enrich: snap => Promise.resolve({...snap, body: `${snap.body}!`})});
@@ -394,7 +326,7 @@ describe('runFetch: success', () => {
         const r = run(cache, {parse: () => {
             throw new Error('drift');
         }});
-        assertDeepEqual(writes(cache), [['markStale'], ['lastError', 0, 'drift']]);
+        assertDeepEqual(writes(cache), [['markStale'], ['lastError', {code: 'failed', message: 'drift'}, null]]);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.text, 'P');
     });
@@ -402,7 +334,7 @@ describe('runFetch: success', () => {
         const r = run(memCache(), {parse: () => {
             throw new Error('drift');
         }, errorExtras: {plan: 'Max'}});
-        assertDeepEqual(r, {ok: false, kind: 'error', message: 'drift', plan: 'Max'});
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'failed', message: 'drift', plan: 'Max'});
     });
 });
 
@@ -410,13 +342,13 @@ describe('runFetch: HTTP error', () => {
     it('marks stale, records the body and names the status', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(503, 'busy'))});
-        assertDeepEqual(writes(cache), [['markStale'], ['lastError', 503, 'busy']]);
-        assertDeepEqual(r, {ok: false, kind: 'error', status: 503, message: 'request failed (HTTP 503)'});
+        assertDeepEqual(writes(cache), [['markStale'], ['lastError', {code: 'http', status: 503, message: 'busy'}, null]]);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503)'});
     });
     it('a 401 keeps only the status', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(401, 'key sk-123 is bad'))});
-        assertDeepEqual(writes(cache), [['markStale'], ['lastError', 401, '']]);
+        assertDeepEqual(writes(cache), [['markStale'], ['lastError', {code: 'auth-rejected', status: 401}, null]]);
         assertEqual(r.code, 'auth-rejected');
     });
     it('the first failing response of a list is reported', () => {
@@ -426,12 +358,26 @@ describe('runFetch: HTTP error', () => {
     it('httpErrorBody replaces what is recorded', () => {
         const cache = memCache();
         run(cache, {request: () => Promise.resolve(res(500, 'raw')), httpErrorBody: () => 'generic'});
-        assertDeepEqual(writes(cache)[1], ['lastError', 500, 'generic']);
+        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'http', status: 500, message: 'generic'}, null]);
     });
     it('keepErrorBody: false records the message, never the body', () => {
         const cache = memCache();
         run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
-        assertDeepEqual(writes(cache)[1], ['lastError', 500, 'request failed (HTTP 500)']);
+        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'http', status: 500, message: 'request failed (HTTP 500)'}, null]);
+    });
+    it('classifyStatus names a status, in the result and the record', () => {
+        const cache = memCache();
+        const r = run(cache, {request: () => Promise.resolve(res(403, 'x')), classifyStatus: st => (st === 403 ? 'billing-permission' : null)});
+        assertEqual(r.code, 'billing-permission');
+        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'billing-permission', status: 403}, null]);
+    });
+    it('a rejected credential is recorded with the login command of errorExtras', () => {
+        const cache = memCache();
+        run(cache, {request: () => Promise.resolve(res(401, 'x')), errorExtras: {loginCommand: 'claude', plan: 'Max'}});
+        assertDeepEqual(writes(cache)[1], ['lastError', {code: 'auth-rejected', status: 401, loginCommand: 'claude'}, null]);
+        const other = memCache();
+        run(other, {request: () => Promise.resolve(res(500, 'x')), errorExtras: {loginCommand: 'claude'}});
+        assertEqual('loginCommand' in writes(other)[1][1], false);
     });
     it('errorExtras ride on the error', () => {
         const r = run(memCache(), {request: () => Promise.resolve(res(500)), errorExtras: {plan: 'Pro'}});
@@ -443,147 +389,6 @@ describe('runFetch: HTTP error', () => {
     });
 });
 
-describe('settleRefresh', () => {
-    const settle = (rr, cache, apply = () => Promise.resolve({rotated: false, saved: {ok: true}})) =>
-        runSync(settleRefresh(rr, cache, {loginCommand: 'claude', apply}));
-
-    it('a saved refresh is no failure', () => {
-        const cache = memCache();
-        let applied = null;
-        const r = settle({ok: true, accessToken: 'n'}, cache, rr => {
-            applied = rr;
-            return Promise.resolve({rotated: true, saved: {ok: true}});
-        });
-        assertEqual(r, null);
-        assertEqual(applied.accessToken, 'n');
-        assertDeepEqual(writes(cache), []);
-    });
-    it('an unsaved access token alone is best-effort', () => {
-        assertEqual(settle({ok: true}, memCache(), () => Promise.resolve({rotated: false, saved: {ok: false, message: 'ro'}})), null);
-    });
-    it('an unsaved rotated refresh token fails and says so', () => {
-        const cache = memCache();
-        const r = settle({ok: true}, cache, () => Promise.resolve({rotated: true, saved: {ok: false, message: 'EACCES'}}));
-        assertDeepEqual(writes(cache), [['lastError', 0,
-            'refreshed token could not be saved (EACCES); the rotated refresh token is lost; re-run `claude`']]);
-        assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate'});
-    });
-    it('an HTTP refusal records its status', () => {
-        const cache = memCache();
-        const r = settle({ok: false, kind: 'http', status: 400, body: 'invalid_grant'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', 400, 'invalid_grant']]);
-        assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate', status: 400});
-    });
-    it('a 401 refusal keeps no body', () => {
-        const cache = memCache();
-        settle({ok: false, kind: 'http', status: 401, body: 'secret'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', 401, '']]);
-    });
-    it('a transport failure is silent loading', () => {
-        const cache = memCache();
-        const r = settle({ok: false, kind: 'transport', message: 'x'}, cache);
-        assertDeepEqual(r, {ok: false, kind: 'loading'});
-        assertEqual(Object.isFrozen(r), false);
-        assertDeepEqual(writes(cache), []);
-    });
-    it('a schema failure records its message', () => {
-        const cache = memCache();
-        const r = settle({ok: false, kind: 'schema', message: 'missing access_token'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', 0, 'missing access_token']]);
-        assertEqual(r.kind, 'error');
-        assertEqual('status' in r, false);
-    });
-});
-
-describe('authorizeOAuth', () => {
-    const NOW = 1_000_000;
-    const run = ({accessToken = 'AT', refreshToken = 'RT', expiresAtSecs = NOW + 3600, rr = {ok: true, accessToken: 'NEW'}, retiredRefreshContinues = false, cache = memCache()} = {}) => {
-        const tokens = {accessToken, refreshToken};
-        const calls = [];
-        const r = runSync(authorizeOAuth({
-            tokens,
-            expiresAtSecs,
-            nowSecs: NOW,
-            cache,
-            retiredRefreshContinues,
-            loginCommand: 'claude',
-            extras: {plan: 'Pro'},
-            refresh: token => {
-                calls.push(token);
-                return Promise.resolve(rr);
-            },
-            apply: got => {
-                tokens.accessToken = got.accessToken;
-                return Promise.resolve({rotated: false, saved: {ok: true}});
-            },
-        }));
-        return {r, calls, tokens};
-    };
-
-    it('a valid token needs nothing', () => {
-        const {r, calls} = run();
-        assertEqual(r, null);
-        assertEqual(calls.length, 0);
-    });
-    it('an expiring token is refreshed and applied', () => {
-        const {r, calls, tokens} = run({expiresAtSecs: NOW});
-        assertEqual(r, null);
-        assertDeepEqual(calls, ['RT']);
-        assertEqual(tokens.accessToken, 'NEW');
-    });
-    it('an empty refresh token is never sent', () => {
-        const {r, calls} = run({expiresAtSecs: NOW, refreshToken: '  '});
-        assertEqual(r, null);
-        assertEqual(calls.length, 0);
-    });
-    it('a blank access token asks to log in, with the extras', () => {
-        const {r} = run({accessToken: ' '});
-        assertEqual(r.kind, 'error');
-        assertEqual(r.code, 'no-access-token');
-        assertEqual(r.loginCommand, 'claude');
-        assertEqual(r.message, 'no access token; run `claude` to log in');
-        assertEqual(r.plan, 'Pro');
-    });
-    it('a failed refresh stops the fetch with the extras', () => {
-        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'other', message: 'nope'}});
-        assertEqual(r.kind, 'error');
-        assertEqual(r.code, 'token-refresh-failed');
-        assertEqual(r.loginCommand, 'claude');
-        assertEqual(r.plan, 'Pro');
-    });
-    it('a transport failure is loading, without extras', () => {
-        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'transport'}});
-        assertEqual(r.kind, 'loading');
-        assertEqual(r.plan, undefined);
-    });
-    it('a retired refresh token stops the fetch by default', () => {
-        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'http', status: 400, body: 'expired'}});
-        assertEqual(r.code, 'token-refresh-failed');
-    });
-    it('a retired refresh token goes on with the current token when asked, clearing the error', () => {
-        const cache = memCache();
-        const {r, tokens} = run({expiresAtSecs: NOW, retiredRefreshContinues: true, cache,
-            rr: {ok: false, kind: 'http', status: 400, body: 'Refresh token expired'}});
-        assertEqual(r, null);
-        assertEqual(tokens.accessToken, 'AT');
-        assertDeepEqual(writes(cache), [['clearLastError']]);
-    });
-    it('a retired refresh token with a blank access token still asks to log in', () => {
-        const {r} = run({expiresAtSecs: NOW, retiredRefreshContinues: true, accessToken: '',
-            rr: {ok: false, kind: 'http', status: 401, body: 'no'}});
-        assertEqual(r.code, 'no-access-token');
-        assertEqual(r.plan, 'Pro');
-    });
-    for (const status of [429, 500]) {
-        it(`a token-endpoint ${status} still stops the fetch when asked to go on`, () => {
-            const {r} = run({expiresAtSecs: NOW, retiredRefreshContinues: true,
-                rr: {ok: false, kind: 'http', status, body: 'x'}});
-            assertEqual(r.code, 'token-refresh-failed');
-            assertEqual(r.status, status);
-        });
-    }
-});
-
 describe('vendorFetch', () => {
     const KEY = 'sk-abcdefgh12345678';
 
@@ -593,15 +398,34 @@ describe('vendorFetch', () => {
             order.push('start');
             await Promise.resolve();
             order.push('end');
-            await deps.cache.writeLastError(500, `echo ${deps.apiKey}`);
-            return {ok: false, kind: 'error', message: `bad ${deps.apiKey}`};
+            await deps.cache.writeLastError({code: 'http', status: 500, message: `echo ${deps.apiKey}`});
+            return {ok: false, kind: 'error', code: 'failed', message: `bad ${deps.apiKey}`};
         };
         const fetch = vendorFetch('zz', deps => [deps.apiKey], doFetch);
         const cache = memCache();
         const [a] = runSync(Promise.all([fetch({cache, apiKey: KEY}), fetch({cache, apiKey: KEY})]));
         assertDeepEqual(order, ['start', 'end', 'start', 'end']);
-        assertEqual(a.message.includes(KEY), false);
-        assertEqual(cache.log.some(([, , msg]) => String(msg).includes(KEY)), false);
+        assertEqual(a.message, 'bad [key]');
+        assertEqual(JSON.stringify(cache.log).includes(KEY), false);
+    });
+
+    it('several secrets are all removed, blanks skipped', () => {
+        const fetch = vendorFetch('zz', deps => [deps.apiKey, deps.managementKey, null, ''],
+            async () => ({ok: false, kind: 'error', code: 'failed', message: 'inference-key-123 / management-key-456'}));
+        const r = runSync(fetch({cache: memCache(), apiKey: 'inference-key-123', managementKey: 'management-key-456'}));
+        assertEqual(r.message, '[key] / [key]');
+    });
+
+    it('a secret pushed to deps.secrets mid-fetch is redacted in the cache and the result', () => {
+        const cache = memCache();
+        const fetch = vendorFetch('zz', () => [], async deps => {
+            deps.secrets.push('tok-read-from-disk');
+            await deps.cache.writeLastError({code: 'failed', message: 'saw tok-read-from-disk'});
+            return {ok: true, stale: true, snapshot: {}, lastError: {code: 'http', status: 500, message: 'tok-read-from-disk'}};
+        });
+        const r = runSync(fetch({cache}));
+        assertEqual(r.lastError.message, '[key]');
+        assertDeepEqual(cache.log, [['lastError', {code: 'failed', message: 'saw [key]'}, null]]);
     });
 });
 

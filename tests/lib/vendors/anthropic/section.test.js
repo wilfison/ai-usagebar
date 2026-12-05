@@ -34,7 +34,7 @@ function scopedWin(label, utilizationPct, mins) {
 const PACE_GLYPHS = ['↑', '→', '↓'];
 
 describe('buildSection: full snapshot', () => {
-    const meta = {stale: false, lastError: {code: 503, body: 'upstream down'}, fetchedAt: NOW};
+    const meta = {stale: false, lastError: {code: 'http', status: 503, message: 'upstream down'}, fetchedAt: NOW};
     const model = buildSection(fullSnapshot(), meta, NOW, theme);
 
     it('carries the plan label', () => assertEqual(model.plan, 'Max 5x'));
@@ -125,7 +125,7 @@ describe('buildSection: omissions', () => {
     });
 
     it('omits http-error when code is 0 (transport/schema)', () => {
-        const m = {stale: true, lastError: {code: 0, body: 'parse failed'}, fetchedAt: NOW};
+        const m = {stale: true, lastError: {code: 'failed', message: 'parse failed'}, fetchedAt: NOW};
         const kinds = buildSection(fullSnapshot(), m, NOW, theme).rows.map(r => r.kind);
         assertEqual(kinds.includes('http-error'), false);
     });
@@ -176,8 +176,8 @@ describe('buildSection: scoped windows', () => {
 });
 
 describe('buildSection: http-error icon/color split', () => {
-    function errorRow(code, body) {
-        const m = {stale: true, lastError: {code, body}, fetchedAt: NOW};
+    function errorRow(status, message) {
+        const m = {stale: true, lastError: {code: 'http', status, message}, fetchedAt: NOW};
         return buildSection(fullSnapshot(), m, NOW, theme).rows.find(r => r.kind === 'http-error');
     }
 
@@ -185,7 +185,7 @@ describe('buildSection: http-error icon/color split', () => {
         const r = errorRow(429, 'rate limited');
         assertEqual(r.icon, 'dialog-warning-symbolic');
         assertEqual(r.color, theme.orange);
-        assertEqual(r.code, 429);
+        assertEqual(r.status, 'HTTP 429');
     });
 
     it('503 → server icon in red', () => {
@@ -260,7 +260,7 @@ describe('buildSection: injected translator', () => {
     // through `_()` (not hard-coded). The countdown is wrapped too, since the
     // builder threads the same translator into formatCountdown.
     const T = (s) => `«${s}»`;
-    const meta = {stale: true, lastError: {code: 503, body: 'down'}, fetchedAt: NOW};
+    const meta = {stale: true, lastError: {code: 'http', status: 503, message: 'down'}, fetchedAt: NOW};
     const model = buildSection(fullSnapshot(), meta, NOW, theme, T);
 
     it('routes the header title (with the plan kept verbatim)', () =>

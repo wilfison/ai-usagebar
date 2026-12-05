@@ -37,7 +37,7 @@ describe('fetchSnapshot (openrouter)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.label, 'OpenRouter - seed');
-        assertEqual(r.lastError.code, 401);
+        assertEqual(r.lastError.status, 401);
     }));
 });
 

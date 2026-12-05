@@ -17,6 +17,7 @@ import {writeActiveVendorMirror} from '../lib/active-vendor.js';
 import {request} from '../lib/http.js';
 import {getAdapter} from '../lib/vendors/registry.js';
 import {displayResult} from '../lib/vendors/adapter-common.js';
+import {errorResult} from '../lib/vendors/fetch-error.js';
 import {vendorLabel, vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
 import {VendorCard} from './vendorSection.js';
 import {ActionBar} from './actionBar.js';
@@ -359,7 +360,7 @@ class Indicator extends PanelMenu.Button {
         const config = this._config;
         return Promise.all([
             this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable, getenv: GLib.getenv})
-                .catch(e => ({ok: false, kind: 'error', message: e?.message ?? String(e)})),
+                .catch(errorResult),
             this._fetchIncident(id, config).catch(() => null),
         ]).then(([res, incident]) => ({res, adapter, cache, config, incident}));
     }

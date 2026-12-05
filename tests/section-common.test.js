@@ -22,7 +22,7 @@ import {
     noWindowsRow,
 } from '../lib/vendors/section-common.js';
 import {localTimeHm, PARTIAL_ECHO_NOTE} from '../lib/format.js';
-import {NO_ACCESS_TOKEN, TOKEN_REFRESH_FAILED} from '../lib/vendors/fetch-common.js';
+import {NO_ACCESS_TOKEN, TOKEN_REFRESH_FAILED} from '../lib/vendors/fetch-error.js';
 import {calc} from '../lib/pacing.js';
 import {localDateHm, format as formatCountdown, formatWithClock} from '../lib/countdown.js';
 import {defaultTheme} from '../lib/theme.js';
@@ -72,21 +72,21 @@ describe('httpErrorRow', () => {
     });
 
     it('returns null for transport/schema errors (code 0)', () => {
-        assertEqual(httpErrorRow({lastError: {code: 0, body: 'x'}}, theme), null);
+        assertEqual(httpErrorRow({lastError: {code: 'failed', message: 'x'}}, theme), null);
     });
 
     it('server error (>= 500) uses red + server icon', () => {
-        const row = httpErrorRow({lastError: {code: 503, body: 'down'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 503, message: 'down'}}, theme);
         assertEqual(row.kind, 'http-error');
         assertEqual(row.icon, ICON_ERR_SERVER);
         assertEqual(row.color, theme.red);
-        assertEqual(row.code, 503);
+        assertEqual(row.code, 'http');
         assertEqual(row.status, 'HTTP 503');
         assertDeepEqual(row.lines, ['down']);
     });
 
     it('client error (< 500) uses orange + client icon', () => {
-        const row = httpErrorRow({lastError: {code: 404, body: 'nope'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 404, message: 'nope'}}, theme);
         assertEqual(row.icon, ICON_ERR_CLIENT);
         assertEqual(row.color, theme.orange);
         assertEqual(row.status, 'HTTP 404');
@@ -94,12 +94,12 @@ describe('httpErrorRow', () => {
 
     it('wraps a long body to multiple lines', () => {
         const body = 'the quick brown fox jumps over the lazy dog again and again';
-        const row = httpErrorRow({lastError: {code: 500, body}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: body}}, theme);
         assertEqual(row.lines.length > 1, true);
     });
 
     it('injected translator localizes the status label', () => {
-        const row = httpErrorRow({lastError: {code: 500, body: 'x'}}, theme, bracket);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: 'x'}}, theme, bracket);
         assertEqual(row.status, '[HTTP 500]');
     });
 });
@@ -125,15 +125,22 @@ describe('rate-limited backoff', () => {
 
 describe('auth-rejected', () => {
     it('a 401/403 lastError shows the translated notice and never its body', () => {
-        const row = httpErrorRow({lastError: {code: 401, body: '{"access_token":"secret"}'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 401, message: '{"access_token":"secret"}'}}, theme);
         assertEqual(row.status, 'HTTP 401: authentication rejected; credentials may be missing, expired, or invalid');
         assertDeepEqual(row.lines, []);
-        assertEqual(httpErrorRow({lastError: {code: 403, body: 'x'}}, theme, bracket).status,
+        assertEqual(httpErrorRow({lastError: {code: 'http', status: 403, message: 'x'}}, theme, bracket).status,
             '[HTTP 403: authentication rejected; credentials may be missing, expired, or invalid]');
     });
 
+    it('a stale auth-rejected row says how to sign in again when it knows', () => {
+        const row = httpErrorRow({lastError: {code: 'auth-rejected', status: 401, loginCommand: 'claude'}}, theme);
+        assertEqual(row.status, 'HTTP 401: authentication rejected; credentials may be missing, expired, or invalid. Run `claude` to sign in again.');
+        assertDeepEqual(row.lines, []);
+        assertEqual(httpErrorRow({lastError: {code: 'auth-rejected', status: 401}}, theme).status.includes('Run'), false);
+    });
+
     it('other bodies are sanitized at render', () => {
-        const row = httpErrorRow({lastError: {code: 500, body: 'bad‮gateway'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: 'bad‮gateway'}}, theme);
         assertDeepEqual(row.lines, ['badgateway']);
     });
 
@@ -400,7 +407,7 @@ describe('errorText: invalid mapping', () => {
 describe('errorText / httpErrorRow: translated prose', () => {
     it('the key-echo note is translated, as a message and as a body', () => {
         assertEqual(errorText({ok: false, kind: 'error', message: PARTIAL_ECHO_NOTE}, bracket), `[${PARTIAL_ECHO_NOTE}]`);
-        const row = httpErrorRow({lastError: {code: 500, body: PARTIAL_ECHO_NOTE}}, theme, bracket);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: PARTIAL_ECHO_NOTE}}, theme, bracket);
         assertEqual(row.lines.join(' '), `[${PARTIAL_ECHO_NOTE}]`);
     });
     it('a signed-out credentials file names the login command', () =>
@@ -465,7 +472,7 @@ describe('closingRows', () => {
         assertDeepEqual(closingRows(meta, theme, bracket), [footerRow(meta, bracket)]);
     });
     it('puts the HTTP error above the footer', () => {
-        const m = {...meta, lastError: {code: 503, body: 'down'}};
+        const m = {...meta, lastError: {code: 'http', status: 503, message: 'down'}};
         assertDeepEqual(closingRows(m, theme, bracket), [httpErrorRow(m, theme, bracket), footerRow(m, bracket)]);
     });
 });

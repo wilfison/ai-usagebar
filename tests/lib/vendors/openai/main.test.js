@@ -91,7 +91,7 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.session.utilizationPct, 50);
-        assertEqual(r.lastError.code, 500);
+        assertEqual(r.lastError.status, 500);
     }));
 
     it('transient failure with cache → silent stale', withTemp(({cache, credsPath}) => {
@@ -132,7 +132,7 @@ describe('fetchSnapshot (openai)', () => {
             assertEqual(r.ok, true);
             assertEqual(r.stale, true);
             assertEqual(r.snapshot.session.utilizationPct, 50);
-            assertEqual(r.lastError.body.startsWith('refreshed token could not be saved'), true);
+            assertEqual(r.lastError.message.startsWith('refreshed token could not be saved'), true);
         } finally {
             chmod(GLib.path_get_dirname(credsPath), 0o755);
         }
@@ -180,7 +180,7 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(http.calls.length, 1);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.session.utilizationPct, 50);
-        assertEqual(r.lastError.code, 429);
+        assertEqual(r.lastError.status, 429);
         assertEqual(retryArmed(cache), true);
     }));
 
@@ -321,8 +321,8 @@ describe('fetchSnapshot (openai): a failure that quotes the token', () => {
         assertEqual(r.ok, false);
         assertEqual(JSON.stringify(r).includes(TOKEN), false);
         const onDisk = runSync(cache.readLastError());
-        assertEqual(onDisk.body.includes(TOKEN), false);
-        assertEqual(onDisk.body.includes('[key]'), true);
+        assertEqual(onDisk.message.includes(TOKEN), false);
+        assertEqual(onDisk.message.includes('[key]'), true);
     }));
 });
 

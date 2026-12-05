@@ -66,7 +66,7 @@ describe('guardedFetch', () => {
         const r = runSync(guardedFetch(() => {
             throw new Error('no path');
         }, fetch)(CTX));
-        assertDeepEqual(r, {ok: false, kind: 'error', message: 'no path'});
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'failed', message: 'no path'});
         assertEqual(fetch.calls.length, 0);
     });
 });

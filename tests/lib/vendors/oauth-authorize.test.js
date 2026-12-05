@@ -1,0 +1,150 @@
+import system from 'system';
+
+import {settleRefresh, authorizeOAuth} from '../../../lib/vendors/oauth-authorize.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
+import {runSync, memCache} from '../../_harness.js';
+
+const writes = cache => cache.log.filter(e => e[0] !== 'fresh?');
+
+describe('settleRefresh', () => {
+    const settle = (rr, cache, apply = () => Promise.resolve({rotated: false, saved: {ok: true}})) =>
+        runSync(settleRefresh(rr, cache, {loginCommand: 'claude', apply}));
+
+    it('a saved refresh is no failure', () => {
+        const cache = memCache();
+        let applied = null;
+        const r = settle({ok: true, accessToken: 'n'}, cache, rr => {
+            applied = rr;
+            return Promise.resolve({rotated: true, saved: {ok: true}});
+        });
+        assertEqual(r, null);
+        assertEqual(applied.accessToken, 'n');
+        assertDeepEqual(writes(cache), []);
+    });
+    it('an unsaved access token alone is best-effort', () => {
+        assertEqual(settle({ok: true}, memCache(), () => Promise.resolve({rotated: false, saved: {ok: false, message: 'ro'}})), null);
+    });
+    it('an unsaved rotated refresh token fails and says so', () => {
+        const cache = memCache();
+        const r = settle({ok: true}, cache, () => Promise.resolve({rotated: true, saved: {ok: false, message: 'EACCES'}}));
+        assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message:
+            'refreshed token could not be saved (EACCES); the rotated refresh token is lost; re-run `claude`'}, null]]);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate'});
+    });
+    it('an HTTP refusal records its status', () => {
+        const cache = memCache();
+        const r = settle({ok: false, kind: 'http', status: 400, body: 'invalid_grant'}, cache);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 400, message: 'invalid_grant'}, null]]);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate', status: 400});
+    });
+    it('a 401 refusal keeps no body', () => {
+        const cache = memCache();
+        settle({ok: false, kind: 'http', status: 401, body: 'secret'}, cache);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'auth-rejected', status: 401}, null]]);
+    });
+    it('a transport failure is silent loading', () => {
+        const cache = memCache();
+        const r = settle({ok: false, kind: 'transport', message: 'x'}, cache);
+        assertDeepEqual(r, {ok: false, kind: 'loading'});
+        assertEqual(Object.isFrozen(r), false);
+        assertDeepEqual(writes(cache), []);
+    });
+    it('a schema failure records its message', () => {
+        const cache = memCache();
+        const r = settle({ok: false, kind: 'schema', message: 'missing access_token'}, cache);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message: 'missing access_token'}, null]]);
+        assertEqual(r.kind, 'error');
+        assertEqual('status' in r, false);
+    });
+});
+
+describe('authorizeOAuth', () => {
+    const NOW = 1_000_000;
+    const run = ({accessToken = 'AT', refreshToken = 'RT', expiresAtSecs = NOW + 3600, rr = {ok: true, accessToken: 'NEW'}, retiredRefreshContinues = false, cache = memCache()} = {}) => {
+        const tokens = {accessToken, refreshToken};
+        const calls = [];
+        const r = runSync(authorizeOAuth({
+            tokens,
+            expiresAtSecs,
+            nowSecs: NOW,
+            cache,
+            retiredRefreshContinues,
+            loginCommand: 'claude',
+            extras: {plan: 'Pro'},
+            refresh: token => {
+                calls.push(token);
+                return Promise.resolve(rr);
+            },
+            apply: got => {
+                tokens.accessToken = got.accessToken;
+                return Promise.resolve({rotated: false, saved: {ok: true}});
+            },
+        }));
+        return {r, calls, tokens};
+    };
+
+    it('a valid token needs nothing', () => {
+        const {r, calls} = run();
+        assertEqual(r, null);
+        assertEqual(calls.length, 0);
+    });
+    it('an expiring token is refreshed and applied', () => {
+        const {r, calls, tokens} = run({expiresAtSecs: NOW});
+        assertEqual(r, null);
+        assertDeepEqual(calls, ['RT']);
+        assertEqual(tokens.accessToken, 'NEW');
+    });
+    it('an empty refresh token is never sent', () => {
+        const {r, calls} = run({expiresAtSecs: NOW, refreshToken: '  '});
+        assertEqual(r, null);
+        assertEqual(calls.length, 0);
+    });
+    it('a blank access token asks to log in, with the extras', () => {
+        const {r} = run({accessToken: ' '});
+        assertEqual(r.kind, 'error');
+        assertEqual(r.code, 'no-access-token');
+        assertEqual(r.loginCommand, 'claude');
+        assertEqual(r.message, 'no access token; run `claude` to log in');
+        assertEqual(r.plan, 'Pro');
+    });
+    it('a failed refresh stops the fetch with the extras', () => {
+        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'other', message: 'nope'}});
+        assertEqual(r.kind, 'error');
+        assertEqual(r.code, 'token-refresh-failed');
+        assertEqual(r.loginCommand, 'claude');
+        assertEqual(r.plan, 'Pro');
+    });
+    it('a transport failure is loading, without extras', () => {
+        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'transport'}});
+        assertEqual(r.kind, 'loading');
+        assertEqual(r.plan, undefined);
+    });
+    it('a retired refresh token stops the fetch by default', () => {
+        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'http', status: 400, body: 'expired'}});
+        assertEqual(r.code, 'token-refresh-failed');
+    });
+    it('a retired refresh token goes on with the current token when asked, clearing the error', () => {
+        const cache = memCache();
+        const {r, tokens} = run({expiresAtSecs: NOW, retiredRefreshContinues: true, cache,
+            rr: {ok: false, kind: 'http', status: 400, body: 'Refresh token expired'}});
+        assertEqual(r, null);
+        assertEqual(tokens.accessToken, 'AT');
+        assertDeepEqual(writes(cache), [['clearLastError']]);
+    });
+    it('a retired refresh token with a blank access token still asks to log in', () => {
+        const {r} = run({expiresAtSecs: NOW, retiredRefreshContinues: true, accessToken: '',
+            rr: {ok: false, kind: 'http', status: 401, body: 'no'}});
+        assertEqual(r.code, 'no-access-token');
+        assertEqual(r.plan, 'Pro');
+    });
+    for (const status of [429, 500]) {
+        it(`a token-endpoint ${status} still stops the fetch when asked to go on`, () => {
+            const {r} = run({expiresAtSecs: NOW, retiredRefreshContinues: true,
+                rr: {ok: false, kind: 'http', status, body: 'x'}});
+            assertEqual(r.code, 'token-refresh-failed');
+            assertEqual(r.status, status);
+        });
+    }
+});
+
+system.exit(summary());
