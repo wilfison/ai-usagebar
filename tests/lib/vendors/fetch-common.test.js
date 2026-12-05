@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, underBackoff, recordHttpError,
-    runFetch, loading, CACHE_TTL_MS, HTTP_TIMEOUT_MS, vendorFetch, httpGet, bearerGet, optionalRequest,
+    runFetch, CACHE_TTL_MS, HTTP_TIMEOUT_MS, vendorFetch, httpGet, bearerGet, optionalRequest,
 } from '../../../lib/vendors/fetch-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync, res, resTransport, memCache} from '../../_harness.js';
@@ -182,12 +182,6 @@ function run(cache, opts = {}) {
 }
 
 describe('helpers', () => {
-    it('loading is a fresh, writable result each time', () => {
-        const a = loading();
-        assertDeepEqual(a, {ok: false, kind: 'loading'});
-        assertEqual(a === loading(), false);
-        assertEqual(Object.isFrozen(a), false);
-    });
     it('the shared TTL and timeout', () => {
         assertEqual(CACHE_TTL_MS, 60_000);
         assertEqual(HTTP_TIMEOUT_MS, 10_000);

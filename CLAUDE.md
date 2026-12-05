@@ -52,7 +52,7 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
   `tools/new-vendor.py ID Label SHORT` scaffolds all of it and prints what is left.
 - **Data flow.** `FetchResult` is `{ok:true, snapshot, stale, ...}` | `{ok:false, kind:'loading'}` |
   `{ok:false, kind:'error', code, status?, message?, ...}`; that error shape (`FetchError`, in
-  `lib/vendors/fetch-error.js`) is also a stale result's `lastError`. Rendered as panel segments (`lib/panel-segments.js`) and
+  `lib/fetch-error.js`) is also a stale result's `lastError`. Rendered as panel segments (`lib/panel-segments.js`) and
   popup sections (`buildSection` → `ui/vendorSection.js`, which owns no prose).
 - **Config.** GSettings is the only source of truth, read through `lib/config.js` `readConfig()`;
   resolution helpers in `lib/config-resolve.js`. `primary-vendor` is the default, `active-vendor` the
