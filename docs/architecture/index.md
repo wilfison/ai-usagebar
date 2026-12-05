@@ -1,6 +1,7 @@
 # Architecture
 
-* [Extension lifecycle](lifecycle.md) - enable() builds the indicator, disable() must release everything it created.
+* [Extension lifecycle](lifecycle.md) - enable() builds the controller and the indicator view, disable() must release everything it created.
+* [Controller](controller.md) - The pure owner of config, poll, results, trends, incidents and context scans, which outlives the panel view.
 * [Vendor adapters](vendor-adapters.md) - The uniform per-vendor interface and the four-module layout behind it.
 * [Fetch pipeline](fetch-pipeline.md) - runFetch() and the FetchResult union every vendor returns.
 * [Panel and popup](panel-and-popup.md) - Segments, single vs pinned mode, polling and repaint.

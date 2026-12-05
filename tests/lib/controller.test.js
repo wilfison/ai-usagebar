@@ -1,0 +1,283 @@
+import system from 'system';
+import GLib from 'gi://GLib';
+
+import {Controller} from '../../lib/controller.js';
+import {fakeSnapshot} from '../../lib/vendors/anthropic/parser.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {runSync, testSettings, memCache} from '../_harness.js';
+import {VENDOR_IDS} from '../../lib/vendors.js';
+
+const PCTS = Object.freeze({base: 40, elapsed: 0, session: 40, weekly: 40, sonnet: 40, scoped: 40, credits: 40});
+const fresh = () => ({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0});
+const INCIDENT = {severity: 'partial_outage', title: 'down', url: 'u'};
+
+// Timers the test fires by kind; `live` holds the ones not removed.
+function fakeTimers() {
+    let next = 1;
+    const live = new Map();
+    const add = kind => (secs, fn) => {
+        const id = next++;
+        live.set(id, kind === 'idle' ? {kind, fn: secs} : {kind, secs, fn});
+        return id;
+    };
+    return {
+        live,
+        seconds: add('seconds'),
+        idle: add('idle'),
+        remove: id => live.delete(id),
+        fire(kind) {
+            for (const [id, t] of [...live]) {
+                if (t.kind === kind && !t.fn())
+                    live.delete(id);
+            }
+        },
+        of: kind => [...live.values()].filter(t => t.kind === kind),
+    };
+}
+
+// Lets the fetches started so far settle.
+const settle = () => runSync(new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
+    resolve();
+    return GLib.SOURCE_REMOVE;
+})));
+
+function recorder() {
+    const events = [];
+    return {
+        events,
+        onBusy: (id, busy) => events.push(['busy', id, busy]),
+        onVendorChanged: id => events.push(['changed', id]),
+        onSync: sync => events.push(['sync', sync]),
+        onRepaint: () => events.push(['repaint']),
+        onUpdateDue: () => events.push(['update']),
+    };
+}
+
+// A controller over in-memory settings, with every shell part faked.
+function setup(overrides = {}, {results = {}, incident = null} = {}) {
+    // Anthropic and OpenAI only, unless a test says otherwise.
+    const only = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, id === 'anthropic' || id === 'openai']));
+    const settings = testSettings({...only, 'usage-trend': false, ...overrides});
+    const timers = fakeTimers();
+    const fetched = [];
+    const notified = [];
+    const scans = [];
+    const signal = {cancelled: false, cancel() {
+        this.cancelled = true;
+    }};
+    let devDestroyed = false;
+    const c = new Controller({
+        settings,
+        timers,
+        http: () => Promise.reject(new Error('no network in tests')),
+        getenv: () => null,
+        signal,
+        devFetch: {
+            run: adapter => {
+                fetched.push(adapter.id);
+                return Promise.resolve(results[adapter.id] ?? fresh());
+            },
+            incident: () => Promise.resolve(incident),
+            fakesUsage: () => true,
+            seedsTrend: () => false,
+            destroy: () => {
+                devDestroyed = true;
+            },
+        },
+        makeCache: () => memCache(),
+        scanSessions: opts => {
+            scans.push(opts.root);
+            return Promise.resolve({sessions: [], discovered: 0, error: null});
+        },
+        notifier: {maybeNotify: adapter => {
+            notified.push(adapter.id);
+            return Promise.resolve();
+        }},
+    });
+    const view = recorder();
+    c.attach(view);
+    return {c, settings, timers, fetched, notified, scans, signal, view, devDestroyed: () => devDestroyed};
+}
+
+describe('Controller: start and poll', () => {
+    it('seeds the poll set, fetches it and arms the poll timer', () => {
+        const {c, timers, fetched, view} = setup({'refresh-interval': 900});
+        assertEqual(c.shownResult('anthropic').kind, 'loading');
+        c.start();
+        settle();
+        assertDeepEqual(fetched, ['anthropic']);
+        assertEqual(c.shownResult('anthropic').ok, true);
+        assertDeepEqual(timers.of('seconds').map(t => t.secs), [900]);
+        assertDeepEqual(view.events.filter(e => e[0] !== 'update'), [['busy', 'anthropic', true], ['busy', 'anthropic', false], ['changed', 'anthropic']]);
+        c.destroy();
+    });
+
+    it('a tick refetches and asks the view to check for an update', () => {
+        const {c, timers, fetched, view} = setup();
+        c.start();
+        settle();
+        timers.fire('seconds');
+        settle();
+        assertEqual(fetched.length, 2);
+        assertEqual(view.events.some(e => e[0] === 'update'), true);
+        c.destroy();
+    });
+
+    it('notifies a polled vendor, and another only through "Refresh all"', () => {
+        const {c, notified} = setup();
+        runSync(c.refresh('openai'));
+        assertDeepEqual(notified, []);
+        runSync(c.refresh('openai', {all: true}));
+        assertDeepEqual(notified, ['openai']);
+        runSync(c.refresh('anthropic'));
+        assertDeepEqual(notified, ['openai', 'anthropic']);
+        c.destroy();
+    });
+
+    it('keeps the incident of a vendor with a status page, while provider-status is on', () => {
+        const {c, settings, timers} = setup({}, {incident: INCIDENT});
+        runSync(c.refresh('anthropic'));
+        assertEqual(c.cardView('anthropic').incident, INCIDENT);
+        settings.set_boolean('provider-status', false);
+        timers.fire('idle');
+        assertEqual(c.cardView('anthropic').incident, null);
+        c.destroy();
+    });
+
+    it('the footer time is the latest successful fetch', () => {
+        const {c} = setup({}, {results: {openai: {ok: false, kind: 'error', code: 'failed', message: 'x'}}});
+        assertEqual(c.latestFetch(['anthropic']), null);
+        runSync(c.refresh('anthropic'));
+        runSync(c.refresh('openai'));
+        assertEqual(c.latestFetch(['anthropic', 'openai']) instanceof Date, true);
+        assertEqual(c.latestFetch(['openai']), null);
+        c.destroy();
+    });
+});
+
+describe('Controller: settings', () => {
+    it('keys changed in one turn are applied once, from an idle', () => {
+        const {c, settings, timers, view} = setup();
+        settings.set_boolean('show-pace-marker', false);
+        settings.set_boolean('show-vendor-icons', false);
+        assertEqual(timers.of('idle').length, 1);
+        assertEqual(view.events.length, 0);
+        timers.fire('idle');
+        assertEqual(view.events.filter(e => e[0] === 'repaint').length, 1);
+        assertEqual(c.config.showVendorIcons, false);
+        c.destroy();
+    });
+
+    it('a new refresh interval re-arms the poll timer', () => {
+        const {c, settings, timers} = setup();
+        c.start();
+        settings.set_int('refresh-interval', 600);
+        timers.fire('idle');
+        assertDeepEqual(timers.of('seconds').map(t => t.secs), [600]);
+        c.destroy();
+    });
+
+    it('a primary-vendor change selects it, and the view follows the new active vendor', () => {
+        const {c, settings, timers, fetched, view} = setup();
+        settings.set_string('primary-vendor', 'openai');
+        assertEqual(settings.get_string('active-vendor'), 'openai');
+        timers.fire('idle');
+        settle();
+        assertEqual(c.activeId, 'openai');
+        assertDeepEqual(c.pollIds, ['openai']);
+        assertDeepEqual(view.events.find(e => e[0] === 'sync'), ['sync', {added: ['openai'], activeChanged: true}]);
+        assertDeepEqual(fetched, ['openai']);
+        c.destroy();
+    });
+
+    it('turning usage-trend off drops the history held in memory', () => {
+        const {c, settings, timers} = setup({'usage-trend': true});
+        runSync(c.refresh('anthropic'));
+        settle();
+        assertEqual(c._trends.get('anthropic') !== null, true);
+        settings.set_boolean('usage-trend', false);
+        timers.fire('idle');
+        assertEqual(c._trends.get('anthropic'), null);
+        c.destroy();
+    });
+});
+
+describe('Controller: active vendor', () => {
+    it('a scroll cycles the enabled vendors and writes the choice', () => {
+        const {c, settings} = setup();
+        assertEqual(c.cycleActive(+1), 'openai');
+        assertEqual(settings.get_string('active-vendor'), 'openai');
+        c.destroy();
+    });
+
+    it('a scroll selects nothing with one vendor or with pinned segments', () => {
+        const one = setup({'openai-enabled': false});
+        assertEqual(one.c.cycleActive(+1), null);
+        one.c.destroy();
+        const pinned = setup({'panel-vendors': ['anthropic']});
+        assertEqual(pinned.c.cycleActive(+1), null);
+        pinned.c.destroy();
+    });
+
+    it('a click selects at once; the same vendor writes nothing', () => {
+        const {c, settings} = setup();
+        c.focusVendor('anthropic');
+        assertEqual(settings.get_string('active-vendor') === 'openai', false);
+        c.focusVendor('openai');
+        assertEqual(c.activeId, 'openai');
+        assertEqual(settings.get_string('active-vendor'), 'openai');
+        c.focusVendor(null);
+        assertEqual(c.activeId, 'openai');
+        c.destroy();
+    });
+});
+
+describe('Controller: context sessions', () => {
+    it('only an adapter declaring them is scanned, and only while the option is on', () => {
+        const {c, settings, timers, scans} = setup({'context-enabled': true, 'context-projects-path': '/p'});
+        runSync(c.refresh('openai'));
+        runSync(c.refresh('anthropic'));
+        settle();
+        assertDeepEqual(scans, ['/p']);
+        assertEqual(c._sessionsFor('anthropic') !== null, true);
+        settings.set_boolean('context-enabled', false);
+        timers.fire('idle');
+        assertEqual(c._sessionsFor('anthropic'), null);
+        c.destroy();
+    });
+});
+
+describe('Controller: views', () => {
+    it('a new view sees the results without a new fetch', () => {
+        const {c, fetched, view} = setup();
+        runSync(c.refresh('anthropic'));
+        c.detach(view);
+        runSync(c.refresh('anthropic'));
+        assertEqual(view.events.filter(e => e[0] === 'changed').length, 1, 'a detached view hears nothing');
+        const next = recorder();
+        c.attach(next);
+        assertEqual(c.shownResult('anthropic').ok, true);
+        assertEqual(fetched.length, 2);
+        c.detach(view);
+        runSync(c.refresh('anthropic'));
+        assertEqual(next.events.some(e => e[0] === 'changed'), true, 'detaching another view keeps this one');
+        c.destroy();
+    });
+
+    it('destroy releases every source and handler, and cancels', () => {
+        const {c, settings, timers, signal, view, devDestroyed} = setup();
+        c.start();
+        settings.set_boolean('show-pace-marker', false);
+        c.destroy();
+        assertEqual(timers.live.size, 0);
+        assertEqual(signal.cancelled, true);
+        assertEqual(devDestroyed(), true);
+        const before = view.events.length;
+        settings.set_boolean('show-pace-marker', true);
+        settle();
+        assertEqual(timers.live.size, 0, 'no handler left');
+        assertEqual(view.events.length, before, 'a late result reaches no view');
+    });
+});
+
+system.exit(summary());

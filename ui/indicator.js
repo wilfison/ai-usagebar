@@ -3,118 +3,65 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 
-import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {Cache, removeLegacyMirror} from '../lib/cache.js';
-import {readConfig} from '../lib/config.js';
-import {VendorPoller} from '../lib/vendor-poller.js';
-import {
-    normalizeActive, cycleVendor, enabledVendors, isPinnedMode, pollVendors,
-} from '../lib/config-resolve.js';
-import {request} from '../lib/http.js';
-import {getAdapter} from '../lib/vendors/registry.js';
-import {displayResult} from '../lib/vendors/adapter-common.js';
-import {errorResult} from '../lib/vendors/fetch-error.js';
+import {warnOnFailure} from '../lib/controller.js';
+import {enabledVendors} from '../lib/config-resolve.js';
 import {vendorLabel, vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
+import {footerRow} from '../lib/vendors/section-common.js';
+import {luminance, legibleOnDark} from '../lib/theme.js';
 import {VendorCard} from './vendorSection.js';
 import {ActionBar} from './actionBar.js';
 import {Tooltip} from './tooltip.js';
 import {PanelSegments, badgeSignature} from './panelSegments.js';
 import {UpdateItem} from './updateItem.js';
-import {DevFetch} from './devFetch.js';
-import {footerRow} from '../lib/vendors/section-common.js';
-import {scanSessions} from '../lib/context/scan.js';
-import {defaultTheme, withOverrides, luminance, legibleOnDark} from '../lib/theme.js';
-import {settingsEffects} from '../lib/settings-effect.js';
-import {fetchIncident, incidentStatusLabel} from '../lib/incident.js';
-import {emptyTrend, parseTrend, seedTrend, serializeTrend, TREND_FILE} from '../lib/trend.js';
-import {TrendStore} from '../lib/trend-store.js';
-import {cardModel} from '../lib/card-model.js';
 
 const RERENDER_INTERVAL_S = 60;
 
-// A rejected promise must never escape into a timeout callback or the event loop.
-function warnOnFailure(what) {
-    return e => console.warn(`ai-usagebar: ${what} failed: ${e}`);
-}
-
+// The panel button and its popup: a view of the extension's Controller
+// (lib/controller.js), which outlives it. A panel move destroys only this.
 export const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
-    // `notifier` belongs to the extension and outlives a rebuild.
-    _init(settings, openPreferences, extensionPath, version, notifier) {
-        const config = readConfig(settings);
+    // `box` is the panel box it is placed in.
+    _init(controller, box, openPreferences, extensionPath, version) {
+        const config = controller.config;
         // Centered like the clock's menu when beside it; _place() rebuilds on a box change.
-        super._init(config.panel.box === 'center' ? 0.5 : 0.0, 'ai-usagebar');
+        super._init(box === 'center' ? 0.5 : 0.0, 'ai-usagebar');
 
         // Pin the whole popup to a consistent width (see .aiusagebar-popup). Set
         // on the menu's item box so it holds regardless of which vendor sub-menu
         // is expanded, rather than on a per-section container nested in a submenu.
         this.menu.box.add_style_class_name('aiusagebar-popup');
 
-        this._settings = settings;
+        this._controller = controller;
         this._openPreferences = openPreferences;
         this._path = extensionPath;
-        this._config = config;
-
         this._cancellable = new Gio.Cancellable();
-        this._activeId = normalizeActive(this._config);
-        this._pollIds = pollVendors(this._config);
-        this._rebuildTheme();
-        this._timeoutId = null;
         this._renderTimeoutId = null;
-        this._settingsIdleId = null;
-        this._pendingKeys = new Set();
         this._destroyed = false;
         this._darkPopup = true;
-
-        this._devFetch = new DevFetch();
-
-        // Lazy per-vendor data: only the poll set (panel segments + the active
-        // vendor) is polled; other sub-sections render from whatever the
-        // poller already holds.
-        this._poller = new VendorPoller({
-            run: id => this._fetchVendor(id),
-            isPolled: id => this._pollIds.includes(id),
-            onStart: id => this._vendorItems.get(id)?.setBusy(true),
-            onResult: (id, out, {all}) => this._onVendorResult(id, out, all),
-        });
-        this._sessions = new Map();     // id -> last context scan, for adapters with contextSessions
-        this._incidents = new Map();    // vendorId -> status page incident, or null
-        this._caches = new Map();       // vendor or status page cache id -> Cache
         this._vendorItems = new Map();  // vendorId -> VendorCard
-        this._trends = new TrendStore({
-            load: (id, snapshot) => this._readTrend(id, snapshot),
-            save: (id, trend) => (this._devFetch.fakesUsage(getAdapter(id)) ? Promise.resolve() : this._cacheFor(id).writeText(TREND_FILE, serializeTrend(trend))),
-            rowsOf: (id, snapshot) => getAdapter(id).notifyRows(snapshot, {_}),
-            isOn: () => !this._destroyed && this._config.usageTrend,
-            onChange: id => this._renderVendorSection(id),
-        });
         this._enabledSig = '';
 
         this._segments = new PanelSegments(id => this._vendorGicon(id));
         this.add_child(this._segments.actor);
-        this._notifier = notifier;
 
         this._tooltip = new Tooltip();
 
         // Per-vendor sub-sections are inserted above the separator on (re)build.
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._actions = new ActionBar(this._tooltip, [
-            {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => this._refreshAll().catch(warnOnFailure('refresh all'))},
+            {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},
             {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: () => this._openPreferences?.()},
         ]);
         this.menu.addMenuItem(this._actions.item);
         this._update = new UpdateItem(version, this._cancellable);
         this.menu.addMenuItem(this._update.item);
 
-        // Seed the polled vendors with a Loading… state so their cards (and an
-        // immediately-opened popup) are never empty before the first fetch lands.
-        for (const id of this._pollIds)
-            this._poller.seed(id);
-        this._rebuildVendorSections(this._config);
-        this._rebuildSegments(this._config);
+        this._rebuildVendorSections(config);
+        this._rebuildSegments(config);
 
         // Live countdowns: re-render the cards only while open.
         this.menu.connectObject('open-state-changed', (_m, open) => {
@@ -126,14 +73,55 @@ class Indicator extends PanelMenu.Button {
                 this._onPopupClose();
         }, this);
 
-        // React to settings changes (prefs / gsettings / scroll write) immediately.
-        this._settings.connectObject('changed', (s, key) => this._onSettingsChanged(s, key), this);
-
-        this._refresh().catch(warnOnFailure('refresh'));
-        this._rearmPollTimer(this._config.refreshIntervalSecs);
-        removeLegacyMirror();
-        this._checkForUpdate();
+        controller.attach(this);
+        this.onUpdateDue();
     }
+
+    // --- What the controller reports ---
+
+    onBusy(id, busy) {
+        this._vendorItems.get(id)?.setBusy(busy);
+    }
+
+    onVendorChanged(id) {
+        if (this._destroyed)
+            return;
+        this._paintSegment(id);
+        this._renderVendorSection(id);
+    }
+
+    // The poll set or the active vendor moved: follow with the cards and
+    // segments, and paint the vendors that joined.
+    onSync({added, activeChanged}) {
+        const config = this._controller.config;
+        this._maybeRebuildVendorSections(config);
+        if (this._segments.maybeRebuild(config))
+            this._paintSegments();
+        for (const id of added)
+            this._renderVendorSection(id);
+        if (activeChanged)
+            this._setActiveExpansion(this._controller.activeId);
+    }
+
+    // Repaint every panel segment and every card from the controller's state.
+    onRepaint() {
+        if (this._destroyed)
+            return;
+        try {
+            this._paintSegments();
+            for (const id of this._vendorItems.keys())
+                this._renderVendorSection(id);
+        } catch (e) {
+            console.warn(`ai-usagebar: re-render failed: ${e}`);
+        }
+    }
+
+    // Fire-and-forget on each poll tick: a rejection is only logged.
+    onUpdateDue() {
+        this._update.check(this._controller.config.updateCheck.enabled).catch(warnOnFailure('update check'));
+    }
+
+    // --- The view itself ---
 
     // Removes the GLib source stored in `this[field]`, if any.
     _clearSource(field) {
@@ -141,76 +129,6 @@ class Indicator extends PanelMenu.Button {
             GLib.Source.remove(this[field]);
             this[field] = null;
         }
-    }
-
-    // Fire-and-forget on each poll tick: a rejection is only logged.
-    _checkForUpdate() {
-        this._update.check(this._config.updateCheck.enabled).catch(warnOnFailure('update check'));
-    }
-
-    _rearmPollTimer(secs) {
-        this._clearSource('_timeoutId');
-        this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secs, () => {
-            this._refresh().catch(warnOnFailure('refresh'));
-            this._checkForUpdate();
-            return GLib.SOURCE_CONTINUE;
-        });
-    }
-
-    // Keys changed in one main-loop turn (a reset writes every key) are applied
-    // once, from an idle.
-    _onSettingsChanged(settings, key) {
-        if (this._destroyed)
-            return;
-
-        // A primary-vendor change forces active := primary. The set_string re-enters
-        // this handler as key='active-vendor'; GSettings emits nothing for an
-        // unchanged value, so there is no recursion.
-        if (key === 'primary-vendor') {
-            const primary = settings.get_string('primary-vendor');
-            if (settings.get_string('active-vendor') !== primary)
-                this._setActiveVendor(primary);
-        }
-
-        this._pendingKeys.add(key);
-        this._settingsIdleId ??= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-            this._settingsIdleId = null;
-            this._applySettings();
-            return GLib.SOURCE_REMOVE;
-        });
-    }
-
-    _applySettings() {
-        const effects = settingsEffects([...this._pendingKeys]);
-        this._pendingKeys.clear();
-        const trendWasOn = this._config.usageTrend;
-        this._config = readConfig(this._settings);
-        if (effects.interval)
-            this._rearmPollTimer(this._config.refreshIntervalSecs);
-        if (effects.updateCheck)
-            this._checkForUpdate();
-        if (!effects.sync)
-            return;
-
-        // A vendor that joined the poll set (scroll write, primary sync, a pin, or a
-        // disable that bumped the fallback) is fetched now; a cache-warm revisit
-        // skips the network via the 60s TTL.
-        for (const id of this._syncTargets(this._config))
-            this._poller.refresh(id).catch(warnOnFailure('refresh'));
-        if (effects.rebuildTheme)
-            this._rebuildTheme();
-        if (!this._config.providerStatus)
-            this._incidents.clear();
-        if (!this._config.usageTrend)
-            this._trends.clear();
-        else if (!trendWasOn)
-            this._trends.loadAll([...this._vendorItems.keys()].filter(id => this._poller.result(id)?.ok));
-        this._reRenderFromCache();
-    }
-
-    // The settings change comes back through _onSettingsChanged.
-    _setActiveVendor(id) {
-        this._settings.set_string('active-vendor', id);
     }
 
     // The custom provider's name is its card title and the logos toggle swaps
@@ -235,7 +153,7 @@ class Indicator extends PanelMenu.Button {
                 name: vendorLabel(id, config),
                 tooltip: this._tooltip,
                 refreshLabel: _('Refresh now'),
-                onRefresh: () => this._poller.refresh(id, {all: true}).catch(warnOnFailure('refresh')),
+                onRefresh: () => this._controller.refresh(id, {all: true}).catch(warnOnFailure('refresh')),
             });
             this.menu.addMenuItem(card.item, idx);
             this._vendorItems.set(id, card);
@@ -243,28 +161,17 @@ class Indicator extends PanelMenu.Button {
         });
 
         this._enabledSig = this._enabledSignature(config);
-        this._setActiveExpansion(this._activeId);
+        this._setActiveExpansion(this._controller.activeId);
     }
 
     _renderVendorSection(id) {
         const card = this._vendorItems.get(id);
         if (!card)
             return;
-        const view = cardModel(this._shownResult(id), {
-            adapter: getAdapter(id),
-            now: new Date(),
-            fetchedAt: this._poller.fetchedAt(id) ?? null,
-            theme: this._theme,
-            sessions: this._sessionsFor(id),
-            tooltipFormat: this._config.tooltipFormat,
-            trend: this._config.usageTrend ? this._trends.get(id) : null,
-            incident: this._config.providerStatus ? this._incidents.get(id) ?? null : null,
-            _,
-            ngettext,
-        });
+        const view = this._controller.cardView(id);
         card.setIncident(view.incident, this._textColor(view.incidentColor));
         if (view.model) {
-            card.setModel(view.model, {showPace: this._config.showPaceMarker, textColor: c => this._textColor(c)});
+            card.setModel(view.model, {showPace: this._controller.config.showPaceMarker, textColor: c => this._textColor(c)});
         } else {
             if (view.plan)
                 card.setPlan(view.plan);
@@ -275,12 +182,7 @@ class Indicator extends PanelMenu.Button {
 
     // The footer shows the most recent successful fetch among the cards.
     _updateStatus() {
-        let latest = null;
-        for (const id of this._vendorItems.keys()) {
-            const at = this._poller.result(id)?.ok ? this._poller.fetchedAt(id) : null;
-            if (at && (latest === null || at > latest))
-                latest = at;
-        }
+        const latest = this._controller.latestFetch(this._vendorItems.keys());
         this._actions.setStatus(latest ? footerRow({fetchedAt: latest}, _).text : '');
     }
 
@@ -305,159 +207,6 @@ class Indicator extends PanelMenu.Button {
         }
     }
 
-    // Re-resolve the active vendor, the poll set, the popup sections and the
-    // panel segments from `config`; returns the ids that joined the poll set.
-    _syncTargets(config) {
-        const activeId = normalizeActive(config);
-        const activeChanged = activeId !== this._activeId;
-        this._activeId = activeId;
-        const before = this._pollIds;
-        this._pollIds = pollVendors(config);
-
-        const added = this._pollIds.filter(id => !before.includes(id));
-        for (const id of added)
-            this._poller.seed(id);
-
-        this._maybeRebuildVendorSections(config);
-        if (this._segments.maybeRebuild(config))
-            this._paintSegments();
-        for (const id of added)
-            this._renderVendorSection(id);
-        if (activeChanged)
-            this._setActiveExpansion(activeId);
-        return added;
-    }
-
-    // The config is kept current by the `changed` signal (_applySettings), so
-    // a tick does not read it again.
-    async _refresh() {
-        await Promise.all(this._pollIds.map(id => this._poller.refresh(id)));
-    }
-
-    async _refreshAll() {
-        await Promise.all(enabledVendors(this._config).map(id => this._poller.refresh(id, {all: true})));
-    }
-
-    // One Cache per directory, kept for the indicator's life.
-    _cacheFor(id) {
-        let cache = this._caches.get(id);
-        if (!cache) {
-            cache = new Cache(id);
-            this._caches.set(id, cache);
-        }
-        return cache;
-    }
-
-    // Never rejects (ids come from enabledVendors(), so getAdapter and Cache
-    // cannot throw), so every result reaching _onVendorResult is complete.
-    _fetchVendor(id) {
-        const adapter = getAdapter(id);
-        const cache = this._cacheFor(adapter.id);
-        const config = this._config;
-        return Promise.all([
-            this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable, getenv: GLib.getenv})
-                .catch(errorResult),
-            this._fetchIncident(adapter, config).catch(() => null),
-        ]).then(([res, incident]) => ({res, adapter, cache, config, incident}));
-    }
-
-    // Overlaps the usage fetch; its own 4 s timeout bounds the wait.
-    _fetchIncident(adapter, config) {
-        const page = adapter.statusPage;
-        if (!config.providerStatus || !page)
-            return Promise.resolve(null);
-        return this._devFetch.incident(page, () => fetchIncident(page, {
-            http: request,
-            cache: this._cacheFor(page.cacheId),
-            signal: this._cancellable,
-            statusLabel: s => incidentStatusLabel(s, _),
-        }));
-    }
-
-    // A fresh result notifies only while its vendor is still polled (or when
-    // "Refresh all" asked for it), so one scrolled away from mid-fetch stays quiet.
-    _onVendorResult(id, {res, adapter, cache, config, incident}, all) {
-        this._vendorItems.get(id)?.setBusy(false);
-        this._incidents.set(id, incident);
-        this._maybeScanContext(adapter, res, config).catch(warnOnFailure('context scan'));
-        const polled = this._pollIds.includes(id);
-        if (all || polled)
-            this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config), config,
-                this._config.usageTrend ? this._trends.get(id) : null).catch(warnOnFailure('notification'));
-        // The live config: the option may have been turned off mid-fetch.
-        if (res.ok && this._config.usageTrend)
-            this._trends.update(id, !res.stale && res.cacheAgeMs === 0 ? res.snapshot : null);
-        if ((all || polled) && !res.ok && res.kind === 'error')
-            console.warn(`ai-usagebar: ${adapter.errorText(res)}`);
-        try {
-            this._paintSegment(id);
-            this._renderVendorSection(id);
-        } catch (e) {
-            console.warn(`ai-usagebar: render failed: ${e}`);
-        }
-    }
-
-    // Fake data starts from nothing (or a seeded line, with FAKE_TREND) rather
-    // than mixing with real samples.
-    _readTrend(id, snapshot) {
-        const adapter = getAdapter(id);
-        if (this._devFetch.fakesUsage(adapter)) {
-            return Promise.resolve(snapshot && this._devFetch.seedsTrend(adapter)
-                ? seedTrend(adapter.notifyRows(snapshot, {_}), new Date())
-                : emptyTrend());
-        }
-        return this._cacheFor(id).readText(TREND_FILE).then(parseTrend);
-    }
-
-    // Turning the option off hides the sessions at once, before any refresh.
-    _sessionsFor(id) {
-        return this._config.context.enabled ? this._sessions.get(id) ?? null : null;
-    }
-
-    // Once per refresh, and only while the option is on: an errored Claude
-    // entry gets no sessions, and nothing is read from disk when it is off.
-    async _maybeScanContext(adapter, res, config) {
-        if (!adapter.contextSessions)
-            return;
-        const {id} = adapter;
-        if (!config.context.enabled || !res.ok) {
-            this._sessions.delete(id);
-            return;
-        }
-        try {
-            const scan = await scanSessions({
-                root: config.context.projectsPath,
-                modelWindows: config.context.modelWindows,
-                defaultWindow: config.context.windowTokens,
-                cancellable: this._cancellable,
-            });
-            if (this._destroyed)
-                return;
-            this._sessions.set(id, scan);
-            this._renderVendorSection(id);
-        } catch (e) {
-            if (!e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                console.warn(`ai-usagebar: context scan failed: ${e}`);
-        }
-    }
-
-    // Repaint every panel segment and every card from the results map.
-    _reRenderFromCache() {
-        if (this._destroyed)
-            return;
-        try {
-            this._paintSegments();
-            for (const id of this._vendorItems.keys())
-                this._renderVendorSection(id);
-        } catch (e) {
-            console.warn(`ai-usagebar: re-render failed: ${e}`);
-        }
-    }
-
-    _rebuildTheme() {
-        this._theme = withOverrides(defaultTheme(), this._config.colors);
-    }
-
     vfunc_scroll_event(event) {
         if (this._destroyed)
             return Clutter.EVENT_PROPAGATE;
@@ -471,19 +220,9 @@ class Indicator extends PanelMenu.Button {
         else
             return Clutter.EVENT_PROPAGATE;  // SMOOTH / horizontal: ignore.
 
-        // Read fresh: the last scroll's active-vendor write is applied from an
-        // idle, so this._config may still name the vendor before it.
-        const config = readConfig(this._settings);
-        const enabled = enabledVendors(config);
-        if (enabled.length < 2 || isPinnedMode(config))
+        const next = this._controller.cycleActive(delta);
+        if (next === null)
             return Clutter.EVENT_PROPAGATE;
-
-        const active = normalizeActive(config);
-        const next = cycleVendor(enabled, active, delta);
-        if (next === active)
-            return Clutter.EVENT_PROPAGATE;
-
-        this._setActiveVendor(next);
         // Expand synchronously for instant feedback; the settings handler (fired by
         // the active-vendor write) re-resolves and fetches the new vendor.
         this._setActiveExpansion(next);
@@ -500,14 +239,9 @@ class Indicator extends PanelMenu.Button {
             this._paintSegment(id);
     }
 
-    // The poller's result with the vendor's display settings applied.
-    _shownResult(id) {
-        const res = this._poller.result(id);
-        return res ? displayResult(getAdapter(id), res, this._config) : res;
-    }
-
     _paintSegment(id) {
-        this._segments.paint(id, this._shownResult(id), {config: this._config, theme: this._theme});
+        const c = this._controller;
+        this._segments.paint(id, c.shownResult(id), {config: c.config, theme: c.theme});
     }
 
     // A click or tap on the button focuses the nearest segment's vendor. The
@@ -521,22 +255,18 @@ class Indicator extends PanelMenu.Button {
             type !== Clutter.EventType.TOUCH_BEGIN && type !== Clutter.EventType.TOUCH_END)
             return;
         const [x] = event.get_coords();
-        const id = this._segments.nearest(x);
-        if (id === null || id === this._activeId)
-            return;
-        this._activeId = id;
-        this._setActiveVendor(id);
+        this._controller.focusVendor(this._segments.nearest(x));
     }
 
     _onPopupOpen() {
         this._focusClickedSegment();
-        this._setActiveExpansion(this._activeId);
+        this._setActiveExpansion(this._controller.activeId);
         this._readPopupScheme();
-        this._reRenderFromCache();
+        this.onRepaint();
         if (this._renderTimeoutId)
             return;
         this._renderTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {
-            this._reRenderFromCache();
+            this.onRepaint();
             return GLib.SOURCE_CONTINUE;
         });
     }
@@ -549,34 +279,24 @@ class Indicator extends PanelMenu.Button {
     // Symbolic name (-symbolic.svg) so St recolors it to the menu foreground;
     // a plain icon would render its currentColor as black and vanish in dark.
     _vendorGicon(id = null) {
-        const name = id !== null && this._config.showVendorIcons ? vendorIconName(id) : GENERIC_ICON;
+        const name = id !== null && this._controller.config.showVendorIcons ? vendorIconName(id) : GENERIC_ICON;
         const f = Gio.File.new_for_path(GLib.build_filenamev([this._path, 'icons', `${name}.svg`]));
         return new Gio.FileIcon({file: f});
     }
 
     // Runs on any destroy, from JS or from the shell tearing the panel down,
-    // so nothing here may outlive the actor.
+    // so nothing here may outlive the actor. The controller is the extension's.
     _onDestroy() {
         this._destroyed = true;
+        this._controller.detach(this);
 
-        this._clearSource('_timeoutId');
         this._clearSource('_renderTimeoutId');
-        this._clearSource('_settingsIdleId');
-        this._devFetch.destroy();
         this.menu.disconnectObject(this);
-        this._settings.disconnectObject(this);
         this._cancellable.cancel();
         this._tooltip.destroy();
         this._update.destroy();
         this._segments.destroy();
-
-        this._settings = null;
-        this._notifier = null;
         this._vendorItems.clear();
-        this._incidents.clear();
-        this._caches.clear();
-        this._trends.destroy();
-        this._poller.destroy();
 
         super._onDestroy();
     }

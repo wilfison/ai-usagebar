@@ -5,14 +5,14 @@ description: The Claude and Codex cards take the colour of their official status
 tags: [http, cache, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T22:00:00Z
+  at: 2026-12-05T23:00:00Z
 sources:
   - id: incident
     title: lib/incident.js
     resource: lib/incident.js
   - id: indicator
-    title: ui/indicator.js
-    resource: ui/indicator.js
+    title: lib/controller.js
+    resource: lib/controller.js
   - id: card
     title: ui/vendorSection.js
     resource: ui/vendorSection.js
@@ -38,7 +38,7 @@ A page lists many products, so components are named one by one and matched by ex
 
 # Fetch and cache
 
-`_fetchVendor()` runs `fetchIncident()` beside the usage fetch (`Promise.all`), so the mark refreshes on the same poll and the card waits at most the status request's own 4 s timeout.[^indicator] The raw summary body is cached for 5 minutes in its own [cache](/architecture/cache.md) directory (`incidents/status.claude.com`, `incidents/status.openai.com`); a non-2xx, transport failure or non-JSON body arms that directory's retry marker for 5 minutes. A failure is never read as "no incident" and never answered with an older body: it yields no mark, which says nothing about the provider's health.[^incident]
+The [controller](/architecture/controller.md)'s `_fetchVendor()` runs `fetchIncident()` beside the usage fetch (`Promise.all`), so the mark refreshes on the same poll and the card waits at most the status request's own 4 s timeout.[^indicator] The raw summary body is cached for 5 minutes in its own [cache](/architecture/cache.md) directory (`incidents/status.claude.com`, `incidents/status.openai.com`); a non-2xx, transport failure or non-JSON body arms that directory's retry marker for 5 minutes. A failure is never read as "no incident" and never answered with an older body: it yields no mark, which says nothing about the provider's health.[^incident]
 
 # Rendering
 

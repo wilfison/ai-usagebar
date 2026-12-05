@@ -1,17 +1,29 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {Cache, removeLegacyMirror} from './lib/cache.js';
 import {readConfig} from './lib/config.js';
-import {disposeSession, setUserAgent} from './lib/http.js';
+import {scanSessions} from './lib/context/scan.js';
+import {Controller} from './lib/controller.js';
+import {disposeSession, request, setUserAgent} from './lib/http.js';
 import {autoEnable} from './ui/autoEnable.js';
+import {DevFetch} from './ui/devFetch.js';
 import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
 
 const TOGGLE_MENU_KEY = 'toggle-menu';
+
+// The Controller's timers, on the default main loop; `fn` answers whether to run again.
+const TIMERS = Object.freeze({
+    seconds: (secs, fn) => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secs, () => (fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE)),
+    idle: fn => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => (fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE)),
+    remove: id => GLib.Source.remove(id),
+});
 
 export default class AiUsagebarExtension extends Extension {
     enable() {
@@ -23,9 +35,27 @@ export default class AiUsagebarExtension extends Extension {
             'changed::panel-box', () => this._queuePlace(),
             'changed::panel-index', () => this._queuePlace(),
             this);
-        // Before the first poll, so a vendor it turns on is fetched once.
+        // Before the controller reads the config, so a vendor it turns on is
+        // in the first poll.
         autoEnable(this._settings);
+        // Outlives every _place() rebuild: the view repaints from it at once.
+        this._controller = new Controller({
+            settings: this._settings,
+            timers: TIMERS,
+            http: request,
+            getenv: name => GLib.getenv(name),
+            signal: new Gio.Cancellable(),
+            devFetch: new DevFetch(),
+            makeCache: id => new Cache(id),
+            scanSessions,
+            isCancelled: e => Boolean(e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)),
+            notifier: this._notifier,
+            _,
+            ngettext,
+        });
         this._place();
+        this._controller.start();
+        removeLegacyMirror();
 
         // Bound here, not on the indicator, so it survives _place() rebuilds.
         Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
@@ -42,13 +72,15 @@ export default class AiUsagebarExtension extends Extension {
         });
     }
 
-    // A panel item cannot change area in place, so a new position rebuilds it;
-    // the cache's fresh TTL keeps that from refetching.
+    // A panel item cannot change area in place, so a new position rebuilds
+    // it; only the view goes, the controller and its results stay. The
+    // position is read fresh: the controller applies the same change from an
+    // idle of its own, which may not have run yet.
     _place() {
-        this._indicator?.destroy();
-        this._indicator = new Indicator(this._settings, () => this.openPreferences(), this.path,
-            this.metadata['version-name'], this._notifier);
         const {box, index} = readConfig(this._settings).panel;
+        this._indicator?.destroy();
+        this._indicator = new Indicator(this._controller, box, () => this.openPreferences(), this.path,
+            this.metadata['version-name']);
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
     }
 
@@ -61,6 +93,8 @@ export default class AiUsagebarExtension extends Extension {
         }
         this._indicator.destroy();
         this._indicator = null;
+        this._controller.destroy();
+        this._controller = null;
         this._notifier.destroy();
         this._notifier = null;
         disposeSession();

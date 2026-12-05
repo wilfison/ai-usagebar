@@ -36,8 +36,10 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
 
 ## Architecture
 
-- `extension.js` builds `ui/indicator.js` (and rebuilds it when the panel position changes), owns the
-  `toggle-menu` keybinding, and releases all of it in `disable()`.
+- `extension.js` builds the pure `lib/controller.js` once (config, poll timer, results, trends,
+  incidents, context scans; shell parts injected) and the view `ui/indicator.js` (rebuilt alone when
+  the panel position changes, repainting from the controller), owns the `toggle-menu` keybinding, and
+  releases all of it in `disable()`.
   Everything created must be released on disable (widgets, GLib sources, signals, Soup session).
 - **Vendor adapters.** The indicator never branches per vendor. `lib/vendors/registry.js` maps an id
   to a uniform adapter; what only some vendors have is an adapter capability (`statusPage`,

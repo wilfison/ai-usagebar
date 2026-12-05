@@ -127,13 +127,13 @@ PROBE='(() => {
     };
     return {
         loaded: true,
-        active: i._activeId,
-        poll: i._pollIds,
+        active: i._controller.activeId,
+        poll: i._controller.pollIds,
         menuOpen: i.menu.isOpen,
         expanded: [...i._vendorItems].filter(([, card]) => card.item.menu.isOpen).map(([id]) => id),
         button: geometry(i),
         segments: [...i._segments.entries()].map(([id, {box, label}]) => ({id, text: label.text, style: label.get_style(), geometry: geometry(box)})),
-        results: Object.fromEntries(i._poller.entries().map(([id, r]) => [id, r.ok ? (r.stale ? "stale" : "ok") : r.kind])),
+        results: Object.fromEntries(i._controller._poller.entries().map(([id, r]) => [id, r.ok ? (r.stale ? "stale" : "ok") : r.kind])),
     };
 })()'
 
@@ -310,8 +310,8 @@ refresh)
         ids="[\"$1\"]"
     fi
     js 'const i = Main.panel.statusArea["'"$UUID"'"];
-        const ids = '"$ids"' ?? i._pollIds;
-        ids.forEach(id => i._poller.refresh(id, {all: true}).catch(logError));
+        const ids = '"$ids"' ?? i._controller.pollIds;
+        ids.forEach(id => i._controller.refresh(id, {all: true}).catch(logError));
         ids.join(" ")'
     ;;
 notifications)

@@ -1,0 +1,78 @@
+---
+type: Component
+title: Controller
+description: The pure owner of the config, the poll, every vendor's result, trend, incident and context scan, built once in enable() so a panel move rebuilds only the view.
+tags: [gnome-shell, polling, pure-modules]
+generated:
+  by: claude/opus-5-5
+  at: 2026-12-05T23:00:00Z
+sources:
+  - id: controller
+    title: lib/controller.js
+    resource: lib/controller.js
+  - id: controller-test
+    title: tests/lib/controller.test.js
+    resource: tests/lib/controller.test.js
+  - id: ext
+    title: extension.js
+    resource: extension.js
+  - id: indicator
+    title: ui/indicator.js
+    resource: ui/indicator.js
+---
+
+# Overview
+
+`lib/controller.js` holds everything the extension knows between an enable and a disable:[^controller]
+
+- the config, kept current by the settings `changed` signal, and the theme built from it;
+- the active vendor and the poll set;
+- the poll timer, and the settings idle with the keys it collects;
+- the `VendorPoller` with every vendor's last result;
+- the `TrendStore`, the status page incidents and the context scans, each per vendor;
+- one `Cache` per directory.
+
+It is built once in `enable()`, before the first `_place()`.[^ext] A panel item cannot change area in place, so a panel move destroys the `Indicator` and builds a new one. Before, the Indicator owned all of this state and a rebuild threw it away, with exceptions to make up for it (the notifier outside, the cache TTL against a refetch). Now a rebuild replaces only widgets, and the new view paints at once from the controller's state, with no fetch. See [extension lifecycle](/architecture/lifecycle.md).
+
+# Pure, with the shell injected
+
+The module has no `gi://` import. Everything that touches the shell comes in through the constructor:[^controller]
+
+- `settings`: the GSettings object; the controller uses only `connect`, `disconnect`, `get_string` and `set_string`, plus `readConfig()`;
+- `timers` (`seconds`, `idle`, `remove`);
+- `http`, `getenv` and `signal`, the Cancellable of every request and scan;
+- `devFetch`, the dev overrides;
+- `makeCache`, `scanSessions` and `isCancelled`;
+- `notifier`;
+- `_` and `ngettext`.
+
+`extension.js` passes the real ones. The tests pass in-memory settings (`testSettings()`), timers the test fires and a fake fetch.[^controller-test] They check:
+- the first poll, the timer and its re-arm;
+- that keys changed in one turn are applied once;
+- the `primary-vendor` sync;
+- that an option turned off clears its state;
+- scroll and click selection;
+- context scans only for an adapter with `contextSessions`;
+- a second view seeing the results without a fetch;
+- that `destroy()` leaves no source or handler behind.
+
+# The view contract
+
+The controller talks to one view at a time (`attach` / `detach`). A result that lands with no view attached only updates the state. It calls each method only if the view has it:[^controller]
+
+| Call | When | What the Indicator does |
+| --- | --- | --- |
+| `onBusy(id, busy)` | a fetch starts or ends | spins the card's refresh button |
+| `onVendorChanged(id)` | a result, a trend step or a context scan landed | repaints that segment and that card |
+| `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
+| `onRepaint()` | settings applied | repaints every segment and card |
+| `onUpdateDue()` | a poll tick, or `update-check-enabled` changed | runs `UpdateItem.check()` |
+
+The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, and `cardView(id)`, the `cardModel()` of a card (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
+- the refresh buttons call `refresh(id, {all: true})` and `refreshAll()`;
+- a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null;
+- a click on a segment calls `focusVendor(id)`.
+
+# What stays module-level
+
+The lock in `withMutex()` (`lib/vendors/fetch-common.js`) still spans controllers. A disable and enable (the screen lock) builds a new controller while the old one's fetch may still be in flight. The Soup session of the [HTTP layer](/architecture/http.md) belongs to the extension and is disposed in `disable()`.
