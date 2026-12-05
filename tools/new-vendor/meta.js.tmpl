@@ -7,6 +7,8 @@ export const META = Object.freeze({
     label: '__LABEL__',
     genericIcon: true,
     detectable: true,
+    // Settings holding a secret: kept in the keyring (lib/secrets.js).
+    secrets: ['__ID__-api-key'],
     // TODO: the vendor's other settings (region, plan, tank...), keys without the `__ID__-` prefix.
     config: r => r.keyed(),
     // Translators: "__LABEL__" is a brand name, usually keep untranslated.

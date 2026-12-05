@@ -5,7 +5,7 @@ description: enable() builds the Controller and the Indicator view and adds the 
 tags: [gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-12-05T23:00:00Z
+  at: 2026-12-05T23:30:00Z
 sources:
   - id: ext
     title: extension.js
@@ -28,7 +28,7 @@ sources:
 - the `toggle-menu` keybinding (`Super+U`), bound on the extension so it survives rebuilds;
 - the `changed::panel-box` / `changed::panel-index` handlers. A panel item cannot change area in place, so a new position destroys and rebuilds the Indicator, once per main-loop turn even when both keys change. Only widgets go: the controller and its results stay, so the new view paints at once and nothing is fetched. `_place()` reads the position from the settings itself, as the controller applies the same change from an idle of its own.
 
-The controller is built right after the [auto-enable](/features/auto-enable.md) pass, which is synchronous and never throws, so the first poll (`start()`, after the first `_place()`) includes what it turned on.
+The controller gets a `SecretStore` (`lib/secret-store.js`) and releases it on destroy. `start()`, after the first `_place()`, moves plain-text secrets into the keyring and reads them (see [secrets and the keyring](/architecture/secrets.md)), runs the [auto-enable](/features/auto-enable.md) pass on settings that see them, then the first poll; a vendor auto-enable turns on joins the poll set through the settings change.
 
 `disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the Indicator, the Controller and the Notifier, in that order, and disposes the Soup session.
 

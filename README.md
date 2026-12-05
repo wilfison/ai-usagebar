@@ -107,6 +107,15 @@ see and how it should read.
   to GitHub and the Claude / OpenAI status pages. Both can be turned off.
 - Only the numbers shown in the popup are cached, in `~/.cache/ai-usagebar/`.
   Keys are never copied or logged.
+- Keys you paste in the settings are kept in your **keyring** (GNOME Keyring),
+  not in plain text, and keys saved by older versions move there on their own.
+  Without a keyring they stay in plain text in dconf and the settings warn you;
+  an environment variable keeps them out of both. If the keyring is locked, the
+  popup says so and waits for you to unlock it: it never asks for the password.
+  Only GNOME Keyring was tested (KWallet and KeePassXC offer the same service,
+  untested). Removing the extension leaves the keys in the keyring: delete the
+  "AI Usage Bar" entries in *Passwords and Keys*, or run
+  `secret-tool clear key <setting>` (e.g. `zai-api-key`).
 
 ## 🧩 Advanced
 

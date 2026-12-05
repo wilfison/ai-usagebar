@@ -3,15 +3,14 @@ import system from 'system';
 import {secretKeys, isSecretKey, secretSettings, migrationPlan, migrateSecrets} from '../../lib/secrets.js';
 import {readConfig} from '../../lib/config.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {testSettings, memSecretStore, runSync} from '../_harness.js';
+import {testSettings, memSecretStore, runSync, extensionSchema} from '../_harness.js';
 
 describe('secretKeys', () => {
-    it('every inline key, the management key and the custom extra headers', () =>
-        assertDeepEqual([...secretKeys()].sort(), [
-            'custom-api-key', 'custom-extra-headers', 'deepseek-api-key', 'kimi-api-key', 'minimax-api-key',
-            'mistral-api-key', 'moonshot-api-key', 'ollama-api-key', 'openrouter-api-key',
-            'openrouter-management-key', 'zai-api-key',
-        ]));
+    it('every inline API key in the schema, the management key and the custom extra headers', () => {
+        const inline = extensionSchema().list_keys().filter(k => k.endsWith('-api-key'));
+        assertDeepEqual([...secretKeys()].sort(), [...inline, 'openrouter-management-key', 'custom-extra-headers'].sort());
+        assertEqual(inline.includes('zai-api-key'), true);
+    });
     it('never an env var name or a non-secret key', () => {
         assertEqual(isSecretKey('zai-api-key-env'), false);
         assertEqual(isSecretKey('custom-auth-header'), false);

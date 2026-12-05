@@ -57,6 +57,9 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
 - **Config.** GSettings is the only source of truth, read through `lib/config.js` `readConfig()`;
   resolution helpers in `lib/config-resolve.js`. `primary-vendor` is the default, `active-vendor` the
   scroll/click selected one.
+- **Secrets.** Inline API keys and the custom extra headers (each vendor's `META.secrets`) live in
+  the keyring through `lib/secret-store.js`, the only `gi://Secret` user, which never prompts;
+  GSettings lists them in `keyring-secrets` and `lib/secrets.js` lays them over what `readConfig()` reads.
 - **Cache.** `lib/cache.js`: per-vendor dir with payload + `.last_error` / `.retry_after`, plus the owners' `.notified` / `.trend` through `readText` / `writeText`; storage only, no policy.
   Payload is always the projected snapshot; bump the vendor's `CACHE_VERSION` when
   its shape changes.

@@ -5,7 +5,7 @@ description: tools/headless.sh runs an isolated headless gnome-shell with its ow
 tags: [testing, gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-05T23:30:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -29,6 +29,9 @@ A gnome-shell with its own HOME, dconf, cache and D-Bus session, a virtual 1920x
 tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --fake-error zai,openai:stale, --fake-delay 3000, --fake-incident partial_outage
                                            # --fake-elapsed 62, --fake-trend, --dark, --refresh-interval 86400,
                                            # --env DEEPSEEK_API_KEY=sk-test (repeatable)
+                                           # --keyring: an unlocked gnome-keyring login collection
+                                           #   (without it the session has no keyring);
+                                           #   then `keyring status|get KEY|set KEY VALUE|clear KEY|lock`
 tools/headless.sh set panel-vendors "['anthropic','openai']"   # get KEY; gsettings ARGS... for anything else
 tools/headless.sh popup open               # popup close; no coordinates needed
 tools/headless.sh refresh anthropic        # fetch now (all polled vendors without an ID), so notifications can fire

@@ -5,7 +5,7 @@ description: Pure modules get gjs unit tests mirroring the source path; gi-bound
 tags: [testing, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:00:00Z
+  at: 2026-12-05T23:30:00Z
 sources:
   - id: run
     title: tests/run.js
@@ -38,7 +38,7 @@ gjs -m tests/lib/vendors/anthropic/parser.test.js    # one file
 make watch                                           # rerun on change (inotify-tools)
 ```
 
-New tests mirror the source path (`lib/vendors/zai/parser.js` → `tests/lib/vendors/zai/parser.test.js`). Only the harness's own tests (`_assert.test.js`, `_harness.test.js`) stay at the top of `tests/`. `tests/run.js` discovers `*.test.js` recursively and runs each as an isolated `gjs -m` subprocess;[^run] each file ends with `system.exit(summary())`. Shared fixtures (`runSync`, `httpStub`, `routeStub`, `res`, `withTempDir`, `withCacheHome`, `backdate`, `fakeJwt`, and `testSettings(overrides)` / `extensionSchema()` for GSettings on a private memory backend) are in `tests/_harness.js`.[^harness]
+New tests mirror the source path (`lib/vendors/zai/parser.js` → `tests/lib/vendors/zai/parser.test.js`). Only the harness's own tests (`_assert.test.js`, `_harness.test.js`) stay at the top of `tests/`. `tests/run.js` discovers `*.test.js` recursively and runs each as an isolated `gjs -m` subprocess;[^run] each file ends with `system.exit(summary())`. Shared fixtures (`runSync`, `httpStub`, `routeStub`, `res`, `withTempDir`, `withCacheHome`, `backdate`, `fakeJwt`, `testSettings(overrides)` / `extensionSchema()` for GSettings on a private memory backend, and `memSecretStore()` for the keyring) are in `tests/_harness.js`.[^harness] `tests/lib/secret-store.test.js` reruns itself under `dbus-run-session` with its own gnome-keyring, and reports zero tests where there is none.
 
 `tests/lib/vendors/contract.test.js` loops over every registered adapter: its fake snapshot, after `display()`, must fill the shared tokens, render the default `bar-format` with no unresolved token and no bare `%`, build a section, and give well formed notify rows (a `windowMs` is positive).[^contract] A new vendor is covered without editing it; a response shape the fake does not reach (Mistral with no API budget) goes in its edge list.
 
