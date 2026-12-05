@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 15:39-0300\n"
+"POT-Creation-Date: 2026-12-05 15:44-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1151,6 +1151,14 @@ msgstr ""
 
 #: prefs/general.js prefs/widgets.js
 msgid "Cancel"
+msgstr ""
+
+#: prefs/widgets.js
+msgid "Keyring is locked."
+msgstr ""
+
+#: prefs/widgets.js
+msgid "No keyring available: stored as plain text in dconf."
 msgstr ""
 
 #: prefs/widgets.js

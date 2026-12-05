@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 15:39-0300\n"
+"POT-Creation-Date: 2026-12-05 15:44-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -1230,6 +1230,14 @@ msgstr ""
 #: prefs/general.js prefs/widgets.js
 msgid "Cancel"
 msgstr "Отмена"
+
+#: prefs/widgets.js
+msgid "Keyring is locked."
+msgstr "Связка ключей заблокирована."
+
+#: prefs/widgets.js
+msgid "No keyring available: stored as plain text in dconf."
+msgstr "Связка ключей недоступна: хранится открытым текстом в dconf."
 
 #: prefs/widgets.js
 msgid "Reset to default"
