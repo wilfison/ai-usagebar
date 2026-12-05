@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 12:15-0300\n"
+"POT-Creation-Date: 2026-12-05 15:08-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -272,12 +272,6 @@ msgstr ""
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr ""
 
-#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
-#: lib/vendors/anthropic/parser.js
-#, javascript-format
-msgid "%s minor units %s"
-msgstr ""
-
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
@@ -291,6 +285,12 @@ msgstr ""
 
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 msgid "Sonnet only"
+msgstr ""
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/present.js
+#, javascript-format
+msgid "%s minor units %s"
 msgstr ""
 
 #: lib/vendors/anthropic/section.js
