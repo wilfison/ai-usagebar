@@ -145,6 +145,18 @@
       <description>Vendor ids the credential detection has already looked at. Each vendor is turned on automatically at most once, when it is first seen with a local credential; one listed here is never turned on again.</description>
     </key>
 
+    <key name="keyring-secrets" type="as">
+      <default>[]</default>
+      <summary>Secrets kept in the keyring</summary>
+      <description>Names of the secret keys (inline API keys, the custom extra headers) whose value is in the user's keyring instead of here. Written by the extension and its preferences.</description>
+    </key>
+
+    <key name="keyring-revision" type="u">
+      <default>0</default>
+      <summary>Keyring change counter</summary>
+      <description>Bumped by the preferences on every keyring write, so the running extension reads the secrets again.</description>
+    </key>
+
     <key name="unused-alert-enabled" type="b">
       <default>true</default>
       <summary>Warn about unused weekly quota</summary>

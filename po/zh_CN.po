@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 15:08-0300\n"
+"POT-Creation-Date: 2026-12-05 15:39-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -735,6 +735,10 @@ msgstr "没有访问令牌：请运行 %s 登录。"
 #, javascript-format
 msgid "Token refresh failed: run %s to sign in again."
 msgstr "令牌刷新失败：请运行 %s 重新登录。"
+
+#: lib/vendors/section-common.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr "密钥环已锁定。请解锁以读取 API 密钥。"
 
 #: lib/vendors/section-common.js
 #, javascript-format

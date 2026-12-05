@@ -87,6 +87,13 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(err.message.includes('\u001b'), false);
     }));
 
+    it('an extra header value echoed in an error body is redacted', withTemp(({cache}) => {
+        const r = runSync(fetchSnapshot(deps(cache, httpStub(res(500, 'bad X-Team tok-secret-9')), {headerSecrets: ['tok-secret-9']})));
+        assertEqual(r.ok, false);
+        assertEqual(JSON.stringify(r).includes('tok-secret-9'), false);
+        assertEqual(JSON.stringify(runSync(cache.readLastError())).includes('tok-secret-9'), false);
+    }));
+
     it('a 401 never keeps its body', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(401, 'token=do-not-leak')))));
         assertEqual(r.code, 'auth-rejected');

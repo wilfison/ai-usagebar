@@ -4,7 +4,7 @@ import GLib from 'gi://GLib';
 import {Controller} from '../../lib/controller.js';
 import {fakeSnapshot} from '../../lib/vendors/anthropic/parser.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {runSync, testSettings, memCache} from '../_harness.js';
+import {runSync, testSettings, memCache, memSecretStore} from '../_harness.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 
 const PCTS = Object.freeze({base: 40, elapsed: 0, session: 40, weekly: 40, sonnet: 40, scoped: 40, credits: 40});
@@ -54,12 +54,13 @@ function recorder() {
 }
 
 // A controller over in-memory settings, with every shell part faked.
-function setup(overrides = {}, {results = {}, incident = null} = {}) {
+function setup(overrides = {}, {results = {}, incident = null, secretStore = null, env = {}, beforeFirstPoll} = {}) {
     // Anthropic and OpenAI only, unless a test says otherwise.
     const only = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, id === 'anthropic' || id === 'openai']));
     const settings = testSettings({...only, 'usage-trend': false, ...overrides});
     const timers = fakeTimers();
     const fetched = [];
+    const configs = [];
     const notified = [];
     const scans = [];
     const signal = {cancelled: false, cancel() {
@@ -70,11 +71,14 @@ function setup(overrides = {}, {results = {}, incident = null} = {}) {
         settings,
         timers,
         http: () => Promise.reject(new Error('no network in tests')),
-        getenv: () => null,
+        getenv: name => env[name] ?? null,
+        secretStore,
+        ...beforeFirstPoll ? {beforeFirstPoll} : {},
         signal,
         devFetch: {
-            run: adapter => {
+            run: (adapter, ctx) => {
                 fetched.push(adapter.id);
+                configs.push(ctx.config);
                 return Promise.resolve(results[adapter.id] ?? fresh());
             },
             incident: () => Promise.resolve(incident),
@@ -96,7 +100,7 @@ function setup(overrides = {}, {results = {}, incident = null} = {}) {
     });
     const view = recorder();
     c.attach(view);
-    return {c, settings, timers, fetched, notified, scans, signal, view, devDestroyed: () => devDestroyed};
+    return {c, settings, timers, fetched, configs, notified, scans, signal, view, devDestroyed: () => devDestroyed};
 }
 
 describe('Controller: start and poll', () => {
@@ -277,6 +281,90 @@ describe('Controller: views', () => {
         settle();
         assertEqual(timers.live.size, 0, 'no handler left');
         assertEqual(view.events.length, before, 'a late result reaches no view');
+    });
+});
+
+const ZAI_ONLY = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, id === 'zai']));
+
+describe('Controller: secrets from the keyring', () => {
+    it('reads them before the first poll, so the fetch sees the key', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        const {c, fetched, configs} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        assertDeepEqual(fetched, ['zai']);
+        assertEqual(configs[0].vendors.zai.apiKey, 'sk-ring');
+        c.destroy();
+    });
+
+    it('runs beforeFirstPoll on settings that see the keyring', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        let seen = null;
+        const {c} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {
+            secretStore, beforeFirstPoll: s => (seen = s.get_string('zai-api-key')),
+        });
+        c.start();
+        settle();
+        assertEqual(seen, 'sk-ring');
+        c.destroy();
+    });
+
+    it('a locked keyring fails the vendor with keyring-locked, sending nothing', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
+        const {c, fetched} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        assertDeepEqual(fetched, []);
+        assertEqual(c.shownResult('zai').code, 'keyring-locked');
+        c.destroy();
+    });
+
+    it('an environment variable stands in for a locked secret', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
+        const {c, fetched} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key'], 'zai-api-key-env': 'ZAI_KEY'},
+            {secretStore, env: {ZAI_KEY: 'sk-env'}});
+        c.start();
+        settle();
+        assertDeepEqual(fetched, ['zai']);
+        c.destroy();
+    });
+
+    it('a tick after the unlock reads the key and fetches', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
+        const {c, timers, fetched, configs} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        secretStore.state = 'ok';
+        timers.fire('seconds');
+        settle();
+        assertDeepEqual(fetched, ['zai']);
+        assertEqual(configs[0].vendors.zai.apiKey, 'sk-ring');
+        assertEqual(c.shownResult('zai').ok, true);
+        c.destroy();
+    });
+
+    it('a keyring-revision bump reads them again and repaints, without a fetch', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'old'}});
+        const {c, settings, fetched, view} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        secretStore.values.set('zai-api-key', 'new');
+        view.events.length = 0;
+        settings.set_uint('keyring-revision', 1);
+        settle();
+        assertEqual(c.config.vendors.zai.apiKey, 'new');
+        assertDeepEqual(view.events, [['repaint']]);
+        assertDeepEqual(fetched, ['zai']);
+        c.destroy();
+    });
+
+    it('a listed secret the keyring lost reads as unset', () => {
+        const secretStore = memSecretStore();
+        const {c} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        assertEqual(c.config.vendors.zai.apiKey, null);
+        c.destroy();
     });
 });
 

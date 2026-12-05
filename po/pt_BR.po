@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 15:08-0300\n"
+"POT-Creation-Date: 2026-12-05 15:39-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -753,6 +753,10 @@ msgstr "Sem token de acesso: execute %s para entrar."
 #, javascript-format
 msgid "Token refresh failed: run %s to sign in again."
 msgstr "Falha ao renovar o token: execute %s para entrar novamente."
+
+#: lib/vendors/section-common.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr "O chaveiro está bloqueado. Desbloqueie-o para ler a chave de API."
 
 #: lib/vendors/section-common.js
 #, javascript-format
