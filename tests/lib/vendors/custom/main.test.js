@@ -3,7 +3,7 @@ import system from 'system';
 import {parseUsage, codec, targetKey} from '../../../../lib/vendors/custom/parser.js';
 import {requestHeaders} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
-import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
+import {customAdapter, looksLikeToken} from '../../../../lib/vendors/custom/adapter.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
@@ -138,6 +138,15 @@ describeKeyBoundCache('custom', {
     seed: key => cached(SEED, key),
     fetch: (cache, http, apiKey) => fetchSnapshot(deps(cache, http, {apiKey})),
     live: () => httpStub(res(200, LIVE)),
+});
+
+describe('looksLikeToken (which extra header values are redacted)', () => {
+    it('a long value with a digit', () => assertEqual(looksLikeToken('tok-secret-9abc'), true));
+    it('not a short or wordy one, which would mangle error text', () => {
+        assertEqual(looksLikeToken('2'), false);
+        assertEqual(looksLikeToken('core'), false);
+        assertEqual(looksLikeToken('application/json'), false);
+    });
 });
 
 system.exit(summary());

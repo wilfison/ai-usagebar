@@ -10,6 +10,7 @@ import {VENDOR_LABELS} from '../lib/vendors.js';
 import {schemaRange, schemaChoices} from '../lib/prefs-pages.js';
 import {withPinned} from '../lib/config-resolve.js';
 import {providerName} from '../lib/vendors/custom/mapping.js';
+import {KEYRING_SECRETS} from '../lib/secrets.js';
 import {
     switchRow, entryRow, boundSpinRow, comboRow, colorRow, shortcutRow, onSetting,
 } from './widgets.js';
@@ -232,9 +233,15 @@ function confirmResetAll(settings, secrets, parent) {
         if (response !== 'reset')
             return;
         // The keyring copies first: the reset clears the list naming them.
-        secrets.clearAll().catch(e => console.warn(`ai-usagebar: clearing the keyring failed: ${e.message}`)).finally(() => {
+        // Copies a locked keyring kept stay listed, so none is left unnamed.
+        secrets.clearAll().catch(e => {
+            console.warn(`ai-usagebar: clearing the keyring failed: ${e.message}`);
+            return settings.get_strv(KEYRING_SECRETS);
+        }).then(left => {
             for (const key of settings.settings_schema.list_keys())
                 settings.reset(key);
+            if (left.length > 0)
+                settings.set_strv(KEYRING_SECRETS, left);
         });
     });
     dialog.present(parent);

@@ -71,9 +71,10 @@ function noteIcon(note) {
 // A secret (an inline API key) kept through `secrets` (prefs/secret-fields.js):
 // in the keyring when there is one, else in plain text with a warning. A
 // locked keyring leaves the field read-only; nothing asks to unlock it.
-export function passwordRow(secrets, key, title) {
+export function passwordRow(secrets, key, title, cleanups) {
     const row = new Adw.PasswordEntryRow({title, editable: false});
     let loaded = false;
+    let syncing = false;
     let noted = false;
     const showNote = state => {
         const note = keyringNote(state);
@@ -91,9 +92,22 @@ export function passwordRow(secrets, key, title) {
     }).catch(e => console.warn(`ai-usagebar: reading ${key} failed: ${e.message}`));
     // A keyring that refused the write leaves the value in plain text: say so.
     row.connect('changed', () => {
-        if (loaded)
+        if (loaded && !syncing)
             secrets.schedule(key, row.text, where => where === 'plain' && showNote('unavailable'));
     });
+    // A change made elsewhere (a reset, another window) shows here, unless
+    // a write of this field is still waiting.
+    secrets.watch(key, () => {
+        if (!loaded || secrets.isBusy(key))
+            return;
+        secrets.read(key).then(value => {
+            if (value === null || value === row.text || secrets.isBusy(key))
+                return;
+            syncing = true;
+            row.text = value;
+            syncing = false;
+        }).catch(() => {});
+    }, cleanups);
     return row;
 }
 
@@ -156,7 +170,7 @@ function specRow(settings, row, cleanups, secrets) {
             ? validatedEntryRow(settings, row.key, row.title, row.validate, cleanups)
             : entryRow(settings, row.key, row.title);
     case RowType.PASSWORD:
-        return passwordRow(secrets, row.key, row.title);
+        return passwordRow(secrets, row.key, row.title, cleanups);
     case RowType.SPIN:
         return boundSpinRow(settings, row.key, row);
     case RowType.COMBO: {
@@ -306,10 +320,19 @@ export function jsonEditor(settings, key, validate, cleanups, secrets = null) {
     box.append(problems);
     const saved = () => (secrets ? lastSaved : settings.get_string(key));
     let lastSaved = '';
+    let loaded = false;
+    let syncing = false;
+    const validNow = () => {
+        const text = view.buffer.text.trim();
+        return text === '' || validate(text).length === 0 ? text : null;
+    };
     if (secrets) {
         Promise.all([secrets.state(), secrets.read(key)]).then(([state, value]) => {
             lastSaved = value ?? '';
+            syncing = true;
             view.buffer.text = lastSaved;
+            syncing = false;
+            loaded = true;
             view.editable = state !== 'locked';
             const note = keyringNote(state);
             if (note) {
@@ -318,6 +341,27 @@ export function jsonEditor(settings, key, validate, cleanups, secrets = null) {
                 }));
             }
         }).catch(e => console.warn(`ai-usagebar: reading ${key} failed: ${e.message}`));
+        // Saved while typing too (when valid), so closing the window with
+        // the editor focused still saves it.
+        view.buffer.connect('changed', () => {
+            const text = loaded && !syncing ? validNow() : null;
+            if (text !== null && text !== lastSaved) {
+                lastSaved = text;
+                secrets.schedule(key, text);
+            }
+        });
+        secrets.watch(key, () => {
+            if (!loaded || view.has_focus || secrets.isBusy(key))
+                return;
+            secrets.read(key).then(value => {
+                if (value === null || value === view.buffer.text.trim() || view.has_focus || secrets.isBusy(key))
+                    return;
+                lastSaved = value;
+                syncing = true;
+                view.buffer.text = value;
+                syncing = false;
+            }).catch(() => {});
+        }, cleanups);
     }
 
     const focus = new Gtk.EventControllerFocus();
@@ -330,7 +374,7 @@ export function jsonEditor(settings, key, validate, cleanups, secrets = null) {
             return;
         if (secrets) {
             lastSaved = text;
-            secrets.write(key, text).catch(e => console.warn(`ai-usagebar: saving ${key} failed: ${e.message}`));
+            secrets.save(key, text);
         } else {
             settings.set_string(key, text);
         }

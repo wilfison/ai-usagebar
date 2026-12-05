@@ -32,6 +32,6 @@ The user documentation of the mapping, with a worked example, is [custom provide
 - Labels are 1 to 64 characters and unique. Prefs validate on focus-out and keep the last valid mapping.
 - A pointer that does not resolve fails the fetch with a schema error; the last good figures stay, marked stale ([cache](/architecture/cache.md)).
 - A used + limit metric keeps the raw `amount` (`used`, `limit`, `currency`) in the snapshot; the popup words it with a translated "%s of %s". Snapshot `CACHE_VERSION` is 3, bound to a fingerprint of the URL and of the key (the URL may carry a token, so it is never stored).
-- The API key and the extra headers are secrets: kept in the keyring when there is one, and their values are redacted from the cache and results (see [secrets and the keyring](/architecture/secrets.md)).
+- The API key and the extra headers are secrets: kept in the keyring when there is one. The key and any header value that looks like a token (12 characters or more, with a digit) are redacted from the cache and results; shorter or wordy values (`2`, `application/json`) are not, as redaction replaces every match (see [secrets and the keyring](/architecture/secrets.md)).
 - A mapping or extra headers that fail validation when the config is read give an error with code `invalid-mapping`, with no stale fallback.
 - The URL must be `https://` unless `custom-allow-http` is on (meant for a local service; any host is then accepted).

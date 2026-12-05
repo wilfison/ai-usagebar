@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:30:00Z
+  at: 2026-12-06T00:30:00Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -51,7 +51,7 @@ KWallet and KeePassXC implement the same Secret Service API but were not tested.
 
 # Locked keyring
 
-A vendor whose secret was read as locked, with no environment variable set in its place, fails with `keyring-locked` ("Keyring is locked. Unlock it to read the API key.") and sends nothing.[^controller] While something is locked, each poll tick reads the keyring again, so unlocking it brings the card back at the next poll. A value already read stays in memory if the keyring is locked later.
+A vendor whose secret was read as locked, with no environment variable set in its place, fails with `keyring-locked` ("Keyring is locked. Unlock it to read the API key.") and sends nothing; a vendor faked by the dev overrides is not stopped.[^controller] A read the keyring cannot settle (locked, or the Secret Service not answering yet at login) keeps the value already read, if any, and is retried on each poll tick, so unlocking the keyring brings the card back at the next poll. A read that lands after a newer one is dropped.
 
 # Migration
 
@@ -59,7 +59,7 @@ On every enable, before the first read, `migrateSecrets()` moves each secret sti
 
 # Preferences
 
-The prefs window keeps the secret fields through one `SecretFields` (`prefs/secret-fields.js`) instead of binding them to GSettings.[^fields] A key row saves after a short pause in typing, and a pending write is finished before the window closes; a keyring write lists the key, clears the setting and bumps `keyring-revision`, which the running extension watches. With no keyring, or a write it refuses, the value goes to GSettings and the row shows a warning icon; the custom extra headers editor shows the same note under it. A locked keyring leaves the field read-only with a lock icon.[^widgets] "Reset all settings" clears the keyring copies before resetting the keys.
+The prefs window keeps the secret fields through one `SecretFields` (`prefs/secret-fields.js`) instead of binding them to GSettings.[^fields] A key row, and the extra headers editor once its text is valid, save after a short pause in typing. Writes run one at a time, as each edits the `keyring-secrets` list. Closing the window does not wait for them: the application is held until they are written. A keyring write lists the key, clears the setting and bumps `keyring-revision`, which the running extension watches; a field follows a change made elsewhere (a reset, another window) unless it has a write waiting. A refused write after the window is gone is not taken for a missing keyring, so it never falls back to plain text. With no keyring, or a write it refuses, the value goes to GSettings and the row shows a warning icon; the custom extra headers editor shows the same note under it. A locked keyring leaves the field read-only with a lock icon.[^widgets] "Reset all settings" drops pending writes and clears the keyring copies before resetting the keys; copies a locked keyring keeps stay listed in `keyring-secrets`, so none is left behind unnamed.
 
 # Removing them
 

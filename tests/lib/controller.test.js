@@ -54,7 +54,7 @@ function recorder() {
 }
 
 // A controller over in-memory settings, with every shell part faked.
-function setup(overrides = {}, {results = {}, incident = null, secretStore = null, env = {}, beforeFirstPoll} = {}) {
+function setup(overrides = {}, {results = {}, incident = null, secretStore = null, env = {}, beforeFirstPoll, fakes = true} = {}) {
     // Anthropic and OpenAI only, unless a test says otherwise.
     const only = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, id === 'anthropic' || id === 'openai']));
     const settings = testSettings({...only, 'usage-trend': false, ...overrides});
@@ -82,7 +82,7 @@ function setup(overrides = {}, {results = {}, incident = null, secretStore = nul
                 return Promise.resolve(results[adapter.id] ?? fresh());
             },
             incident: () => Promise.resolve(incident),
-            fakesUsage: () => true,
+            fakesUsage: () => fakes,
             seedsTrend: () => false,
             destroy: () => {
                 devDestroyed = true;
@@ -311,7 +311,7 @@ describe('Controller: secrets from the keyring', () => {
 
     it('a locked keyring fails the vendor with keyring-locked, sending nothing', () => {
         const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
-        const {c, fetched} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        const {c, fetched} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore, fakes: false});
         c.start();
         settle();
         assertDeepEqual(fetched, []);
@@ -322,7 +322,7 @@ describe('Controller: secrets from the keyring', () => {
     it('an environment variable stands in for a locked secret', () => {
         const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
         const {c, fetched} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key'], 'zai-api-key-env': 'ZAI_KEY'},
-            {secretStore, env: {ZAI_KEY: 'sk-env'}});
+            {secretStore, env: {ZAI_KEY: 'sk-env'}, fakes: false});
         c.start();
         settle();
         assertDeepEqual(fetched, ['zai']);
@@ -331,7 +331,7 @@ describe('Controller: secrets from the keyring', () => {
 
     it('a tick after the unlock reads the key and fetches', () => {
         const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
-        const {c, timers, fetched, configs} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        const {c, timers, fetched, configs} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore, fakes: false});
         c.start();
         settle();
         secretStore.state = 'ok';
@@ -376,6 +376,67 @@ describe('Controller: secrets from the keyring', () => {
         settle();
         assertEqual(settings.get_string('zai-api-key'), 'sk-plain');
         assertEqual(configs[0].vendors.zai.apiKey, 'sk-plain');
+        c.destroy();
+    });
+
+    it('a faked vendor (dev overrides) is not stopped by a locked keyring', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
+        const {c, fetched} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        assertDeepEqual(fetched, ['zai']);
+        c.destroy();
+    });
+
+    it('a keyring not answering at start is read again on the next tick', () => {
+        const secretStore = memSecretStore({state: 'unavailable', values: {'zai-api-key': 'sk-ring'}});
+        const {c, timers, configs} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        assertEqual(configs[0].vendors.zai.apiKey, null);
+        secretStore.state = 'ok';
+        timers.fire('seconds');
+        settle();
+        assertEqual(configs.at(-1).vendors.zai.apiKey, 'sk-ring');
+        c.destroy();
+    });
+
+    it('a key already read survives a read the keyring cannot answer', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        const {c, settings} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        secretStore.state = 'locked';
+        settings.set_uint('keyring-revision', 1);
+        settle();
+        assertEqual(c.config.vendors.zai.apiKey, 'sk-ring');
+        c.destroy();
+    });
+
+    it('an older read landing after a newer one is dropped', () => {
+        const values = {'zai-api-key': 'old'};
+        const gates = [];
+        const secretStore = memSecretStore({values});
+        const lookup = secretStore.lookup;
+        secretStore.lookup = key => new Promise(resolve => gates.push(() => resolve(lookup(key))));
+        const {c, settings} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        gates.shift()();
+        settle();
+        settings.set_uint('keyring-revision', 1);
+        settle();
+        secretStore.values.set('zai-api-key', 'new');
+        settings.set_uint('keyring-revision', 2);
+        settle();
+        const [first, second] = gates;
+        second();
+        settle();
+        assertEqual(c.config.vendors.zai.apiKey, 'new');
+        secretStore.values.set('zai-api-key', 'old');
+        first();
+        settle();
+        assertEqual(c.config.vendors.zai.apiKey, 'new');
         c.destroy();
     });
 

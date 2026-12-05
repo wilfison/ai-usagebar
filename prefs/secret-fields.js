@@ -14,7 +14,11 @@ export class SecretFields {
     constructor(settings) {
         this._settings = settings;
         this._store = new SecretStore();
-        this._pending = new Map();   // key -> {id, value}
+        this._pending = new Map();   // key -> {id, value, onWritten}
+        this._inFlight = 0;
+        // Writes run one at a time: each edits the shared `keyring-secrets` list.
+        this._chain = Promise.resolve();
+        this._destroyed = false;
         this._state = this._store.status();
     }
 
@@ -41,33 +45,59 @@ export class SecretFields {
         this._cancel(key);
         const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, WRITE_DELAY_MS, () => {
             this._pending.delete(key);
-            this.write(key, value).then(onWritten).catch(e => console.warn(`ai-usagebar: saving ${key} failed: ${e.message}`));
+            this._run(key, value, onWritten);
             return GLib.SOURCE_REMOVE;
         });
-        this._pending.set(key, {id, value});
+        this._pending.set(key, {id, value, onWritten});
     }
 
-    hasPending() {
-        return this._pending.size > 0;
+    // A write is waiting or running for `key` (any key when omitted).
+    isBusy(key = null) {
+        return key === null ? this._pending.size > 0 || this._inFlight > 0 : this._pending.has(key);
     }
 
-    // Writes every scheduled value now.
+    // Starts every scheduled write now, and settles once all writes are done.
     flush() {
-        const writes = [...this._pending].map(([key, {value}]) => {
+        for (const [key, {value, onWritten}] of [...this._pending]) {
             this._cancel(key);
-            return this.write(key, value);
-        });
-        return Promise.allSettled(writes);
+            this._run(key, value, onWritten);
+        }
+        return this._chain;
     }
 
-    // Answers where the value went: 'keyring', 'plain', or 'locked' (nothing
-    // written). An empty value removes the secret from both places.
+    // Queues write() behind the others.
+    _run(key, value, onWritten = () => {}) {
+        this._inFlight++;
+        this._chain = this._chain
+            .then(() => this.write(key, value))
+            .then(onWritten)
+            .catch(e => console.warn(`ai-usagebar: saving ${key} failed: ${e.message}`))
+            .finally(() => this._inFlight--);
+        return this._chain;
+    }
+
+    // Saves now (still queued behind other writes).
+    save(key, value) {
+        this._cancel(key);
+        return this._run(key, value);
+    }
+
+    // Answers where the value went: 'keyring', 'plain', or 'skipped' (the
+    // keyring is locked, or the window is gone: nothing written). An empty
+    // value removes the secret from both places. The list is read after the
+    // keyring call, so it reflects every earlier write.
     async write(key, value) {
         const state = await this._state;
-        if (state === KeyringState.LOCKED)
-            return 'locked';
-        const listed = this._listed();
-        if (state === KeyringState.OK && (value === '' ? await this._store.clear(key) : await this._store.store(key, value))) {
+        if (state === KeyringState.LOCKED || this._destroyed)
+            return 'skipped';
+        const kept = state === KeyringState.OK &&
+            (value === '' ? await this._store.clear(key) : await this._store.store(key, value));
+        // A refusal after the window closed is the cancellation, not a missing
+        // keyring: never a reason to fall back to plain text.
+        if (this._destroyed)
+            return 'skipped';
+        if (kept) {
+            const listed = this._listed();
             if (value === '')
                 listed.delete(key);
             else
@@ -82,16 +112,35 @@ export class SecretFields {
         return 'plain';
     }
 
-    // "Reset all settings": the keyring copies go too.
+    // "Reset all settings": drops pending writes and the keyring copies.
+    // Answers the listed keys it could not remove (a locked keyring), which
+    // the caller keeps listed so they are not left behind unnamed.
     async clearAll() {
-        const state = await this._state;
-        if (state !== KeyringState.OK)
-            return;
-        for (const key of this._listed())
-            await this._store.clear(key);
+        for (const key of [...this._pending.keys()])
+            this._cancel(key);
+        await this._chain;
+        const listed = [...this._listed()];
+        if (await this._state !== KeyringState.OK)
+            return listed;
+        const left = [];
+        for (const key of listed) {
+            if (!await this._store.clear(key))
+                left.push(key);
+        }
+        return left;
+    }
+
+    // Calls `fn` when `key` may have changed outside its field: the setting
+    // itself, the keyring list or revision (a reset, another window).
+    watch(key, fn, cleanups) {
+        for (const k of [key, KEYRING_SECRETS, KEYRING_REVISION]) {
+            const id = this._settings.connect(`changed::${k}`, () => fn());
+            cleanups.push(() => this._settings.disconnect(id));
+        }
     }
 
     destroy() {
+        this._destroyed = true;
         for (const key of [...this._pending.keys()])
             this._cancel(key);
         this._store.destroy();

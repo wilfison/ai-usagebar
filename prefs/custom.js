@@ -24,7 +24,7 @@ export function buildCustomPage(settings, cleanups, secrets) {
         description: _('Without a key no auth header is sent. An empty scheme sends the key bare.'),
     });
     auth.add(entryRow(settings, 'custom-api-key-env', _('API key env var (optional)')));
-    auth.add(passwordRow(secrets, 'custom-api-key', _('API key (inline)')));
+    auth.add(passwordRow(secrets, 'custom-api-key', _('API key (inline)'), cleanups));
     auth.add(entryRow(settings, 'custom-auth-header', _('Auth header')));
     auth.add(entryRow(settings, 'custom-auth-scheme', _('Auth scheme')));
     page.add(auth);

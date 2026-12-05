@@ -44,19 +44,22 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         // Last: past this point the shell's own error page is no longer on screen.
         window.set_content(this._buildSplitView(window, nav, pages));
 
-        // A key still being typed is saved before the window goes.
-        let flushing = false;
+        // The window closes at once; a key still being saved keeps the
+        // process alive until it is written (closing twice would run the
+        // shell's own close handler twice).
         window.connect('close-request', () => {
-            if (secrets.hasPending()) {
-                if (!flushing) {
-                    flushing = true;
-                    secrets.flush().finally(() => window.close());
-                }
-                return true;
-            }
             for (const disconnect of cleanups)
                 disconnect();
-            secrets.destroy();
+            if (secrets.isBusy()) {
+                const app = window.get_application();
+                app?.hold();
+                secrets.flush().finally(() => {
+                    secrets.destroy();
+                    app?.release();
+                });
+            } else {
+                secrets.destroy();
+            }
             return false;
         });
     }
