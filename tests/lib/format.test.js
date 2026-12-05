@@ -14,8 +14,8 @@ import {
     panelLabel,
     PARTIAL_ECHO_NOTE,
     pluralEn,
-} from '../lib/format.js';
-import {describe, it, assertEqual, summary} from './_assert.js';
+} from '../../lib/format.js';
+import {describe, it, assertEqual, summary} from '../_assert.js';
 
 describe('substitute', () => {
     it('empty template', () => {

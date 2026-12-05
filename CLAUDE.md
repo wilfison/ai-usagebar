@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A GNOME Shell extension (GJS, ES modules, `shell-version` 47 to 51, developed on 50) that shows AI plan
-usage in the top panel for Anthropic, OpenAI, Z.AI, OpenRouter, DeepSeek, Kimi, Ollama Cloud and one
-user-mapped custom provider. Port of the Rust Waybar widget
+usage in the top panel for Anthropic, OpenAI, Z.AI, OpenRouter, DeepSeek, Kimi, Ollama Cloud, Moonshot,
+MiniMax, Mistral and one user-mapped custom provider. Port of the Rust Waybar widget
 [ai-usagebar](https://github.com/akitaonrails/ai-usagebar). There is no build step: gnome-shell loads
 the JS as-is. This checkout is NOT the installed extension: `~/.local/share/gnome-shell/extensions/ai-usagebar@wilfison`
 is a separate copy, so editing here does not change the running shell. `tools/headless.sh` symlinks
@@ -31,7 +31,7 @@ make pack        # release zip
 ```
 
 CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New tests mirror the source path
-(`lib/x.js` → `tests/lib/x.test.js`; older ones sit flat in `tests/`); shared fixtures live in
+(`lib/x.js` → `tests/lib/x.test.js`); shared fixtures live in
 `tests/_harness.js`.
 
 ## Architecture
@@ -52,11 +52,14 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
   `tools/new-vendor.py ID Label SHORT` scaffolds all of it and prints what is left.
 - **Data flow.** `FetchResult` is `{ok:true, snapshot, stale, ...}` | `{ok:false, kind:'loading'}` |
   `{ok:false, kind:'error', code, status?, message?, ...}`; that error shape (`FetchError`, in
-  `lib/vendors/fetch-error.js`) is also a stale result's `lastError`. Rendered as panel segments (`lib/panel-segments.js`) and
+  `lib/fetch-error.js`) is also a stale result's `lastError`. Rendered as panel segments (`lib/panel-segments.js`) and
   popup sections (`buildSection` → `ui/vendorSection.js`, which owns no prose).
 - **Config.** GSettings is the only source of truth, read through `lib/config.js` `readConfig()`;
   resolution helpers in `lib/config-resolve.js`. `primary-vendor` is the default, `active-vendor` the
   scroll/click selected one.
+- **Secrets.** Inline API keys and the custom extra headers (each vendor's `META.secrets`) live in
+  the keyring through `lib/secret-store.js`, the only `gi://Secret` user, which never prompts;
+  GSettings lists them in `keyring-secrets` and `lib/secrets.js` lays them over what `readConfig()` reads.
 - **Cache.** `lib/cache.js`: per-vendor dir with payload + `.last_error` / `.retry_after`, plus the owners' `.notified` / `.trend` through `readText` / `writeText`; storage only, no policy.
   Payload is always the projected snapshot; bump the vendor's `CACHE_VERSION` when
   its shape changes.

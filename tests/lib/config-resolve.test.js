@@ -13,8 +13,8 @@ import {
     panelVendors,
     pollVendors,
     withPinned,
-} from '../lib/config-resolve.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+} from '../../lib/config-resolve.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 function snapshot(overrides = {}) {
     const enabled = {

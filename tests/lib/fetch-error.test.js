@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {httpError, errorResult, parseFetchError, serializeFetchError, CODES, isCode} from '../../../lib/vendors/fetch-error.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
+import {httpError, errorResult, loading, parseFetchError, serializeFetchError, CODES, isCode} from '../../lib/fetch-error.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const TOKEN_BODY = JSON.stringify({error: 'invalid_token', access_token: 'sk-ant-secret-123'});
 
@@ -69,6 +69,15 @@ describe('parseFetchError / serializeFetchError', () => {
     });
 
     it('every code is distinct', () => assertEqual(new Set(CODES).size, CODES.length));
+});
+
+describe('loading', () => {
+    it('is a fresh, writable result each time', () => {
+        const a = loading();
+        assertDeepEqual(a, {ok: false, kind: 'loading'});
+        assertEqual(a === loading(), false);
+        assertEqual(Object.isFrozen(a), false);
+    });
 });
 
 system.exit(summary());

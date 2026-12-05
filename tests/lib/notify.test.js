@@ -8,10 +8,10 @@ import {
     STATE_VERSION,
     CREDIT_WARNING_MS,
     RESET_MOVE_TOLERANCE_MS,
-} from '../lib/notify.js';
-import {format as formatCountdown, localDateHm} from '../lib/countdown.js';
-import {localTimeHm} from '../lib/format.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+} from '../../lib/notify.js';
+import {format as formatCountdown, localDateHm} from '../../lib/countdown.js';
+import {localTimeHm} from '../../lib/format.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const NOW = new Date('2026-06-08T12:00:00.000Z');
 const R1 = new Date('2026-06-08T17:00:00.000Z');

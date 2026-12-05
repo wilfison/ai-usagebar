@@ -1,25 +1,26 @@
 import system from 'system';
 
-import {settingsEffect, settingsEffects, Effect} from '../../lib/settings-effect.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {settingsEffects} from '../../lib/settings-effect.js';
+import {describe, it, assertDeepEqual, summary} from '../_assert.js';
 
-describe('settingsEffect', () => {
-    it('the refresh interval only re-arms the timer', () => assertDeepEqual(settingsEffect('refresh-interval'), {kind: Effect.INTERVAL}));
-    it('the update check only re-checks', () => assertDeepEqual(settingsEffect('update-check-enabled'), {kind: Effect.UPDATE_CHECK}));
-    it('a color rebuilds the theme and repaints', () => {
-        assertDeepEqual(settingsEffect('color-high'), {kind: Effect.SYNC, rebuildTheme: true});
-    });
+const NONE = {interval: false, updateCheck: false, sync: false, rebuildTheme: false};
+
+describe('settingsEffects (one key)', () => {
+    it('the refresh interval only re-arms the timer', () =>
+        assertDeepEqual(settingsEffects(['refresh-interval']), {...NONE, interval: true}));
+    it('the update check only re-checks', () =>
+        assertDeepEqual(settingsEffects(['update-check-enabled']), {...NONE, updateCheck: true}));
+    it('a color rebuilds the theme and repaints', () =>
+        assertDeepEqual(settingsEffects(['color-high']), {...NONE, sync: true, rebuildTheme: true}));
     for (const key of ['tooltip-format', 'show-pace-marker', 'active-vendor', 'panel-vendors', 'bar-format', 'zai-enabled', 'custom-name']) {
-        it(`${key} syncs and repaints`, () => {
-            assertDeepEqual(settingsEffect(key), {kind: Effect.SYNC, rebuildTheme: false});
-        });
+        it(`${key} syncs and repaints`, () =>
+            assertDeepEqual(settingsEffects([key]), {...NONE, sync: true}));
     }
-    it('Effect is frozen', () => assertEqual(Object.isFrozen(Effect), true));
 });
 
 describe('settingsEffects (a batch of changed keys)', () => {
     it('nothing changed asks for nothing', () =>
-        assertDeepEqual(settingsEffects([]), {interval: false, updateCheck: false, sync: false, rebuildTheme: false}));
+        assertDeepEqual(settingsEffects([]), NONE));
     it('an interval change alone does not repaint', () =>
         assertDeepEqual(settingsEffects(['refresh-interval']), {interval: true, updateCheck: false, sync: false, rebuildTheme: false}));
     it('a reset of every key asks for each effect once', () => {

@@ -21,13 +21,13 @@ import {
     closingRows,
     noWindowsRow,
     renderCtx,
-} from '../lib/vendors/section-common.js';
-import {localTimeHm, PARTIAL_ECHO_NOTE} from '../lib/format.js';
-import {NO_ACCESS_TOKEN, TOKEN_REFRESH_FAILED} from '../lib/vendors/fetch-error.js';
-import {calc} from '../lib/pacing.js';
-import {localDateHm, format as formatCountdown, formatWithClock} from '../lib/countdown.js';
-import {defaultTheme} from '../lib/theme.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+} from '../../../lib/vendors/section-common.js';
+import {localTimeHm, PARTIAL_ECHO_NOTE} from '../../../lib/format.js';
+import {NO_ACCESS_TOKEN, TOKEN_REFRESH_FAILED} from '../../../lib/fetch-error.js';
+import {calc} from '../../../lib/pacing.js';
+import {localDateHm, format as formatCountdown, formatWithClock} from '../../../lib/countdown.js';
+import {defaultTheme} from '../../../lib/theme.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 
 const theme = {red: '#red', orange: '#orange'};
 const bracket = s => `[${s}]`;

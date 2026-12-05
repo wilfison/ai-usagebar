@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 12:15-0300\n"
+"POT-Creation-Date: 2026-12-05 15:44-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -280,12 +280,6 @@ msgstr "При 0 показывается число токенов вместо
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "Окно для каждой модели (JSON, например {\"claude-opus-5\": 1000000})"
 
-#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
-#: lib/vendors/anthropic/parser.js
-#, javascript-format
-msgid "%s minor units %s"
-msgstr "%s разменных единиц %s"
-
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
@@ -300,6 +294,12 @@ msgstr "Неделя"
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 msgid "Sonnet only"
 msgstr "Только Sonnet"
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/present.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr "%s разменных единиц %s"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -759,6 +759,11 @@ msgstr "Нет токена доступа: выполните %s, чтобы в
 #, javascript-format
 msgid "Token refresh failed: run %s to sign in again."
 msgstr "Не удалось обновить токен: выполните %s, чтобы войти снова."
+
+#: lib/vendors/section-common.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr ""
+"Связка ключей заблокирована. Разблокируйте её, чтобы прочитать API-ключ."
 
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -1225,6 +1230,14 @@ msgstr ""
 #: prefs/general.js prefs/widgets.js
 msgid "Cancel"
 msgstr "Отмена"
+
+#: prefs/widgets.js
+msgid "Keyring is locked."
+msgstr "Связка ключей заблокирована."
+
+#: prefs/widgets.js
+msgid "No keyring available: stored as plain text in dconf."
+msgstr "Связка ключей недоступна: хранится открытым текстом в dconf."
 
 #: prefs/widgets.js
 msgid "Reset to default"

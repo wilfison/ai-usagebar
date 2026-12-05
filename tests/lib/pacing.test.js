@@ -6,8 +6,8 @@ import {
     paceGlyph,
     PaceVerdict,
     DEFAULT_TOLERANCE,
-} from '../lib/pacing.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+} from '../../lib/pacing.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;

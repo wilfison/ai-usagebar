@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {VENDORS, VENDOR_IDS, VENDOR_LABELS, isVendorId, vendorLabel, vendorIconName, configuredNames} from '../lib/vendors.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
+import {VENDORS, VENDOR_IDS, VENDOR_LABELS, isVendorId, vendorLabel, vendorIconName, configuredNames} from '../../lib/vendors.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 describe('VENDOR_IDS: canonical order', () => {
     it('lists vendors in fixed order', () =>

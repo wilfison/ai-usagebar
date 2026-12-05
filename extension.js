@@ -11,6 +11,7 @@ import {readConfig} from './lib/config.js';
 import {scanSessions} from './lib/context/scan.js';
 import {Controller} from './lib/controller.js';
 import {disposeSession, request, setUserAgent} from './lib/http.js';
+import {SecretStore} from './lib/secret-store.js';
 import {autoEnable} from './ui/autoEnable.js';
 import {DevFetch} from './ui/devFetch.js';
 import {Indicator} from './ui/indicator.js';
@@ -35,9 +36,6 @@ export default class AiUsagebarExtension extends Extension {
             'changed::panel-box', () => this._queuePlace(),
             'changed::panel-index', () => this._queuePlace(),
             this);
-        // Before the controller reads the config, so a vendor it turns on is
-        // in the first poll.
-        autoEnable(this._settings);
         // Outlives every _place() rebuild: the view repaints from it at once.
         this._controller = new Controller({
             settings: this._settings,
@@ -50,6 +48,10 @@ export default class AiUsagebarExtension extends Extension {
             scanSessions,
             isCancelled: e => Boolean(e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)),
             notifier: this._notifier,
+            secretStore: new SecretStore(),
+            // Once the keyring is read, so a key kept there counts as a
+            // credential; a vendor it turns on joins the poll set at once.
+            beforeFirstPoll: settings => autoEnable(settings),
             _,
             ngettext,
         });

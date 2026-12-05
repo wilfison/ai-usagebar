@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 12:15-0300\n"
+"POT-Creation-Date: 2026-12-05 15:44-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -272,12 +272,6 @@ msgstr "0 にすると割合ではなくトークン数を表示します"
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "モデルごとのウィンドウ (JSON、例: {\"claude-opus-5\": 1000000})"
 
-#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
-#: lib/vendors/anthropic/parser.js
-#, javascript-format
-msgid "%s minor units %s"
-msgstr "%s (最小単位 %s)"
-
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
@@ -292,6 +286,12 @@ msgstr "週間"
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 msgid "Sonnet only"
 msgstr "Sonnet のみ"
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/present.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr "%s (最小単位 %s)"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -748,6 +748,12 @@ msgstr ""
 "トークンの更新に失敗しました。%s を実行して再度サインインしてください。"
 
 #: lib/vendors/section-common.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr ""
+"キーリングがロックされています。API キーを読み取るにはロックを解除してくださ"
+"い。"
+
+#: lib/vendors/section-common.js
 #, javascript-format
 msgid "HTTP %s"
 msgstr "HTTP %s"
@@ -1200,6 +1206,14 @@ msgstr "すべての設定が組み込みの既定値に戻ります。この操
 #: prefs/general.js prefs/widgets.js
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: prefs/widgets.js
+msgid "Keyring is locked."
+msgstr "キーリングがロックされています。"
+
+#: prefs/widgets.js
+msgid "No keyring available: stored as plain text in dconf."
+msgstr "キーリングがありません: dconf に平文で保存されます。"
 
 #: prefs/widgets.js
 msgid "Reset to default"

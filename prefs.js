@@ -11,11 +11,13 @@ import {vendorPageSpec} from './lib/prefs-pages.js';
 import {specPage} from './prefs/widgets.js';
 import {buildPanelPage, buildPopupPage, buildDisplayPage, buildBehaviorPage} from './prefs/general.js';
 import {buildCustomPage} from './prefs/custom.js';
+import {SecretFields} from './prefs/secret-fields.js';
 
 export default class AiUsagebarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const cleanups = [];
+        const secrets = new SecretFields(settings);
 
         this._registerIconPath();
 
@@ -23,14 +25,14 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
             panel: () => buildPanelPage(settings, cleanups),
             popup: () => buildPopupPage(settings, cleanups),
             display: () => buildDisplayPage(settings, cleanups),
-            behavior: () => buildBehaviorPage(settings, cleanups),
-            custom: () => buildCustomPage(settings, cleanups),
+            behavior: () => buildBehaviorPage(settings, cleanups, secrets),
+            custom: () => buildCustomPage(settings, cleanups, secrets),
         };
         const nav = prefsNav(_);
         const pages = new Map();
         for (const {id} of prefsNavItems(nav)) {
             const spec = vendorPageSpec(id, _);
-            const build = builders[id] ?? (spec && (() => specPage(settings, spec, cleanups)));
+            const build = builders[id] ?? (spec && (() => specPage(settings, spec, cleanups, secrets)));
             if (!build)
                 throw new Error(`No preferences page for "${id}"`);
             pages.set(id, build());
@@ -42,9 +44,22 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         // Last: past this point the shell's own error page is no longer on screen.
         window.set_content(this._buildSplitView(window, nav, pages));
 
+        // The window closes at once; a key still being saved keeps the
+        // process alive until it is written (closing twice would run the
+        // shell's own close handler twice).
         window.connect('close-request', () => {
             for (const disconnect of cleanups)
                 disconnect();
+            if (secrets.isBusy()) {
+                const app = window.get_application();
+                app?.hold();
+                secrets.flush().finally(() => {
+                    secrets.destroy();
+                    app?.release();
+                });
+            } else {
+                secrets.destroy();
+            }
             return false;
         });
     }

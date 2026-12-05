@@ -3,7 +3,7 @@ import system from 'system';
 import {parseUsage, codec, targetKey} from '../../../../lib/vendors/custom/parser.js';
 import {requestHeaders} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
-import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
+import {customAdapter, looksLikeToken} from '../../../../lib/vendors/custom/adapter.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
@@ -87,6 +87,13 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(err.message.includes('\u001b'), false);
     }));
 
+    it('an extra header value echoed in an error body is redacted', withTemp(({cache}) => {
+        const r = runSync(fetchSnapshot(deps(cache, httpStub(res(500, 'bad X-Team tok-secret-9')), {headerSecrets: ['tok-secret-9']})));
+        assertEqual(r.ok, false);
+        assertEqual(JSON.stringify(r).includes('tok-secret-9'), false);
+        assertEqual(JSON.stringify(runSync(cache.readLastError())).includes('tok-secret-9'), false);
+    }));
+
     it('a 401 never keeps its body', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(401, 'token=do-not-leak')))));
         assertEqual(r.code, 'auth-rejected');
@@ -131,6 +138,15 @@ describeKeyBoundCache('custom', {
     seed: key => cached(SEED, key),
     fetch: (cache, http, apiKey) => fetchSnapshot(deps(cache, http, {apiKey})),
     live: () => httpStub(res(200, LIVE)),
+});
+
+describe('looksLikeToken (which extra header values are redacted)', () => {
+    it('a long value with a digit', () => assertEqual(looksLikeToken('tok-secret-9abc'), true));
+    it('not a short or wordy one, which would mangle error text', () => {
+        assertEqual(looksLikeToken('2'), false);
+        assertEqual(looksLikeToken('core'), false);
+        assertEqual(looksLikeToken('application/json'), false);
+    });
 });
 
 system.exit(summary());

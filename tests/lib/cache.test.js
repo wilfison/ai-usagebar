@@ -2,9 +2,9 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import system from 'system';
 
-import {Cache, atomicWrite, isNotFound, removeLegacyMirror, cacheRoot} from '../lib/cache.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from './_assert.js';
-import {runSync, withCacheHome} from './_harness.js';
+import {Cache, atomicWrite, isNotFound, removeLegacyMirror, cacheRoot} from '../../lib/cache.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {runSync, withCacheHome} from '../_harness.js';
 
 const withTempCache = fn => withCacheHome(null, ({dir}) => fn(dir));
 

@@ -1,8 +1,8 @@
 import system from 'system';
 
-import {format, formatBackoff, formatWithClock, resetClock, localDateHm} from '../lib/countdown.js';
-import {localTimeHm} from '../lib/format.js';
-import {describe, it, assertEqual, summary} from './_assert.js';
+import {format, formatBackoff, formatWithClock, resetClock, localDateHm} from '../../lib/countdown.js';
+import {localTimeHm} from '../../lib/format.js';
+import {describe, it, assertEqual, summary} from '../_assert.js';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;

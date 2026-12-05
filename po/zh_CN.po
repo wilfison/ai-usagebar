@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 12:15-0300\n"
+"POT-Creation-Date: 2026-12-05 15:44-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -270,12 +270,6 @@ msgstr "设为 0 时显示 token 数而非百分比"
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "各模型的上下文窗口（JSON，例如 {\"claude-opus-5\": 1000000}）"
 
-#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
-#: lib/vendors/anthropic/parser.js
-#, javascript-format
-msgid "%s minor units %s"
-msgstr "%s 最小单位 %s"
-
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
@@ -290,6 +284,12 @@ msgstr "每周"
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 msgid "Sonnet only"
 msgstr "仅 Sonnet"
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/present.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr "%s 最小单位 %s"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -737,6 +737,10 @@ msgid "Token refresh failed: run %s to sign in again."
 msgstr "令牌刷新失败：请运行 %s 重新登录。"
 
 #: lib/vendors/section-common.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr "密钥环已锁定。请解锁以读取 API 密钥。"
+
+#: lib/vendors/section-common.js
 #, javascript-format
 msgid "HTTP %s"
 msgstr "HTTP %s"
@@ -1170,6 +1174,14 @@ msgstr "这会将所有设置恢复为内置默认值，且无法撤销。"
 #: prefs/general.js prefs/widgets.js
 msgid "Cancel"
 msgstr "取消"
+
+#: prefs/widgets.js
+msgid "Keyring is locked."
+msgstr "密钥环已锁定。"
+
+#: prefs/widgets.js
+msgid "No keyring available: stored as plain text in dconf."
+msgstr "没有可用的密钥环：以明文形式保存在 dconf 中。"
 
 #: prefs/widgets.js
 msgid "Reset to default"

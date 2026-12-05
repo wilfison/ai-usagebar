@@ -6,7 +6,7 @@ import {vformat} from '../lib/format.js';
 import {parseExtraHeaders, validateMapping, authHeaderOf} from '../lib/vendors/custom/mapping.js';
 import {switchRow, entryRow, passwordRow, jsonEditor} from './widgets.js';
 
-export function buildCustomPage(settings, cleanups) {
+export function buildCustomPage(settings, cleanups, secrets) {
     const page = new Adw.PreferencesPage();
 
     const group = new Adw.PreferencesGroup({
@@ -24,7 +24,7 @@ export function buildCustomPage(settings, cleanups) {
         description: _('Without a key no auth header is sent. An empty scheme sends the key bare.'),
     });
     auth.add(entryRow(settings, 'custom-api-key-env', _('API key env var (optional)')));
-    auth.add(passwordRow(settings, 'custom-api-key', _('API key (inline)')));
+    auth.add(passwordRow(secrets, 'custom-api-key', _('API key (inline)'), cleanups));
     auth.add(entryRow(settings, 'custom-auth-header', _('Auth header')));
     auth.add(entryRow(settings, 'custom-auth-scheme', _('Auth scheme')));
     page.add(auth);
@@ -38,7 +38,7 @@ export function buildCustomPage(settings, cleanups) {
         return parseExtraHeaders(text, authHeader) === null
             ? [_('Not a JSON object of string header values, or it repeats the auth header.')]
             : [];
-    }, cleanups));
+    }, cleanups, secrets));
     page.add(headers);
 
     const mapping = new Adw.PreferencesGroup({

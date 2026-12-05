@@ -10,6 +10,7 @@ import {VENDOR_LABELS} from '../lib/vendors.js';
 import {schemaRange, schemaChoices} from '../lib/prefs-pages.js';
 import {withPinned} from '../lib/config-resolve.js';
 import {providerName} from '../lib/vendors/custom/mapping.js';
+import {KEYRING_SECRETS} from '../lib/secrets.js';
 import {
     switchRow, entryRow, boundSpinRow, comboRow, colorRow, shortcutRow, onSetting,
 } from './widgets.js';
@@ -141,7 +142,7 @@ export function buildDisplayPage(settings, cleanups) {
     return page;
 }
 
-export function buildBehaviorPage(settings, cleanups) {
+export function buildBehaviorPage(settings, cleanups, secrets) {
     const page = new Adw.PreferencesPage();
 
     const cadenceGroup = new Adw.PreferencesGroup({
@@ -212,13 +213,13 @@ export function buildBehaviorPage(settings, cleanups) {
     });
     const resetRow = new Adw.ButtonRow({title: _('Reset all settings')});
     resetRow.add_css_class('destructive-action');
-    resetRow.connect('activated', () => confirmResetAll(settings, resetRow.get_root()));
+    resetRow.connect('activated', () => confirmResetAll(settings, secrets, resetRow.get_root()));
     resetGroup.add(resetRow);
     page.add(resetGroup);
     return page;
 }
 
-function confirmResetAll(settings, parent) {
+function confirmResetAll(settings, secrets, parent) {
     const dialog = new Adw.AlertDialog({
         heading: _('Reset all settings?'),
         body: _('This restores every setting to its built-in default and cannot be undone.'),
@@ -229,10 +230,19 @@ function confirmResetAll(settings, parent) {
     dialog.set_default_response('cancel');
     dialog.set_close_response('cancel');
     dialog.connect('response', (_d, response) => {
-        if (response === 'reset') {
+        if (response !== 'reset')
+            return;
+        // The keyring copies first: the reset clears the list naming them.
+        // Copies a locked keyring kept stay listed, so none is left unnamed.
+        secrets.clearAll().catch(e => {
+            console.warn(`ai-usagebar: clearing the keyring failed: ${e.message}`);
+            return settings.get_strv(KEYRING_SECRETS);
+        }).then(left => {
             for (const key of settings.settings_schema.list_keys())
                 settings.reset(key);
-        }
+            if (left.length > 0)
+                settings.set_strv(KEYRING_SECRETS, left);
+        });
     });
     dialog.present(parent);
 }

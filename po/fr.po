@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 12:15-0300\n"
+"POT-Creation-Date: 2026-12-05 15:44-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -280,12 +280,6 @@ msgstr "0 affiche le nombre brut de jetons au lieu d’un pourcentage"
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "Fenêtre par modèle (JSON, p. ex. {\"claude-opus-5\": 1000000})"
 
-#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
-#: lib/vendors/anthropic/parser.js
-#, javascript-format
-msgid "%s minor units %s"
-msgstr "%s unités mineures %s"
-
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 #: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
@@ -300,6 +294,12 @@ msgstr "Hebdomadaire"
 #: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
 msgid "Sonnet only"
 msgstr "Sonnet uniquement"
+
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/present.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr "%s unités mineures %s"
 
 #: lib/vendors/anthropic/section.js
 #, javascript-format
@@ -756,6 +756,10 @@ msgstr "Aucun jeton d’accès : exécutez %s pour vous connecter."
 #, javascript-format
 msgid "Token refresh failed: run %s to sign in again."
 msgstr "Échec du renouvellement du jeton : exécutez %s pour vous reconnecter."
+
+#: lib/vendors/section-common.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr "Le trousseau est verrouillé. Déverrouillez-le pour lire la clé d’API."
 
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -1221,6 +1225,14 @@ msgstr ""
 #: prefs/general.js prefs/widgets.js
 msgid "Cancel"
 msgstr "Annuler"
+
+#: prefs/widgets.js
+msgid "Keyring is locked."
+msgstr "Le trousseau est verrouillé."
+
+#: prefs/widgets.js
+msgid "No keyring available: stored as plain text in dconf."
+msgstr "Aucun trousseau disponible : enregistré en clair dans dconf."
 
 #: prefs/widgets.js
 msgid "Reset to default"

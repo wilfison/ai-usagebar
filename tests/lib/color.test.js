@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {rgbToHex} from '../lib/color.js';
-import {describe, it, assertEqual, summary} from './_assert.js';
+import {rgbToHex} from '../../lib/color.js';
+import {describe, it, assertEqual, summary} from '../_assert.js';
 
 describe('rgbToHex', () => {
     it('all-zero → #000000', () => {

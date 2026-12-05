@@ -55,9 +55,59 @@ export function validatedEntryRow(settings, key, title, validate, cleanups) {
     return row;
 }
 
-export function passwordRow(settings, key, title) {
-    const row = new Adw.PasswordEntryRow({title});
-    settings.bind(key, row, 'text', Gio.SettingsBindFlags.DEFAULT);
+// What a secret field says about where its value is kept.
+function keyringNote(state) {
+    if (state === 'locked')
+        return {icon: 'changes-prevent-symbolic', text: _('Keyring is locked.'), css: 'dim-label'};
+    if (state === 'unavailable')
+        return {icon: 'dialog-warning-symbolic', text: _('No keyring available: stored as plain text in dconf.'), css: 'warning'};
+    return null;
+}
+
+function noteIcon(note) {
+    return new Gtk.Image({icon_name: note.icon, tooltip_text: note.text, css_classes: [note.css], valign: Gtk.Align.CENTER});
+}
+
+// A secret (an inline API key) kept through `secrets` (prefs/secret-fields.js):
+// in the keyring when there is one, else in plain text with a warning. A
+// locked keyring leaves the field read-only; nothing asks to unlock it.
+export function passwordRow(secrets, key, title, cleanups) {
+    const row = new Adw.PasswordEntryRow({title, editable: false});
+    let loaded = false;
+    let syncing = false;
+    let noted = false;
+    const showNote = state => {
+        const note = keyringNote(state);
+        if (!note || noted)
+            return;
+        noted = true;
+        row.add_suffix(noteIcon(note));
+        row.tooltip_text = note.text;
+    };
+    Promise.all([secrets.state(), secrets.read(key)]).then(([state, value]) => {
+        row.text = value ?? '';
+        loaded = true;
+        showNote(state);
+        row.editable = state !== 'locked';
+    }).catch(e => console.warn(`ai-usagebar: reading ${key} failed: ${e.message}`));
+    // A keyring that refused the write leaves the value in plain text: say so.
+    row.connect('changed', () => {
+        if (loaded && !syncing)
+            secrets.schedule(key, row.text, where => where === 'plain' && showNote('unavailable'));
+    });
+    // A change made elsewhere (a reset, another window) shows here, unless
+    // a write of this field is still waiting.
+    secrets.watch(key, () => {
+        if (!loaded || secrets.isBusy(key))
+            return;
+        secrets.read(key).then(value => {
+            if (value === null || value === row.text || secrets.isBusy(key))
+                return;
+            syncing = true;
+            row.text = value;
+            syncing = false;
+        }).catch(() => {});
+    }, cleanups);
     return row;
 }
 
@@ -100,18 +150,18 @@ export function comboRow(settings, key, {title, subtitle, labels, read, write}, 
 }
 
 // The rows of a lib/prefs-pages.js spec, built into Adw.PreferencesGroups.
-export function specPage(settings, spec, cleanups) {
+export function specPage(settings, spec, cleanups, secrets) {
     const page = new Adw.PreferencesPage();
     for (const g of spec.groups) {
         const group = new Adw.PreferencesGroup(g.description ? {title: g.title, description: g.description} : {title: g.title});
         for (const r of g.rows)
-            group.add(specRow(settings, r, cleanups));
+            group.add(specRow(settings, r, cleanups, secrets));
         page.add(group);
     }
     return page;
 }
 
-function specRow(settings, row, cleanups) {
+function specRow(settings, row, cleanups, secrets) {
     switch (row.type) {
     case RowType.SWITCH:
         return switchRow(settings, row.key, row.title);
@@ -120,7 +170,7 @@ function specRow(settings, row, cleanups) {
             ? validatedEntryRow(settings, row.key, row.title, row.validate, cleanups)
             : entryRow(settings, row.key, row.title);
     case RowType.PASSWORD:
-        return passwordRow(settings, row.key, row.title);
+        return passwordRow(secrets, row.key, row.title, cleanups);
     case RowType.SPIN:
         return boundSpinRow(settings, row.key, row);
     case RowType.COMBO: {
@@ -236,7 +286,9 @@ function captureShortcut(settings, key, parent) {
 // A monospace JSON editor bound to a string key: its text is saved when
 // focus leaves and `validate` finds no problem; otherwise the problems
 // show below it and the saved value stays. Empty is always valid.
-export function jsonEditor(settings, key, validate, cleanups) {
+// `secrets` (prefs/secret-fields.js) keeps the text as a secret instead of
+// in the setting itself.
+export function jsonEditor(settings, key, validate, cleanups, secrets = null) {
     const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 6});
     const view = new Gtk.TextView({
         monospace: true,
@@ -246,7 +298,10 @@ export function jsonEditor(settings, key, validate, cleanups) {
         left_margin: 8,
         right_margin: 8,
     });
-    view.buffer.text = settings.get_string(key);
+    if (secrets)
+        view.editable = false;
+    else
+        view.buffer.text = settings.get_string(key);
     const scroller = new Gtk.ScrolledWindow({
         child: view,
         min_content_height: 140,
@@ -263,6 +318,51 @@ export function jsonEditor(settings, key, validate, cleanups) {
     });
     box.append(scroller);
     box.append(problems);
+    const saved = () => (secrets ? lastSaved : settings.get_string(key));
+    let lastSaved = '';
+    let loaded = false;
+    let syncing = false;
+    const validNow = () => {
+        const text = view.buffer.text.trim();
+        return text === '' || validate(text).length === 0 ? text : null;
+    };
+    if (secrets) {
+        Promise.all([secrets.state(), secrets.read(key)]).then(([state, value]) => {
+            lastSaved = value ?? '';
+            syncing = true;
+            view.buffer.text = lastSaved;
+            syncing = false;
+            loaded = true;
+            view.editable = state !== 'locked';
+            const note = keyringNote(state);
+            if (note) {
+                box.append(new Gtk.Label({
+                    label: note.text, wrap: true, xalign: 0, css_classes: [note.css, 'caption'],
+                }));
+            }
+        }).catch(e => console.warn(`ai-usagebar: reading ${key} failed: ${e.message}`));
+        // Saved while typing too (when valid), so closing the window with
+        // the editor focused still saves it.
+        view.buffer.connect('changed', () => {
+            const text = loaded && !syncing ? validNow() : null;
+            if (text !== null && text !== lastSaved) {
+                lastSaved = text;
+                secrets.schedule(key, text);
+            }
+        });
+        secrets.watch(key, () => {
+            if (!loaded || view.has_focus || secrets.isBusy(key))
+                return;
+            secrets.read(key).then(value => {
+                if (value === null || value === view.buffer.text.trim() || view.has_focus || secrets.isBusy(key))
+                    return;
+                lastSaved = value;
+                syncing = true;
+                view.buffer.text = value;
+                syncing = false;
+            }).catch(() => {});
+        }, cleanups);
+    }
 
     const focus = new Gtk.EventControllerFocus();
     focus.connect('leave', () => {
@@ -270,11 +370,19 @@ export function jsonEditor(settings, key, validate, cleanups) {
         const found = text === '' ? [] : validate(text);
         problems.label = found.join('\n');
         problems.visible = found.length > 0;
-        if (found.length === 0 && settings.get_string(key) !== text)
+        if (found.length > 0 || saved() === text)
+            return;
+        if (secrets) {
+            lastSaved = text;
+            secrets.save(key, text);
+        } else {
             settings.set_string(key, text);
+        }
     });
     view.add_controller(focus);
 
+    if (secrets)
+        return box;
     onSetting(settings, key, () => {
         if (!view.has_focus && view.buffer.text.trim() !== settings.get_string(key))
             view.buffer.text = settings.get_string(key);
