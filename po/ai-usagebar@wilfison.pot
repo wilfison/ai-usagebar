@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 10:49-0300\n"
+"POT-Creation-Date: 2026-12-05 11:11-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: lib/card-model.js
+msgid "No data: use \"Refresh all\""
+msgstr ""
+
+#: lib/card-model.js lib/panel-segments.js
+msgid "Loading…"
+msgstr ""
+
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/card-model.js lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Claude %s"
+msgstr ""
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -147,10 +161,6 @@ msgstr ""
 #: lib/notify.js
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
-msgstr ""
-
-#: lib/panel-segments.js ui/indicator.js
-msgid "Loading…"
 msgstr ""
 
 #: lib/prefs-nav.js
@@ -405,12 +415,6 @@ msgstr ""
 
 #: lib/vendors/anthropic/section.js
 msgid "auto-reload: off"
-msgstr ""
-
-#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
-#: lib/vendors/anthropic/section.js ui/indicator.js
-#, javascript-format
-msgid "Claude %s"
 msgstr ""
 
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
@@ -1175,10 +1179,6 @@ msgstr ""
 
 #: ui/indicator.js
 msgid "Refresh now"
-msgstr ""
-
-#: ui/indicator.js
-msgid "No data: use \"Refresh all\""
 msgstr ""
 
 #. Translators: %s is the version number of the newer release (e.g. "1.6.0").

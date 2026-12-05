@@ -5,11 +5,14 @@ description: A line of recent readings under each usage window, sampled on fresh
 tags: [cache, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-28T13:00:00Z
+  at: 2026-12-05T12:00:00Z
 sources:
   - id: trend
     title: lib/trend.js
     resource: lib/trend.js
+  - id: store
+    title: lib/trend-store.js
+    resource: lib/trend-store.js
   - id: indicator
     title: ui/indicator.js
     resource: ui/indicator.js
@@ -27,7 +30,7 @@ With *Show usage trend* on (`usage-trend`, the default), each usage window in th
 
 # Sampling
 
-Upstream samples only when its menu opens, since its extension runs a binary on demand. This port already polls in the background, so every **fresh** fetch records one sample (not a stale fallback or a TTL cache hit, the same rule as [notifications](/features/notifications.md)). A cached result only loads the file once, so the line is back right after a shell restart. Samples come from each adapter's `notifyRows()` and are matched to a window row by its title; a test keeps the two in step for every vendor.[^indicator]
+Upstream samples only when its menu opens, since its extension runs a binary on demand. This port already polls in the background, so every **fresh** fetch records one sample (not a stale fallback or a TTL cache hit, the same rule as [notifications](/features/notifications.md)). A cached result only loads the file once, so the line is back right after a shell restart.[^store] Samples come from each adapter's `notifyRows()` and are matched to a window row by its title; a test keeps the two in step for every vendor.[^indicator]
 
 The limits are upstream's:[^trend][^upstream]
 
@@ -39,4 +42,4 @@ The limits are upstream's:[^trend][^upstream]
 
 # Storage
 
-The samples live in the vendor's [cache](/architecture/cache.md) directory as `.trend` (JSON, written atomically), which a payload write keeps. Reads and writes for one vendor are chained so they never interleave. A malformed, oversized or unreadable file reads as an empty history, which the next sample overwrites. With the option off nothing is read, written or drawn, and the history held in memory is dropped; the file stays until the next sample overwrites it. Turning it back on reloads the file for every card that has a result, without waiting for a fetch. Samples of `AI_USAGEBAR_FAKE_PCT` (or `AI_USAGEBAR_FAKE_PCT_<KIND>`) data start from an empty history (or, with `AI_USAGEBAR_FAKE_TREND`, a seeded rising line), are drawn, and are never written.[^indicator]
+The samples live in the vendor's [cache](/architecture/cache.md) directory as `.trend` (JSON, written atomically), which a payload write keeps. Reads and writes for one vendor are chained so they never interleave, in the pure `TrendStore`, which the indicator gives the disk and the fake-data rule.[^store] A malformed, oversized or unreadable file reads as an empty history, which the next sample overwrites. With the option off nothing is read, written or drawn, and the history held in memory is dropped; the file stays until the next sample overwrites it. Turning it back on reloads the file for every card that has a result, without waiting for a fetch. Samples of `AI_USAGEBAR_FAKE_PCT` (or `AI_USAGEBAR_FAKE_PCT_<KIND>`) data start from an empty history (or, with `AI_USAGEBAR_FAKE_TREND`, a seeded rising line), are drawn, and are never written.[^indicator]

@@ -1,0 +1,91 @@
+import system from 'system';
+
+import {cardModel} from '../../lib/card-model.js';
+import {emptyTrend, recordTrend} from '../../lib/trend.js';
+import {IncidentSeverity, incidentColor} from '../../lib/incident.js';
+import {severityColor, Severity} from '../../lib/severity.js';
+import {defaultTheme} from '../../lib/theme.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+
+const NOW = new Date('2026-11-25T12:00:00Z');
+const RESET = new Date('2026-11-30T12:00:00Z');
+const theme = defaultTheme();
+const ok = (extra = {}) => ({ok: true, snapshot: {pct: 40}, stale: false, cacheAgeMs: 0, ...extra});
+const incident = {severity: IncidentSeverity.MAJOR, title: 'API down', url: 'https://status.example'};
+
+// An adapter whose section is one window row and records what it was given.
+function stubAdapter() {
+    const calls = [];
+    return {
+        calls,
+        buildSection: (snapshot, meta) => {
+            calls.push(meta);
+            return {title: 'Pro', rows: [{kind: 'window', title: 'Weekly', pct: snapshot.pct}]};
+        },
+        placeholders: snapshot => ({pct: String(snapshot.pct)}),
+        notifyRows: snapshot => [{key: 'weekly', label: 'Weekly', percent: snapshot.pct, resetsAt: RESET}],
+    };
+}
+
+const opts = (extra = {}) => ({adapter: stubAdapter(), now: NOW, theme, ...extra});
+
+describe('cardModel', () => {
+    it('no result yet asks for a refresh', () => {
+        const view = cardModel(undefined, opts());
+        assertDeepEqual(view.message, {text: 'No data: use "Refresh all"', dim: true});
+        assertEqual(view.model, undefined);
+        assertEqual(view.incident, null);
+    });
+
+    it('loading is a dim message', () => {
+        assertDeepEqual(cardModel({ok: false, kind: 'loading'}, opts()).message, {text: 'Loading…', dim: true});
+    });
+
+    it('an error is a critical message, with the Anthropic plan when it carries one', () => {
+        const view = cardModel({ok: false, kind: 'error', message: 'boom', plan: 'Max'}, opts());
+        assertEqual(view.plan, 'Claude Max');
+        assertEqual(view.message.color, severityColor(Severity.CRITICAL, theme));
+        assertEqual(view.message.iconName, 'dialog-warning-symbolic');
+        assertEqual(cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).plan, undefined);
+    });
+
+    it('a result builds the section with its fetch instant and sessions', () => {
+        const adapter = stubAdapter();
+        const fetchedAt = new Date(NOW.getTime() - 1000);
+        const view = cardModel(ok({stale: true}), opts({adapter, fetchedAt, sessions: ['s']}));
+        assertDeepEqual(view.model.rows, [{kind: 'window', title: 'Weekly', pct: 40}]);
+        assertEqual(adapter.calls[0].fetchedAt, fetchedAt);
+        assertEqual(adapter.calls[0].stale, true);
+        assertDeepEqual(adapter.calls[0].sessions, ['s']);
+    });
+
+    it('without a fetch instant the cache age dates it', () => {
+        const adapter = stubAdapter();
+        cardModel(ok({cacheAgeMs: 5000}), opts({adapter}));
+        assertEqual(adapter.calls[0].fetchedAt.getTime(), NOW.getTime() - 5000);
+    });
+
+    it('a tooltip-format prepends its text rows', () => {
+        const view = cardModel(ok(), opts({tooltipFormat: 'used {pct}%'}));
+        assertDeepEqual(view.model.rows[0], {kind: 'text', text: 'used 40%'});
+        assertEqual(view.model.rows.length, 2);
+    });
+
+    it('a trend is drawn on the window row it matches', () => {
+        let trend = emptyTrend();
+        for (const [i, pct] of [10, 20, 30].entries())
+            trend = recordTrend(trend, [{key: 'weekly', percent: pct, resetsAt: RESET}], new Date(NOW.getTime() + i * 60000));
+        assertDeepEqual(cardModel(ok(), opts({trend})).model.rows[0].trend, [10, 20, 30]);
+        assertEqual(cardModel(ok(), opts()).model.rows[0].trend, undefined);
+    });
+
+    it('an incident colours the card and leads the rows', () => {
+        const view = cardModel(ok(), opts({incident}));
+        assertEqual(view.incident, incident);
+        assertEqual(view.incidentColor, incidentColor(incident.severity, theme));
+        assertEqual(view.model.rows[0].text, 'API down');
+        assertEqual(cardModel(undefined, opts({incident})).incidentColor, incidentColor(incident.severity, theme));
+    });
+});
+
+system.exit(summary());

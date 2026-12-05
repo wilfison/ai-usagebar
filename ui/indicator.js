@@ -26,12 +26,12 @@ import {UpdateItem} from './updateItem.js';
 import {DevFetch} from './devFetch.js';
 import {errorText, footerRow} from '../lib/vendors/section-common.js';
 import {scanSessions} from '../lib/context/scan.js';
-import {tooltipRows, vformat} from '../lib/format.js';
-import {severityColor, Severity} from '../lib/severity.js';
 import {defaultTheme, withOverrides, luminance, legibleOnDark} from '../lib/theme.js';
 import {settingsEffects} from '../lib/settings-effect.js';
-import {fetchIncident, incidentColor, incidentRow, incidentStatusLabel, statusPageFor} from '../lib/incident.js';
-import {attachTrends, emptyTrend, pruneTrend, recordTrend, seedTrend} from '../lib/trend.js';
+import {fetchIncident, incidentStatusLabel, statusPageFor} from '../lib/incident.js';
+import {emptyTrend, seedTrend} from '../lib/trend.js';
+import {TrendStore} from '../lib/trend-store.js';
+import {cardModel} from '../lib/card-model.js';
 
 const RERENDER_INTERVAL_S = 60;
 // Claude Code transcripts belong to the Claude section only.
@@ -84,9 +84,15 @@ class Indicator extends PanelMenu.Button {
         });
         this._sessions = null;          // last context scan for CONTEXT_VENDOR
         this._incidents = new Map();    // vendorId -> status page incident, or null
-        this._trends = new Map();       // vendorId -> usage trend history, while usage-trend is on
-        this._trendWrites = new Map();  // vendorId -> tail of its read/record/write chain
+        this._caches = new Map();       // vendor or status page cache id -> Cache
         this._vendorItems = new Map();  // vendorId -> VendorCard
+        this._trends = new TrendStore({
+            load: (id, snapshot) => this._readTrend(id, snapshot),
+            save: (id, trend) => (this._devFetch.fakesUsage(getAdapter(id)) ? Promise.resolve() : this._cacheFor(id).writeTrend(trend)),
+            rowsOf: (id, snapshot) => getAdapter(id).notifyRows(snapshot, _),
+            isOn: () => !this._destroyed && this._config.usageTrend,
+            onChange: id => this._renderVendorSection(id),
+        });
         this._enabledSig = '';
 
         this._segments = new PanelSegments(id => this._vendorGicon(id));
@@ -199,7 +205,7 @@ class Indicator extends PanelMenu.Button {
         if (!this._config.usageTrend)
             this._trends.clear();
         else if (!trendWasOn)
-            this._loadTrends();
+            this._trends.loadAll([...this._vendorItems.keys()].filter(id => this._poller.result(id)?.ok));
         this._reRenderFromCache();
     }
 
@@ -247,48 +253,25 @@ class Indicator extends PanelMenu.Button {
         const card = this._vendorItems.get(id);
         if (!card)
             return;
-        const incident = this._config.providerStatus ? this._incidents.get(id) ?? null : null;
-        card.setIncident(incident, incident ? this._textColor(incidentColor(incident.severity, this._theme)) : null);
-        const res = this._shownResult(id);
-        if (!res) {
-            card.setMessage(_('No data: use "Refresh all"'), {dim: true});
-            return;
-        }
-        if (res.ok) {
-            const now = new Date();
-            const fetchedAt = this._poller.fetchedAt(id) ?? new Date(Date.now() - res.cacheAgeMs);
-            const adapter = getAdapter(id);
-            const model = adapter.buildSection(
-                res.snapshot,
-                {stale: res.stale, lastError: res.lastError, fetchedAt, sessions: this._sessionsFor(id)},
-                now,
-                this._theme,
-                _,
-                ngettext
-            );
-            // A non-empty tooltip-format prepends additive text rows built from
-            // this vendor's placeholders, above the structured layout.
-            if (this._config.tooltipFormat) {
-                const extra = tooltipRows(this._config.tooltipFormat, adapter.placeholders(res.snapshot, now, ngettext));
-                if (extra.length)
-                    model.rows = [...extra, ...model.rows];
-            }
-            if (this._config.usageTrend)
-                attachTrends(model.rows, adapter.notifyRows(res.snapshot, _), this._trends.get(id));
-            if (incident)
-                model.rows = [incidentRow(incident, this._theme, _), ...model.rows];
-            card.setModel(model, {showPace: this._config.showPaceMarker, textColor: c => this._textColor(c)});
-        } else if (res.kind === 'loading') {
-            card.setMessage(_('Loading…'), {dim: true});
+        const view = cardModel(this._shownResult(id), {
+            adapter: getAdapter(id),
+            now: new Date(),
+            fetchedAt: this._poller.fetchedAt(id) ?? null,
+            theme: this._theme,
+            sessions: this._sessionsFor(id),
+            tooltipFormat: this._config.tooltipFormat,
+            trend: this._config.usageTrend ? this._trends.get(id) : null,
+            incident: this._config.providerStatus ? this._incidents.get(id) ?? null : null,
+            _,
+            ngettext,
+        });
+        card.setIncident(view.incident, this._textColor(view.incidentColor));
+        if (view.model) {
+            card.setModel(view.model, {showPace: this._config.showPaceMarker, textColor: c => this._textColor(c)});
         } else {
-            // Only Anthropic errors carry a plan (read from its credentials).
-            if (res.plan)
-                // Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
-                card.setPlan(vformat(_('Claude %s'), res.plan));
-            card.setMessage(errorText(res, _), {
-                color: this._textColor(severityColor(Severity.CRITICAL, this._theme)),
-                iconName: 'dialog-warning-symbolic',
-            });
+            if (view.plan)
+                card.setPlan(view.plan);
+            card.setMessage(view.message.text, {...view.message, color: this._textColor(view.message.color)});
         }
         this._updateStatus();
     }
@@ -348,28 +331,36 @@ class Indicator extends PanelMenu.Button {
         return added;
     }
 
-    _reloadConfig() {
-        this._config = readConfig(this._settings);
-        this._syncTargets(this._config);
-    }
-
+    // The config is kept current by the `changed` signal (_applySettings), so
+    // a tick does not read it again.
     async _refresh() {
-        this._reloadConfig();
         await Promise.all(this._pollIds.map(id => this._poller.refresh(id)));
     }
 
     async _refreshAll() {
-        this._reloadConfig();
         await Promise.all(enabledVendors(this._config).map(id => this._poller.refresh(id, {all: true})));
     }
 
+    // One Cache per directory, kept for the indicator's life.
+    _cacheFor(id) {
+        let cache = this._caches.get(id);
+        if (!cache) {
+            cache = new Cache(id);
+            this._caches.set(id, cache);
+        }
+        return cache;
+    }
+
+    // Never rejects (ids come from enabledVendors(), so getAdapter and Cache
+    // cannot throw), so every result reaching _onVendorResult is complete.
     _fetchVendor(id) {
         const adapter = getAdapter(id);
-        const cache = new Cache(adapter.id);
+        const cache = this._cacheFor(adapter.id);
         const config = this._config;
         return Promise.all([
-            this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable, getenv: GLib.getenv}),
-            this._fetchIncident(id, config),
+            this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable, getenv: GLib.getenv})
+                .catch(e => ({ok: false, kind: 'error', message: e?.message ?? String(e)})),
+            this._fetchIncident(id, config).catch(() => null),
         ]).then(([res, incident]) => ({res, adapter, cache, config, incident}));
     }
 
@@ -380,7 +371,7 @@ class Indicator extends PanelMenu.Button {
             return Promise.resolve(null);
         return this._devFetch.incident(id, () => fetchIncident(id, {
             http: request,
-            cache: new Cache(page.cacheId),
+            cache: this._cacheFor(page.cacheId),
             signal: this._cancellable,
             statusLabel: s => incidentStatusLabel(s, _),
         }));
@@ -390,17 +381,15 @@ class Indicator extends PanelMenu.Button {
     // "Refresh all" asked for it), so one scrolled away from mid-fetch stays quiet.
     _onVendorResult(id, {res, adapter, cache, config, incident}, all) {
         this._vendorItems.get(id)?.setBusy(false);
-        if (incident !== undefined)
-            this._incidents.set(id, incident);
-        // A run that threw carries only `res`.
-        this._maybeScanContext(id, res, config ?? this._config).catch(warnOnFailure('context scan'));
+        this._incidents.set(id, incident);
+        this._maybeScanContext(id, res, config).catch(warnOnFailure('context scan'));
         const polled = this._pollIds.includes(id);
-        if (adapter && (all || polled))
-            this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config ?? this._config), config,
-                this._config.usageTrend ? this._trends.get(id) ?? null : null).catch(warnOnFailure('notification'));
+        if (all || polled)
+            this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config), config,
+                this._config.usageTrend ? this._trends.get(id) : null).catch(warnOnFailure('notification'));
         // The live config: the option may have been turned off mid-fetch.
-        if (adapter && res.ok && this._config.usageTrend)
-            this._updateTrend(id, adapter, cache, !res.stale && res.cacheAgeMs === 0 ? res.snapshot : null);
+        if (res.ok && this._config.usageTrend)
+            this._trends.update(id, !res.stale && res.cacheAgeMs === 0 ? res.snapshot : null);
         if ((all || polled) && !res.ok && res.kind === 'error')
             console.warn(`ai-usagebar: ${errorText(res)}`);
         try {
@@ -411,59 +400,16 @@ class Indicator extends PanelMenu.Button {
         }
     }
 
-    // A fresh `snapshot` adds a sample; without one (a cached or stale
-    // result, the option just turned on) the history is only loaded, once, so
-    // the line is back right after a shell restart. Chained per vendor so two
-    // writes of the same file never interleave. Fake data stays in memory.
-    _updateTrend(id, adapter, cache, snapshot) {
-        if (!snapshot && this._trends.has(id))
-            return;
-        const tail = this._trendWrites.get(id) ?? Promise.resolve();
-        const next = tail.then(async () => {
-            if (this._destroyed || !this._config.usageTrend)
-                return;
-            let trend = this._trends.get(id) ?? await this._readTrend(adapter, cache, snapshot);
-            // The option may have been turned off while the disk was busy.
-            if (this._destroyed || !this._config.usageTrend)
-                return;
-            if (snapshot) {
-                trend = recordTrend(trend, adapter.notifyRows(snapshot, _), new Date());
-                if (!this._devFetch.fakesUsage(adapter))
-                    await cache.writeTrend(trend);
-                if (this._destroyed || !this._config.usageTrend)
-                    return;
-            }
-            this._trends.set(id, trend);
-            this._renderVendorSection(id);
-        }).catch(warnOnFailure('usage trend'));
-        this._trendWrites.set(id, next);
-    }
-
     // Fake data starts from nothing (or a seeded line, with FAKE_TREND) rather
-    // than mixing with real samples. An unreadable file is an empty history,
-    // which the next sample overwrites.
-    async _readTrend(adapter, cache, snapshot) {
+    // than mixing with real samples.
+    _readTrend(id, snapshot) {
+        const adapter = getAdapter(id);
         if (this._devFetch.fakesUsage(adapter)) {
-            return snapshot && this._devFetch.seedsTrend(adapter)
+            return Promise.resolve(snapshot && this._devFetch.seedsTrend(adapter)
                 ? seedTrend(adapter.notifyRows(snapshot, _), new Date())
-                : emptyTrend();
+                : emptyTrend());
         }
-        try {
-            return pruneTrend(await cache.readTrend(), new Date());
-        } catch (e) {
-            console.warn(`ai-usagebar: usage trend read failed: ${e}`);
-            return emptyTrend();
-        }
-    }
-
-    // Turning the option on draws the saved lines without waiting for a fetch.
-    _loadTrends() {
-        for (const id of this._vendorItems.keys()) {
-            if (this._poller.result(id)?.ok) {
-                const adapter = getAdapter(id);
-                this._updateTrend(id, adapter, new Cache(adapter.id), null);
-            }
-        }
+        return this._cacheFor(id).readTrend();
     }
 
     // Turning the option off hides the sessions at once, before any refresh.
@@ -527,6 +473,8 @@ class Indicator extends PanelMenu.Button {
         else
             return Clutter.EVENT_PROPAGATE;  // SMOOTH / horizontal: ignore.
 
+        // Read fresh: the last scroll's active-vendor write is applied from an
+        // idle, so this._config may still name the vendor before it.
         const config = readConfig(this._settings);
         const enabled = enabledVendors(config);
         if (enabled.length < 2 || isPinnedMode(config))
@@ -628,8 +576,8 @@ class Indicator extends PanelMenu.Button {
         this._notifier = null;
         this._vendorItems.clear();
         this._incidents.clear();
-        this._trends.clear();
-        this._trendWrites.clear();
+        this._caches.clear();
+        this._trends.destroy();
         this._poller.destroy();
 
         super._onDestroy();

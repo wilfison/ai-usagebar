@@ -4,12 +4,15 @@ title: Panel and popup
 description: How results render as panel segments and popup sections, and how single and pinned mode decide what is polled and what a click or scroll does.
 tags: [gnome-shell, polling]
 generated:
-  by: claude/fable-5-2
-  at: 2026-11-15T18:57:13Z
+  by: claude/opus-5-5
+  at: 2026-12-05T12:00:00Z
 sources:
   - id: segments
     title: lib/panel-segments.js
     resource: lib/panel-segments.js
+  - id: card-model
+    title: lib/card-model.js
+    resource: lib/card-model.js
   - id: resolve
     title: lib/config-resolve.js
     resource: lib/config-resolve.js
@@ -23,7 +26,7 @@ sources:
 A [FetchResult](/architecture/fetch-pipeline.md) is rendered two ways:
 
 - **Panel segment**: `PanelSegments.rebuild()` in `ui/panelSegments.js` draws the vendor's logo (or short code); `segmentModel()`[^segments] gives the `{text, tone, severity}` beside it: `panelLabel(barFormat, adapter.placeholders(snapshot))` coloured by `adapter.severity(snapshot)`, with a trailing `⏸` when stale; `⚠` on error; `Loading…` (or `…` beside other segments) while loading.
-- **Popup section**: an accordion, one expandable `VendorCard` (`ui/vendorSection.js`) per enabled vendor, with the active vendor's expanded. Its header carries the logo, the name, the plan and a refresh button for that vendor alone; its body is a rounded card repainted from `adapter.buildSection(...)` on every render. The rows follow the upstream Linux Mint tray: a window row is its title with the pace alert on the right, the bar, "N% used" against the reset, then the elapsed line. Bars use the severity palette as is; the same colours as text are brightened by `legibleOnDark()` (`lib/theme.js`) when the shell theme is dark, because the palette red is too dark to read as small type there.
+- **Popup section**: an accordion, one expandable `VendorCard` (`ui/vendorSection.js`) per enabled vendor, with the active vendor's expanded. Its header carries the logo, the name, the plan and a refresh button for that vendor alone; its body is a rounded card repainted on every render from `cardModel()`,[^card-model] which picks the message (no data, loading, an error) or builds `adapter.buildSection(...)` and adds the tooltip-format rows, the usage trend and the provider status incident; the widget only applies it, so that choice is tested without the shell. The rows follow the upstream Linux Mint tray: a window row is its title with the pace alert on the right, the bar, "N% used" against the reset, then the elapsed line. Bars use the severity palette as is; the same colours as text are brightened by `legibleOnDark()` (`lib/theme.js`) when the shell theme is dark, because the palette red is too dark to read as small type there.
 
 The footer under the sections shows the most recent successful fetch among them, then "Refresh all" and the preferences button. A section's own "Updated" time is the tooltip of its refresh button, and is also printed inside the card after a failed refresh, when that section is older than the footer says.
 

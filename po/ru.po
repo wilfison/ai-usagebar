@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 10:49-0300\n"
+"POT-Creation-Date: 2026-12-05 11:11-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -15,6 +15,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: lib/card-model.js
+msgid "No data: use \"Refresh all\""
+msgstr "Нет данных: нажмите «Обновить все»"
+
+#: lib/card-model.js lib/panel-segments.js
+msgid "Loading…"
+msgstr "Загрузка…"
+
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/card-model.js lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Claude %s"
+msgstr "Claude %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -147,10 +161,6 @@ msgstr "%s: недельная квота сбросится неиспольз�
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "%d%% останется неиспользованным, сброс через %s (%s)"
-
-#: lib/panel-segments.js ui/indicator.js
-msgid "Loading…"
-msgstr "Загрузка…"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -415,12 +425,6 @@ msgstr "автопополнение: вкл."
 #: lib/vendors/anthropic/section.js
 msgid "auto-reload: off"
 msgstr "автопополнение: выкл."
-
-#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
-#: lib/vendors/anthropic/section.js ui/indicator.js
-#, javascript-format
-msgid "Claude %s"
-msgstr "Claude %s"
 
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js
@@ -1255,10 +1259,6 @@ msgstr "Параметры"
 #: ui/indicator.js
 msgid "Refresh now"
 msgstr "Обновить сейчас"
-
-#: ui/indicator.js
-msgid "No data: use \"Refresh all\""
-msgstr "Нет данных: нажмите «Обновить все»"
 
 #. Translators: %s is the version number of the newer release (e.g. "1.6.0").
 #: ui/updateItem.js

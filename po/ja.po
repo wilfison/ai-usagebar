@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 10:49-0300\n"
+"POT-Creation-Date: 2026-12-05 11:11-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -14,6 +14,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: lib/card-model.js
+msgid "No data: use \"Refresh all\""
+msgstr "データなし: 「すべて更新」を使用してください"
+
+#: lib/card-model.js lib/panel-segments.js
+msgid "Loading…"
+msgstr "読み込み中…"
+
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/card-model.js lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Claude %s"
+msgstr "Claude %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -144,10 +158,6 @@ msgstr "%s: 週間クォータが未使用のままリセットされます"
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "未使用の見込み %d%%、リセットまで %s (%s)"
-
-#: lib/panel-segments.js ui/indicator.js
-msgid "Loading…"
-msgstr "読み込み中…"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -405,12 +415,6 @@ msgstr "自動チャージ: オン"
 #: lib/vendors/anthropic/section.js
 msgid "auto-reload: off"
 msgstr "自動チャージ: オフ"
-
-#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
-#: lib/vendors/anthropic/section.js ui/indicator.js
-#, javascript-format
-msgid "Claude %s"
-msgstr "Claude %s"
 
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js
@@ -1230,10 +1234,6 @@ msgstr "設定"
 #: ui/indicator.js
 msgid "Refresh now"
 msgstr "今すぐ更新"
-
-#: ui/indicator.js
-msgid "No data: use \"Refresh all\""
-msgstr "データなし: 「すべて更新」を使用してください"
 
 #. Translators: %s is the version number of the newer release (e.g. "1.6.0").
 #: ui/updateItem.js
