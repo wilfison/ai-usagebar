@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {httpError, errorResult, parseFetchError, serializeFetchError, CODES} from '../../../lib/vendors/fetch-error.js';
+import {httpError, errorResult, parseFetchError, serializeFetchError, CODES, isCode} from '../../../lib/vendors/fetch-error.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 
 const TOKEN_BODY = JSON.stringify({error: 'invalid_token', access_token: 'sk-ant-secret-123'});
@@ -26,8 +26,9 @@ describe('httpError', () => {
         assertEqual(httpError(500, 'x', classify).code, 'http');
     });
 
-    it('a classified code outside CODES is ignored, as it would not read back', () => {
-        assertDeepEqual(httpError(402, 'x', () => 'quota-exhausted'), {code: 'http', status: 402, message: 'x'});
+    it('a malformed classified code is ignored, as it would not read back', () => {
+        for (const bad of ['Quota', 'quota exhausted', 42, ''])
+            assertDeepEqual(httpError(402, 'x', () => bad), {code: 'http', status: 402, message: 'x'}, String(bad));
     });
 });
 
@@ -45,10 +46,15 @@ describe('parseFetchError / serializeFetchError', () => {
         assertDeepEqual(parseFetchError(serializeFetchError({code: 'failed'})), {code: 'failed'});
     });
 
-    it('anything else is null: an unknown code, a non-object, junk', () => {
-        for (const text of ['', 'junk\n503', '{"code":"nope"}', '{"status":500}', '[1]', 'null', '"http"'])
+    it('anything else is null: a malformed code, a non-object, junk', () => {
+        for (const text of ['', 'junk\n503', '{"code":"No pe"}', '{"code":7}', '{"status":500}', '[1]', 'null', '"http"'])
             assertEqual(parseFetchError(text), null, text);
     });
+
+    it('a vendor code reads back', () =>
+        assertDeepEqual(parseFetchError('{"code":"billing-permission","status":403}'), {code: 'billing-permission', status: 403}));
+
+    it('every built-in code is one', () => assertEqual(CODES.every(isCode), true));
 
     it('an older release\'s "<status>\\n<body>" reads as the FetchError written today', () => {
         assertDeepEqual(parseFetchError('503\nupstream down'), {code: 'http', status: 503, message: 'upstream down'});

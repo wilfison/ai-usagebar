@@ -24,6 +24,8 @@ function stubAdapter() {
         },
         placeholders: snapshot => ({pct: String(snapshot.pct)}),
         notifyRows: snapshot => [{key: 'weekly', label: 'Weekly', percent: snapshot.pct, resetsAt: RESET}],
+        errorText: (res, _) => `text:${_(res.message)}`,
+        errorPlan: (res, _) => (res.plan ? `plan:${_(res.plan)}` : undefined),
     };
 }
 
@@ -41,9 +43,11 @@ describe('cardModel', () => {
         assertDeepEqual(cardModel({ok: false, kind: 'loading'}, opts()).message, {text: 'Loading…', dim: true});
     });
 
-    it('an error is a critical message, with the Anthropic plan when it carries one', () => {
-        const view = cardModel({ok: false, kind: 'error', message: 'boom', plan: 'Max'}, opts());
-        assertEqual(view.plan, 'Claude Max');
+    it('an error is a critical message worded by the adapter, with its plan title when it has one', () => {
+        const bracket = s => `[${s}]`;
+        const view = cardModel({ok: false, kind: 'error', message: 'boom', plan: 'Max'}, opts({_: bracket}));
+        assertEqual(view.plan, 'plan:[Max]');
+        assertEqual(view.message.text, 'text:[boom]');
         assertEqual(view.message.color, severityColor(Severity.CRITICAL, theme));
         assertEqual(view.message.iconName, 'dialog-warning-symbolic');
         assertEqual(cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).plan, undefined);

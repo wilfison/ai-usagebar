@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 11:11-0300\n"
+"POT-Creation-Date: 2026-12-05 12:15-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -22,12 +22,6 @@ msgstr "Sem dados: use \"Atualizar tudo\""
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
 msgstr "Carregando…"
-
-#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
-#: lib/card-model.js lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "Claude %s"
-msgstr "Claude %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -423,6 +417,12 @@ msgstr "recarga automática: ativada"
 msgid "auto-reload: off"
 msgstr "recarga automática: desativada"
 
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Claude %s"
+msgstr "Claude %s"
+
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js
 msgid "Balance"
@@ -497,6 +497,17 @@ msgstr "Vídeo"
 #: lib/vendors/minimax/windows.js
 msgid "Video weekly"
 msgstr "Vídeo semanal"
+
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/mistral/errors.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"A Mistral aceitou a chave, mas a conta não pode ler o uso de cobrança. A "
+"organização precisa da permissão `see_org_inference_usage`; peça a um "
+"administrador."
 
 #. Translators: "Mistral" is a brand name, usually keep untranslated.
 #: lib/vendors/mistral/meta.js
@@ -716,17 +727,6 @@ msgstr ""
 #: lib/vendors/section-common.js
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "A resposta do provedor citou a chave, por isso não é exibida."
-
-#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
-#: lib/vendors/section-common.js
-msgid ""
-"Mistral accepted the key but the account may not read billing usage. The "
-"organization needs the `see_org_inference_usage` permission; ask an admin to "
-"grant it."
-msgstr ""
-"A Mistral aceitou a chave, mas a conta não pode ler o uso de cobrança. A "
-"organização precisa da permissão `see_org_inference_usage`; peça a um "
-"administrador."
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

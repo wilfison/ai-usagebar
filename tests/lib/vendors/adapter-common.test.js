@@ -33,8 +33,8 @@ describe('vendorAdapter', () => {
         const fetch = () => null;
         const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: fetch});
         assertDeepEqual(Object.keys(a).sort(), [
-            'buildSection', 'display', 'fakeSnapshot', 'fetchSnapshot', 'icon', 'id', 'notifyRows', 'peakUsage',
-            'placeholders', 'resetCredits', 'severity', 'vendorShort',
+            'buildSection', 'contextSessions', 'display', 'errorPlan', 'errorText', 'fakeSnapshot', 'fetchSnapshot', 'icon',
+            'id', 'notifyRows', 'peakUsage', 'placeholders', 'resetCredits', 'severity', 'statusPage', 'vendorShort',
         ]);
         assertEqual(a.id, 'zz');
         assertEqual(a.icon, 'i');
@@ -63,6 +63,29 @@ describe('vendorAdapter', () => {
         const {fakeSnapshot: _f, ...plain} = parser;
         const a = vendorAdapter({id: 'zz', parser: plain, buildSection, fetchSnapshot: () => null});
         assertEqual('fakeSnapshot' in a, false);
+    });
+    it('declares no optional capability by default', () => {
+        const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: () => null});
+        assertEqual(a.statusPage, null);
+        assertEqual(a.contextSessions, false);
+        assertEqual(a.errorPlan({ok: false, kind: 'error', plan: 'Max'}), undefined);
+        assertEqual(a.errorText({ok: false, kind: 'error', code: 'mine', message: 'm'}), 'm');
+        // A code with no text and no message still says what failed.
+        assertEqual(a.errorText({ok: false, kind: 'error', code: 'mine', status: 402}), 'HTTP 402');
+        assertEqual(a.errorText({ok: false, kind: 'error', code: 'mine'}), 'mine');
+    });
+    it('words its own error codes, in the error and in the section context', () => {
+        const errorTexts = {mine: (e, _) => `${_('own')} ${e.status}`};
+        let ctx = null;
+        const a = vendorAdapter({id: 'zz', parser, fetchSnapshot: () => null, errorTexts,
+            buildSection: (_s, _m, c) => {
+                ctx = c;
+                return {rows: []};
+            }});
+        assertEqual(a.errorText({ok: false, kind: 'error', code: 'mine', status: 403}, s => `[${s}]`), '[own] 403');
+        assertEqual(a.errorText({ok: false, kind: 'error', code: 'rate-limited', retryInMs: 1000}).startsWith('rate limited'), true);
+        a.buildSection({}, {});
+        assertEqual(ctx.errorTexts, errorTexts);
     });
     it('passes extra fields through', () => {
         const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: () => null, extra: {shortCode: () => 'X'}});

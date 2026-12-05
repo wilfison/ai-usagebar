@@ -18,6 +18,12 @@ const SHAPE = {
     resetCredits: 'function',
     buildSection: 'function',
     display: 'function',
+    // Capabilities: what only some vendors have, declared rather than
+    // asked for by id (vendorAdapter fills the defaults).
+    errorText: 'function',
+    errorPlan: 'function',
+    statusPage: 'object',
+    contextSessions: 'boolean',
 };
 
 // Optional, dev-only hooks an adapter may expose (e.g. AI_USAGEBAR_FAKE_PCT).
@@ -52,6 +58,16 @@ describe('ADAPTERS structure', () => {
                         assertEqual(typeof adapter[prop], type, `${key}.${prop}`);
                 });
             }
+
+            it('a status page, when declared, names where to read it and what to match', () => {
+                const page = adapter.statusPage;
+                if (page === null)
+                    return;
+                for (const k of ['cacheId', 'apiUrl', 'pageUrl'])
+                    assertEqual(typeof page[k], 'string', `${key}.statusPage.${k}`);
+                assertEqual(page.cacheId.startsWith('incidents/'), true, `${key}.statusPage.cacheId`);
+                assertEqual(Array.isArray(page.components) && Array.isArray(page.titleNeedles), true, `${key}.statusPage lists`);
+            });
 
             it('id matches its registry key', () => {
                 assertEqual(adapter.id, key);

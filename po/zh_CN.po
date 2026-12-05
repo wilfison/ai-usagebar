@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 11:11-0300\n"
+"POT-Creation-Date: 2026-12-05 12:15-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -22,12 +22,6 @@ msgstr "无数据：请使用“全部刷新”"
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
 msgstr "正在加载…"
-
-#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
-#: lib/card-model.js lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "Claude %s"
-msgstr "Claude %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -414,6 +408,12 @@ msgstr "自动充值：开"
 msgid "auto-reload: off"
 msgstr "自动充值：关"
 
+#. Translators: %s is the Anthropic plan name (e.g. "Max"), kept verbatim.
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "Claude %s"
+msgstr "Claude %s"
+
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js
 msgid "Balance"
@@ -487,6 +487,16 @@ msgstr "视频"
 #: lib/vendors/minimax/windows.js
 msgid "Video weekly"
 msgstr "视频每周"
+
+#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
+#: lib/vendors/mistral/errors.js
+msgid ""
+"Mistral accepted the key but the account may not read billing usage. The "
+"organization needs the `see_org_inference_usage` permission; ask an admin to "
+"grant it."
+msgstr ""
+"Mistral 接受了密钥,但该账户无法读取账单用量。组织需要 "
+"`see_org_inference_usage` 权限;请联系管理员授予。"
 
 #. Translators: "Mistral" is a brand name, usually keep untranslated.
 #: lib/vendors/mistral/meta.js
@@ -701,16 +711,6 @@ msgstr "HTTP %d：认证被拒绝；凭据可能缺失、已过期或无效"
 #: lib/vendors/section-common.js
 msgid "The provider's answer quoted the key, so it is not shown."
 msgstr "服务商的响应中包含密钥，因此不予显示。"
-
-#. Translators: keep `see_org_inference_usage` verbatim: it is a permission name.
-#: lib/vendors/section-common.js
-msgid ""
-"Mistral accepted the key but the account may not read billing usage. The "
-"organization needs the `see_org_inference_usage` permission; ask an admin to "
-"grant it."
-msgstr ""
-"Mistral 接受了密钥,但该账户无法读取账单用量。组织需要 "
-"`see_org_inference_usage` 权限;请联系管理员授予。"
 
 #. Translators: %s is a command to run in a terminal, e.g. `claude`.
 #: lib/vendors/section-common.js

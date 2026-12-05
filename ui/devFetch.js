@@ -57,8 +57,8 @@ export class DevFetch {
     }
 
     // A status page lookup, or the fake incident when set.
-    incident(id, run) {
-        return this._fakeIncident !== null ? Promise.resolve(fakeIncident(id, this._fakeIncident)) : run();
+    incident(page, run) {
+        return this._fakeIncident !== null ? Promise.resolve(fakeIncident(page, this._fakeIncident)) : run();
     }
 
     _delay(ms) {

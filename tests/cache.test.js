@@ -84,7 +84,7 @@ describe('Cache', () => {
         const put = text => Gio.File.new_for_path(errPath).replace_contents(new TextEncoder().encode(text), null, false, 0, null);
         put('503\nbody');
         assertDeepEqual(runSync(c.readLastError()), {code: 'http', status: 503, message: 'body'});
-        for (const text of ['{"code":"nope"}', '[1]', 'null', 'junk']) {
+        for (const text of ['{"code":"No pe"}', '[1]', 'null', 'junk']) {
             put(text);
             assertEqual(runSync(c.readLastError()), null, text);
         }

@@ -5,7 +5,7 @@ description: Mistral monthly API and Vibe Code budgets from the billing endpoint
 tags: [api-key, vendors]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T18:00:00Z
+  at: 2026-12-05T22:00:00Z
 sources:
   - id: main
     title: lib/vendors/mistral/main.js
@@ -13,9 +13,9 @@ sources:
   - id: parser
     title: lib/vendors/mistral/parser.js
     resource: lib/vendors/mistral/parser.js
-  - id: section-common
-    title: lib/vendors/section-common.js
-    resource: lib/vendors/section-common.js
+  - id: errors
+    title: lib/vendors/mistral/errors.js
+    resource: lib/vendors/mistral/errors.js
 ---
 
 # Overview
@@ -32,6 +32,6 @@ A calendar month has no fixed length, so the windows have no pace and no elapsed
 
 # Errors and cache
 
-The snapshot stores a target (endpoint and an FNV-1a fingerprint of the key, never the key); another key's cache is neither reused nor a stale fallback. HTTP 401 and 403 keep the last matching cache, stale, like the other key vendors; no response body is stored. A 403 is recorded with the `billing-permission` code (`classifyStatus`), so an error with no cache and the `lastError` of a stale fallback both carry it; either way the card explains that the organization needs the `see_org_inference_usage` permission.[^main][^section-common]
+The snapshot stores a target (endpoint and an FNV-1a fingerprint of the key, never the key); another key's cache is neither reused nor a stale fallback. HTTP 401 and 403 keep the last matching cache, stale, like the other key vendors; no response body is stored. A 403 is recorded with Mistral's own `billing-permission` code (`classifyStatus`, worded by `errors.js` through the adapter's `errorTexts`), so an error with no cache and the `lastError` of a stale fallback both carry it; either way the card explains that the organization needs the `see_org_inference_usage` permission.[^main][^errors]
 
 Tokens are in [label placeholders](/features/label-placeholders.md).

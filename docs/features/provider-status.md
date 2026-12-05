@@ -5,7 +5,7 @@ description: The Claude and Codex cards take the colour of their official status
 tags: [http, cache, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-05T22:00:00Z
 sources:
   - id: incident
     title: lib/incident.js
@@ -16,6 +16,9 @@ sources:
   - id: card
     title: ui/vendorSection.js
     resource: ui/vendorSection.js
+  - id: adapters
+    title: lib/vendors/anthropic/adapter.js
+    resource: lib/vendors/anthropic/adapter.js
   - id: upstream
     title: upstream src/incident.rs (v1.53.0)
     resource: https://github.com/akitaonrails/ai-usagebar/blob/v1.53.0/src/incident.rs
@@ -23,7 +26,7 @@ sources:
 
 # Overview
 
-Ported from the upstream v1.53.0 status mark.[^upstream] Only Anthropic (`status.claude.com`) and OpenAI (`status.openai.com`) have a source; every other vendor, the custom provider included, never asks.[^incident] Both are Statuspage pages read through the unauthenticated `GET /api/v2/summary.json`.
+Ported from the upstream v1.53.0 status mark.[^upstream] Only Anthropic (`status.claude.com`) and OpenAI (`status.openai.com`) have a source, declared as their adapter's `statusPage` (`{cacheId, apiUrl, pageUrl, components, titleNeedles}`); every other vendor, the custom provider included, has none and never asks.[^incident][^adapters] Both are Statuspage pages read through the unauthenticated `GET /api/v2/summary.json`.
 
 # Matching
 

@@ -24,18 +24,16 @@ import {Tooltip} from './tooltip.js';
 import {PanelSegments, badgeSignature} from './panelSegments.js';
 import {UpdateItem} from './updateItem.js';
 import {DevFetch} from './devFetch.js';
-import {errorText, footerRow} from '../lib/vendors/section-common.js';
+import {footerRow} from '../lib/vendors/section-common.js';
 import {scanSessions} from '../lib/context/scan.js';
 import {defaultTheme, withOverrides, luminance, legibleOnDark} from '../lib/theme.js';
 import {settingsEffects} from '../lib/settings-effect.js';
-import {fetchIncident, incidentStatusLabel, statusPageFor} from '../lib/incident.js';
+import {fetchIncident, incidentStatusLabel} from '../lib/incident.js';
 import {emptyTrend, parseTrend, seedTrend, serializeTrend, TREND_FILE} from '../lib/trend.js';
 import {TrendStore} from '../lib/trend-store.js';
 import {cardModel} from '../lib/card-model.js';
 
 const RERENDER_INTERVAL_S = 60;
-// Claude Code transcripts belong to the Claude section only.
-const CONTEXT_VENDOR = 'anthropic';
 
 // A rejected promise must never escape into a timeout callback or the event loop.
 function warnOnFailure(what) {
@@ -82,7 +80,7 @@ class Indicator extends PanelMenu.Button {
             onStart: id => this._vendorItems.get(id)?.setBusy(true),
             onResult: (id, out, {all}) => this._onVendorResult(id, out, all),
         });
-        this._sessions = null;          // last context scan for CONTEXT_VENDOR
+        this._sessions = new Map();     // id -> last context scan, for adapters with contextSessions
         this._incidents = new Map();    // vendorId -> status page incident, or null
         this._caches = new Map();       // vendor or status page cache id -> Cache
         this._vendorItems = new Map();  // vendorId -> VendorCard
@@ -359,16 +357,16 @@ class Indicator extends PanelMenu.Button {
         return Promise.all([
             this._devFetch.run(adapter, {config, cache, http: request, signal: this._cancellable, getenv: GLib.getenv})
                 .catch(errorResult),
-            this._fetchIncident(id, config).catch(() => null),
+            this._fetchIncident(adapter, config).catch(() => null),
         ]).then(([res, incident]) => ({res, adapter, cache, config, incident}));
     }
 
     // Overlaps the usage fetch; its own 4 s timeout bounds the wait.
-    _fetchIncident(id, config) {
-        const page = statusPageFor(id);
+    _fetchIncident(adapter, config) {
+        const page = adapter.statusPage;
         if (!config.providerStatus || !page)
             return Promise.resolve(null);
-        return this._devFetch.incident(id, () => fetchIncident(id, {
+        return this._devFetch.incident(page, () => fetchIncident(page, {
             http: request,
             cache: this._cacheFor(page.cacheId),
             signal: this._cancellable,
@@ -381,7 +379,7 @@ class Indicator extends PanelMenu.Button {
     _onVendorResult(id, {res, adapter, cache, config, incident}, all) {
         this._vendorItems.get(id)?.setBusy(false);
         this._incidents.set(id, incident);
-        this._maybeScanContext(id, res, config).catch(warnOnFailure('context scan'));
+        this._maybeScanContext(adapter, res, config).catch(warnOnFailure('context scan'));
         const polled = this._pollIds.includes(id);
         if (all || polled)
             this._notifier.maybeNotify(adapter, cache, displayResult(adapter, res, config), config,
@@ -390,7 +388,7 @@ class Indicator extends PanelMenu.Button {
         if (res.ok && this._config.usageTrend)
             this._trends.update(id, !res.stale && res.cacheAgeMs === 0 ? res.snapshot : null);
         if ((all || polled) && !res.ok && res.kind === 'error')
-            console.warn(`ai-usagebar: ${errorText(res)}`);
+            console.warn(`ai-usagebar: ${adapter.errorText(res)}`);
         try {
             this._paintSegment(id);
             this._renderVendorSection(id);
@@ -413,16 +411,17 @@ class Indicator extends PanelMenu.Button {
 
     // Turning the option off hides the sessions at once, before any refresh.
     _sessionsFor(id) {
-        return id === CONTEXT_VENDOR && this._config.context.enabled ? this._sessions : null;
+        return this._config.context.enabled ? this._sessions.get(id) ?? null : null;
     }
 
     // Once per refresh, and only while the option is on: an errored Claude
     // entry gets no sessions, and nothing is read from disk when it is off.
-    async _maybeScanContext(id, res, config) {
-        if (id !== CONTEXT_VENDOR)
+    async _maybeScanContext(adapter, res, config) {
+        if (!adapter.contextSessions)
             return;
+        const {id} = adapter;
         if (!config.context.enabled || !res.ok) {
-            this._sessions = null;
+            this._sessions.delete(id);
             return;
         }
         try {
@@ -434,7 +433,7 @@ class Indicator extends PanelMenu.Button {
             });
             if (this._destroyed)
                 return;
-            this._sessions = scan;
+            this._sessions.set(id, scan);
             this._renderVendorSection(id);
         } catch (e) {
             if (!e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))

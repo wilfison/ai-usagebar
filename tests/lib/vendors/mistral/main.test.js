@@ -3,9 +3,8 @@ import system from 'system';
 import {fetchSnapshot, PERMISSION_MESSAGE} from '../../../../lib/vendors/mistral/main.js';
 import {parseBudget, codec, BUDGET_URL, SUBSCRIPTION_URL} from '../../../../lib/vendors/mistral/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
-import {BILLING_PERMISSION} from '../../../../lib/vendors/fetch-error.js';
-import {errorText, httpErrorRow} from '../../../../lib/vendors/section-common.js';
-import {defaultTheme} from '../../../../lib/theme.js';
+import {BILLING_PERMISSION} from '../../../../lib/vendors/mistral/errors.js';
+import {mistralAdapter} from '../../../../lib/vendors/mistral/adapter.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, routeStub, res, resTransport, backdate, withCacheHome} from '../../../_harness.js';
 import {budget, OTHER_BUDGET, SUBSCRIPTION} from './fixtures.js';
@@ -68,7 +67,9 @@ describe('fetchSnapshot (mistral)', () => {
         backdate(cache, 120);
         const r = runSync(fetchSnapshot({cache, http: routes(res(403, 'x')), apiKey: 'k'}));
         assertEqual(r.lastError.code, BILLING_PERMISSION);
-        assertEqual(httpErrorRow({lastError: r.lastError}, defaultTheme()).status, PERMISSION_MESSAGE);
+        const row = mistralAdapter.buildSection(r.snapshot, {lastError: r.lastError, fetchedAt: new Date()}).rows
+            .find(x => x.kind === 'http-error');
+        assertEqual(row.status, PERMISSION_MESSAGE);
     }));
 
     it('a stale fallback after a 401 stays an auth error', withTemp(({cache}) => {
@@ -82,7 +83,7 @@ describe('fetchSnapshot (mistral)', () => {
         const r = runSync(fetchSnapshot({cache, http: routes(res(403, 'secret body')), apiKey: 'k'}));
         assertEqual(r.ok, false);
         assertEqual(r.code, BILLING_PERMISSION);
-        assertEqual(errorText(r), PERMISSION_MESSAGE);
+        assertEqual(mistralAdapter.errorText(r), PERMISSION_MESSAGE);
     }));
 
     it('a 401 with no cache stays an auth error', withTemp(({cache}) => {
