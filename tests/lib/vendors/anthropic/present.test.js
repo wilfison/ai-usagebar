@@ -1,7 +1,20 @@
 import system from 'system';
 
-import {formatMinor, formatExtraAmount} from '../../../../lib/vendors/anthropic/present.js';
+import {extraPercent, formatMinor, formatExtraAmount} from '../../../../lib/vendors/anthropic/present.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
+
+describe('extraPercent', () => {
+    it('is the truncated share of the limit spent', () => {
+        assertEqual(extraPercent({spentCents: 2500, limitCents: 10000}), 25);
+        assertEqual(extraPercent({spentCents: 1999, limitCents: 10000}), 19);
+        assertEqual(extraPercent({spentCents: 15000, limitCents: 10000}), 150);
+    });
+
+    it('no limit, or a zero or negative one, is 0', () => {
+        for (const limitCents of [null, 0, -100])
+            assertEqual(extraPercent({spentCents: 500, limitCents}), 0, String(limitCents));
+    });
+});
 
 describe('formatMinor', () => {
     it('formats legacy cents as $D.CC', () => {
