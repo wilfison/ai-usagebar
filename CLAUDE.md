@@ -88,6 +88,27 @@ Keep it in sync by hand when a change alters documented behavior (no OKF tooling
 - Add a dated `## YYYY-MM-DD` entry, newest first, to `docs/log.md` saying what changed.
 - Document only what is in git; capture the why and cross-module behavior, not what one file says.
 
+## Upstream sync
+
+When asked to check or update from the upstream Rust project, get the list of changes this way,
+never from memory or from the GitHub release notes alone:
+
+1. Read the last synced tag in `docs/development/upstream-sync.md` ("The last synced tag is vX.Y.Z").
+2. Run `make upstream-diff FROM=<that tag>`. It clones or fast-forwards the upstream into
+   `tmp/ai-usagebar-rust` (gitignored) and prints the CHANGELOG entries since the tag, the commits
+   and files touching code this port mirrors, and a count of the rest. `PORTED` in
+   `tools/upstream-diff.sh` must cover every vendor in `lib/vendors.js`; add the missing paths first.
+3. Triage every CHANGELOG entry into: worth porting, already covered here, or not applicable
+   (macOS, Windows, TUI, tray, KDE, XFCE, packaging, vendors this port lacks, the GNOME desktop
+   widget, which was not adopted). For each candidate read the upstream diff in the clone
+   (`git -C tmp/ai-usagebar-rust show <sha>`) and the local code it maps to before classifying it.
+4. Report that triage and stop. Implement only what the user then picks.
+5. After porting, or when nothing applies: set the new last synced tag in
+   `docs/development/upstream-sync.md`, add the `docs/log.md` entry ("Upstream sync to vX.Y.Z",
+   with what was ported and what was left out and why), cite `(upstream vX.Y.Z)` in the
+   `CHANGELOG.md` entry of a ported change, and check that the provider status component names
+   still exist on the live status pages.
+
 ## Rules
 
 - **Pure modules stay `gi://`-free**, gettext included: they take an injected `_ = (s) => s` (and
