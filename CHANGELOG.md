@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-08
+
+### Added
+
+- **Choose the currency of the DeepSeek balance.** A DeepSeek account can hold
+  a USD and a CNY balance. A new *Balance currency* option on the DeepSeek
+  page picks which one is shown; *Automatic*, the default, keeps showing USD,
+  or CNY when the account has no USD balance. With a currency picked, an
+  account that has no balance in it shows an error instead of the other
+  currency, and nothing is converted. The balance is fetched again as soon as
+  you change the option. With a balance tank, set its size in the currency
+  shown (upstream v1.58.0).
+
+### Changed
+
+- A DeepSeek response with two balances in the same currency is now reported
+  as an error instead of showing the first one.
+
 ## [1.13.0] - 2026-12-05
 
 ### Added
