@@ -22,8 +22,10 @@ TO="${2:-origin/main}"
 # Upstream paths that hold logic we port. Vendors follow lib/vendors.js.
 PORTED=(
     src/anthropic src/openai src/zai src/openrouter src/deepseek src/kimi src/ollama src/custom
+    src/moonshot src/minimax src/mistral
     src/pacing.rs src/countdown.rs src/format.rs src/display.rs src/notify.rs src/severity.rs
     src/context src/jwt.rs src/cache.rs src/history.rs
+    src/balance.rs src/recommendation.rs src/detect.rs src/incident.rs
     gnome-extension
 )
 
