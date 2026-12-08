@@ -22,7 +22,7 @@ const LAYOUT = {
         ['switch', 'openrouter-enabled'], ['entry', 'openrouter-api-key-env'], ['password', 'openrouter-api-key'],
         ['entry', 'openrouter-management-key-env'], ['password', 'openrouter-management-key'],
     ],
-    deepseek: [['switch', 'deepseek-enabled'], ['entry', 'deepseek-api-key-env'], ['password', 'deepseek-api-key'], ['spin', 'deepseek-display-limit']],
+    deepseek: [['switch', 'deepseek-enabled'], ['entry', 'deepseek-api-key-env'], ['password', 'deepseek-api-key'], ['combo', 'deepseek-currency'], ['spin', 'deepseek-display-limit']],
     kimi: [['switch', 'kimi-enabled'], ['entry', 'kimi-api-key-env'], ['password', 'kimi-api-key']],
     ollama: [['switch', 'ollama-enabled'], ['entry', 'ollama-api-key-env'], ['password', 'ollama-api-key'], ['entry', 'ollama-plan']],
     moonshot: [
@@ -77,6 +77,10 @@ describe('vendorPageSpec: combo rows', () => {
             for (const row of rowsOf(vendorPageSpec(id)).filter(r => r.type === RowType.COMBO))
                 assertDeepEqual(Object.keys(row.labels).sort(), [...schemaChoices(SCHEMA, row.key)].sort(), row.key);
         }
+    });
+    it('the DeepSeek currency offers Automatic, USD and CNY', () => {
+        const row = rowsOf(vendorPageSpec('deepseek', fake)).find(r => r.type === RowType.COMBO);
+        assertDeepEqual(row, {type: 'combo', key: 'deepseek-currency', title: '<Balance currency>', labels: {auto: '<Automatic>', usd: 'USD', cny: 'CNY'}});
     });
     it('the Moonshot region offers Global and China', () => {
         const row = rowsOf(vendorPageSpec('moonshot', fake)).find(r => r.type === RowType.COMBO);

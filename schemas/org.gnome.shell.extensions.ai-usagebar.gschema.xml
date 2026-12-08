@@ -310,11 +310,22 @@
       <description>Inline DeepSeek API key used when the environment variable is unset. Empty means none.</description>
     </key>
 
+    <key name="deepseek-currency" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="usd"/>
+        <choice value="cny"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>DeepSeek balance currency</summary>
+      <description>auto shows the USD balance, or the CNY one when the account has no USD balance. usd and cny show that balance only: an account without it is an error, nothing is converted.</description>
+    </key>
+
     <key name="deepseek-display-limit" type="i">
       <default>0</default>
       <range min="0" max="100000000"/>
       <summary>DeepSeek balance tank</summary>
-      <description>How much balance was put in, in whole units of the account currency. With a tank the balance shows as a consumption bar and percentage. 0 means no tank.</description>
+      <description>How much balance was put in, in whole units of the currency shown. With a tank the balance shows as a consumption bar and percentage. 0 means no tank.</description>
     </key>
 
     <key name="kimi-enabled" type="b">

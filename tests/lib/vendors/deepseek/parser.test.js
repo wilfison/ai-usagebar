@@ -33,6 +33,49 @@ describe('parseBalance', () => {
         assertEqual(s.balance, 20);
     });
 
+    const BOTH = JSON.stringify({
+        is_available: true,
+        balance_infos: [
+            {currency: 'USD', total_balance: '2.00', granted_balance: '0.00', topped_up_balance: '2.00'},
+            {currency: 'CNY', total_balance: '10.00', granted_balance: '0.00', topped_up_balance: '10.00'},
+        ],
+    });
+    const ONLY_CNY = JSON.stringify({
+        is_available: true,
+        balance_infos: [{currency: 'CNY', total_balance: '20.00', granted_balance: '20.00', topped_up_balance: '0.00'}],
+    });
+
+    it('a chosen currency reads that balance', () => {
+        const cny = parseBalance(BOTH, 'cny');
+        assertEqual(cny.currency, 'CNY');
+        assertEqual(cny.balance, 10);
+        assertEqual(cny.selectedCurrency, 'CNY');
+        assertEqual(parseBalance(BOTH, 'usd').balance, 2);
+    });
+
+    it('auto records no choice', () => {
+        assertEqual(parseBalance(BOTH).selectedCurrency, null);
+        assertEqual(parseBalance(BOTH, 'auto').currency, 'USD');
+    });
+
+    it('a chosen currency the account lacks is an error, not the other one', () => {
+        let message = '';
+        try {
+            parseBalance(ONLY_CNY, 'usd');
+        } catch (e) {
+            message = e instanceof SchemaError ? e.message : '';
+        }
+        assertEqual(message.includes('no USD balance'), true);
+        assertEqual(parseBalance(ONLY_CNY, 'cny').balance, 20);
+    });
+
+    it('two balances in one currency are schema drift, not the first one', () => {
+        const usd = {currency: 'USD', total_balance: '2.00', granted_balance: '0.00', topped_up_balance: '2.00'};
+        const twice = JSON.stringify({is_available: true, balance_infos: [usd, usd]});
+        assertThrows(() => parseBalance(twice));
+        assertThrows(() => parseBalance(twice, 'usd'));
+    });
+
     it('empty balance_infos → schema drift (no currency to scale by)', () =>
         assertThrows(() => parseBalance('{"is_available":false,"balance_infos":[]}')));
 
@@ -91,6 +134,7 @@ describe('corrupt payloads throw instead of coining a zero balance', () => {
         assertThrows(() => codec.decode('null'));
         assertThrows(() => codec.decode(v({isAvailable: true, balance: '5', granted: 0, toppedUp: 0, currency: 'USD'})));
         assertThrows(() => codec.decode(v({isAvailable: true, balance: 5, granted: 0, toppedUp: 0, currency: ''})));
+        assertThrows(() => codec.decode(v({isAvailable: true, balance: 5, granted: 0, toppedUp: 0, currency: 'CNY', selectedCurrency: 'USD'})));
     });
 
     it('the cache is versioned; an unversioned one from an older release is refused', () => {

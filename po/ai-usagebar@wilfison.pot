@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-05 15:44-0300\n"
+"POT-Creation-Date: 2026-12-08 17:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -209,6 +209,15 @@ msgstr ""
 
 #: lib/prefs-rows.js
 msgid "China"
+msgstr ""
+
+#: lib/prefs-rows.js
+msgid "Balance currency"
+msgstr ""
+
+#. Translators: the choice that lets the extension pick the currency.
+#: lib/prefs-rows.js
+msgid "Automatic"
 msgstr ""
 
 #: lib/prefs-rows.js lib/vendors/section-common.js

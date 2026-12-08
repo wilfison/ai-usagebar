@@ -137,11 +137,21 @@ such as `{session_pct}%` keeps the clock in place.
 </details>
 
 <details>
+<summary><b>Balance currency (DeepSeek)</b></summary>
+
+A DeepSeek account can hold a USD and a CNY balance. By default the extension
+shows the USD one, or the CNY one when there is no USD balance. On the DeepSeek
+page, **Balance currency** picks one explicitly; if the account has no balance
+in it you get an error instead of the other currency.
+
+</details>
+
+<details>
 <summary><b>Balance tank (DeepSeek, Moonshot)</b></summary>
 
 These providers only report how much money is left, so there is no bar. On the
-provider's page, set **Balance tank** to how much you put in (in the account's
-currency). The popup then shows a bar like `75% of $200.00 used ($50.00 left)`,
+provider's page, set **Balance tank** to how much you put in (in the
+currency shown). The popup then shows a bar like `75% of $200.00 used ($50.00 left)`,
 the label colors follow how much is spent, and `{session_pct}` (also `{ds_pct}`
 or `{mns_pct}`) carries the percentage. Set it back to 0 for the plain balance.
 

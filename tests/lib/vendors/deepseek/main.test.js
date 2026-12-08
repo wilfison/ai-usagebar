@@ -71,6 +71,58 @@ describe('fetchSnapshot (deepseek)', () => {
     }));
 });
 
+const BOTH = JSON.stringify({
+    is_available: true,
+    balance_infos: [
+        {currency: 'USD', total_balance: '2.00', granted_balance: '0.00', topped_up_balance: '2.00'},
+        {currency: 'CNY', total_balance: '12.00', granted_balance: '0.00', topped_up_balance: '12.00'},
+    ],
+});
+
+describe('fetchSnapshot (deepseek): the balance currency', () => {
+    const fetch = (cache, http, currency) => runSync(fetchSnapshot({cache, http, apiKey: 'k', currency}));
+
+    it('a changed choice is fetched again inside the TTL, then served from the cache', withTemp(({cache}) => {
+        assertEqual(fetch(cache, httpStub(res(200, BOTH)), 'auto').snapshot.currency, 'USD');
+        const http = httpStub(res(200, BOTH));
+        const cny = fetch(cache, http, 'cny');
+        assertEqual(http.calls.length, 1);
+        assertEqual(cny.stale, false);
+        assertEqual(cny.snapshot.currency, 'CNY');
+        assertEqual(cny.snapshot.balance, 12);
+        const again = httpStub(res(200, BOTH));
+        assertEqual(fetch(cache, again, 'cny').snapshot.currency, 'CNY');
+        assertEqual(again.calls.length, 0);
+    }));
+
+    it('a changed choice keeps the 429 backoff and never shows the old currency', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, BOTH)), 'auto');
+        backdate(cache, 120);
+        assertEqual(fetch(cache, httpStub(res(429, '{}')), 'auto').stale, true);
+        const held = httpStub(res(200, BOTH));
+        const r = fetch(cache, held, 'cny');
+        assertEqual(held.calls.length, 0);
+        assertEqual(r.ok, false);
+        assertEqual(r.code, 'rate-limited');
+        const same = fetch(cache, httpStub(res(200, BOTH)), 'auto');
+        assertEqual(same.stale, true);
+        assertEqual(same.snapshot.currency, 'USD');
+    }));
+
+    it('a failure under a new choice does not fall back to the other currency', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, BOTH)), 'auto');
+        backdate(cache, 120);
+        assertEqual(fetch(cache, httpStub(res(500, 'x')), 'cny').ok, false);
+    }));
+
+    it('a chosen currency the account lacks is an error and is not cached', withTemp(({cache}) => {
+        const r = fetch(cache, httpStub(res(200, LIVE)), 'cny');
+        assertEqual(r.ok, false);
+        assertEqual(r.message.includes('no CNY balance'), true);
+        assertEqual(runSync(cache.maybePayload()), null);
+    }));
+});
+
 describeKeyBoundCache('deepseek', {
     seed,
     fetch: (cache, http, apiKey) => fetchSnapshot({cache, http, apiKey}),

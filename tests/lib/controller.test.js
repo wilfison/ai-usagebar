@@ -194,6 +194,37 @@ describe('Controller: settings', () => {
         c.destroy();
     });
 
+    it('a key in the refetchOn of a polled vendor fetches it at once', () => {
+        const {c, settings, timers, fetched} = setup({'deepseek-enabled': true, 'primary-vendor': 'deepseek', 'active-vendor': 'deepseek'});
+        assertDeepEqual(c.pollIds, ['deepseek']);
+        settings.set_string('deepseek-currency', 'cny');
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, ['deepseek']);
+        assertEqual(c.config.vendors.deepseek.currency, 'cny');
+        c.destroy();
+    });
+
+    it('the same key fetches nothing while the vendor is not polled', () => {
+        const {c, settings, timers, fetched} = setup({'deepseek-enabled': true});
+        assertEqual(c.pollIds.includes('deepseek'), false);
+        settings.set_string('deepseek-currency', 'cny');
+        settings.set_int('deepseek-display-limit', 50);
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, []);
+        c.destroy();
+    });
+
+    it('a key outside refetchOn repaints without a fetch', () => {
+        const {c, settings, timers, fetched} = setup({'deepseek-enabled': true, 'primary-vendor': 'deepseek', 'active-vendor': 'deepseek'});
+        settings.set_int('deepseek-display-limit', 50);
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, []);
+        c.destroy();
+    });
+
     it('turning usage-trend off drops the history held in memory', () => {
         const {c, settings, timers} = setup({'usage-trend': true});
         runSync(c.refresh('anthropic'));

@@ -63,6 +63,12 @@ for (const meta of VENDORS) {
                 assertEqual(read.has(key), true, key);
             }
         });
+        it('refetches only on keys of its own that it reads', () => {
+            for (const key of meta.refetchOn ?? []) {
+                assertEqual(key.startsWith(`${meta.id}-`), true, key);
+                assertEqual(read.has(key), true, key);
+            }
+        });
         it('reads every key of its prefix', () =>
             assertDeepEqual(vendorPrefixed(meta.id).filter(k => !read.has(k)), []));
         it('shows every key it reads, unless its page is built by hand', () => {
