@@ -97,7 +97,7 @@ function setup(overrides = {}, {results = {}, incident = null, secretStore = nul
         },
         scanActivity: opts => {
             activityScans.push(opts.dir);
-            return Promise.resolve({...activity});
+            return activity.pending ? activity.pending.shift() : Promise.resolve({working: activity.working, waiting: activity.waiting});
         },
         notifier: {maybeNotify: adapter => {
             notified.push(adapter.id);
@@ -330,6 +330,41 @@ describe('Controller: session activity', () => {
         settle();
         runSync(Promise.all([c.rescanActivity(), c.rescanActivity()]));
         assertEqual(activityScans.length, 2);
+        c.destroy();
+    });
+});
+
+describe('Controller: session activity, late and stale readings', () => {
+    const on = {'context-enabled': true, 'anthropic-credentials-path': '/cfg/.credentials.json'};
+
+    it('a read that started first and lands last does not replace the newer one', () => {
+        const {c, activity} = setup(on);
+        runSync(c.refresh('anthropic'));
+        settle();
+        let older, newer;
+        activity.pending = [new Promise(r => (older = r)), new Promise(r => (newer = r))];
+        const adapter = {id: 'anthropic', activityDir: () => '/cfg/sessions'};
+        const first = c._readActivity(adapter, c.config);
+        const second = c._readActivity(adapter, c.config);
+        newer({working: 0, waiting: 1});
+        older({working: 1, waiting: 0});
+        runSync(Promise.all([first, second]));
+        assertDeepEqual(c._activityFor('anthropic'), {working: 0, waiting: 1});
+        c.destroy();
+    });
+
+    it('turning the option off forgets the readings', () => {
+        const {c, settings, timers, activity} = setup(on);
+        activity.working = 2;
+        runSync(c.refresh('anthropic'));
+        settle();
+        assertEqual(c._activityFor('anthropic').working, 2);
+        settings.set_boolean('context-enabled', false);
+        timers.fire('idle');
+        settings.set_boolean('context-enabled', true);
+        timers.fire('idle');
+        assertEqual(c._activityFor('anthropic'), null);
+        assertEqual(c._sessionsFor('anthropic'), null);
         c.destroy();
     });
 });

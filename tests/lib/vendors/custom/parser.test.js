@@ -4,7 +4,7 @@ import {
     parseUsage, placeholders, peakUsage, formatNumber, SchemaError,
     shortCode, notifyRows, codec, fakeSnapshot, CACHE_VERSION,
 } from '../../../../lib/vendors/custom/parser.js';
-import {validateMapping} from '../../../../lib/vendors/custom/mapping.js';
+import {validateMapping, mappingKey} from '../../../../lib/vendors/custom/mapping.js';
 import {amountText} from '../../../../lib/vendors/custom/section.js';
 import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
@@ -334,10 +334,9 @@ describe('scale', () => {
         const m = amount({scale: 100, resetsAfterSeconds: '/left'});
         assertEqual(m.resetsAt.getTime(), NOW.getTime() + 3600 * 1000);
     });
-    it('the snapshot records the scales it was read under', () => {
-        assertEqual(amount({scale: 0.01}).pct, 25);
-        assertEqual(parse({metrics: [{label: 'M', used: '/used', limit: '/limit', scale: 0.01}]}, body).scales, '[["M",0.01]]');
-        assertEqual(parse({metrics: [{label: 'M', used: '/used', limit: '/limit'}]}, body).scales, null);
+    it('the snapshot records the mapping it was read under', () => {
+        const mapping = {metrics: [{label: 'M', used: '/used', limit: '/limit', scale: 0.01}]};
+        assertEqual(parse(mapping, body).mapping, mappingKey(mapping));
     });
 });
 

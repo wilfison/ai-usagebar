@@ -410,6 +410,9 @@ describe('buildSection: Claude Code session activity', () => {
         assertDeepEqual(afterHeading(build({working: 2, waiting: 1})), {kind: 'text', text: '2 working · 1 waiting for you', tone: 'fg'});
     });
 
+    it('is not followed by "no recent sessions"', () =>
+        assertEqual(build({working: 1, waiting: 0}).rows.some(r => r.text === 'no recent Claude Code sessions'), false));
+
     it('idle or unread adds no line', () => {
         for (const activity of [{working: 0, waiting: 0}, null, undefined])
             assertEqual(afterHeading(build(activity)).text, 'no recent Claude Code sessions');

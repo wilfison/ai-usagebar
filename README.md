@@ -161,8 +161,9 @@ or `{mns_pct}`) carries the percentage. Set it back to 0 for the plain balance.
 <summary><b>Claude Code context monitor</b></summary>
 
 On the Anthropic page, **Show session context** lists your latest Claude Code
-sessions and how full each context window is. It reads `~/.claude/projects` only
-while the option is on. Set a window size to see a percentage instead of a token
+sessions and how full each context window is, and says how many of them are
+working or waiting for you. It reads `~/.claude/projects` and the session state
+files in `~/.claude/sessions` only while the option is on. Set a window size to see a percentage instead of a token
 count.
 
 </details>

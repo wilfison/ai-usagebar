@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    validateMapping, scaleKey, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, authHeaderOf,
+    validateMapping, mappingKey, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, authHeaderOf,
     DEFAULT_AUTH_HEADER,
 } from '../../../../lib/vendors/custom/mapping.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
@@ -127,13 +127,13 @@ describe('scale', () => {
             assertDeepEqual(validateMapping(text(bad)), ['texts[0].scale: must be a positive, finite number'], String(bad));
         }
     });
-    it('scaleKey is null without a scale, and does not depend on the row order', () => {
-        assertEqual(scaleKey(metric(undefined)), null);
-        assertEqual(scaleKey(null), null);
-        const a = {metrics: [{label: 'B', percent: '/b', scale: 100}], texts: [{label: 'A', value: '/a', scale: 0.01}, {label: 'C', value: '/c'}]};
-        const b = {metrics: [{label: 'B', percent: '/x', scale: 100}], texts: [{label: 'C', value: '/c'}, {label: 'A', value: '/a', scale: 0.01}]};
-        assertEqual(scaleKey(a), '[["A",0.01],["B",100]]');
-        assertEqual(scaleKey(b), scaleKey(a));
+    it('mappingKey follows any edit and holds none of the text', () => {
+        const key = mappingKey(metric(0.01));
+        assertEqual(key, mappingKey(metric(0.01)));
+        assertEqual(/^[0-9a-f]{8}$/u.test(key), true);
+        assertEqual(key === mappingKey(metric(0.1)), false);
+        assertEqual(key === mappingKey(metric(undefined)), false);
+        assertEqual(mappingKey({texts: [{label: 'A', value: '/a'}]}) === mappingKey({texts: [{label: 'A', value: '/b'}]}), false);
     });
 });
 

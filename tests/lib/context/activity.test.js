@@ -40,9 +40,14 @@ describe('parseSessionFile', () => {
         assertEqual(parseSessionFile(file({}, 101), 202), null);
         assertEqual(parseSessionFile(file({pid: '101'}), 101), null);
     });
-    it('malformed JSON, a non-object and a field of the wrong type are skipped', () => {
-        for (const text of ['{', '[]', 'null', '7', file({status: 5}), file({procStart: 77}), file({kind: {}})])
+    it('malformed JSON and a non-object are skipped', () => {
+        for (const text of ['{', '[]', 'null', '7'])
             assertEqual(parseSessionFile(text, 101), null, text);
+    });
+    it('a field of the wrong type reads as absent', () => {
+        assertDeepEqual(parseSessionFile(file({procStart: 77}), 101), {status: 'working', procStart: null});
+        assertEqual(parseSessionFile(file({kind: {}, entrypoint: 5, pidDomain: 1}), 101).status, 'working');
+        assertEqual(parseSessionFile(file({status: 5}), 101), null);
     });
 });
 

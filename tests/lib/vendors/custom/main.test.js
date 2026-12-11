@@ -198,4 +198,21 @@ describe('fetchSnapshot (custom): scale', () => {
     }));
 });
 
+describe('fetchSnapshot (custom): an edited mapping', () => {
+    const usd = {metrics: [{label: 'Requests', used: '/usage/used', limit: '/usage/limit', currency: 'USD'}]};
+    const eur = {metrics: [{label: 'Requests', used: '/usage/used', limit: '/usage/limit', currency: 'EUR'}]};
+    const fetch = (cache, http, mapping) => runSync(fetchSnapshot(deps(cache, http, {mapping})));
+
+    it('is fetched again inside the TTL and never falls back to the old projection', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, LIVE)), usd);
+        const http = httpStub(res(200, LIVE));
+        const r = fetch(cache, http, eur);
+        assertEqual(http.calls.length, 1);
+        assertEqual(r.snapshot.metrics[0].amount.currency, 'EUR');
+        backdate(cache, 120);
+        assertEqual(fetch(cache, httpStub(res(500, 'x')), usd).ok, false);
+        assertEqual(fetch(cache, httpStub(res(500, 'x')), eur).stale, true);
+    }));
+});
+
 system.exit(summary());
