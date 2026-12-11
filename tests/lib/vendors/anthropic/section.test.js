@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {buildSection} from '../../../../lib/vendors/anthropic/section.js';
+import {buildSection, activityText} from '../../../../lib/vendors/anthropic/section.js';
 import {wrapWords, renderCtx} from '../../../../lib/vendors/section-common.js';
 import {SESSION_MS, WEEKLY_MS} from '../../../../lib/vendors/anthropic/parser.js';
 import {calc} from '../../../../lib/pacing.js';
@@ -390,6 +390,36 @@ describe('buildSection: pace footnote', () => {
         const weekly = buildSection(snap, meta, renderCtx({now: NOW, theme})).rows[1];
         assertEqual(weekly.paceFootnote, 'Estimating…');
         assertEqual(weekly.paceGlyph, '');
+    });
+});
+
+describe('buildSection: Claude Code session activity', () => {
+    const scan = {sessions: [], discovered: 0, error: null};
+    const build = (activity, sessions = scan) =>
+        buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW, sessions, activity}, renderCtx({now: NOW, theme}));
+    const afterHeading = model => model.rows[model.rows.findIndex(r => r.kind === 'group-heading') + 1];
+
+    it('names only the counts that are not zero', () => {
+        const n = (s, p, k) => (k === 1 ? s : p);
+        assertEqual(activityText({working: 2, waiting: 1}, n), '2 working · 1 waiting for you');
+        assertEqual(activityText({working: 1, waiting: 0}, n), '1 working');
+        assertEqual(activityText({working: 0, waiting: 3}, n), '3 waiting for you');
+    });
+
+    it('is the first line under the Sessions heading', () => {
+        assertDeepEqual(afterHeading(build({working: 2, waiting: 1})), {kind: 'text', text: '2 working · 1 waiting for you', tone: 'fg'});
+    });
+
+    it('idle or unread adds no line', () => {
+        for (const activity of [{working: 0, waiting: 0}, null, undefined])
+            assertEqual(afterHeading(build(activity)).text, 'no recent Claude Code sessions');
+    });
+
+    it('shows before the first context scan lands, and not at all without either', () => {
+        const model = build({working: 0, waiting: 1}, null);
+        assertEqual(afterHeading(model).text, '1 waiting for you');
+        assertEqual(model.rows.some(r => r.text === 'no recent Claude Code sessions'), false);
+        assertEqual(build({working: 0, waiting: 0}, null).rows.some(r => r.kind === 'group-heading'), false);
     });
 });
 

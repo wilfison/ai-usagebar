@@ -192,7 +192,7 @@
     <key name="context-enabled" type="b">
       <default>false</default>
       <summary>Show Claude Code session context</summary>
-      <description>When enabled, the Claude section lists recent Claude Code sessions and how much of their context window the latest response used. Nothing is read from disk while this is off.</description>
+      <description>When enabled, the Claude section lists recent Claude Code sessions and how much of their context window the latest response used, and says how many sessions are working or waiting for you. Nothing is read from disk while this is off.</description>
     </key>
 
     <key name="context-projects-path" type="s">

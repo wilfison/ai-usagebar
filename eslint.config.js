@@ -63,6 +63,7 @@ const rules = {
 const GI_BOUND_LIB = [
     'lib/active-vendor.js',
     'lib/cache.js',
+    'lib/context/activity-scan.js',
     'lib/context/scan.js',
     'lib/http.js',
     'lib/oauth/anthropic.js',

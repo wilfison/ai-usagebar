@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:00:00Z
+  at: 2026-12-11T13:00:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -42,7 +42,7 @@ The module has no `gi://` import. Everything that touches the shell comes in thr
 - `timers` (`seconds`, `idle`, `remove`);
 - `http`, `getenv` and `signal`, the Cancellable of every request and scan;
 - `devFetch`, the dev overrides;
-- `makeCache`, `scanSessions` and `isCancelled`;
+- `makeCache`, `scanSessions`, `scanActivity` and `isCancelled`;
 - `notifier`;
 - `_` and `ngettext`.
 

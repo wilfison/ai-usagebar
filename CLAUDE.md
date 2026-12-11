@@ -43,7 +43,7 @@ CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New te
   Everything created must be released on disable (widgets, GLib sources, signals, Soup session).
 - **Vendor adapters.** The indicator never branches per vendor. `lib/vendors/registry.js` maps an id
   to a uniform adapter; what only some vendors have is an adapter capability (`statusPage`,
-  `contextSessions`, `errorPlan`, `errorTexts`) with a default in `vendorAdapter()`, never an id check. Each vendor is `lib/vendors/<vendor>/` with `adapter.js`, `main.js` (fetch via
+  `contextSessions`, `activityDir`, `errorPlan`, `errorTexts`) with a default in `vendorAdapter()`, never an id check. Each vendor is `lib/vendors/<vendor>/` with `adapter.js`, `main.js` (fetch via
   `runFetch()` in `fetch-common.js`, never throws), `parser.js` and `section.js` (both pure), plus
   `windows.js` (its usage windows, read through `window-common.js`) where it has any. Shared
   helpers sit flat in `lib/vendors/`. A vendor's `meta.js` descriptor gives its label, `readConfig()` entry

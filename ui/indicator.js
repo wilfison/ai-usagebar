@@ -263,6 +263,7 @@ class Indicator extends PanelMenu.Button {
         this._setActiveExpansion(this._controller.activeId);
         this._readPopupScheme();
         this.onRepaint();
+        this._controller.rescanActivity().catch(warnOnFailure('session activity'));
         if (this._renderTimeoutId)
             return;
         this._renderTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {

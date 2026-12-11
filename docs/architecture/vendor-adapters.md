@@ -5,7 +5,7 @@ description: The indicator drives every vendor through one uniform Adapter; each
 tags: [vendors, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-08T15:00:00Z
+  at: 2026-12-11T13:00:00Z
 sources:
   - id: new-vendor
     title: tools/new-vendor.py
@@ -32,7 +32,7 @@ sources:
 
 # Overview
 
-The indicator never branches per vendor. `lib/vendors/registry.js` maps a vendor id to an `Adapter` in `ADAPTERS`,[^registry] and the indicator calls `getAdapter(id)` and drives it generically. The adapter carries `id` (also its cache directory), `icon`, `vendorShort`, `fetchSnapshot`, `peakUsage`, `severity` (by default the peak's; the balance vendors OpenRouter, DeepSeek and Moonshot export their own), `placeholders`, `notifyRows`, `resetCredits` (none unless the parser exports it: Anthropic and OpenAI), `buildSection`, `display(snapshot, config)` (identity by default; the indicator applies it to each shown result through `displayResult()`, so display-only settings like a balance tank never reach the cache), and optionally `fakeSnapshot` and `shortCode(config)`. What only some vendors have is declared as a capability rather than asked for by id, with a default in `vendorAdapter()`: `errorText(res, _)` (the shared table plus the vendor's own `errorTexts`, which the adapter also puts in the section `ctx` for `closingRows()`: Mistral's `billing-permission`), `errorPlan(res, _)` (the plan title of a failed card: Anthropic reads it from the credentials), `statusPage` (Anthropic and OpenAI, see [provider status](/features/provider-status.md)) and `contextSessions` (Anthropic, see [context monitor](/features/context-monitor.md)). `vendorAdapter()` reads all of the parser's part from the parser module under those fixed names, so an `adapter.js` only names what differs.[^adapter-common]
+The indicator never branches per vendor. `lib/vendors/registry.js` maps a vendor id to an `Adapter` in `ADAPTERS`,[^registry] and the indicator calls `getAdapter(id)` and drives it generically. The adapter carries `id` (also its cache directory), `icon`, `vendorShort`, `fetchSnapshot`, `peakUsage`, `severity` (by default the peak's; the balance vendors OpenRouter, DeepSeek and Moonshot export their own), `placeholders`, `notifyRows`, `resetCredits` (none unless the parser exports it: Anthropic and OpenAI), `buildSection`, `display(snapshot, config)` (identity by default; the indicator applies it to each shown result through `displayResult()`, so display-only settings like a balance tank never reach the cache), and optionally `fakeSnapshot` and `shortCode(config)`. What only some vendors have is declared as a capability rather than asked for by id, with a default in `vendorAdapter()`: `errorText(res, _)` (the shared table plus the vendor's own `errorTexts`, which the adapter also puts in the section `ctx` for `closingRows()`: Mistral's `billing-permission`), `errorPlan(res, _)` (the plan title of a failed card: Anthropic reads it from the credentials), `statusPage` (Anthropic and OpenAI, see [provider status](/features/provider-status.md)), `contextSessions` and `activityDir` (Anthropic, see [context monitor](/features/context-monitor.md)). `vendorAdapter()` reads all of the parser's part from the parser module under those fixed names, so an `adapter.js` only names what differs.[^adapter-common]
 
 # The module quad
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-11 17:58-0300\n"
+"POT-Creation-Date: 2026-12-11 18:02-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -255,11 +255,13 @@ msgstr "コンテキストモニター"
 #: lib/vendors/anthropic/meta.js
 msgid ""
 "Lists recent Claude Code sessions in the Claude section, with how much of "
-"the context window each one used. Transcripts are read only while this is on."
+"the context window each one used, and how many are working or waiting for "
+"you. Transcripts and session states are read only while this is on."
 msgstr ""
 "Claude セクションに最近の Claude Code セッションを一覧表示し、それぞれが使用"
-"したコンテキストウィンドウの割合を示します。トランスクリプトはこの設定がオン"
-"の間だけ読み取られます。"
+"したコンテキストウィンドウの割合と、作業中または応答待ちのセッション数を示し"
+"ます。トランスクリプトとセッションの状態は、この設定がオンの間だけ読み取られ"
+"ます。"
 
 #: lib/vendors/anthropic/meta.js
 msgid "Show session context"
@@ -348,6 +350,20 @@ msgstr "不明"
 #, javascript-format
 msgid "context usage unavailable · %s · last active %s"
 msgstr "コンテキスト使用量を取得できません · %s · 最終アクティブ %s"
+
+#. Translators: %d Claude Code sessions are busy working right now.
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%d working"
+msgid_plural "%d working"
+msgstr[0] "%d 件が作業中"
+
+#. Translators: %d Claude Code sessions wait for the user (a question or a permission prompt).
+#: lib/vendors/anthropic/section.js
+#, javascript-format
+msgid "%d waiting for you"
+msgid_plural "%d waiting for you"
+msgstr[0] "%d 件が応答待ち"
 
 #: lib/vendors/anthropic/section.js
 msgid "Sessions"

@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Session activity: with the context monitor on, the Anthropic section says how many Claude Code sessions are working and how many wait on the user, the port of upstream `src/context/activity.rs` (#356, v1.33.0 and v1.34.0), which earlier syncs had left out. `lib/context/activity.js` (pure) reads a `sessions/<pid>.json` and a `/proc/<pid>/stat` line, `lib/context/activity-scan.js` does the IO, and the adapter capability `activityDir(config)` names the directory beside the credentials file. The controller reads it with each context scan and again when the popup opens (`rescanActivity()`); no timer, no placeholder and no new setting. Updated context monitor, controller and vendor adapters.
 - Custom provider: a metric or text row of the mapping takes an optional `scale`, the port of upstream #714 (not in an upstream tag yet). It multiplies a `percent`, the `used` and `limit` amounts or a numeric text; the percentage of a used + limit metric still comes from the numbers as sent. The snapshot records the scales (`scaleKey()` in `lib/vendors/custom/mapping.js`) and `parseCached` rejects a cache read under others, outside the cache target so a 429 backoff holds; `CACHE_VERSION` is 4. `custom-mapping` joins the vendor's `refetchOn`. Updated custom provider and custom provider setup.
 
 ## 2026-12-08

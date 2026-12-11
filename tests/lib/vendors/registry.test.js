@@ -24,6 +24,7 @@ const SHAPE = {
     errorPlan: 'function',
     statusPage: 'object',
     contextSessions: 'boolean',
+    activityDir: 'function',
 };
 
 // Optional, dev-only hooks an adapter may expose (e.g. AI_USAGEBAR_FAKE_PCT).

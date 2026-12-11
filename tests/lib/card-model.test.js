@@ -56,11 +56,12 @@ describe('cardModel', () => {
     it('a result builds the section with its fetch instant and sessions', () => {
         const adapter = stubAdapter();
         const fetchedAt = new Date(NOW.getTime() - 1000);
-        const view = cardModel(ok({stale: true}), opts({adapter, fetchedAt, sessions: ['s']}));
+        const view = cardModel(ok({stale: true}), opts({adapter, fetchedAt, sessions: ['s'], activity: {working: 1, waiting: 0}}));
         assertDeepEqual(view.model.rows, [{kind: 'window', title: 'Weekly', pct: 40}]);
         assertEqual(adapter.calls[0].fetchedAt, fetchedAt);
         assertEqual(adapter.calls[0].stale, true);
         assertDeepEqual(adapter.calls[0].sessions, ['s']);
+        assertDeepEqual(adapter.calls[0].activity, {working: 1, waiting: 0});
     });
 
     it('without a fetch instant the cache age dates it', () => {

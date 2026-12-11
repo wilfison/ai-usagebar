@@ -63,6 +63,8 @@ function setup(overrides = {}, {results = {}, incident = null, secretStore = nul
     const configs = [];
     const notified = [];
     const scans = [];
+    const activityScans = [];
+    const activity = {working: 0, waiting: 0};
     const signal = {cancelled: false, cancel() {
         this.cancelled = true;
     }};
@@ -93,6 +95,10 @@ function setup(overrides = {}, {results = {}, incident = null, secretStore = nul
             scans.push(opts.root);
             return Promise.resolve({sessions: [], discovered: 0, error: null});
         },
+        scanActivity: opts => {
+            activityScans.push(opts.dir);
+            return Promise.resolve({...activity});
+        },
         notifier: {maybeNotify: adapter => {
             notified.push(adapter.id);
             return Promise.resolve();
@@ -100,7 +106,7 @@ function setup(overrides = {}, {results = {}, incident = null, secretStore = nul
     });
     const view = recorder();
     c.attach(view);
-    return {c, settings, timers, fetched, configs, notified, scans, signal, view, devDestroyed: () => devDestroyed};
+    return {c, settings, timers, fetched, configs, notified, scans, activityScans, activity, signal, view, devDestroyed: () => devDestroyed};
 }
 
 describe('Controller: start and poll', () => {
@@ -278,6 +284,52 @@ describe('Controller: context sessions', () => {
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
         assertEqual(c._sessionsFor('anthropic'), null);
+        c.destroy();
+    });
+});
+
+describe('Controller: session activity', () => {
+    const on = {'context-enabled': true, 'anthropic-credentials-path': '/cfg/.credentials.json'};
+
+    it('is read beside the credentials file on a refresh, only while the option is on', () => {
+        const {c, settings, timers, activityScans} = setup(on);
+        runSync(c.refresh('openai'));
+        runSync(c.refresh('anthropic'));
+        settle();
+        assertDeepEqual(activityScans, ['/cfg/sessions']);
+        assertDeepEqual(c._activityFor('anthropic'), {working: 0, waiting: 0});
+        settings.set_boolean('context-enabled', false);
+        timers.fire('idle');
+        assertEqual(c._activityFor('anthropic'), null);
+        runSync(c.rescanActivity());
+        assertEqual(activityScans.length, 1);
+        c.destroy();
+    });
+
+    it('is read again when asked, and the view hears only of a count that moved', () => {
+        const {c, activityScans, activity, view} = setup(on);
+        runSync(c.refresh('anthropic'));
+        settle();
+        const heard = () => view.events.filter(e => e[0] === 'changed').length;
+        const before = heard();
+        runSync(c.rescanActivity());
+        assertEqual(activityScans.length, 2);
+        assertEqual(heard(), before);
+        activity.waiting = 1;
+        runSync(c.rescanActivity());
+        assertEqual(heard(), before + 1);
+        assertDeepEqual(c._activityFor('anthropic'), {working: 0, waiting: 1});
+        c.destroy();
+    });
+
+    it('two requests at once share one read, and a vendor with no result is not read', () => {
+        const {c, activityScans} = setup(on);
+        runSync(c.rescanActivity());
+        assertEqual(activityScans.length, 0);
+        runSync(c.refresh('anthropic'));
+        settle();
+        runSync(Promise.all([c.rescanActivity(), c.rescanActivity()]));
+        assertEqual(activityScans.length, 2);
         c.destroy();
     });
 });

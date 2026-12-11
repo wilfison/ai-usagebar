@@ -33,7 +33,7 @@ describe('vendorAdapter', () => {
         const fetch = () => null;
         const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: fetch});
         assertDeepEqual(Object.keys(a).sort(), [
-            'buildSection', 'contextSessions', 'display', 'errorPlan', 'errorText', 'fakeSnapshot', 'fetchSnapshot', 'icon',
+            'activityDir', 'buildSection', 'contextSessions', 'display', 'errorPlan', 'errorText', 'fakeSnapshot', 'fetchSnapshot', 'icon',
             'id', 'notifyRows', 'peakUsage', 'placeholders', 'resetCredits', 'severity', 'statusPage', 'vendorShort',
         ]);
         assertEqual(a.id, 'zz');
@@ -68,6 +68,7 @@ describe('vendorAdapter', () => {
         const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: () => null});
         assertEqual(a.statusPage, null);
         assertEqual(a.contextSessions, false);
+        assertEqual(a.activityDir({}), null);
         assertEqual(a.errorPlan({ok: false, kind: 'error', plan: 'Max'}), undefined);
         assertEqual(a.errorText({ok: false, kind: 'error', code: 'mine', message: 'm'}), 'm');
         // A code with no text and no message still says what failed.

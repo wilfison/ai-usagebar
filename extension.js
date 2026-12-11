@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Cache, removeLegacyMirror} from './lib/cache.js';
 import {readConfig} from './lib/config.js';
+import {scanActivity} from './lib/context/activity-scan.js';
 import {scanSessions} from './lib/context/scan.js';
 import {Controller} from './lib/controller.js';
 import {disposeSession, request, setUserAgent} from './lib/http.js';
@@ -46,6 +47,7 @@ export default class AiUsagebarExtension extends Extension {
             devFetch: new DevFetch(),
             makeCache: id => new Cache(id),
             scanSessions,
+            scanActivity,
             isCancelled: e => Boolean(e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)),
             notifier: this._notifier,
             secretStore: new SecretStore(),
