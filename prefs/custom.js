@@ -43,7 +43,7 @@ export function buildCustomPage(settings, cleanups, secrets) {
 
     const mapping = new Adw.PreferencesGroup({
         title: _('Mapping'),
-        description: _('Metrics (used + limit, or percent) and texts, each read from the response by JSON Pointer; an optional currency (e.g. "USD") shows used + limit or a text as money. Saved when the editor loses focus and the mapping is valid.'),
+        description: _('Metrics (used + limit, or percent) and texts, each read from the response by JSON Pointer; an optional currency (e.g. "USD") shows used + limit or a text as money, and an optional scale (e.g. 0.01) multiplies the numbers shown. Saved when the editor loses focus and the mapping is valid.'),
     });
     mapping.add(jsonEditor(settings, 'custom-mapping', text => {
         let obj;

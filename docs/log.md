@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-11
+
+- Custom provider: a metric or text row of the mapping takes an optional `scale`, the port of upstream #714 (not in an upstream tag yet). It multiplies a `percent`, the `used` and `limit` amounts or a numeric text; the percentage of a used + limit metric still comes from the numbers as sent. The snapshot records the scales (`scaleKey()` in `lib/vendors/custom/mapping.js`) and `parseCached` rejects a cache read under others, outside the cache target so a 429 backoff holds; `CACHE_VERSION` is 4. `custom-mapping` joins the vendor's `refetchOn`. Updated custom provider and custom provider setup.
+
 ## 2026-12-08
 
 - A vendor descriptor may list `refetchOn`: the settings keys whose change makes the shown reading wrong. The controller fetches a polled vendor at once when one of them changes (`refetchVendors()` in `lib/vendors.js`), where before only a vendor joining the poll set was fetched and any other change waited for the next poll. DeepSeek lists `deepseek-currency`, so picking a currency repaints with that balance right away; under a 429 backoff the fetch sends nothing and the card says so. Updated DeepSeek, vendor adapters and extension lifecycle.

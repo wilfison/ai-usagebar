@@ -5,7 +5,7 @@ description: Turns any GET JSON endpoint into a vendor through a user mapping of
 tags: [vendors, errors]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:30:00Z
+  at: 2026-12-11T12:00:00Z
 sources:
   - id: parser
     title: lib/vendors/custom/parser.js
@@ -29,9 +29,11 @@ The user documentation of the mapping, with a worked example, is [custom provide
 - A metric has either `used` + `limit` or a single `percent`; numbers may be numeric strings.
 - `resetsAt` takes RFC 3339 or a Unix epoch (s or ms); `resetsAfterSeconds` the seconds left. With `windowSecs` (at least 60) and a reset, the row gets [pace](/features/pace.md).
 - `currency` formats `used`/`limit` or a numeric text as money; not allowed on a `percent` metric.
+- `scale` (a positive, finite number) multiplies what a row shows: a `percent`, the `used` and `limit` amounts, or a text, which must then be numeric. The percentage of a used + limit metric comes from the numbers as sent, since 0.09 / 0.4 rounds differently from 9 / 40. It never applies to a reset.
 - Labels are 1 to 64 characters and unique. Prefs validate on focus-out and keep the last valid mapping.
 - A pointer that does not resolve fails the fetch with a schema error; the last good figures stay, marked stale ([cache](/architecture/cache.md)).
-- A used + limit metric keeps the raw `amount` (`used`, `limit`, `currency`) in the snapshot; the popup words it with a translated "%s of %s". Snapshot `CACHE_VERSION` is 3, bound to a fingerprint of the URL and of the key (the URL may carry a token, so it is never stored).
+- A used + limit metric keeps the raw `amount` (`used`, `limit`, `currency`) in the snapshot; the popup words it with a translated "%s of %s". Snapshot `CACHE_VERSION` is 4, bound to a fingerprint of the URL and of the key (the URL may carry a token, so it is never stored).
+- The snapshot records the scales it was read under (`scaleKey()`), and a cache read under other scales is rejected, fresh or stale, so figures in the old units are never shown. The scales stay out of the cache target: the account is the same, so a changed scale must not lift a 429 backoff. `custom-mapping` is in the vendor's `refetchOn`, so an edited mapping is fetched at once.[^mapping]
 - The API key and the extra headers are secrets: kept in the keyring when there is one. The key and any header value that looks like a token (12 characters or more, with a digit) are redacted from the cache and results; shorter or wordy values (`2`, `application/json`) are not, as redaction replaces every match (see [secrets and the keyring](/architecture/secrets.md)).
 - A mapping or extra headers that fail validation when the config is read give an error with code `invalid-mapping`, with no stale fallback.
 - The URL must be `https://` unless `custom-allow-http` is on (meant for a local service; any host is then accepted).

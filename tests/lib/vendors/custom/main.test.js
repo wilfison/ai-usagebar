@@ -5,7 +5,7 @@ import {requestHeaders} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
 import {customAdapter, looksLikeToken} from '../../../../lib/vendors/custom/adapter.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
+import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache, retryArmed} from '../../../_harness.js';
 
 const URL = 'https://api.example.com/usage';
 const MAPPING = {planPath: '/account/tier', metrics: [{label: 'Requests', used: '/usage/used', limit: '/usage/limit'}]};
@@ -147,6 +147,55 @@ describe('looksLikeToken (which extra header values are redacted)', () => {
         assertEqual(looksLikeToken('core'), false);
         assertEqual(looksLikeToken('application/json'), false);
     });
+});
+
+describe('fetchSnapshot (custom): scale', () => {
+    const scaled = scale => ({metrics: [{label: 'Requests', used: '/usage/used', limit: '/usage/limit', ...scale === null ? {} : {scale}}]});
+    const fetch = (cache, http, scale) => runSync(fetchSnapshot(deps(cache, http, {mapping: scaled(scale)})));
+    const used = r => r.snapshot.metrics[0].amount.used;
+
+    it('a changed scale is fetched again inside the TTL, the same one is served from the cache', withTemp(({cache}) => {
+        assertEqual(used(fetch(cache, httpStub(res(200, LIVE)), 0.01)), 0.42);
+        const same = httpStub(res(200, LIVE));
+        assertEqual(used(fetch(cache, same, 0.01)), 0.42);
+        assertEqual(same.calls.length, 0);
+        const changed = httpStub(res(200, LIVE));
+        const r = fetch(cache, changed, 0.1);
+        assertEqual(changed.calls.length, 1);
+        assertEqual(r.stale, false);
+        assertEqual(Math.round(used(r) * 10), 42);
+        const removed = httpStub(res(200, LIVE));
+        assertEqual(used(fetch(cache, removed, null)), 42);
+        assertEqual(removed.calls.length, 1);
+    }));
+
+    it('a failure under a changed scale never falls back to the old units', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, LIVE)), 0.01);
+        backdate(cache, 120);
+        const same = fetch(cache, httpStub(res(500, 'x')), 0.01);
+        assertEqual(same.stale, true);
+        assertEqual(used(same), 0.42);
+        for (const other of [0.1, null]) {
+            const r = fetch(cache, httpStub(res(500, 'x')), other);
+            assertEqual(r.ok, false, String(other));
+            assertEqual(r.status, 500, String(other));
+        }
+    }));
+
+    it('a changed scale waits out an active 429 backoff', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, LIVE)), 0.01);
+        backdate(cache, 120);
+        assertEqual(fetch(cache, httpStub(res(429, '{}')), 0.01).stale, true);
+        assertEqual(retryArmed(cache), true);
+        const held = httpStub(res(200, LIVE));
+        const r = fetch(cache, held, 0.1);
+        assertEqual(held.calls.length, 0);
+        assertEqual(r.ok, false);
+        assertEqual(r.code, 'rate-limited');
+        const back = fetch(cache, httpStub(res(200, LIVE)), 0.01);
+        assertEqual(back.stale, true);
+        assertEqual(used(back), 0.42);
+    }));
 });
 
 system.exit(summary());

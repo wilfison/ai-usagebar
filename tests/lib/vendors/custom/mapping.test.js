@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    validateMapping, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, authHeaderOf,
+    validateMapping, scaleKey, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, authHeaderOf,
     DEFAULT_AUTH_HEADER,
 } from '../../../../lib/vendors/custom/mapping.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
@@ -110,6 +110,31 @@ describe('authHeaderOf', () => {
         assertEqual(authHeaderOf(null), 'Authorization');
     });
     it('a set header is trimmed', () => assertEqual(authHeaderOf('  X-Api-Key '), 'X-Api-Key'));
+});
+
+describe('scale', () => {
+    const metric = scale => ({metrics: [{label: 'M', used: '/u', limit: '/l', scale}]});
+    const text = scale => ({texts: [{label: 'T', value: '/v', scale}]});
+
+    it('accepts a positive number on a metric and on a text', () => {
+        for (const ok of [0.01, 100, 1])
+            assertDeepEqual([validateMapping(metric(ok)), validateMapping(text(ok))], [[], []], String(ok));
+        assertDeepEqual(validateMapping({metrics: [{label: 'P', percent: '/p', scale: 100}]}), []);
+    });
+    it('rejects zero, a negative, a non-finite number and a non-number, naming the row', () => {
+        for (const bad of [0, -1.5, Infinity, NaN, '0.01', true]) {
+            assertDeepEqual(validateMapping(metric(bad)), ['metrics[0].scale: must be a positive, finite number'], String(bad));
+            assertDeepEqual(validateMapping(text(bad)), ['texts[0].scale: must be a positive, finite number'], String(bad));
+        }
+    });
+    it('scaleKey is null without a scale, and does not depend on the row order', () => {
+        assertEqual(scaleKey(metric(undefined)), null);
+        assertEqual(scaleKey(null), null);
+        const a = {metrics: [{label: 'B', percent: '/b', scale: 100}], texts: [{label: 'A', value: '/a', scale: 0.01}, {label: 'C', value: '/c'}]};
+        const b = {metrics: [{label: 'B', percent: '/x', scale: 100}], texts: [{label: 'C', value: '/c'}, {label: 'A', value: '/a', scale: 0.01}]};
+        assertEqual(scaleKey(a), '[["A",0.01],["B",100]]');
+        assertEqual(scaleKey(b), scaleKey(a));
+    });
 });
 
 system.exit(summary());

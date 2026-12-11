@@ -236,7 +236,7 @@ describe('currency', () => {
     it('the "of" is translated', () =>
         assertEqual(amountText({used: 1, limit: 2, currency: null}, s => s.replace('of', 'de')), '1 de 2'));
     it('a cache from before the raw amount is refused', () => {
-        assertEqual(CACHE_VERSION, 3);
+        assertEqual(CACHE_VERSION, 4);
         let threw = false;
         try {
             codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {metrics: [], texts: []}}));
@@ -294,6 +294,50 @@ describe('fakeSnapshot: per-kind percentages', () => {
         const s = fakeSnapshot({base: 0, session: 70, credits: 40}, NOW);
         assertDeepEqual(s.metrics.map(m => m.pct), [70, 40]);
         assertEqual(s.metrics[1].amount.used, 20);
+    });
+});
+
+describe('scale', () => {
+    const body = JSON.stringify({used: 1250, limit: 5000, u: 9, l: 40, frac: 0.71, cents: 1250, flag: true, huge: 1e300, left: 3600});
+    const amount = extra => parse({metrics: [{label: 'M', used: '/used', limit: '/limit', ...extra}]}, body).metrics[0];
+
+    it('converts used and limit without moving the percentage', () => {
+        const m = amount({scale: 0.01});
+        assertEqual(m.pct, 25);
+        assertEqual(amountText(m.amount), '12.5 of 50');
+        assertEqual(amountText(amount({scale: 0.01, currency: 'USD'}).amount), '$12.50 of $50.00');
+    });
+    it('the percentage comes from the numbers as sent', () => {
+        const m = parse({metrics: [{label: 'M', used: '/u', limit: '/l', scale: 0.01}]}, body).metrics[0];
+        assertEqual(m.pct, 23);
+        assertEqual(amountText(m.amount), '0.09 of 0.4');
+    });
+    it('turns a fraction into a percentage', () =>
+        assertEqual(parse({metrics: [{label: 'P', percent: '/frac', scale: 100}]}, body).metrics[0].pct, 71));
+    it('converts a text, as money or as a bare number', () => {
+        const text = extra => parse({texts: [{label: 'T', value: '/cents', scale: 0.01, ...extra}]}, body).texts[0].value;
+        assertEqual(text({currency: 'USD'}), '$12.50');
+        assertEqual(text({}), '12.5');
+    });
+    it('a scaled text must be numeric', () =>
+        assertEqual(schemaError(() => parse({texts: [{label: 'T', value: '/flag', scale: 2}]}, body)).includes('/flag is a boolean'), true));
+    it('applies only to the row it is written on', () => {
+        const s = parse({metrics: [
+            {label: 'A', used: '/u', limit: '/l'},
+            {label: 'B', used: '/u', limit: '/l', scale: 10},
+        ]}, body);
+        assertDeepEqual(s.metrics.map(m => amountText(m.amount)), ['9 of 40', '90 of 400']);
+    });
+    it('a result too large is a schema error naming the pointer', () =>
+        assertEqual(schemaError(() => amount({used: '/huge', scale: 1e300})).includes('/huge is too large for its scale'), true));
+    it('never touches the reset', () => {
+        const m = amount({scale: 100, resetsAfterSeconds: '/left'});
+        assertEqual(m.resetsAt.getTime(), NOW.getTime() + 3600 * 1000);
+    });
+    it('the snapshot records the scales it was read under', () => {
+        assertEqual(amount({scale: 0.01}).pct, 25);
+        assertEqual(parse({metrics: [{label: 'M', used: '/used', limit: '/limit', scale: 0.01}]}, body).scales, '[["M",0.01]]');
+        assertEqual(parse({metrics: [{label: 'M', used: '/used', limit: '/limit'}]}, body).scales, null);
     });
 });
 
