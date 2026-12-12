@@ -85,7 +85,7 @@ export default class AiUsagebarExtension extends Extension {
         const {box, index} = readConfig(this._settings).panel;
         this._indicator?.destroy();
         this._indicator = new Indicator(this._controller, box, () => this.openPreferences(), this.path,
-            this.metadata['version-name']);
+            this.metadata['version-name'], this._notifier);
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
     }
 

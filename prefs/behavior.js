@@ -72,7 +72,7 @@ function notifyGroup(settings, cleanups) {
 function updateGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Updates')});
     group.add(switchRow(settings, 'update-check-enabled', _('Check for updates'),
-        _('Once a day, ask GitHub whether a newer release exists')));
+        _('Once a day, ask GitHub whether a newer release exists, and notify you when it does')));
     return group;
 }
 

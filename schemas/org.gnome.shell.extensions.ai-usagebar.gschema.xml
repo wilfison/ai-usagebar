@@ -108,6 +108,12 @@
       <description>Show each vendor's logo as the panel badge and in the popup headers. Off shows the vendor's short code on the panel and a generic icon in the popup.</description>
     </key>
 
+    <key name="panel-mascot" type="b">
+      <default>false</default>
+      <summary>Show the mascot on the panel</summary>
+      <description>Replaces each vendor's badge on the panel with the mascot, whose mood follows that vendor's usage. The badge stays while there is no reading.</description>
+    </key>
+
     <key name="show-pace-arrows" type="b">
       <default>false</default>
       <summary>Append the pace arrow to the panel label</summary>
@@ -180,7 +186,7 @@
     <key name="update-check-enabled" type="b">
       <default>true</default>
       <summary>Check for a newer release</summary>
-      <description>When enabled, the extension asks the GitHub API once a day for the latest release and shows a link in the popup when it is newer than the installed version. No request is made while this is off.</description>
+      <description>When enabled, the extension asks the GitHub API once a day for the latest release and, when it is newer than the installed version, shows a link in the popup and notifies once per version. No request is made while this is off.</description>
     </key>
 
     <key name="provider-status" type="b">

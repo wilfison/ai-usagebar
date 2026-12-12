@@ -74,7 +74,7 @@
 
   /* Copy */
   .copy {
-    position: absolute; left: 76px; top: calc(var(--bar-h) + 78px); width: 590px;
+    position: absolute; left: 76px; top: calc(var(--bar-h) + 140px); width: 590px;
   }
   .eyebrow {
     font-family: 'Ubuntu Sans Mono', 'Ubuntu Mono', monospace;
@@ -98,6 +98,12 @@
     text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
   }
   .tagline strong { font-weight: 700; color: #fff; }
+
+  /* Above the copy, in the mood of the panel label */
+  .mascot {
+    position: absolute; left: 72px; top: calc(var(--bar-h) + 22px); width: 104px; height: 104px;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45));
+  }
 
   .vendors { position: absolute; left: 76px; bottom: 52px; }
   .chips { display: flex; gap: 12px; }
@@ -135,6 +141,8 @@
     <div class="meter"><b></b><u></u></div>
     <p class="tagline">Your AI plan usage, pace and reset countdowns, <strong>live in the top panel.</strong></p>
   </div>
+
+  <img class="mascot" src="{{ICONS}}/mascot-{{MOOD}}.svg" alt="">
 
   <div class="vendors">
     <div class="chips">

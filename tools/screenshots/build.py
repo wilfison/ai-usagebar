@@ -18,6 +18,7 @@ replaces bg.png, the card's backdrop, with the wallpaper scaled and blurred.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -46,6 +47,15 @@ def chrome():
     raise SystemExit('build.py: no Chrome found (set CHROME)')
 
 
+def mood(pill):
+    """The mascot's mood for a panel label: the bands of lib/mood.js."""
+    pct = int((re.search(r'(\d+)%', pill) or [0, 0])[1])
+    for floor, name in ((100, 'broken'), (90, 'sparking'), (75, 'angry'), (50, 'suspicious')):
+        if pct >= floor:
+            return name
+    return 'happy'
+
+
 def card(popup_path, clock, pill, pill_color):
     """The card around one popup shot, as an RGB image."""
     popup = Image.open(popup_path)
@@ -64,6 +74,7 @@ def card(popup_path, clock, pill, pill_color):
         'CLOCK_TIME': time if date.strip() else '',
         'PILL_TEXT': pill,
         'PILL_COLOR': pill_color,
+        'MOOD': mood(pill),
     }.items():
         html = html.replace('{{' + token + '}}', value)
     with tempfile.TemporaryDirectory() as tmp:

@@ -5,7 +5,7 @@ description: make screenshots rebuilds the README images (a static card, the sam
 tags: [testing, gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-25T15:00:00Z
+  at: 2026-12-12T22:39:07Z
 sources:
   - id: capture
     title: tools/screenshots/capture.sh
@@ -40,7 +40,7 @@ It overwrites `screenshots/popup.png` (the static card, also uploaded by hand as
 3. Opens the popup from the button geometry in `probe` and takes `shot-popup`; reads the clock and the panel label and its colour for the card's redrawn bar.
 4. Animates: each frame sets the three windows a step further from under a tenth of their targets to the targets and appends that reading to the trend line (`anim-frame.js`), then takes `shot-popup` and the panel label and colour of that frame.[^frame]
 5. Opens the preferences on the Popup page and takes `shot-window`.
-6. `build.py` renders `card.html` (copy, vendor icons from `icons/`, the blurred `bg.png`, the popup at its own size, shrunk only when too tall for 640 px) in headless Chrome into the 1280x640 card, and gives the window rounded corners and a drop shadow on transparency, reduced to 256 colours. Each frame becomes a card too, joined into an animated WebP at quality 90 (1.2 s on the first frame, 0.22 s per step, 2.5 s on the last, looping): full colour, unlike a GIF, whose 256-colour palette bands the blurred backdrop and drops the few pixels of red text.[^build][^card]
+6. `build.py` renders `card.html` (copy, vendor icons from `icons/`, the [mascot](/features/mascot.md) in the mood of the panel label, the blurred `bg.png`, the popup at its own size, shrunk only when too tall for 640 px) in headless Chrome into the 1280x640 card, and gives the window rounded corners and a drop shadow on transparency, reduced to 256 colours. Each frame becomes a card too, joined into an animated WebP at quality 90 (1.2 s on the first frame, 0.22 s per step, 2.5 s on the last, looping): full colour, unlike a GIF, whose 256-colour palette bands the blurred backdrop and drops the few pixels of red text.[^build][^card]
 
 # Gotchas
 

@@ -5,7 +5,7 @@ description: lib/notify.js decide() fires each usage window once at the threshol
 tags: [pure-modules, cache]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-12T22:39:07Z
 sources:
   - id: notify
     title: lib/notify.js
@@ -16,6 +16,9 @@ sources:
   - id: notifier
     title: ui/notifier.js
     resource: ui/notifier.js
+  - id: mood
+    title: lib/mood.js
+    resource: lib/mood.js
   - id: readme
     title: README.md
     resource: https://github.com/wilfison/ai-usagebar/blob/main/README.md
@@ -41,6 +44,10 @@ With `unused-alert-enabled` on (the default) and `notify-enabled` on, `decide()`
 
 The indicator passes the trend as it was before this reading (it records the new sample after notifying).[^notifier] Text: "Claude: weekly quota will reset unused", "62% projected unused, resets in 18h (Fri 14:00)".
 
+# Icon
+
+Each notification shows the mascot of `icons/` in colour. Its mood comes from the usage of the window the notification is about, through `moodFor()` in `lib/mood.js`: the bands of `severityFor()`, plus `broken` at 100%.[^mood] At the default threshold that is `sparking` or `broken`; a lower one also gives the milder moods. A notification with no `mood` (reset credits, the update check) shows the happy mascot, and the tray source uses its symbolic version.[^notifier]
+
 # State
 
-The dedupe state is JSON (`version: 2`) in the vendor's `.notified` sidecar in the [cache](/architecture/cache.md), saved **before** delivery. Delivery is `ui/notifier.js`, owned by the extension rather than the indicator, so a panel move keeps delivered notifications; nothing is delivered once it is destroyed, even mid-write. A vendor notifies only while it is polled or when "Refresh all" fetched it ([panel and popup](/architecture/panel-and-popup.md)), only with `notify-enabled` on, and only for a fresh (not stale, not cached) result.
+The dedupe state is JSON (`version: 2`) in the vendor's `.notified` sidecar in the [cache](/architecture/cache.md), saved **before** delivery. Delivery is `deliver(notifications, {save, sound, onActivate, once})` in `ui/notifier.js`, the one path to the message tray: it awaits `save()`, shows each `{title, body, urgency, mood}` and plays one sound; a failed save throws and nothing is shown. A `once` key is shown at most one time while the extension is enabled. The [update check](/features/update-check.md) uses it too, with its own state and a click action. The notifier is owned by the extension rather than the indicator, so a panel move keeps delivered notifications; nothing is delivered once it is destroyed, even mid-write. A vendor notifies only while it is polled or when "Refresh all" fetched it ([panel and popup](/architecture/panel-and-popup.md)), only with `notify-enabled` on, and only for a fresh (not stale, not cached) result.

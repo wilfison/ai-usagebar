@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:19-0300\n"
+"POT-Creation-Date: 2026-12-12 19:37-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -174,6 +174,10 @@ msgid "Behavior"
 msgstr "動作"
 
 #: lib/prefs-nav.js
+msgid "About"
+msgstr "このアプリについて"
+
+#: lib/prefs-nav.js
 msgid "Vendors"
 msgstr "プロバイダー"
 
@@ -234,6 +238,17 @@ msgstr "既定では無効です。API キー (環境変数または直接入力
 msgid "Set the API key inline or via the environment variable (env wins)."
 msgstr ""
 "API キーは直接入力するか、環境変数で設定します (環境変数が優先されます)。"
+
+#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
+#: lib/update-check.js
+#, javascript-format
+msgid "Update available: %s"
+msgstr "アップデートがあります: %s"
+
+#. Translators: the body of the "Update available" notification.
+#: lib/update-check.js
+msgid "Click to open the release page."
+msgstr "クリックするとリリースページを開きます。"
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
 #: lib/vendors/anthropic/meta.js
@@ -883,6 +898,33 @@ msgstr "セッション (5時間)"
 msgid "MCP tools (monthly)"
 msgstr "MCP ツール (月間)"
 
+#. Translators: %s is the version number, as in "Version 1.15.0".
+#: prefs/about.js
+#, javascript-format
+msgid "Version %s"
+msgstr "バージョン %s"
+
+#: prefs/about.js
+msgid "Source code"
+msgstr "ソースコード"
+
+#: prefs/about.js
+msgid "Release notes"
+msgstr "リリースノート"
+
+#: prefs/about.js
+msgid "Report a problem"
+msgstr "問題を報告"
+
+#. Translators: the row's subtitle is the project that inspired this one.
+#: prefs/about.js
+msgid "Inspired by"
+msgstr "着想元"
+
+#: prefs/about.js
+msgid "License"
+msgstr "ライセンス"
+
 #: prefs/behavior.js
 msgid "Refresh"
 msgstr "更新"
@@ -945,8 +987,11 @@ msgid "Check for updates"
 msgstr "アップデートを確認"
 
 #: prefs/behavior.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr "1 日 1 回、新しいリリースがあるか GitHub に問い合わせます"
+msgid ""
+"Once a day, ask GitHub whether a newer release exists, and notify you when "
+"it does"
+msgstr ""
+"1 日 1 回、新しいリリースがあるか GitHub に問い合わせ、あれば通知します"
 
 #: prefs/behavior.js
 msgid "Service status"
@@ -1191,6 +1236,18 @@ msgstr ""
 "ラベルの末尾にセッションのペースを付けます: ↑ ペースを上回る、→ 順調、↓ 下回"
 "る。書式にすでにペースのプレースホルダーがある場合は付けません。"
 
+#: prefs/panel.js
+msgid "Mascot instead of the logo"
+msgstr "ロゴの代わりにマスコットを表示"
+
+#: prefs/panel.js
+msgid ""
+"A face that follows the usage, from happy to broken at 100%. Best with a "
+"single vendor on the panel."
+msgstr ""
+"使用量に応じて表情が変わり、100%で壊れます。パネルに表示するプロバイダーが1つ"
+"の場合に最適です。"
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
 #: prefs/popup.js
@@ -1264,19 +1321,21 @@ msgstr "無効"
 msgid "Reset to default"
 msgstr "既定値に戻す"
 
-#: ui/indicator.js
-msgid "Refresh all"
-msgstr "すべて更新"
+#: ui/emptyState.js
+msgid "No vendors enabled"
+msgstr "有効なプロバイダーがありません"
 
-#: ui/indicator.js
+#: ui/emptyState.js
+msgid "Turn on the ones you use in the preferences."
+msgstr "使用するものを設定で有効にしてください。"
+
+#: ui/emptyState.js ui/indicator.js
 msgid "Preferences"
 msgstr "設定"
 
-#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
-#: ui/updateItem.js
-#, javascript-format
-msgid "Update available: %s"
-msgstr "アップデートがあります: %s"
+#: ui/indicator.js
+msgid "Refresh all"
+msgstr "すべて更新"
 
 #: ui/vendorCards.js
 msgid "Refresh now"

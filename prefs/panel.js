@@ -75,6 +75,8 @@ export function buildPanelPage(settings, cleanups) {
     labelGroup.add(entryRow(settings, 'bar-format', _('Bar format')));
     labelGroup.add(switchRow(settings, 'show-pace-arrows', _('Pace arrows'),
         _('Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. Skipped when the format already has a pace placeholder.')));
+    labelGroup.add(switchRow(settings, 'panel-mascot', _('Mascot instead of the logo'),
+        _('A face that follows the usage, from happy to broken at 100%. Best with a single vendor on the panel.')));
     page.add(labelGroup);
 
     page.add(buildPinnedGroup(settings, cleanups));
