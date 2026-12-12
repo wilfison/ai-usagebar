@@ -5,7 +5,7 @@ description: The indicator drives every vendor through one uniform Adapter; each
 tags: [vendors, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:19:38Z
+  at: 2026-12-12T18:21:26Z
 sources:
   - id: new-vendor
     title: tools/new-vendor.py
@@ -43,7 +43,7 @@ Each vendor lives in `lib/vendors/<vendor>/`:
 | `meta.js` | The descriptor `META`: `label`, icon (`genericIcon`), `named(config)`, `detectable`, `config(reader)` (its `readConfig().vendors` entry), `prefs(_)` (its preferences groups), `secrets` and `refetchOn` (the keys whose change makes the shown reading wrong, so the controller fetches the vendor at once). `lib/vendors.js` lists the eleven in gschema enum order, and the label list, `readConfig()`, the prefs pages and auto-enable all derive from that one list | Pure, imported by the prefs process too |
 | `adapter.js` | Wires the others with `vendorAdapter()`;[^adapter-common] `apiKeyFetch()` / `guardedFetch()` turn a credential resolution error into the standard error result (the custom adapter uses neither: its key is optional). The environment is read through the `getenv` the indicator puts in the fetch `ctx` (`envOf()`) | No `gi://` of its own; imports `main.js`, so the whole registry loads under `gjs -m` |
 | `main.js` | `fetchSnapshot`, a call to `runFetch()` (see [fetch pipeline](/architecture/fetch-pipeline.md)) with the vendor's request, parser and hooks | Cache and HTTP injected, tested against a temp cache; gi-bound only through `lib/oauth/` (Anthropic, OpenAI) |
-| `parser.js` | The response parser (`parseUsage` in most vendors, with vendor arguments; `parseEnvelope`, `parseBalance`, `parseCredits`/`parseKey`/`parseActivity` elsewhere), `peakUsage` (plus `severity` for the balance vendors), `placeholders(snapshot, ctx)` (the adapter adds `icon` and `vendor_short`, from the two constants), `notifyRows(snapshot, ctx)`, `resetCredits` where the vendor has reset credits, the cache `codec` (`targetedCodec()`, with a validator where the reader checks what it read; OpenRouter, bound to a second target, keeps its own `snapshotToCacheJson` / `parseCacheJson`), `ICON`, `VENDOR_SHORT` | Pure |
+| `parser.js` | The response parser (`parseUsage` in most vendors, with vendor arguments; `parseEnvelope`, `parseBalance`, `parseCredits`/`parseKey` elsewhere), `peakUsage` (plus `severity` for the balance vendors), `placeholders(snapshot, ctx)` (the adapter adds `icon` and `vendor_short`, from the two constants), `notifyRows(snapshot, ctx)`, `resetCredits` where the vendor has reset credits, the cache `codec` (`targetedCodec()`, with a validator where the reader checks what it read; OpenRouter, bound to a second target, keeps its own `snapshotToCacheJson` / `parseCacheJson`), `ICON`, `VENDOR_SHORT` | Pure |
 | `readings.js` (only where `parser.js` would grow too long) | What is read from a snapshot rather than from the response: `peakUsage`, `placeholders`, `notifyRows`, `resetCredits`. The adapter merges it into the parser: `parser: {...parser, ...readings}` | Pure |
 | `section.js` | `buildSection(snapshot, meta, ctx)` returns an ordered list of typed rows | Pure |
 | `windows.js` | Only in a vendor with usage windows (Z.AI, Kimi, Ollama Cloud, MiniMax, Mistral, OpenAI): the `WINDOWS` table, one entry per window with its snapshot `key`, icon, `label` and, where it applies, placeholder `name`, shared `session` / `weekly` key and fallback length | Pure |
