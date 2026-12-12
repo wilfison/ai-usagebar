@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-11 18:02-0300\n"
+"POT-Creation-Date: 2026-12-12 15:03-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -1241,37 +1241,37 @@ msgstr ""
 "Isso restaura todas as configurações para o padrão original e não pode ser "
 "desfeito."
 
-#: prefs/general.js prefs/widgets.js
+#: prefs/general.js prefs/shortcut-row.js
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "Keyring is locked."
 msgstr "O chaveiro está bloqueado."
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Nenhum chaveiro disponível: salvo como texto puro no dconf."
 
-#: prefs/widgets.js
-msgid "Reset to default"
-msgstr "Redefinir para o padrão"
+#: prefs/shortcut-row.js
+msgid "Set shortcut"
+msgstr "Definir atalho"
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
+msgid "Press the new shortcut for opening the popup, or Esc to cancel."
+msgstr "Pressione o novo atalho para abrir o popup, ou Esc para cancelar."
+
+#: prefs/shortcut-row.js
+msgid "Disable"
+msgstr "Desativar"
+
+#: prefs/shortcut-row.js
 msgid "Disabled"
 msgstr "Desativado"
 
 #: prefs/widgets.js
-msgid "Set shortcut"
-msgstr "Definir atalho"
-
-#: prefs/widgets.js
-msgid "Press the new shortcut for opening the popup, or Esc to cancel."
-msgstr "Pressione o novo atalho para abrir o popup, ou Esc para cancelar."
-
-#: prefs/widgets.js
-msgid "Disable"
-msgstr "Desativar"
+msgid "Reset to default"
+msgstr "Redefinir para o padrão"
 
 #: ui/indicator.js
 msgid "Refresh all"

@@ -11,9 +11,9 @@ import {schemaRange} from '../lib/prefs-pages.js';
 import {withPinned} from '../lib/config-resolve.js';
 import {providerName} from '../lib/vendors/custom/mapping.js';
 import {KEYRING_SECRETS} from '../lib/secrets.js';
-import {
-    switchRow, entryRow, boundSpinRow, comboRow, choiceRow, colorRow, shortcutRow, onSetting,
-} from './widgets.js';
+import {switchRow, entryRow, boundSpinRow, comboRow, choiceRow, onSetting} from './widgets.js';
+import {colorRow} from './color-row.js';
+import {shortcutRow} from './shortcut-row.js';
 
 
 // User-facing strings are wrapped in `_()` inside the builders, never at

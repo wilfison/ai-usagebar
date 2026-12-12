@@ -4,7 +4,9 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {vformat} from '../lib/format.js';
 import {parseExtraHeaders, validateMapping, authHeaderOf} from '../lib/vendors/custom/mapping.js';
-import {switchRow, entryRow, passwordRow, jsonEditor} from './widgets.js';
+import {switchRow, entryRow} from './widgets.js';
+import {passwordRow} from './secret-rows.js';
+import {jsonEditor} from './json-editor.js';
 
 export function buildCustomPage(settings, cleanups, secrets) {
     const page = new Adw.PreferencesPage();

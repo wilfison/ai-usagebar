@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-11 18:02-0300\n"
+"POT-Creation-Date: 2026-12-12 15:03-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -1257,39 +1257,39 @@ msgstr ""
 "Все настройки вернутся к встроенным значениям по умолчанию; это действие "
 "нельзя отменить."
 
-#: prefs/general.js prefs/widgets.js
+#: prefs/general.js prefs/shortcut-row.js
 msgid "Cancel"
 msgstr "Отмена"
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "Keyring is locked."
 msgstr "Связка ключей заблокирована."
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Связка ключей недоступна: хранится открытым текстом в dconf."
 
-#: prefs/widgets.js
-msgid "Reset to default"
-msgstr "Сбросить к значению по умолчанию"
-
-#: prefs/widgets.js
-msgid "Disabled"
-msgstr "Отключено"
-
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Set shortcut"
 msgstr "Задать комбинацию клавиш"
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Press the new shortcut for opening the popup, or Esc to cancel."
 msgstr ""
 "Нажмите новую комбинацию клавиш для открытия всплывающего окна или Esc для "
 "отмены."
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Disable"
 msgstr "Отключить"
+
+#: prefs/shortcut-row.js
+msgid "Disabled"
+msgstr "Отключено"
+
+#: prefs/widgets.js
+msgid "Reset to default"
+msgstr "Сбросить к значению по умолчанию"
 
 #: ui/indicator.js
 msgid "Refresh all"

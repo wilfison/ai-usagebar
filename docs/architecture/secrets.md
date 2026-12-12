@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-06T00:30:00Z
+  at: 2026-12-12T18:06:12Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -19,9 +19,12 @@ sources:
   - id: fields
     title: prefs/secret-fields.js
     resource: prefs/secret-fields.js
-  - id: widgets
-    title: prefs/widgets.js
-    resource: prefs/widgets.js
+  - id: secret-rows
+    title: prefs/secret-rows.js
+    resource: prefs/secret-rows.js
+  - id: json-editor
+    title: prefs/json-editor.js
+    resource: prefs/json-editor.js
   - id: store-test
     title: tests/lib/secret-store.test.js
     resource: tests/lib/secret-store.test.js
@@ -59,7 +62,7 @@ On every enable, before the first read, `migrateSecrets()` moves each secret sti
 
 # Preferences
 
-The prefs window keeps the secret fields through one `SecretFields` (`prefs/secret-fields.js`) instead of binding them to GSettings.[^fields] A key row, and the extra headers editor once its text is valid, save after a short pause in typing. Writes run one at a time, as each edits the `keyring-secrets` list. Closing the window does not wait for them: the application is held until they are written. A keyring write lists the key, clears the setting and bumps `keyring-revision`, which the running extension watches; a field follows a change made elsewhere (a reset, another window) unless it has a write waiting. A refused write after the window is gone is not taken for a missing keyring, so it never falls back to plain text. With no keyring, or a write it refuses, the value goes to GSettings and the row shows a warning icon; the custom extra headers editor shows the same note under it. A locked keyring leaves the field read-only with a lock icon.[^widgets] "Reset all settings" drops pending writes and clears the keyring copies before resetting the keys; copies a locked keyring keeps stay listed in `keyring-secrets`, so none is left behind unnamed.
+The prefs window keeps the secret fields through one `SecretFields` (`prefs/secret-fields.js`) instead of binding them to GSettings.[^fields] A key row, and the extra headers editor once its text is valid, save after a short pause in typing. Writes run one at a time, as each edits the `keyring-secrets` list. Closing the window does not wait for them: the application is held until they are written. A keyring write lists the key, clears the setting and bumps `keyring-revision`, which the running extension watches; a field follows a change made elsewhere (a reset, another window) unless it has a write waiting. A refused write after the window is gone is not taken for a missing keyring, so it never falls back to plain text. With no keyring, or a write it refuses, the value goes to GSettings and the row shows a warning icon; the custom extra headers editor says the same under it when it is opened with no keyring.[^json-editor] A locked keyring leaves the field read-only with a lock icon.[^secret-rows] "Reset all settings" drops pending writes and clears the keyring copies before resetting the keys; copies a locked keyring keeps stay listed in `keyring-secrets`, so none is left behind unnamed.
 
 # Removing them
 

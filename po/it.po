@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-11 18:02-0300\n"
+"POT-Creation-Date: 2026-12-12 15:03-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -1251,38 +1251,38 @@ msgstr ""
 "Tutte le impostazioni tornano al valore predefinito e l'operazione non può "
 "essere annullata."
 
-#: prefs/general.js prefs/widgets.js
+#: prefs/general.js prefs/shortcut-row.js
 msgid "Cancel"
 msgstr "Annulla"
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "Keyring is locked."
 msgstr "Il portachiavi è bloccato."
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Nessun portachiavi disponibile: salvato in chiaro in dconf."
 
-#: prefs/widgets.js
-msgid "Reset to default"
-msgstr "Ripristina il valore predefinito"
-
-#: prefs/widgets.js
-msgid "Disabled"
-msgstr "Disabilitata"
-
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Set shortcut"
 msgstr "Imposta scorciatoia"
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Press the new shortcut for opening the popup, or Esc to cancel."
 msgstr ""
 "Premi la nuova scorciatoia per aprire il popup, oppure Esc per annullare."
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Disable"
 msgstr "Disabilita"
+
+#: prefs/shortcut-row.js
+msgid "Disabled"
+msgstr "Disabilitata"
+
+#: prefs/widgets.js
+msgid "Reset to default"
+msgstr "Ripristina il valore predefinito"
 
 #: ui/indicator.js
 msgid "Refresh all"

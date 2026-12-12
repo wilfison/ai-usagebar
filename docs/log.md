@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- `prefs/widgets.js` keeps only the plain GSettings rows; the secret rows, the JSON editor, the colour row, the shortcut row and the vendor pages (`specPage()`) have a file each. The editor's two ways of keeping its text, in the setting or as a secret, are two stores behind the same focus handler. Updated preferences window and secrets.
 - `vendorAdapter()` fills the `{icon}` and `{vendor_short}` placeholders from the parser's `ICON` and `VENDOR_SHORT`, which every parser did by hand; the custom provider still names its own short code. Updated vendor adapters.
 - Codex credit counts and the custom provider's plain numbers share `formatDecimal()` in `lib/format.js`, so a custom figure just below zero reads `0`, not `-0`.
 - MiniMax and Mistral validate a cached window with the same `cachedWindow()`, now in `snapshot-cache.js`.

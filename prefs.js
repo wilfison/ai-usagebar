@@ -8,7 +8,7 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 import {initialPageIndex, PREFS_PAGE_ENV} from './lib/debug.js';
 import {prefsNav, prefsNavItems} from './lib/prefs-nav.js';
 import {vendorPageSpec} from './lib/prefs-pages.js';
-import {specPage} from './prefs/widgets.js';
+import {specPage} from './prefs/spec-page.js';
 import {buildPanelPage, buildPopupPage, buildDisplayPage, buildBehaviorPage} from './prefs/general.js';
 import {buildCustomPage} from './prefs/custom.js';
 import {SecretFields} from './prefs/secret-fields.js';

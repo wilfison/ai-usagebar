@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-11 18:02-0300\n"
+"POT-Creation-Date: 2026-12-12 15:03-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -1196,37 +1196,37 @@ msgid ""
 "This restores every setting to its built-in default and cannot be undone."
 msgstr "这会将所有设置恢复为内置默认值，且无法撤销。"
 
-#: prefs/general.js prefs/widgets.js
+#: prefs/general.js prefs/shortcut-row.js
 msgid "Cancel"
 msgstr "取消"
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "Keyring is locked."
 msgstr "密钥环已锁定。"
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "没有可用的密钥环：以明文形式保存在 dconf 中。"
 
-#: prefs/widgets.js
-msgid "Reset to default"
-msgstr "恢复默认值"
+#: prefs/shortcut-row.js
+msgid "Set shortcut"
+msgstr "设置快捷键"
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
+msgid "Press the new shortcut for opening the popup, or Esc to cancel."
+msgstr "按下用于打开弹出窗口的新快捷键，或按 Esc 取消。"
+
+#: prefs/shortcut-row.js
+msgid "Disable"
+msgstr "禁用"
+
+#: prefs/shortcut-row.js
 msgid "Disabled"
 msgstr "已禁用"
 
 #: prefs/widgets.js
-msgid "Set shortcut"
-msgstr "设置快捷键"
-
-#: prefs/widgets.js
-msgid "Press the new shortcut for opening the popup, or Esc to cancel."
-msgstr "按下用于打开弹出窗口的新快捷键，或按 Esc 取消。"
-
-#: prefs/widgets.js
-msgid "Disable"
-msgstr "禁用"
+msgid "Reset to default"
+msgstr "恢复默认值"
 
 #: ui/indicator.js
 msgid "Refresh all"

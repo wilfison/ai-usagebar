@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-11 18:02-0300\n"
+"POT-Creation-Date: 2026-12-12 15:03-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -1250,39 +1250,39 @@ msgstr ""
 "Dies setzt jede Einstellung auf ihren Standardwert zurück und kann nicht "
 "rückgängig gemacht werden."
 
-#: prefs/general.js prefs/widgets.js
+#: prefs/general.js prefs/shortcut-row.js
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "Keyring is locked."
 msgstr "Der Schlüsselbund ist gesperrt."
 
-#: prefs/widgets.js
+#: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Kein Schlüsselbund verfügbar: im Klartext in dconf gespeichert."
 
-#: prefs/widgets.js
-msgid "Reset to default"
-msgstr "Auf Standard zurücksetzen"
-
-#: prefs/widgets.js
-msgid "Disabled"
-msgstr "Deaktiviert"
-
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Set shortcut"
 msgstr "Tastenkürzel festlegen"
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Press the new shortcut for opening the popup, or Esc to cancel."
 msgstr ""
 "Drücken Sie das neue Tastenkürzel zum Öffnen des Popups oder Esc zum "
 "Abbrechen."
 
-#: prefs/widgets.js
+#: prefs/shortcut-row.js
 msgid "Disable"
 msgstr "Deaktivieren"
+
+#: prefs/shortcut-row.js
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: prefs/widgets.js
+msgid "Reset to default"
+msgstr "Auf Standard zurücksetzen"
 
 #: ui/indicator.js
 msgid "Refresh all"
