@@ -96,7 +96,6 @@ const OVERSIZED = {
     'lib/vendors/openai/parser.js': {file: 177},
     'lib/vendors/openrouter/parser.js': {file: 163},
     'lib/vendors/section-common.js': {file: 228},
-    'prefs.js': {fn: 55},
     'tools/smoke-anthropic-refresh.js': {fn: 60},
 };
 

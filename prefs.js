@@ -77,30 +77,7 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         });
 
         const items = prefsNavItems(nav);
-        // One heading per section, built once: the header func runs on every
-        // invalidation and must not create a widget each time.
-        const headings = new Map();
-        const list = new Gtk.ListBox({
-            selection_mode: Gtk.SelectionMode.SINGLE,
-            css_classes: ['navigation-sidebar'],
-        });
-        for (const section of nav) {
-            headings.set(items.indexOf(section.items[0]), new Gtk.Label({
-                label: section.title,
-                xalign: 0,
-                margin_start: 12,
-                margin_top: 12,
-                margin_bottom: 6,
-                css_classes: ['caption-heading', 'dim-label'],
-            }));
-        }
-        for (const item of items)
-            list.append(this._navRow(item));
-        list.set_header_func(row => {
-            const heading = headings.get(row.get_index()) ?? null;
-            if (row.get_header() !== heading)
-                row.set_header(heading);
-        });
+        const list = this._navList(nav, items);
         const sidebar = new Adw.NavigationPage({
             title: window.title,
             child: this._toolbarView(new Gtk.ScrolledWindow({
@@ -128,6 +105,35 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         window.add_breakpoint(narrow);
 
         return splitView;
+    }
+
+    // The sidebar rows, under their section headings.
+    _navList(nav, items) {
+        // One heading per section, built once: the header func runs on every
+        // invalidation and must not create a widget each time.
+        const headings = new Map();
+        const list = new Gtk.ListBox({
+            selection_mode: Gtk.SelectionMode.SINGLE,
+            css_classes: ['navigation-sidebar'],
+        });
+        for (const section of nav) {
+            headings.set(items.indexOf(section.items[0]), new Gtk.Label({
+                label: section.title,
+                xalign: 0,
+                margin_start: 12,
+                margin_top: 12,
+                margin_bottom: 6,
+                css_classes: ['caption-heading', 'dim-label'],
+            }));
+        }
+        for (const item of items)
+            list.append(this._navRow(item));
+        list.set_header_func(row => {
+            const heading = headings.get(row.get_index()) ?? null;
+            if (row.get_header() !== heading)
+                row.set_header(heading);
+        });
+        return list;
     }
 
     _toolbarView(child) {
