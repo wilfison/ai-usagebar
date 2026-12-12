@@ -35,7 +35,7 @@ Run these and stop if any fails; a release should snapshot a known-good state:
 2. **CI gates pass locally.** These mirror the gates in `release.yml`; a tag
    that fails any of them is pushed but never gets a release:
    ```bash
-   make test && make lint && make eslint && make validate && make i18n-check && make pack
+   make test && make lint && make eslint && make validate && make i18n-check && make docs-check && make pack
    ```
    `make eslint` needs `npm ci` once; `make pack` leaves a gitignored zip behind.
    If any fails, report the failure and stop. Don't tag over red.
@@ -169,7 +169,7 @@ tag.
 ## Quick reference: the whole flow
 
 ```
-preflight (branch/clean/synced + make test lint eslint validate i18n-check pack)
+preflight (branch/clean/synced + make test lint eslint validate i18n-check docs-check pack)
   → ask major/minor/patch
   → bump.py --write           (version-name + GNOME integer)
   → draft CHANGELOG, user confirms

@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Project agents in `.claude/agents/`: `live-check` (headless shell), `upstream-triage` and `i18n-translator`, for the tasks that read a lot and report little. `CLAUDE.md` says when to use them, has the short live-check loop, one command for every CI gate and the tools with side effects. The release skill's preflight runs `docs-check`, as `release.yml` does. Updated internationalization.
 - `tools/headless.sh reload` rebuilds the extension again. It disabled and enabled it in one turn, which the shell sees as no change; it now waits for each step, up to 10 s, and fails with a message past that. Updated headless shell.
 - A followed redirect keeps the path and query of its `Location` escaped; `/a%2Fb?x=1%262` was requested as `/a/b?x=1&2`. The same-origin rule is unchanged, and escaped hosts and userinfo are now tested. Updated HTTP layer.
 - Split the controller: `VendorSource` (`lib/vendor-source.js`) fetches a vendor and owns its cache, `ContextStore` (`lib/context-store.js`) the context scans and `SecretReader` (`lib/secret-reader.js`) the keyring read.

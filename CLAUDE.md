@@ -30,9 +30,52 @@ make run         # nested gnome-shell (logs to this terminal)
 make pack        # release zip
 ```
 
-CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. New tests mirror the source path
+CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. All of them take about 10 s
+and print little, so run them directly, before every commit:
+
+```bash
+NO_COLOR=1 make schemas test lint eslint validate i18n-check docs-check
+```
+
+New tests mirror the source path
 (`lib/x.js` → `tests/lib/x.test.js`); shared fixtures live in
 `tests/_harness.js`.
+
+### Live check
+
+Shell-bound code is checked in the headless shell. The short loop (every subcommand, fake-data variable
+and gotcha is in `docs/development/headless.md`):
+
+```bash
+tools/headless.sh start --fake-pct 40        # fake data; without it the vendors really fetch
+tools/headless.sh popup open
+tools/headless.sh shot-popup NAME            # tmp/screenshots/NAME.png: look at it, then delete it
+tools/headless.sh set KEY VALUE              # a setting, VALUE in GVariant text; `refresh [ID]` fetches now
+tools/headless.sh prefs --page popup         # then shot-window NAME
+tools/headless.sh status                     # JS error count; `log 'JS ERROR'` shows them
+tools/headless.sh stop                       # always, when done
+```
+
+JS changes need `stop` + `start`; `reload` only reruns `enable()` on the same code.
+
+### Tools with side effects
+
+- `tools/new-vendor.py ID Label SHORT` edits about ten tracked files and has no dry run: start from a
+  clean tree, then follow the TODO list it prints.
+- `make screenshots` stops a running headless shell and overwrites `screenshots/`. Needs `jq`, Pillow
+  and Chrome; look at the three images before committing.
+- `tools/smoke-anthropic-refresh.js --force` refreshes the real OAuth token and rewrites
+  `~/.claude/.credentials.json`. Agents never run it with `--force`; only the user does.
+
+### Project agents
+
+`.claude/agents/` has three that run in the background and return only a short report. Do the task
+inline when it is a command or two.
+
+- `live-check`: checks a change in the headless shell against the criteria you give it. One at a time,
+  and not while you use the headless shell yourself.
+- `upstream-triage`: steps 1 to 4 of "Upstream sync" below.
+- `i18n-translator`: template, all eight catalogs and `i18n-check`, once the English strings are final.
 
 ## Architecture
 
@@ -102,7 +145,7 @@ never from memory or from the GitHub release notes alone:
    (macOS, Windows, TUI, tray, KDE, XFCE, packaging, vendors this port lacks, the GNOME desktop
    widget, which was not adopted). For each candidate read the upstream diff in the clone
    (`git -C tmp/ai-usagebar-rust show <sha>`) and the local code it maps to before classifying it.
-4. Report that triage and stop. Implement only what the user then picks.
+4. Report that triage and stop (the `upstream-triage` agent does steps 1 to 4). Implement only what the user then picks.
 5. After porting, or when nothing applies: set the new last synced tag in
    `docs/development/upstream-sync.md`, add the `docs/log.md` entry ("Upstream sync to vX.Y.Z",
    with what was ported and what was left out and why), cite `(upstream vX.Y.Z)` in the
@@ -119,7 +162,9 @@ never from memory or from the GitHub release notes alone:
   README images: `make screenshots` (`tools/screenshots/`).
 - **i18n.** Strings are `_('plain literal')`, never template literals; interpolate with `vformat()`
   from `lib/format.js`. After adding a string: `make pot`, `make update-po`, translate
-  (`make i18n-todo`, `tools/i18n.sh fill`), `make i18n-check`. Brand names, `{tokens}` and `%s` stay
+  (`make i18n-todo`, then `tools/i18n.sh fill FILE` with `{msgid: {lang: text}}`), `make i18n-check`.
+  `fill` silently skips plurals and msgids that do not match: run `make i18n-todo` again after it, and
+  edit plurals in the `.po` by hand. Brand names, `{tokens}` and `%s` stay
   untranslated. Reuse existing catalog terms.
 - No legacy `imports.*` syntax (lint enforces).
 - **No em dash (U+2014) anywhere**: code, strings, translations, docs, commits.
