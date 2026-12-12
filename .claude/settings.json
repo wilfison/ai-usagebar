@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Branch: $(git branch --show-current 2>/dev/null || echo 'N/A') | Gnome: $(gnome-shell --version 2>/dev/null | cut -d' ' -f3 || echo 'N/A') | GJS: $(gjs --version 2>/dev/null | cut -d' ' -f2 || echo 'N/A')\"",
+            "timeout": 15,
+            "statusMessage": "Loading project context..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notify-send -e -a 'Ai Usage Bar' -n \"$(pwd)/icons/ai-symbolic.svg\" -i \"$(pwd)/icons/ai-symbolic.svg\" 'Claude Code' 'Claude has finished responding' 2>/dev/null || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
