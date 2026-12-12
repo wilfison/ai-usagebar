@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A notification when a new version is out.** Besides the link in the popup,
+  you now get one desktop notification per version; click it to open the
+  release page. *Check for updates* in *Behavior* turns both off.
+
 ### Fixed
 
 - **An outage no longer looks like a lost login.** When the Claude or Codex

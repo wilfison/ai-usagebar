@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:19-0300\n"
+"POT-Creation-Date: 2026-12-12 18:54-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -241,6 +241,17 @@ msgid "Set the API key inline or via the environment variable (env wins)."
 msgstr ""
 "Укажите ключ API здесь или через переменную окружения (переменная имеет "
 "приоритет)."
+
+#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
+#: lib/update-check.js
+#, javascript-format
+msgid "Update available: %s"
+msgstr "Доступно обновление: %s"
+
+#. Translators: the body of the "Update available" notification.
+#: lib/update-check.js
+msgid "Click to open the release page."
+msgstr "Нажмите, чтобы открыть страницу выпуска."
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
 #: lib/vendors/anthropic/meta.js
@@ -964,8 +975,12 @@ msgid "Check for updates"
 msgstr "Проверять обновления"
 
 #: prefs/behavior.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr "Раз в день спрашивать у GitHub, вышел ли более новый выпуск"
+msgid ""
+"Once a day, ask GitHub whether a newer release exists, and notify you when "
+"it does"
+msgstr ""
+"Раз в день спрашивать у GitHub, вышел ли более новый выпуск, и уведомлять о "
+"нём"
 
 #: prefs/behavior.js
 msgid "Service status"
@@ -1298,12 +1313,6 @@ msgstr "Обновить все"
 #: ui/indicator.js
 msgid "Preferences"
 msgstr "Параметры"
-
-#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
-#: ui/updateItem.js
-#, javascript-format
-msgid "Update available: %s"
-msgstr "Доступно обновление: %s"
 
 #: ui/vendorCards.js
 msgid "Refresh now"

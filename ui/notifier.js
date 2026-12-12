@@ -6,19 +6,19 @@ import {decide, parseState, serializeState, Urgency, NOTIFIED_FILE} from '../lib
 import {vendorLabel, GENERIC_ICON} from '../lib/vendors.js';
 import {extensionIcon} from './extensionIcon.js';
 
-// Desktop notifications for usage thresholds and expiring reset credits. Owned
-// by the extension, not the indicator, so a panel move keeps the delivered ones.
+// Desktop notifications: usage thresholds, expiring reset credits and, through
+// deliver(), a new release. Owned by the extension, not the indicator, so a
+// panel move keeps the delivered ones.
 export class Notifier {
     constructor(extensionPath) {
         this._path = extensionPath;
         this._source = null;
+        this._shown = new Set();    // the `once` keys delivered
         this._destroyed = false;
     }
 
     // Only a fresh fetch notifies: a stale fallback or the TTL fast path
-    // re-reports numbers that were already judged. The dedupe state is saved
-    // before delivery, so a failed save skips the notification instead of
-    // repeating it on every poll.
+    // re-reports numbers that were already judged.
     // `trend` is the vendor's usage trend before this reading, or null.
     async maybeNotify(adapter, cache, res, config, trend = null) {
         if (!res.ok || res.stale || res.cacheAgeMs !== 0 || !config.notifications.enabled)
@@ -36,26 +36,43 @@ export class Notifier {
                 now: new Date(),
                 _,
             });
-            if (this._destroyed)
-                return;
-            await cache.writeText(NOTIFIED_FILE, serializeState(state));
-            // The write is async: disable() may have run meanwhile.
-            if (this._destroyed)
-                return;
-            for (const n of fired) {
-                const source = this._notificationSource();
-                source.addNotification(new MessageTray.Notification({
-                    source,
-                    title: n.title,
-                    body: n.body,
-                    urgency: n.urgency === Urgency.CRITICAL ? MessageTray.Urgency.CRITICAL : MessageTray.Urgency.NORMAL,
-                }));
-            }
-            if (fired.length > 0)
-                global.display.get_sound_player().play_from_theme('message-new-instant', vendor, null);
+            await this.deliver(fired, {
+                save: () => cache.writeText(NOTIFIED_FILE, serializeState(state)),
+                sound: vendor,
+            });
         } catch (e) {
             console.warn(`ai-usagebar: notification check failed: ${e}`);
         }
+    }
+
+    // Shows `notifications` ({title, body, urgency}) after `save()` has stored
+    // the caller's dedupe state, so a failed save throws and skips them instead
+    // of repeating them on every poll. `sound` describes the sound played;
+    // `onActivate` runs when a notification is clicked. Two callers racing with
+    // the same `once` key (the view is rebuilt mid-save) show it one time.
+    async deliver(notifications, {save, sound, onActivate = null, once = null}) {
+        if (this._destroyed)
+            return;
+        await save();
+        // The save is async: disable() may have run meanwhile.
+        if (this._destroyed || (once !== null && this._shown.has(once)))
+            return;
+        if (once !== null)
+            this._shown.add(once);
+        for (const {title, body, urgency} of notifications) {
+            const source = this._notificationSource();
+            const notification = new MessageTray.Notification({
+                source,
+                title,
+                body,
+                urgency: urgency === Urgency.CRITICAL ? MessageTray.Urgency.CRITICAL : MessageTray.Urgency.NORMAL,
+            });
+            if (onActivate)
+                notification.connect('activated', () => onActivate());
+            source.addNotification(notification);
+        }
+        if (notifications.length > 0)
+            global.display.get_sound_player().play_from_theme('message-new-instant', sound, null);
     }
 
     // One tray source for the extension; the shell destroys it once its last

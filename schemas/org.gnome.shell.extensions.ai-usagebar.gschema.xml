@@ -180,7 +180,7 @@
     <key name="update-check-enabled" type="b">
       <default>true</default>
       <summary>Check for a newer release</summary>
-      <description>When enabled, the extension asks the GitHub API once a day for the latest release and shows a link in the popup when it is newer than the installed version. No request is made while this is off.</description>
+      <description>When enabled, the extension asks the GitHub API once a day for the latest release and, when it is newer than the installed version, shows a link in the popup and notifies once per version. No request is made while this is off.</description>
     </key>
 
     <key name="provider-status" type="b">

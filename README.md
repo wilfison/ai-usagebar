@@ -82,7 +82,7 @@ Open the settings with the ⚙️ button at the bottom of the popup (or run
 | ⏳ **Refresh** | Every 5 minutes at most (providers block faster checks). If a provider asks to slow down, it waits 5 minutes. |
 | 🔔 **Alerts** | One notification per window at 97% (you can change it). Another only after usage drops or resets. A weekly window that will reset with half its quota unused also warns you, once, the day before; both numbers can be changed in *Behavior*. |
 | ▲ **Outages** | When Claude or Codex has an incident, its name turns yellow, orange or red in the popup. |
-| 🆕 **Updates** | A link appears in the popup when a new version is out. |
+| 🆕 **Updates** | A notification tells you once when a new version is out, and a link stays in the popup. |
 
 ## 🌍 Languages
 

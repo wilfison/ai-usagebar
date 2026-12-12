@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:29-0300\n"
+"POT-Creation-Date: 2026-12-12 18:54-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -236,6 +236,17 @@ msgstr ""
 
 #: lib/prefs-rows.js
 msgid "Set the API key inline or via the environment variable (env wins)."
+msgstr ""
+
+#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
+#: lib/update-check.js
+#, javascript-format
+msgid "Update available: %s"
+msgstr ""
+
+#. Translators: the body of the "Update available" notification.
+#: lib/update-check.js
+msgid "Click to open the release page."
 msgstr ""
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
@@ -926,7 +937,9 @@ msgid "Check for updates"
 msgstr ""
 
 #: prefs/behavior.js
-msgid "Once a day, ask GitHub whether a newer release exists"
+msgid ""
+"Once a day, ask GitHub whether a newer release exists, and notify you when "
+"it does"
 msgstr ""
 
 #: prefs/behavior.js
@@ -1214,12 +1227,6 @@ msgstr ""
 
 #: ui/indicator.js
 msgid "Preferences"
-msgstr ""
-
-#. Translators: %s is the version number of the newer release (e.g. "1.6.0").
-#: ui/updateItem.js
-#, javascript-format
-msgid "Update available: %s"
 msgstr ""
 
 #: ui/vendorCards.js
