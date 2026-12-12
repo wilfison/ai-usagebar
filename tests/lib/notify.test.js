@@ -10,6 +10,7 @@ import {
     RESET_MOVE_TOLERANCE_MS,
 } from '../../lib/notify.js';
 import {format as formatCountdown, localDateHm} from '../../lib/countdown.js';
+import {Mood} from '../../lib/mood.js';
 import {localTimeHm} from '../../lib/format.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
@@ -48,6 +49,12 @@ describe('decide: threshold', () => {
 
     it('100% and above is critical', () => {
         assertEqual(run([row(100)]).fired[0].urgency, Urgency.CRITICAL);
+    });
+
+    it('the mood follows the usage', () => {
+        assertEqual(run([row(80)], null, {threshold: 80}).fired[0].mood, Mood.ANGRY);
+        assertEqual(run([row(97)]).fired[0].mood, Mood.SPARKING);
+        assertEqual(run([row(100)]).fired[0].mood, Mood.BROKEN);
     });
 
     it('the same crossing never fires twice', () => {
@@ -248,6 +255,7 @@ describe('decide: unused weekly quota', () => {
     it('the text names the vendor, the unused share and the reset', () => {
         const [n] = runU([weekly(20)]).fired;
         assertEqual(n.title, 'Claude: weekly quota will reset unused');
+        assertEqual(n.mood, Mood.HAPPY);
         assertEqual(n.body.endsWith(`projected unused, resets in ${formatCountdown(R2, NOW)} (${localDateHm(R2)})`), true);
         assertEqual(n.urgency, Urgency.NORMAL);
     });

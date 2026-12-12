@@ -9,9 +9,11 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {warnOnFailure} from '../lib/controller.js';
 import {vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
+import {shownMood} from '../lib/shown-mood.js';
 import {footerRow} from '../lib/vendors/section-common.js';
 import {VendorCards} from './vendorCards.js';
 import {ActionBar} from './actionBar.js';
+import {EmptyState} from './emptyState.js';
 import {Tooltip} from './tooltip.js';
 import {PanelSegments} from './panelSegments.js';
 import {extensionIcon} from './extensionIcon.js';
@@ -39,15 +41,15 @@ class Indicator extends PanelMenu.Button {
         this._renderTimeoutId = null;
 
         const vendorGicon = id => extensionIcon(extensionPath, controller.config.showVendorIcons ? vendorIconName(id) : GENERIC_ICON);
-        this._segments = new PanelSegments(controller, vendorGicon);
+        this._segments = new PanelSegments(controller, vendorGicon, extensionPath);
         this.add_child(this._segments.actor);
 
         this._tooltip = new Tooltip();
 
         // The cards go in above the separator on every (re)build.
-        this._cards = new VendorCards(controller, this.menu, this._tooltip, vendorGicon);
+        this._cards = new VendorCards(controller, this.menu, this._tooltip, vendorGicon, new EmptyState(extensionPath, openPreferences));
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._actions = new ActionBar(this._tooltip, [
+        this._actions = new ActionBar(this._tooltip, extensionPath, [
             {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},
             {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: openPreferences},
         ]);
@@ -126,10 +128,12 @@ class Indicator extends PanelMenu.Button {
         this._updateStatus();
     }
 
-    // The footer shows the most recent successful fetch among the cards.
+    // The footer shows the most recent successful fetch among the cards and
+    // the mascot in the mood of the one nearest to its limit.
     _updateStatus() {
-        const latest = this._controller.latestFetch(this._cards.ids());
-        this._actions.setStatus(latest ? footerRow({fetchedAt: latest}, _).text : '');
+        const ids = this._cards.ids();
+        const latest = this._controller.latestFetch(ids);
+        this._actions.setStatus(latest ? footerRow({fetchedAt: latest}, _).text : '', shownMood(this._controller, ids));
     }
 
     vfunc_scroll_event(event) {

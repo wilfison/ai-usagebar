@@ -110,6 +110,30 @@
     spacing: 4px;
 }
 
+.aiusagebar-footer-mascot {
+    icon-size: 32px;
+    margin-right: 4px;
+}
+
+.aiusagebar-empty {
+    spacing: 8px;
+    padding: 16px 0 12px;
+}
+
+.aiusagebar-empty-button {
+    margin-top: 8px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: -st-accent-fg-color;
+    background-color: -st-accent-color;
+}
+
+.aiusagebar-empty-button:hover,
+.aiusagebar-empty-button:focus {
+    background-color: st-lighten(-st-accent-color, 8%);
+}
+
 .aiusagebar-footer-status {
     font-size: 0.9em;
 }

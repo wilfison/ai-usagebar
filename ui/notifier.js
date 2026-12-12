@@ -3,8 +3,9 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {decide, parseState, serializeState, Urgency, NOTIFIED_FILE} from '../lib/notify.js';
-import {vendorLabel, GENERIC_ICON} from '../lib/vendors.js';
-import {extensionIcon} from './extensionIcon.js';
+import {Mood} from '../lib/mood.js';
+import {vendorLabel} from '../lib/vendors.js';
+import {mascotIcon} from './extensionIcon.js';
 
 // Desktop notifications: usage thresholds, expiring reset credits and, through
 // deliver(), a new release. Owned by the extension, not the indicator, so a
@@ -45,7 +46,7 @@ export class Notifier {
         }
     }
 
-    // Shows `notifications` ({title, body, urgency}) after `save()` has stored
+    // Shows `notifications` ({title, body, urgency, mood}) after `save()` has stored
     // the caller's dedupe state, so a failed save throws and skips them instead
     // of repeating them on every poll. `sound` describes the sound played;
     // `onActivate` runs when a notification is clicked. Two callers racing with
@@ -59,12 +60,13 @@ export class Notifier {
             return;
         if (once !== null)
             this._shown.add(once);
-        for (const {title, body, urgency} of notifications) {
+        for (const {title, body, urgency, mood = Mood.HAPPY} of notifications) {
             const source = this._notificationSource();
             const notification = new MessageTray.Notification({
                 source,
                 title,
                 body,
+                gicon: mascotIcon(this._path, mood),
                 urgency: urgency === Urgency.CRITICAL ? MessageTray.Urgency.CRITICAL : MessageTray.Urgency.NORMAL,
             });
             if (onActivate)
@@ -79,7 +81,7 @@ export class Notifier {
     // notification is gone, so it is rebuilt on demand.
     _notificationSource() {
         if (!this._source) {
-            this._source = new MessageTray.Source({title: 'AI Usage Bar', icon: this._icon()});
+            this._source = new MessageTray.Source({title: 'AI Usage Bar', icon: this._sourceIcon()});
             this._source.connect('destroy', () => {
                 this._source = null;
             });
@@ -88,8 +90,8 @@ export class Notifier {
         return this._source;
     }
 
-    _icon() {
-        return extensionIcon(this._path, GENERIC_ICON);
+    _sourceIcon() {
+        return mascotIcon(this._path, Mood.HAPPY, {symbolic: true});
     }
 
     destroy() {

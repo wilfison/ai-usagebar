@@ -12,14 +12,14 @@ describe('prefsNav: sections', () => {
     it('titles the sections', () =>
         assertDeepEqual(prefsNav().map(s => s.title), ['General', 'Vendors']));
     it('lists the general items in order', () =>
-        assertDeepEqual(prefsNav()[0].items.map(i => i.id), ['panel', 'popup', 'display', 'behavior']));
+        assertDeepEqual(prefsNav()[0].items.map(i => i.id), ['panel', 'popup', 'display', 'behavior', 'about']));
     it('lists one item per vendor, in VENDOR_IDS order', () =>
         assertDeepEqual(prefsNav()[1].items.map(i => i.id), [...VENDOR_IDS]));
 });
 
 describe('prefsNav: items', () => {
     const items = prefsNavItems(prefsNav());
-    it('flattens every section', () => assertEqual(items.length, 4 + VENDOR_IDS.length));
+    it('flattens every section', () => assertEqual(items.length, 5 + VENDOR_IDS.length));
     it('has unique ids', () => assertEqual(new Set(items.map(i => i.id)).size, items.length));
     it('gives every item a title and an icon', () =>
         assertEqual(items.every(i => i.title.length > 0 && i.icon.endsWith('-symbolic')), true));
@@ -32,7 +32,7 @@ describe('prefsNav: translation', () => {
     it('translates section titles', () =>
         assertDeepEqual(nav.map(s => s.title), ['<General>', '<Vendors>']));
     it('translates the general items', () =>
-        assertDeepEqual(nav[0].items.map(i => i.title), ['<Panel>', '<Popup>', '<Display>', '<Behavior>']));
+        assertDeepEqual(nav[0].items.map(i => i.title), ['<Panel>', '<Popup>', '<Display>', '<Behavior>', '<About>']));
     it('keeps brand names verbatim and translates only Custom', () =>
         assertDeepEqual(
             nav[1].items.map(i => i.title),

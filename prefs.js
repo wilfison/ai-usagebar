@@ -9,6 +9,7 @@ import {initialPageIndex, PREFS_PAGE_ENV} from './lib/debug.js';
 import {prefsNav, prefsNavItems} from './lib/prefs-nav.js';
 import {vendorPageSpec} from './lib/prefs-pages.js';
 import {specPage} from './prefs/spec-page.js';
+import {buildAboutPage} from './prefs/about.js';
 import {buildPanelPage} from './prefs/panel.js';
 import {buildPopupPage} from './prefs/popup.js';
 import {buildDisplayPage} from './prefs/display.js';
@@ -29,6 +30,7 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
             popup: () => buildPopupPage(settings, cleanups),
             display: () => buildDisplayPage(settings, cleanups),
             behavior: () => buildBehaviorPage(settings, cleanups, secrets),
+            about: () => buildAboutPage(this.path, this.metadata),
             custom: () => buildCustomPage(settings, cleanups, secrets),
         };
         const nav = prefsNav(_);

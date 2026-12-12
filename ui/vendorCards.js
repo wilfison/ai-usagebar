@@ -8,14 +8,17 @@ import {luminance, legibleOnDark} from '../lib/theme.js';
 import {VendorCard} from './vendorSection.js';
 import {badgeSignature} from './panelSegments.js';
 
-// The popup's cards, one per enabled vendor, at the top of `menu`.
+// The popup's cards, one per enabled vendor, at the top of `menu`, or
+// the empty state with none.
 export class VendorCards {
     // `vendorGicon(id)` is the vendor's logo as a GIcon.
-    constructor(controller, menu, tooltip, vendorGicon) {
+    constructor(controller, menu, tooltip, vendorGicon, emptyState) {
         this._controller = controller;
         this._menu = menu;
         this._tooltip = tooltip;
         this._vendorGicon = vendorGicon;
+        this._empty = emptyState.item;
+        menu.addMenuItem(this._empty);
         this._cards = new Map();  // vendorId -> VendorCard
         this._signature = '';
         this._darkPopup = true;
@@ -61,6 +64,7 @@ export class VendorCards {
             this._cards.set(id, card);
         });
 
+        this._empty.visible = this._cards.size === 0;
         this._signature = this._signatureOf(config);
         this.expandOnly(this._controller.activeId);
     }

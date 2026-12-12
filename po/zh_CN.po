@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 18:54-0300\n"
+"POT-Creation-Date: 2026-12-12 19:37-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -172,6 +172,10 @@ msgstr "显示"
 #: lib/prefs-nav.js
 msgid "Behavior"
 msgstr "行为"
+
+#: lib/prefs-nav.js
+msgid "About"
+msgstr "关于"
 
 #: lib/prefs-nav.js
 msgid "Vendors"
@@ -880,6 +884,33 @@ msgstr "5 小时会话"
 msgid "MCP tools (monthly)"
 msgstr "每月 MCP 工具"
 
+#. Translators: %s is the version number, as in "Version 1.15.0".
+#: prefs/about.js
+#, javascript-format
+msgid "Version %s"
+msgstr "版本 %s"
+
+#: prefs/about.js
+msgid "Source code"
+msgstr "源代码"
+
+#: prefs/about.js
+msgid "Release notes"
+msgstr "发行说明"
+
+#: prefs/about.js
+msgid "Report a problem"
+msgstr "报告问题"
+
+#. Translators: the row's subtitle is the project that inspired this one.
+#: prefs/about.js
+msgid "Inspired by"
+msgstr "灵感来源"
+
+#: prefs/about.js
+msgid "License"
+msgstr "许可证"
+
 #: prefs/behavior.js
 msgid "Refresh"
 msgstr "刷新"
@@ -1173,6 +1204,17 @@ msgstr ""
 "在标签末尾附加会话节奏：↑ 超前，→ 正常，↓ 偏低。若格式中已有节奏占位符则不附"
 "加。"
 
+#: prefs/panel.js
+msgid "Mascot instead of the logo"
+msgstr "用吉祥物代替徽标"
+
+#: prefs/panel.js
+msgid ""
+"A face that follows the usage, from happy to broken at 100%. Best with a "
+"single vendor on the panel."
+msgstr ""
+"表情随用量变化，从开心到 100% 时损坏。最适合面板上只有一个服务商的情况。"
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
 #: prefs/popup.js
@@ -1241,13 +1283,21 @@ msgstr "已禁用"
 msgid "Reset to default"
 msgstr "恢复默认值"
 
+#: ui/emptyState.js
+msgid "No vendors enabled"
+msgstr "未启用任何服务商"
+
+#: ui/emptyState.js
+msgid "Turn on the ones you use in the preferences."
+msgstr "请在首选项中启用您使用的服务商。"
+
+#: ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "首选项"
+
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "全部刷新"
-
-#: ui/indicator.js
-msgid "Preferences"
-msgstr "首选项"
 
 #: ui/vendorCards.js
 msgid "Refresh now"

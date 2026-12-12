@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/icons/mascot-happy.svg" width="128" alt="The AI Usage Bar mascot, a smiling robot">
+
 # AI Usage Bar
 
 **See how much of your AI plan you have left, right in the GNOME top bar.**
@@ -21,6 +23,19 @@
 - 🔔 Notifies you before you hit the limit, and before a weekly quota goes to waste.
 - 🪣 Turns a prepaid balance into a bar, once you say how much you put in.
 - 🔒 No tracking: your keys only go to the provider they belong to.
+
+## 😊 The mascot
+
+Its mouth is a usage bar, and its mood tells how close you are to the limit:
+
+| <img src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/icons/mascot-happy.svg" width="80" alt="Happy mascot"> | <img src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/icons/mascot-suspicious.svg" width="80" alt="Suspicious mascot"> | <img src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/icons/mascot-angry.svg" width="80" alt="Angry mascot"> | <img src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/icons/mascot-sparking.svg" width="80" alt="Sparking mascot"> | <img src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/icons/mascot-broken.svg" width="80" alt="Broken mascot"> |
+| :---: | :---: | :---: | :---: | :---: |
+| **Happy** | **Suspicious** | **Angry** | **Sparking** | **Broken** |
+| up to 49% | 50% to 74% | 75% to 89% | 90% to 99% | 100% |
+
+You meet it at the bottom of the popup, in the mood of your fullest provider, and
+in the notifications. To have it on the top bar too, turn on **Mascot instead of
+the logo** under *Panel* in the settings.
 
 ## 🤖 Supported providers
 

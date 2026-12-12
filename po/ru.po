@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 18:54-0300\n"
+"POT-Creation-Date: 2026-12-12 19:37-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -175,6 +175,10 @@ msgstr "Отображение"
 #: lib/prefs-nav.js
 msgid "Behavior"
 msgstr "Поведение"
+
+#: lib/prefs-nav.js
+msgid "About"
+msgstr "О расширении"
 
 #: lib/prefs-nav.js
 msgid "Vendors"
@@ -909,6 +913,33 @@ msgstr "Сеанс (5 ч)"
 msgid "MCP tools (monthly)"
 msgstr "Инструменты MCP (месяц)"
 
+#. Translators: %s is the version number, as in "Version 1.15.0".
+#: prefs/about.js
+#, javascript-format
+msgid "Version %s"
+msgstr "Версия %s"
+
+#: prefs/about.js
+msgid "Source code"
+msgstr "Исходный код"
+
+#: prefs/about.js
+msgid "Release notes"
+msgstr "Примечания к выпуску"
+
+#: prefs/about.js
+msgid "Report a problem"
+msgstr "Сообщить о проблеме"
+
+#. Translators: the row's subtitle is the project that inspired this one.
+#: prefs/about.js
+msgid "Inspired by"
+msgstr "Вдохновлено проектом"
+
+#: prefs/about.js
+msgid "License"
+msgstr "Лицензия"
+
 #: prefs/behavior.js
 msgid "Refresh"
 msgstr "Обновление данных"
@@ -1233,6 +1264,18 @@ msgstr ""
 "Добавляет в конец надписи темп сеанса: ↑ выше графика, → по графику, ↓ ниже. "
 "Не применяется, если в формате уже есть заполнитель темпа."
 
+#: prefs/panel.js
+msgid "Mascot instead of the logo"
+msgstr "Талисман вместо логотипа"
+
+#: prefs/panel.js
+msgid ""
+"A face that follows the usage, from happy to broken at 100%. Best with a "
+"single vendor on the panel."
+msgstr ""
+"Лицо, которое меняется вместе с использованием: от радостного до сломанного "
+"при 100%. Лучше всего с одним провайдером на панели."
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
 #: prefs/popup.js
@@ -1306,13 +1349,21 @@ msgstr "Отключено"
 msgid "Reset to default"
 msgstr "Сбросить к значению по умолчанию"
 
+#: ui/emptyState.js
+msgid "No vendors enabled"
+msgstr "Нет включённых провайдеров"
+
+#: ui/emptyState.js
+msgid "Turn on the ones you use in the preferences."
+msgstr "Включите нужные в параметрах."
+
+#: ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "Параметры"
+
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "Обновить все"
-
-#: ui/indicator.js
-msgid "Preferences"
-msgstr "Параметры"
 
 #: ui/vendorCards.js
 msgid "Refresh now"

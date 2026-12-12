@@ -3,6 +3,7 @@
 * [Pace](pace.md) - Pace states, verdicts and the colours past the marker.
 * [Usage trend](usage-trend.md) - A line of recent readings under each usage window, sampled on fresh fetches.
 * [Notifications](notifications.md) - Threshold and reset-credit notifications with deduped state.
+* [Mascot](mascot.md) - The robot in icons/ whose mood follows the usage, where it shows and why a failure never has a mood.
 * [Update check](update-check.md) - Daily GitHub releases check, the popup link and the notification.
 * [Provider status](provider-status.md) - Claude and Codex cards marked from their official status page.
 * [Context monitor](context-monitor.md) - Claude Code session context usage in the Anthropic section.

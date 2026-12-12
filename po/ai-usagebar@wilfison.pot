@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 18:54-0300\n"
+"POT-Creation-Date: 2026-12-12 19:37-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -175,6 +175,10 @@ msgstr ""
 
 #: lib/prefs-nav.js
 msgid "Behavior"
+msgstr ""
+
+#: lib/prefs-nav.js
+msgid "About"
 msgstr ""
 
 #: lib/prefs-nav.js
@@ -879,6 +883,33 @@ msgstr ""
 msgid "MCP tools (monthly)"
 msgstr ""
 
+#. Translators: %s is the version number, as in "Version 1.15.0".
+#: prefs/about.js
+#, javascript-format
+msgid "Version %s"
+msgstr ""
+
+#: prefs/about.js
+msgid "Source code"
+msgstr ""
+
+#: prefs/about.js
+msgid "Release notes"
+msgstr ""
+
+#: prefs/about.js
+msgid "Report a problem"
+msgstr ""
+
+#. Translators: the row's subtitle is the project that inspired this one.
+#: prefs/about.js
+msgid "Inspired by"
+msgstr ""
+
+#: prefs/about.js
+msgid "License"
+msgstr ""
+
 #: prefs/behavior.js
 msgid "Refresh"
 msgstr ""
@@ -1157,6 +1188,16 @@ msgid ""
 "Skipped when the format already has a pace placeholder."
 msgstr ""
 
+#: prefs/panel.js
+msgid "Mascot instead of the logo"
+msgstr ""
+
+#: prefs/panel.js
+msgid ""
+"A face that follows the usage, from happy to broken at 100%. Best with a "
+"single vendor on the panel."
+msgstr ""
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
 #: prefs/popup.js
@@ -1221,12 +1262,20 @@ msgstr ""
 msgid "Reset to default"
 msgstr ""
 
-#: ui/indicator.js
-msgid "Refresh all"
+#: ui/emptyState.js
+msgid "No vendors enabled"
+msgstr ""
+
+#: ui/emptyState.js
+msgid "Turn on the ones you use in the preferences."
+msgstr ""
+
+#: ui/emptyState.js ui/indicator.js
+msgid "Preferences"
 msgstr ""
 
 #: ui/indicator.js
-msgid "Preferences"
+msgid "Refresh all"
 msgstr ""
 
 #: ui/vendorCards.js

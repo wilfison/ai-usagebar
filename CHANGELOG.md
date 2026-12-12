@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A mascot.** A little robot whose mouth is a usage bar and whose mood follows
+  your usage: happy, suspicious, angry, sparking from 90% and broken at 100%. It
+  shows at the bottom of the popup and in the notifications. Turn on *Mascot
+  instead of the logo* in *Panel* to have it on the top bar too.
+- **A hint when no provider is on.** The popup used to be blank; it now says so
+  and has a button to the preferences.
+- **An About page** in the preferences, with the version and the project links.
 - **A notification when a new version is out.** Besides the link in the popup,
   you now get one desktop notification per version; click it to open the
   release page. *Check for updates* in *Behavior* turns both off.

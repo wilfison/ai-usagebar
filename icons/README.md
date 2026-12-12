@@ -1,4 +1,6 @@
-# Provider marks
+# Icons
+
+## Provider marks
 
 Monochrome SVGs for the panel badge, the popup's vendor headers and the
 preferences pages. Each file is named `<id>-symbolic.svg`, where `<id>` is the
@@ -30,3 +32,22 @@ endorsement by the brand owners is implied.
 The first six, `zai-symbolic.svg`, `moonshot-symbolic.svg` and `minimax-symbolic.svg` are copied from the
 [ai-usagebar](https://github.com/akitaonrails/ai-usagebar) GNOME extension's
 `gnome-extension/icons/`, which took them from the sources above.
+
+## Mascot
+
+A robot, original to this project and under the same licence as
+the extension. Its mouth is the usage bar and its mood follows the usage, in the
+bands of `severityFor()` (`lib/severity.js`), except that only 100% breaks it. Each mood
+has a colour version and a `-symbolic` one
+drawn on the 16 px grid. Where each one shows is in
+[docs/features/mascot.md](../docs/features/mascot.md).
+
+| Mood | Usage | Colour | Symbolic |
+|---|---|---|---|
+| Happy | up to 49% | `mascot-happy.svg` | `mascot-happy-symbolic.svg` |
+| Suspicious | 50% to 74% | `mascot-suspicious.svg` | `mascot-suspicious-symbolic.svg` |
+| Angry | 75% to 89% | `mascot-angry.svg` | `mascot-angry-symbolic.svg` |
+| Sparking | 90% to 99% | `mascot-sparking.svg` | `mascot-sparking-symbolic.svg` |
+| Broken | 100% | `mascot-broken.svg` | `mascot-broken-symbolic.svg` |
+
+`mascot-happy.svg` is the one to use as the project icon.
