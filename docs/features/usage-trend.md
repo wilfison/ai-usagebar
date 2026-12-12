@@ -5,7 +5,7 @@ description: A line of recent readings under each usage window, sampled on fresh
 tags: [cache, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:00:00Z
+  at: 2026-12-12T18:13:43Z
 sources:
   - id: trend
     title: lib/trend.js
@@ -17,8 +17,11 @@ sources:
     title: lib/controller.js
     resource: lib/controller.js
   - id: card
-    title: ui/vendorSection.js
-    resource: ui/vendorSection.js
+    title: ui/cardRows.js
+    resource: ui/cardRows.js
+  - id: sparkline
+    title: ui/sparkline.js
+    resource: ui/sparkline.js
   - id: upstream
     title: upstream src/history.rs (v1.54.0)
     resource: https://github.com/akitaonrails/ai-usagebar/blob/v1.54.0/src/history.rs
@@ -26,7 +29,7 @@ sources:
 
 # Overview
 
-With *Show usage trend* on (`usage-trend`, the default), each usage window in the popup gets a small line of its recent readings beside the [pace](/features/pace.md) footnote, scaled to their own range, in the dimmed text colour. It is drawn once a window has three samples. Beside it the footnote wraps rather than being cut short, since the popup's width is fixed.[^card]
+With *Show usage trend* on (`usage-trend`, the default), each usage window in the popup gets a small line of its recent readings beside the [pace](/features/pace.md) footnote, scaled to their own range, in the dimmed text colour.[^sparkline] It is drawn once a window has three samples. Beside it the footnote wraps rather than being cut short, since the popup's width is fixed.[^card]
 
 # Sampling
 

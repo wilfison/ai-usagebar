@@ -5,7 +5,7 @@ description: The indicator drives every vendor through one uniform Adapter; each
 tags: [vendors, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:01:12Z
+  at: 2026-12-12T18:11:14Z
 sources:
   - id: new-vendor
     title: tools/new-vendor.py
@@ -55,7 +55,7 @@ A window used to be listed once per consumer (popup rows, notifications, peak, p
 
 The vendors that report money left share `balance-common.js`: the money scale `balanceSeverity()`, the `finiteField()` cache check, `sharedBalancePlaceholders()` for the windowless `session_*` / `weekly_*` tokens (OpenRouter too) and `balanceSection()`, the card of a `{balance, currency, tank?}` snapshot that DeepSeek and Moonshot fill with their own sub line and status row.[^balance-common]
 
-The pure `section.js` builders produce already-translated rows; the renderer `ui/vendorSection.js` maps row kinds (`window`, `gauge`, `text`, `group-heading`, `grouped`, `spacer`, `http-error`, `footer`) to St widgets inside the vendor's card and owns no prose; the section `title` becomes the plan beside the vendor name. See [panel and popup](/architecture/panel-and-popup.md). See [i18n](/development/i18n.md).
+The pure `section.js` builders produce already-translated rows; the renderer maps row kinds to St widgets inside the vendor's card and owns no prose: one builder per kind in `ui/cardRows.js` (`window`, `gauge`, `text`, `group-heading`, `grouped`, `http-error`, `footer`), laid out by `VendorCard` in `ui/vendorSection.js`, which also reads `spacer`; the section `title` becomes the plan beside the vendor name. See [panel and popup](/architecture/panel-and-popup.md). See [i18n](/development/i18n.md).
 
 # Adding a vendor
 
