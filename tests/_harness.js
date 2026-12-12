@@ -118,6 +118,24 @@ export function withTempDir(fn, {setup = () => ({})} = {}) {
     };
 }
 
+// Runs `fn` with the nth directory batch read failing as an I/O error would.
+export function failingNextFiles(nth, fn) {
+    const proto = Gio.FileEnumerator.prototype;
+    const original = proto.next_files_finish;
+    let calls = 0;
+    proto.next_files_finish = function (res) {
+        const infos = original.call(this, res);
+        if (++calls === nth)
+            throw new GLib.Error(Gio.IOErrorEnum, Gio.IOErrorEnum.FAILED, 'injected');
+        return infos;
+    };
+    try {
+        return fn();
+    } finally {
+        proto.next_files_finish = original;
+    }
+}
+
 // Like withTempDir, with XDG_CACHE_HOME pointed at the dir for the body's
 // duration; `cache` is that vendor's Cache (null without a vendor).
 export function withCacheHome(vendor, fn, {setup = () => ({})} = {}) {

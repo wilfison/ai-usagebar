@@ -5,7 +5,7 @@ import system from 'system';
 import {scanActivity, readProcStat} from '../../../lib/context/activity-scan.js';
 import {isRunning} from '../../../lib/context/activity.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
-import {runSync, writeText, withTempDir} from '../../_harness.js';
+import {runSync, writeText, withTempDir, failingNextFiles} from '../../_harness.js';
 
 const START = '7322237';
 const session = (pid, status, extra = {}) => JSON.stringify({pid, kind: 'interactive', status, procStart: START, ...extra});
@@ -68,6 +68,17 @@ describe('scanActivity', () => {
 
     it('a missing directory is no activity', withTempDir(({dir}) => {
         assertDeepEqual(scan(GLib.build_filenamev([dir, 'nope']), probe()), {working: 0, waiting: 0});
+    }));
+
+    it('a listing that fails midway rejects rather than undercounting', withTempDir(({dir}) => {
+        put(dir, '101.json', session(101, 'busy'));
+        let error = null;
+        try {
+            failingNextFiles(2, () => scan(dir, probe(101)));
+        } catch (e) {
+            error = e;
+        }
+        assertEqual(error?.message, 'injected');
     }));
 
     it('a cancelled scan rejects with CANCELLED', withTempDir(({dir}) => {
