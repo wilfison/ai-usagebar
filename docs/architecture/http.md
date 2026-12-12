@@ -5,11 +5,14 @@ description: "lib/http.js is the only Soup consumer: async libsoup3 on a shared 
 tags: [http, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-11-15T18:27:49Z
+  at: 2026-12-12T18:25:53Z
 sources:
   - id: http
     title: lib/http.js
     resource: lib/http.js
+  - id: redirect
+    title: lib/http-redirect.js
+    resource: lib/http-redirect.js
 ---
 
 # Overview
@@ -18,6 +21,8 @@ sources:
 
 # Redirects
 
-Soup runs with `NO_REDIRECT`; the module follows 301/302/303/307/308 itself, at most 10 hops, and only within the same scheme, host and port. A cross-origin redirect is returned as the 3xx, so a credential can never be forwarded to another origin.
+Soup runs with `NO_REDIRECT`; the module follows 301/302/303/307/308 itself, at most 10 hops, and only within the same scheme, host and port. A cross-origin redirect is returned as the 3xx, so a credential can never be forwarded to another origin.[^redirect]
 
-Default timeout is 10 s. Pure helpers sit in `lib/http-util.js`.
+# Timeout and cancelling
+
+Default timeout is 10 s, for the whole redirect chain. The caller's cancellable, the timeout and `disposeSession()` all set off one cancellable per request (`startGuard()`), so `request()` always settles: it resolves with an `error` (`timeout`, `cancelled`, `transport`) and never rejects. Only bad arguments (no url, headers that are not a plain object, a body of an unsupported type) throw, at once; an invalid URL resolves as `transport`.[^http] Pure helpers sit in `lib/http-util.js`.

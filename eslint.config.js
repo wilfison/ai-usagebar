@@ -66,6 +66,7 @@ const GI_BOUND_LIB = [
     'lib/context/activity-scan.js',
     'lib/context/scan.js',
     'lib/gio-file.js',
+    'lib/http-redirect.js',
     'lib/http.js',
     'lib/oauth/anthropic.js',
     'lib/oauth/creds-file.js',
@@ -84,7 +85,6 @@ const MAX_COMPLEXITY = 20;
 // when the file shrinks and drop it once the limit fits; never raise or add one.
 const OVERSIZED = {
     'lib/controller.js': {file: 453, fn: 61},
-    'lib/http.js': {file: 223, fn: 125},
     'lib/pacing.js': {fn: 55},
     'tools/smoke-anthropic-refresh.js': {fn: 60},
 };

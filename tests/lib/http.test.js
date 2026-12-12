@@ -4,7 +4,7 @@ import system from 'system';
 
 import {request, getSession, disposeSession, setUserAgent, _debug} from '../../lib/http.js';
 import {startServer} from '../_http-server.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
 
 function runSync(promiseOrThunk) {
     const loop = GLib.MainLoop.new(null, false);
@@ -191,6 +191,127 @@ describe('http.request', () => {
             const after = _debug().activeTimeouts;
             assertEqual(after, before, 'no leftover timeout sources');
             assertEqual(_debug().pendingCancellables, 0, 'no leftover cancellables');
+        }
+    ));
+});
+
+describe('http.request: redirects', () => {
+    // Every request the server saw, as "METHOD path body".
+    function recorded(answer, fn) {
+        return () => {
+            const seen = [];
+            withServer(req => {
+                seen.push(`${req.method} ${req.path} ${decode(req.bodyBytes)}`.trim());
+                return answer(req);
+            }, url => fn(url, seen))();
+        };
+    }
+    const to = (status, location) => ({status, headers: {location}});
+
+    it('follows a relative one with the same method and body', recorded(
+        req => (req.path === '/a' ? to(307, '/b') : {status: 200, body: 'done'}),
+        (url, seen) => {
+            const res = runSync(request({method: 'POST', url: `${url}/a`, body: 'x', timeoutMs: 1000}));
+            assertEqual(res.status, 200);
+            assertEqual(decode(res.bodyBytes), 'done');
+            assertDeepEqual(seen, ['POST /a x', 'POST /b x']);
+        }
+    ));
+
+    it('a 303 becomes a GET without a body', recorded(
+        req => (req.path === '/a' ? to(303, '/b') : {status: 200}),
+        (url, seen) => {
+            runSync(request({method: 'POST', url: `${url}/a`, body: 'x', timeoutMs: 1000}));
+            assertDeepEqual(seen, ['POST /a x', 'GET /b']);
+        }
+    ));
+
+    it('never leaves the origin: the credential stays, the 3xx is the answer', () => {
+        const other = [];
+        withServer(req => {
+            other.push(req.path);
+            return {status: 200};
+        }, otherUrl => {
+            withServer(() => to(302, `${otherUrl}/steal`), url => {
+                const res = runSync(request({url, headers: {Authorization: 'Bearer t'}, timeoutMs: 1000}));
+                assertEqual(res.status, 302);
+                assertEqual(res.error, null);
+            })();
+        })();
+        assertDeepEqual(other, []);
+    });
+
+    it('a redirect without a usable Location is the answer', recorded(
+        () => ({status: 302}),
+        (url, seen) => {
+            assertEqual(runSync(request({url: `${url}/a`, timeoutMs: 1000})).status, 302);
+            assertEqual(seen.length, 1);
+        }
+    ));
+
+    it('stops after ten hops', recorded(
+        () => to(302, '/again'),
+        (url, seen) => {
+            assertEqual(runSync(request({url: `${url}/a`, timeoutMs: 2000})).status, 302);
+            assertEqual(seen.length, 11);
+        }
+    ));
+
+    it('one timeout covers the whole chain, and nothing is left behind', recorded(
+        () => ({...to(302, '/again'), delayMs: 60}),
+        url => {
+            const res = runSync(request({url: `${url}/a`, timeoutMs: 150}));
+            assertEqual(res.error?.kind, 'timeout');
+            assertEqual(_debug().activeTimeouts, 0);
+            assertEqual(_debug().pendingCancellables, 0);
+        }
+    ));
+});
+
+describe('http.request: bad input and dispose', () => {
+    it('throws at once on a request that cannot be built', () => {
+        for (const opts of [undefined, {}, {url: 5}, {url: 'http://x', headers: ['a']}, {url: 'http://x', body: {}}])
+            assertThrows(() => request(opts));
+        assertEqual(_debug().pendingCancellables, 0);
+    });
+
+    it('an invalid URL is a transport failure', () => {
+        const res = runSync(request({url: 'not a url', timeoutMs: 1000}));
+        assertEqual(res.status, 0);
+        assertEqual(res.error.kind, 'transport');
+        assertEqual(res.error.message.startsWith('invalid URL'), true, res.error.message);
+        assertEqual(_debug().activeTimeouts, 0);
+    });
+
+    it('an already cancelled caller is answered without a request', () => {
+        const c = new Gio.Cancellable();
+        c.cancel();
+        assertEqual(runSync(request({url: 'http://127.0.0.1:1/', cancellable: c, timeoutMs: 1000})).error.kind, 'cancelled');
+    });
+
+    it('disposing the session cancels what is in flight', withServer(
+        () => ({status: 200, delayMs: 300}),
+        url => {
+            // Removing a source twice is only a GLib-CRITICAL on stderr.
+            const remove = GLib.Source.remove;
+            const removed = [];
+            GLib.Source.remove = id => {
+                removed.push(id);
+                return remove(id);
+            };
+            let res;
+            try {
+                res = runSync(() => {
+                    const pending = request({url, timeoutMs: 2000});
+                    disposeSession();
+                    return pending;
+                });
+            } finally {
+                GLib.Source.remove = remove;
+            }
+            assertEqual(res.error.kind, 'cancelled');
+            assertEqual(removed.length, 1);
+            assertDeepEqual(_debug(), {activeTimeouts: 0, pendingCancellables: 0, sessionExists: false});
         }
     ));
 });

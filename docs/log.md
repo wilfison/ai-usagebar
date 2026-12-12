@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Split `lib/http.js`: the same-origin redirect rule is in `lib/http-redirect.js` and the request and response conversions in `lib/http-util.js`. Redirects, bad input and disposing the session mid-request are now tested.
 - Moved the colour and popup row of an incident to `lib/incident-view.js`.
 - Split `lib/trend.js`: which samples each row draws, and their path, are in `lib/trend-line.js`.
 - Moved the OpenRouter recent models to `lib/vendors/openrouter/activity.js`.
