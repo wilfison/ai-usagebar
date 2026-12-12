@@ -156,6 +156,17 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(runSync(cache.readLastError()), null);
     }));
 
+    it('a token-endpoint 503 with no cache is an HTTP error, not a login prompt', withTemp(({cache, dir}) => {
+        const credsPath = expiredCreds(dir, 'auth.json');
+        const http = httpStub([res(503, 'down'), res(200, USAGE)]);
+        const r = runSync(fetchSnapshot({cache, http, credsPath}));
+        assertEqual(http.calls.length, 1);
+        assertEqual(r.ok, false);
+        assertEqual(r.code, 'http');
+        assertEqual(r.status, 503);
+        assertEqual(r.message, 'token refresh failed (HTTP 503)');
+    }));
+
     it('a retired refresh token leaves no error when usage cannot connect', withTemp(({cache, dir}) => {
         runSync(cache.writePayload(cached(CACHED)));
         backdate(cache, 120);

@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **An outage no longer looks like a lost login.** When the Claude or Codex
+  sign-in server was down, timed out or limited requests, and there was no
+  recent usage to show, the card told you to sign in again. It now shows the
+  HTTP error and tries again on the next refresh.
+
 ## [1.15.0] - 2026-12-12
 
 ### Added

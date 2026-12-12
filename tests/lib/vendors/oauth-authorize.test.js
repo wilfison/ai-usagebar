@@ -40,10 +40,19 @@ describe('settleRefresh', () => {
     it('a 429 refusal backs off the given scope, on the given clock', () => {
         const cache = memCache();
         const now = new Date(1_800_000_000_000);
-        runSync(settleRefresh({ok: false, kind: 'http', status: 429, body: 'slow'}, cache,
+        const r = runSync(settleRefresh({ok: false, kind: 'http', status: 429, body: 'slow'}, cache,
             {loginCommand: 'claude', apply: () => null, retryScope: 'acct', now}));
         assertDeepEqual(writes(cache)[0], ['retryAfter', now.getTime() + 5 * 60 * 1000, 'acct']);
+        assertEqual(r.code, 'http');
     });
+    for (const status of [408, 429, 500, 503]) {
+        it(`a ${status} is an HTTP failure, not a lost login`, () => {
+            const cache = memCache();
+            const r = settle({ok: false, kind: 'http', status, body: 'busy'}, cache);
+            assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status, message: `token refresh failed (HTTP ${status})`});
+            assertDeepEqual(writes(cache).at(-1), ['lastError', {code: 'http', status, message: 'busy'}]);
+        });
+    }
     it('a 401 refusal keeps no body', () => {
         const cache = memCache();
         settle({ok: false, kind: 'http', status: 401, body: 'secret'}, cache);
@@ -144,12 +153,13 @@ describe('authorizeOAuth', () => {
         assertEqual(r.code, 'no-access-token');
         assertEqual(r.plan, 'Pro');
     });
-    for (const status of [429, 500]) {
+    for (const status of [408, 429, 500]) {
         it(`a token-endpoint ${status} still stops the fetch when asked to go on`, () => {
             const {r} = run({expiresAtSecs: NOW, retiredRefreshContinues: true,
                 rr: {ok: false, kind: 'http', status, body: 'x'}});
-            assertEqual(r.code, 'token-refresh-failed');
+            assertEqual(r.code, 'http');
             assertEqual(r.status, status);
+            assertEqual(r.plan, 'Pro');
         });
     }
 });

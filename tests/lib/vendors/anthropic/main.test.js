@@ -90,6 +90,16 @@ describe('fetchSnapshot', () => {
         assertEqual(runSync(cache.readLastError()), null);
     }, {expiresAt: 0}));
 
+    it('a token-endpoint 503 with no cache is an HTTP error, not a login prompt', withTemp(({cache, credsPath}) => {
+        const http = httpStub([res(503, 'down'), res(200, USAGE)]);
+        const r = runSync(fetchSnapshot({cache, http, credsPath}));
+        assertEqual(http.calls.length, 1);
+        assertEqual(r.ok, false);
+        assertEqual(r.code, 'http');
+        assertEqual(r.status, 503);
+        assertEqual(r.message, 'token refresh failed (HTTP 503)');
+    }, {expiresAt: 0}));
+
     it('a retired refresh token leaves no error when usage cannot connect', withTemp(({cache, credsPath}) => {
         runSync(cache.writePayload(cached(STALE_USAGE)));
         backdate(cache, 120);
