@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Split the custom provider parser: `lib/vendors/custom/values.js` reads one value through a pointer and `readings.js` holds what is read from a snapshot.
 - Split the OpenAI parser the same way: `lib/vendors/openai/readings.js` holds what is read from a snapshot.
 - Split the Anthropic parser: the money blocks are parsed in `credits.js`, and what the label, notifications and severity read from a snapshot is in `readings.js`.
 - Moved the Claude Code session rows of the Anthropic card to `lib/vendors/anthropic/sessions.js`.

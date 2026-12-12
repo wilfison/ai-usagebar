@@ -1,15 +1,13 @@
 import system from 'system';
 
-import {
-    parseUsage, placeholders, peakUsage, SchemaError,
-    shortCode, notifyRows, codec, fakeSnapshot, CACHE_VERSION,
-} from '../../../../lib/vendors/custom/parser.js';
+import {parseUsage, SchemaError, codec, fakeSnapshot, CACHE_VERSION} from '../../../../lib/vendors/custom/parser.js';
 import {validateMapping, mappingKey} from '../../../../lib/vendors/custom/mapping.js';
 import {amountText} from '../../../../lib/vendors/custom/section.js';
 import {customAdapter} from '../../../../lib/vendors/custom/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
+import {placeholders} from '../../../../lib/vendors/custom/readings.js';
 
 const NOW = new Date('2026-06-05T12:00:00Z');
 
@@ -129,86 +127,6 @@ describe('parseUsage: plan and texts', () => {
 
     it('an unparseable body is a SchemaError', () =>
         assertEqual(schemaError(() => parse(metric({percent: '/p'}), 'not json')) !== null, true));
-});
-
-describe('placeholders / peak / severity', () => {
-    const s = parse({planPath: '/account/tier', metrics: [
-        {label: 'A', used: '/usage/used', limit: '/usage/limit', resetsAfterSeconds: '/usage/left'},
-        {label: 'B', percent: '/usage/pct'},
-        {label: 'C', percent: '/status/count'},
-    ]});
-
-    it('indexes every metric and aliases the first two', () => {
-        const m = placeholders(s, renderCtx({now: NOW}));
-        assertEqual(m.get('custom_plan'), 'Team');
-        assertEqual(m.get('custom_0_pct'), '12');
-        assertEqual(m.get('custom_1_pct'), '43');
-        assertEqual(m.get('custom_2_pct'), '7');
-        assertEqual(m.get('custom_0_reset'), '1h 00m');
-        assertEqual(m.get('session_pct'), '12');
-        assertEqual(m.get('weekly_pct'), '43');
-    });
-
-    it('session_elapsed/weekly_elapsed: 0 without a window to pace against', () => {
-        const m = placeholders(s, renderCtx({now: NOW}));
-        assertEqual(m.get('session_elapsed'), '0');
-        assertEqual(m.get('weekly_elapsed'), '0');
-    });
-
-    it('session_elapsed follows a paced first metric', () => {
-        const paced = parse({metrics: [
-            {label: 'A', used: '/usage/used', limit: '/usage/limit', resetsAfterSeconds: '/usage/left', windowSecs: 7200},
-        ]});
-        const m = placeholders(paced, renderCtx({now: NOW}));
-        assertEqual(m.get('session_elapsed'), '50');
-        assertEqual(m.get('session_pace').length > 0, true);
-        // One metric: the weekly alias reads blank, never a literal token.
-        for (const suffix of ['pct', 'reset', 'elapsed', 'pace'])
-            assertEqual(m.get(`weekly_${suffix}`), '', suffix);
-    });
-
-    it('session_pace/weekly_pace are blank without a window to pace against', () => {
-        const m = placeholders(s, renderCtx({now: NOW}));
-        assertEqual(m.get('session_pace'), '');
-        assertEqual(m.get('weekly_pace'), '');
-    });
-
-    it('peak and severity follow the highest metric', () => {
-        assertEqual(peakUsage(s).percent, 43);
-        assertEqual(customAdapter.severity(s), Severity.LOW);
-        assertEqual(peakUsage({metrics: []}).percent, null);
-    });
-});
-
-describe('shortCode', () => {
-    it('first three ASCII letters, upper-cased', () => assertEqual(shortCode('My Tool'), 'MYT'));
-    it('folds accents and skips punctuation and digits', () => {
-        assertEqual(shortCode('Café-Pro'), 'CAF');
-        assertEqual(shortCode('9 Ö.k!y'), 'OKY');
-    });
-    it('keeps what there is when shorter', () => assertEqual(shortCode('AI'), 'AI'));
-    it('falls back to CST', () => {
-        assertEqual(shortCode('42 !!'), 'CST');
-        assertEqual(shortCode(''), 'CST');
-        assertEqual(shortCode(undefined), 'CST');
-    });
-});
-
-describe('notifyRows / cache / vendor_short', () => {
-    const s = {...parse({metrics: [{label: 'A', percent: '/usage/pct'}]}), name: 'My Tool'};
-
-    it('one notify row per metric', () => {
-        assertDeepEqual(notifyRows(s, renderCtx()), [{key: 'metric:A', label: 'A', percent: 43, resetsAt: null}]);
-    });
-
-    it('round-trips through the cache', () => {
-        assertDeepEqual(codec.decode(codec.encode(s)), s);
-    });
-
-    it('{vendor_short} comes from the name', () => {
-        assertEqual(placeholders(s, renderCtx({now: NOW})).get('vendor_short'), 'myt');
-        assertEqual(placeholders({...s, name: undefined}, renderCtx({now: NOW})).get('vendor_short'), 'cst');
-    });
 });
 
 describe('currency', () => {

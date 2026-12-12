@@ -5,11 +5,14 @@ description: Turns any GET JSON endpoint into a vendor through a user mapping of
 tags: [vendors, errors]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-11T12:00:00Z
+  at: 2026-12-12T18:20:53Z
 sources:
   - id: parser
     title: lib/vendors/custom/parser.js
     resource: lib/vendors/custom/parser.js
+  - id: readings
+    title: lib/vendors/custom/readings.js
+    resource: lib/vendors/custom/readings.js
   - id: mapping
     title: lib/vendors/custom/mapping.js
     resource: lib/vendors/custom/mapping.js
@@ -20,7 +23,7 @@ sources:
 
 # Overview
 
-The custom provider maps a user-chosen endpoint through `lib/json-pointer.js` (RFC 6901)[^pointer] with its configuration checked in `lib/vendors/custom/mapping.js` (`validateMapping`, `urlProblem`, `parseExtraHeaders`, `authHeaderOf`)[^mapping] and the response projected in `lib/vendors/custom/parser.js` (`parseUsage`, `shortCode`).[^parser] Its display name comes from the config, so `vendorLabel(id, config)` takes an optional config.
+The custom provider maps a user-chosen endpoint through `lib/json-pointer.js` (RFC 6901)[^pointer] with its configuration checked in `lib/vendors/custom/mapping.js` (`validateMapping`, `urlProblem`, `parseExtraHeaders`, `authHeaderOf`)[^mapping] and the response projected in `lib/vendors/custom/parser.js` (`parseUsage`),[^parser] which reads each value through `values.js`; `readings.js` gives the panel badge (`shortCode`) and the placeholders.[^readings] Its display name comes from the config, so `vendorLabel(id, config)` takes an optional config.
 
 # Mapping
 
