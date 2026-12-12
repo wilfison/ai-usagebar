@@ -7,6 +7,7 @@ import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/ext
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Cache, removeLegacyMirror} from './lib/cache.js';
+import {isCancelled} from './lib/gio-file.js';
 import {readConfig} from './lib/config.js';
 import {scanActivity} from './lib/context/activity-scan.js';
 import {scanSessions} from './lib/context/scan.js';
@@ -48,7 +49,7 @@ export default class AiUsagebarExtension extends Extension {
             makeCache: id => new Cache(id),
             scanSessions,
             scanActivity,
-            isCancelled: e => Boolean(e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)),
+            isCancelled,
             notifier: this._notifier,
             secretStore: new SecretStore(),
             // Once the keyring is read, so a key kept there counts as a

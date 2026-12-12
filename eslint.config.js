@@ -65,6 +65,7 @@ const GI_BOUND_LIB = [
     'lib/cache.js',
     'lib/context/activity-scan.js',
     'lib/context/scan.js',
+    'lib/gio-file.js',
     'lib/http.js',
     'lib/oauth/anthropic.js',
     'lib/oauth/creds-file.js',
@@ -82,10 +83,9 @@ const MAX_COMPLEXITY = 20;
 // Files already over a size limit, each held at its size today. Lower a number
 // when the file shrinks and drop it once the limit fits; never raise or add one.
 const OVERSIZED = {
-    'lib/cache.js': {file: 204},
     'lib/context/parser.js': {fn: 54, complexity: 35},
     'lib/controller.js': {file: 453, fn: 61},
-    'lib/http.js': {file: 224, fn: 125},
+    'lib/http.js': {file: 223, fn: 125},
     'lib/incident.js': {file: 164},
     'lib/pacing.js': {fn: 55},
     'lib/trend.js': {file: 165},

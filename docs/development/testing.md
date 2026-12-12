@@ -5,7 +5,7 @@ description: Pure modules get gjs unit tests mirroring the source path; gi-bound
 tags: [testing, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:30:00Z
+  at: 2026-12-12T17:48:58Z
 sources:
   - id: run
     title: tests/run.js
@@ -25,7 +25,7 @@ sources:
 
 What a module imports decides how it is tested:
 
-- **Pure JS** (parsers, quota math, formatters, severity/pacing/countdown, vendor `parser.js` and `section.js`, config resolution, OAuth/JWT helpers): automated tests. Gio/Soup code that runs under bare `gjs -m` is unit-tested too: `lib/http.js` against `tests/_http-server.js`, `lib/cache.js`, and every vendor `main.js` in `main.test.js`. A new pure module without a matching test file is incomplete.
+- **Pure JS** (parsers, quota math, formatters, severity/pacing/countdown, vendor `parser.js` and `section.js`, config resolution, OAuth/JWT helpers): automated tests. Gio/Soup code that runs under bare `gjs -m` is unit-tested too: `lib/http.js` against `tests/_http-server.js`, `lib/cache.js`, `lib/gio-file.js`, and every vendor `main.js` in `main.test.js`. A new pure module without a matching test file is incomplete.
 - **Shell-bound** (`St`, `PanelMenu`, `Main.panel`, `resource:///` imports, GLib timeouts in the UI, `GObject.registerClass` widgets): checked live with the [headless shell](/development/headless.md) or `make run`, and the exact steps recorded. On Wayland JS cannot hot-reload in-session.
 
 Never claim "verified" from code reading alone; say what could not be tested.

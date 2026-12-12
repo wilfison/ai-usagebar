@@ -5,11 +5,14 @@ description: Per-vendor cache directory holding the projected snapshot plus stal
 tags: [cache, errors]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-08T12:00:00Z
+  at: 2026-12-12T17:48:58Z
 sources:
   - id: cache
     title: lib/cache.js
     resource: lib/cache.js
+  - id: gio-file
+    title: lib/gio-file.js
+    resource: lib/gio-file.js
   - id: fetch-common
     title: lib/vendors/fetch-common.js
     resource: lib/vendors/fetch-common.js
@@ -33,6 +36,6 @@ Under `$XDG_CACHE_HOME/ai-usagebar/` (usually `~/.cache/ai-usagebar/`), each ven
 - **Last error**: `.last_error` holds the [FetchError](/architecture/fetch-pipeline.md) behind a stale result, as JSON (a rejected credential keeps the vendor's `loginCommand`, so the stale card says how to sign in again). An older release's `<status>\n<body>` text is read as the error it stands for; anything else reads as no error.
 - **429 backoff**: `recordHttpError()` arms a 5 minute window for an HTTP 429 from any endpoint (usage or token),[^fetch-common] during which no request is made. When `runFetch` gets a `target`, `.retry_after` also stores its fingerprint and only that target waits, so a replaced key does not inherit the old one's backoff; an unscoped marker holds every target back. A cached payload up to 7 days old is served stale with `lastError: {code:'rate-limited', retryInMs}`; without one the result is a `rate-limited` error (not the original error).
 
-- **Async IO**: every read and write is a Gio async call, so the Shell main loop never waits on the disk. `atomicWrite()` writes a private sibling tempfile and renames it over the target (a symlink there is replaced, not followed); the credential write-backs (`updateJsonCredentials()` in `lib/oauth/creds-file.js`[^creds-file], which merges into the file as it is on disk at write time), and the update-check state use it too. A vendor directory removed while running is re-created on the next write.[^cache]
+- **Async IO**: every read and write is a Gio async call, so the Shell main loop never waits on the disk. The async pieces live in `lib/gio-file.js`, shared with the credential files, the update state and the [context](/features/context-monitor.md) scans.[^gio-file] `atomicWrite()` writes a private sibling tempfile and renames it over the target (a symlink there is replaced, not followed); the credential write-backs (`updateJsonCredentials()` in `lib/oauth/creds-file.js`[^creds-file], which merges into the file as it is on disk at write time), and the update-check state use it too. A vendor directory removed while running is re-created on the next write.[^cache]
 
 See [fetch pipeline](/architecture/fetch-pipeline.md) for where these fire.

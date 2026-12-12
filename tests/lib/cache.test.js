@@ -2,7 +2,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import system from 'system';
 
-import {Cache, atomicWrite, isNotFound, removeLegacyMirror, cacheRoot} from '../../lib/cache.js';
+import {Cache, removeLegacyMirror, cacheRoot} from '../../lib/cache.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync, withCacheHome} from '../_harness.js';
 
@@ -141,30 +141,6 @@ describe('Cache', () => {
         assertEqual(runSync(c.readLastError()), null);
         assertEqual(runSync(c.maybePayload()), null);
     }));
-
-    it('atomicWrite: round-trip to an arbitrary path', withTempCache((dir) => {
-        const targetDir = GLib.build_filenamev([dir, 'aw-target']);
-        GLib.mkdir_with_parents(targetDir, 0o700);
-        const targetPath = GLib.build_filenamev([targetDir, 'data.bin']);
-        const file = Gio.File.new_for_path(targetPath);
-        const data = new TextEncoder().encode('hello atomic');
-        runSync(atomicWrite(file, data));
-
-        const [ok, contents] = file.load_contents(null);
-        assertEqual(ok, true);
-        assertEqual(bytesToString(contents), 'hello atomic');
-
-        // No tempfile left behind.
-        const en = Gio.File.new_for_path(targetDir).enumerate_children(
-            'standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null
-        );
-        const names = [];
-        let child;
-        while ((child = en.next_file(null)))
-            names.push(child.get_name());
-        en.close(null);
-        assertDeepEqual(names, ['data.bin']);
-    }));
 });
 
 describe('Cache retry_after sidecar', () => {
@@ -225,15 +201,6 @@ describe('Cache writes never block the main loop', () => {
         }
     }));
 
-    it('atomicWrite answers a Promise and leaves the file whole', withTempCache((dir) => {
-        const file = Gio.File.new_for_path(GLib.build_filenamev([dir, 'big.bin']));
-        const text = `${'x'.repeat(200_000)}END`;
-        const p = atomicWrite(file, new TextEncoder().encode(text));
-        assertEqual(p instanceof Promise, true);
-        runSync(p);
-        assertEqual(bytesToString(file.load_contents(null)[1]), text);
-    }));
-
     it('a cache dir removed after the first write is re-created', withTempCache((dir) => {
         const c = new Cache('gone');
         runSync(c.writePayload('{}'));
@@ -242,26 +209,6 @@ describe('Cache writes never block the main loop', () => {
         runSync(c.writeText('.trend', 'T'));
         assertEqual(bytesToString(runSync(c.maybePayload())), '{"x":1}');
     }));
-
-    it('a missing parent directory rejects and leaves no tempfile', withTempCache((dir) => {
-        const file = Gio.File.new_for_path(GLib.build_filenamev([dir, 'nope', 'x.bin']));
-        let failed = false;
-        try {
-            runSync(atomicWrite(file, new TextEncoder().encode('x')));
-        } catch (_) {
-            failed = true;
-        }
-        assertEqual(failed, true);
-    }));
-});
-
-describe('isNotFound', () => {
-    it('matches a Gio NOT_FOUND error only', () => {
-        assertEqual(isNotFound(new GLib.Error(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND, 'gone')), true);
-        assertEqual(isNotFound(new GLib.Error(Gio.IOErrorEnum, Gio.IOErrorEnum.PERMISSION_DENIED, 'no')), false);
-        assertEqual(isNotFound(new Error('plain')), false);
-        assertEqual(isNotFound(null), false);
-    });
 });
 
 system.exit(summary());
