@@ -9,7 +9,10 @@ import {initialPageIndex, PREFS_PAGE_ENV} from './lib/debug.js';
 import {prefsNav, prefsNavItems} from './lib/prefs-nav.js';
 import {vendorPageSpec} from './lib/prefs-pages.js';
 import {specPage} from './prefs/spec-page.js';
-import {buildPanelPage, buildPopupPage, buildDisplayPage, buildBehaviorPage} from './prefs/general.js';
+import {buildPanelPage} from './prefs/panel.js';
+import {buildPopupPage} from './prefs/popup.js';
+import {buildDisplayPage} from './prefs/display.js';
+import {buildBehaviorPage} from './prefs/behavior.js';
 import {buildCustomPage} from './prefs/custom.js';
 import {SecretFields} from './prefs/secret-fields.js';
 

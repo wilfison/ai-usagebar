@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:03-0300\n"
+"POT-Creation-Date: 2026-12-12 15:06-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -164,11 +164,11 @@ msgstr "Общие"
 msgid "Panel"
 msgstr "Панель"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "Всплывающее окно"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/display.js
 msgid "Display"
 msgstr "Отображение"
 
@@ -180,7 +180,7 @@ msgstr "Поведение"
 msgid "Vendors"
 msgstr "Провайдеры"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/panel.js
 msgid "Custom"
 msgstr "Пользовательский"
 
@@ -898,6 +898,120 @@ msgstr "Сеанс (5 ч)"
 msgid "MCP tools (monthly)"
 msgstr "Инструменты MCP (месяц)"
 
+#: prefs/behavior.js
+msgid "Refresh"
+msgstr "Обновление данных"
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/behavior.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr ""
+"Минимум %d с: при меньшем интервале конечные точки провайдеров ограничивают "
+"запросы."
+
+#: prefs/behavior.js
+msgid "Refresh interval (seconds)"
+msgstr "Интервал обновления (секунды)"
+
+#: prefs/behavior.js
+msgid "Projected unused quota (%)"
+msgstr "Прогноз неиспользованной квоты (%)"
+
+#: prefs/behavior.js
+msgid "Hours before the weekly reset"
+msgstr "Часов до недельного сброса"
+
+#: prefs/behavior.js
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: prefs/behavior.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+"Показывает системное уведомление, когда окно использования впервые достигает "
+"порога. Уведомление сможет сработать повторно после того, как использование "
+"опустится на 7 пунктов ниже порога или окно будет сброшено. Также "
+"предупреждает за 48 часов до истечения кредита сброса."
+
+#: prefs/behavior.js
+msgid "Notify on high usage"
+msgstr "Уведомлять о высоком использовании"
+
+#: prefs/behavior.js
+msgid "Notification threshold (%)"
+msgstr "Порог уведомления (%)"
+
+#: prefs/behavior.js
+msgid "Warn about unused weekly quota"
+msgstr "Предупреждать о неиспользованной недельной квоте"
+
+#: prefs/behavior.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr ""
+"Раз в неделю, когда недельная квота сбросится с большим неиспользованным "
+"остатком"
+
+#: prefs/behavior.js
+msgid "Updates"
+msgstr "Обновления расширения"
+
+#: prefs/behavior.js
+msgid "Check for updates"
+msgstr "Проверять обновления"
+
+#: prefs/behavior.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr "Раз в день спрашивать у GitHub, вышел ли более новый выпуск"
+
+#: prefs/behavior.js
+msgid "Service status"
+msgstr "Состояние сервиса"
+
+#: prefs/behavior.js
+msgid "Show provider status"
+msgstr "Показывать состояние провайдеров"
+
+#: prefs/behavior.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr ""
+"Отмечать Claude и Codex, когда их официальная страница состояния сообщает о "
+"проблеме"
+
+#: prefs/behavior.js
+msgid "Reset all settings?"
+msgstr "Сбросить все настройки?"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr ""
+"Все настройки вернутся к встроенным значениям по умолчанию; это действие "
+"нельзя отменить."
+
+#: prefs/behavior.js prefs/shortcut-row.js
+msgid "Cancel"
+msgstr "Отмена"
+
+#: prefs/behavior.js
+msgid "Reset"
+msgstr "Сброс"
+
+#: prefs/behavior.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr ""
+"Возвращает все настройки (включение провайдеров, пути, ключи, форматы и "
+"цвета) к встроенным значениям по умолчанию."
+
+#: prefs/behavior.js
+msgid "Reset all settings"
+msgstr "Сбросить все настройки"
+
 #: prefs/custom.js
 msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
@@ -978,75 +1092,56 @@ msgstr ""
 "необязательный множитель scale (например, 0.01) умножает показанные числа. "
 "Сохраняется, когда редактор теряет фокус, а сопоставление допустимо."
 
-#: prefs/general.js
-msgid "Panel position"
-msgstr "Положение на панели"
+#: prefs/display.js
+msgid "Primary vendor"
+msgstr "Основной провайдер"
 
-#: prefs/general.js
-msgid "Changes apply immediately."
-msgstr "Изменения применяются сразу."
-
-#: prefs/general.js
-msgid "Area"
-msgstr "Область"
-
-#: prefs/general.js
-msgid "Left"
-msgstr "Слева"
-
-#: prefs/general.js
-msgid "Center (beside the clock)"
-msgstr "По центру (рядом с часами)"
-
-#: prefs/general.js
-msgid "Right (beside the system menu)"
-msgstr "Справа (рядом с системным меню)"
-
-#: prefs/general.js
-msgid "Position within the area"
-msgstr "Положение в области"
-
-#: prefs/general.js
-msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
-msgstr ""
-"0 означает крайнее левое положение; в центре 0 находится слева от часов, а 1 "
-"справа"
-
-#: prefs/general.js
-msgid "Panel label"
-msgstr "Надпись на панели"
-
-#. Translators: the {token} names are literal placeholders the user
-#. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
 msgstr ""
-"Заполнители: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Показывается на панели, когда ни один провайдер не закреплён, первым "
+"открывается во всплывающем окне, и к нему возвращается переключение "
+"прокруткой"
 
-#: prefs/general.js
-msgid "Bar format"
-msgstr "Формат надписи"
+#: prefs/display.js
+msgid "Show vendor logos"
+msgstr "Показывать логотипы провайдеров"
 
-#: prefs/general.js
-msgid "Pace arrows"
-msgstr "Стрелки темпа"
+#: prefs/display.js
+msgid "Severity colors"
+msgstr "Цвета уровней использования"
 
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
-"Skipped when the format already has a pace placeholder."
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
 msgstr ""
-"Добавляет в конец надписи темп сеанса: ↑ выше графика, → по графику, ↓ ниже. "
-"Не применяется, если в формате уже есть заполнитель темпа."
+"Выберите цвет для каждого уровня использования. Сброс возвращает уровню "
+"встроенное значение по умолчанию."
 
-#: prefs/general.js
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/display.js
+msgid "Low"
+msgstr "Низкий"
+
+#: prefs/display.js
+msgid "Mid"
+msgstr "Средний"
+
+#: prefs/display.js
+msgid "High"
+msgstr "Высокий"
+
+#: prefs/display.js
+msgid "Critical"
+msgstr "Критический"
+
+#: prefs/panel.js
 msgid "Vendors on the panel"
 msgstr "Провайдеры на панели"
 
-#: prefs/general.js
+#: prefs/panel.js
 msgid ""
 "Each vendor switched on gets its own logo and label, side by side; clicking "
 "one opens the popup on it. With none on, the panel shows one vendor and "
@@ -1059,9 +1154,73 @@ msgstr ""
 "а прокрутка переключает их. В центральной области дополнительные провайдеры "
 "смещают часы от центра."
 
+#: prefs/panel.js
+msgid "Panel position"
+msgstr "Положение на панели"
+
+#: prefs/panel.js
+msgid "Changes apply immediately."
+msgstr "Изменения применяются сразу."
+
+#: prefs/panel.js
+msgid "Area"
+msgstr "Область"
+
+#: prefs/panel.js
+msgid "Left"
+msgstr "Слева"
+
+#: prefs/panel.js
+msgid "Center (beside the clock)"
+msgstr "По центру (рядом с часами)"
+
+#: prefs/panel.js
+msgid "Right (beside the system menu)"
+msgstr "Справа (рядом с системным меню)"
+
+#: prefs/panel.js
+msgid "Position within the area"
+msgstr "Положение в области"
+
+#: prefs/panel.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr ""
+"0 означает крайнее левое положение; в центре 0 находится слева от часов, а 1 "
+"справа"
+
+#: prefs/panel.js
+msgid "Panel label"
+msgstr "Надпись на панели"
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/panel.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+"Заполнители: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+
+#: prefs/panel.js
+msgid "Bar format"
+msgstr "Формат надписи"
+
+#: prefs/panel.js
+msgid "Pace arrows"
+msgstr "Стрелки темпа"
+
+#: prefs/panel.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+"Добавляет в конец надписи темп сеанса: ↑ выше графика, → по графику, ↓ ниже. "
+"Не применяется, если в формате уже есть заполнитель темпа."
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/popup.js
 msgid ""
 "Optional extra lines shown above the popup. Empty uses the built-in layout. "
 "Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
@@ -1071,15 +1230,15 @@ msgstr ""
 "пусто, используется встроенный макет. Заполнители: {plan} {session_pct} "
 "{session_reset} {weekly_pct} {weekly_reset}"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Popup format"
 msgstr "Формат всплывающего окна"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show pace marker"
 msgstr "Показывать метку темпа"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A tick at how much of the window has passed. Usage past it turns orange or "
 "red when it would run out before the reset."
@@ -1087,179 +1246,20 @@ msgstr ""
 "Метка, показывающая, какая часть окна уже прошла. Часть шкалы за меткой "
 "окрашивается в оранжевый или красный, если лимит закончится раньше сброса."
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show usage trend"
 msgstr "Показывать динамику использования"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A line of recent readings under each usage window, kept in the local cache"
 msgstr ""
 "Линия недавних показаний под каждым окном использования; данные хранятся в "
 "локальном кэше"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Shortcut to open"
 msgstr "Комбинация клавиш для открытия"
-
-#: prefs/general.js
-msgid "Primary vendor"
-msgstr "Основной провайдер"
-
-#: prefs/general.js
-msgid ""
-"Shown on the panel when no vendor is pinned, opened first in the popup, and "
-"the scroll-cycle reset target"
-msgstr ""
-"Показывается на панели, когда ни один провайдер не закреплён, первым "
-"открывается во всплывающем окне, и к нему возвращается переключение "
-"прокруткой"
-
-#: prefs/general.js
-msgid "Show vendor logos"
-msgstr "Показывать логотипы провайдеров"
-
-#: prefs/general.js
-msgid "Severity colors"
-msgstr "Цвета уровней использования"
-
-#: prefs/general.js
-msgid ""
-"Pick a color per severity tier. Reset returns a tier to its built-in default."
-msgstr ""
-"Выберите цвет для каждого уровня использования. Сброс возвращает уровню "
-"встроенное значение по умолчанию."
-
-#. Translators: Low/Mid/High/Critical are usage-severity tier names.
-#: prefs/general.js
-msgid "Low"
-msgstr "Низкий"
-
-#: prefs/general.js
-msgid "Mid"
-msgstr "Средний"
-
-#: prefs/general.js
-msgid "High"
-msgstr "Высокий"
-
-#: prefs/general.js
-msgid "Critical"
-msgstr "Критический"
-
-#: prefs/general.js
-msgid "Refresh"
-msgstr "Обновление данных"
-
-#. Translators: %d is the minimum refresh interval in seconds.
-#: prefs/general.js
-#, javascript-format
-msgid "Minimum %d s: the upstream endpoints rate-limit below that."
-msgstr ""
-"Минимум %d с: при меньшем интервале конечные точки провайдеров ограничивают "
-"запросы."
-
-#: prefs/general.js
-msgid "Refresh interval (seconds)"
-msgstr "Интервал обновления (секунды)"
-
-#: prefs/general.js
-msgid "Notifications"
-msgstr "Уведомления"
-
-#: prefs/general.js
-msgid ""
-"Show a desktop notification the first time a usage window reaches the "
-"threshold. It re-arms when usage drops 7 points below it or the window "
-"resets, and warns 48 hours before a reset credit expires."
-msgstr ""
-"Показывает системное уведомление, когда окно использования впервые достигает "
-"порога. Уведомление сможет сработать повторно после того, как использование "
-"опустится на 7 пунктов ниже порога или окно будет сброшено. Также "
-"предупреждает за 48 часов до истечения кредита сброса."
-
-#: prefs/general.js
-msgid "Notify on high usage"
-msgstr "Уведомлять о высоком использовании"
-
-#: prefs/general.js
-msgid "Notification threshold (%)"
-msgstr "Порог уведомления (%)"
-
-#: prefs/general.js
-msgid "Warn about unused weekly quota"
-msgstr "Предупреждать о неиспользованной недельной квоте"
-
-#: prefs/general.js
-msgid "Once per week, when the weekly quota will reset with much of it unused"
-msgstr ""
-"Раз в неделю, когда недельная квота сбросится с большим неиспользованным "
-"остатком"
-
-#: prefs/general.js
-msgid "Projected unused quota (%)"
-msgstr "Прогноз неиспользованной квоты (%)"
-
-#: prefs/general.js
-msgid "Hours before the weekly reset"
-msgstr "Часов до недельного сброса"
-
-#: prefs/general.js
-msgid "Updates"
-msgstr "Обновления расширения"
-
-#: prefs/general.js
-msgid "Check for updates"
-msgstr "Проверять обновления"
-
-#: prefs/general.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr "Раз в день спрашивать у GitHub, вышел ли более новый выпуск"
-
-#: prefs/general.js
-msgid "Service status"
-msgstr "Состояние сервиса"
-
-#: prefs/general.js
-msgid "Show provider status"
-msgstr "Показывать состояние провайдеров"
-
-#: prefs/general.js
-msgid "Mark Claude and Codex when their official status page reports a problem"
-msgstr ""
-"Отмечать Claude и Codex, когда их официальная страница состояния сообщает о "
-"проблеме"
-
-#: prefs/general.js
-msgid "Reset"
-msgstr "Сброс"
-
-#: prefs/general.js
-msgid ""
-"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
-"its built-in default."
-msgstr ""
-"Возвращает все настройки (включение провайдеров, пути, ключи, форматы и "
-"цвета) к встроенным значениям по умолчанию."
-
-#: prefs/general.js
-msgid "Reset all settings"
-msgstr "Сбросить все настройки"
-
-#: prefs/general.js
-msgid "Reset all settings?"
-msgstr "Сбросить все настройки?"
-
-#: prefs/general.js
-msgid ""
-"This restores every setting to its built-in default and cannot be undone."
-msgstr ""
-"Все настройки вернутся к встроенным значениям по умолчанию; это действие "
-"нельзя отменить."
-
-#: prefs/general.js prefs/shortcut-row.js
-msgid "Cancel"
-msgstr "Отмена"
 
 #: prefs/secret-rows.js
 msgid "Keyring is locked."

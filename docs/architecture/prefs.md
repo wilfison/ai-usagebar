@@ -5,7 +5,7 @@ description: prefs.js runs in its own process with pure imports only and replace
 tags: [gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:03:36Z
+  at: 2026-12-12T18:06:24Z
 sources:
   - id: prefs
     title: prefs.js
@@ -20,11 +20,11 @@ sources:
 
 # Process boundary
 
-`prefs.js` runs in a separate process and cannot import the gi-bound adapter registry.[^prefs] The General pages (`prefs/general.js`) use `lib/vendors.js` (`VENDOR_LABELS`) for the primary-vendor combo, and the prefs code imports only pure modules otherwise (`prefs/custom.js` takes `validateMapping` and `parseExtraHeaders` from `lib/vendors/custom/mapping.js` for its JSON editors, which keeps the response parser out of the prefs process).
+`prefs.js` runs in a separate process and cannot import the gi-bound adapter registry.[^prefs] The Display page (`prefs/display.js`) uses `lib/vendors.js` (`VENDOR_LABELS`) for the primary-vendor combo, and the prefs code imports only pure modules otherwise (`prefs/custom.js` takes `validateMapping` and `parseExtraHeaders` from `lib/vendors/custom/mapping.js` for its JSON editors, which keeps the response parser out of the prefs process).
 
 # Pages
 
-Pages live in `prefs/` (`general.js`, `custom.js`) built from one kind of row per file: the plain GSettings rows in `prefs/widgets.js`, `secret-rows.js`, `json-editor.js`, `color-row.js` and `shortcut-row.js`. Built-in vendor pages are data: each vendor's descriptor (`lib/vendors/<id>/meta.js`) carries its groups as `prefs(_)`, built from the row helpers in `lib/prefs-rows.js`, and `vendorPageSpec` in `lib/prefs-pages.js`[^pages] hands them to `specPage()` (`prefs/spec-page.js`); the custom provider has none and keeps its hand-built page; an entry with a `validate(text, _)` becomes an apply-button row saved only when that finds no problem. Secret fields (password rows, the custom extra headers editor) are not bound to GSettings: they go through one `SecretFields` per window (`prefs/secret-fields.js`), which keeps them in the keyring (see [secrets and the keyring](/architecture/secrets.md)). `make pack` ships `prefs/` through `--extra-source`, so a new top-level directory needs one too.
+Pages live in `prefs/`, one per file (`panel.js`, `popup.js`, `display.js`, `behavior.js`, `custom.js`), built from one kind of row per file: the plain GSettings rows in `prefs/widgets.js`, `secret-rows.js`, `json-editor.js`, `color-row.js` and `shortcut-row.js`. Built-in vendor pages are data: each vendor's descriptor (`lib/vendors/<id>/meta.js`) carries its groups as `prefs(_)`, built from the row helpers in `lib/prefs-rows.js`, and `vendorPageSpec` in `lib/prefs-pages.js`[^pages] hands them to `specPage()` (`prefs/spec-page.js`); the custom provider has none and keeps its hand-built page; an entry with a `validate(text, _)` becomes an apply-button row saved only when that finds no problem. Secret fields (password rows, the custom extra headers editor) are not bound to GSettings: they go through one `SecretFields` per window (`prefs/secret-fields.js`), which keeps them in the keyring (see [secrets and the keyring](/architecture/secrets.md)). `make pack` ships `prefs/` through `--extra-source`, so a new top-level directory needs one too.
 
 # Sidebar
 

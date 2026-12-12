@@ -5,7 +5,7 @@ description: The {token} placeholders that fill the panel label (bar-format) and
 tags: [pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:03:27Z
+  at: 2026-12-12T18:06:36Z
 sources:
   - id: format
     title: lib/format.js
@@ -13,9 +13,12 @@ sources:
   - id: placeholder-common
     title: lib/vendors/placeholder-common.js
     resource: lib/vendors/placeholder-common.js
-  - id: config
-    title: prefs/general.js
-    resource: prefs/general.js
+  - id: prefs-panel
+    title: prefs/panel.js
+    resource: prefs/panel.js
+  - id: prefs-popup
+    title: prefs/popup.js
+    resource: prefs/popup.js
   - id: openrouter
     title: lib/vendors/openrouter/parser.js
     resource: lib/vendors/openrouter/parser.js
@@ -29,7 +32,7 @@ sources:
 
 # Where they apply
 
-Two settings take `{token}` placeholders, both under *General* in preferences:[^config]
+Two settings take `{token}` placeholders, both under *General* in preferences:[^prefs-panel][^prefs-popup]
 
 - **Bar format** under *Panel* (`bar-format`, default `{session_pct}% · {session_reset}`). Each pinned vendor fills its own segment.
 - **Popup format** under *Popup* (`tooltip-format`, extra popup rows, empty by default). One row per line.

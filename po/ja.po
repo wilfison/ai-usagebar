@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:03-0300\n"
+"POT-Creation-Date: 2026-12-12 15:06-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -161,11 +161,11 @@ msgstr "一般"
 msgid "Panel"
 msgstr "パネル"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "ポップアップ"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/display.js
 msgid "Display"
 msgstr "表示"
 
@@ -177,7 +177,7 @@ msgstr "動作"
 msgid "Vendors"
 msgstr "プロバイダー"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/panel.js
 msgid "Custom"
 msgstr "カスタム"
 
@@ -883,6 +883,113 @@ msgstr "セッション (5時間)"
 msgid "MCP tools (monthly)"
 msgstr "MCP ツール (月間)"
 
+#: prefs/behavior.js
+msgid "Refresh"
+msgstr "更新"
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/behavior.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr ""
+"最小 %d 秒: これより短いと、提供元のエンドポイントでレート制限がかかります。"
+
+#: prefs/behavior.js
+msgid "Refresh interval (seconds)"
+msgstr "更新間隔 (秒)"
+
+#: prefs/behavior.js
+msgid "Projected unused quota (%)"
+msgstr "未使用の見込み (%)"
+
+#: prefs/behavior.js
+msgid "Hours before the weekly reset"
+msgstr "週間リセットまでの時間"
+
+#: prefs/behavior.js
+msgid "Notifications"
+msgstr "通知"
+
+#: prefs/behavior.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+"使用量ウィンドウが初めてしきい値に達したときにデスクトップ通知を表示します。"
+"使用量がしきい値より 7 ポイント下がるか、ウィンドウがリセットされると再び有効"
+"になります。リセットクレジットの期限の 48 時間前にも通知します。"
+
+#: prefs/behavior.js
+msgid "Notify on high usage"
+msgstr "使用量が多いときに通知"
+
+#: prefs/behavior.js
+msgid "Notification threshold (%)"
+msgstr "通知のしきい値 (%)"
+
+#: prefs/behavior.js
+msgid "Warn about unused weekly quota"
+msgstr "未使用の週間クォータを通知"
+
+#: prefs/behavior.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr "週に一度、週間クォータが多く残ったままリセットされそうなとき"
+
+#: prefs/behavior.js
+msgid "Updates"
+msgstr "アップデート"
+
+#: prefs/behavior.js
+msgid "Check for updates"
+msgstr "アップデートを確認"
+
+#: prefs/behavior.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr "1 日 1 回、新しいリリースがあるか GitHub に問い合わせます"
+
+#: prefs/behavior.js
+msgid "Service status"
+msgstr "サービスの状態"
+
+#: prefs/behavior.js
+msgid "Show provider status"
+msgstr "プロバイダーの状態を表示"
+
+#: prefs/behavior.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr ""
+"公式のステータスページで問題が報告されたときに Claude と Codex に印を付けます"
+
+#: prefs/behavior.js
+msgid "Reset all settings?"
+msgstr "すべての設定をリセットしますか?"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr "すべての設定が組み込みの既定値に戻ります。この操作は元に戻せません。"
+
+#: prefs/behavior.js prefs/shortcut-row.js
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: prefs/behavior.js
+msgid "Reset"
+msgstr "リセット"
+
+#: prefs/behavior.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr ""
+"すべての設定 (プロバイダーのオン/オフ、パス、キー、書式、色) を組み込みの既定"
+"値に戻します。"
+
+#: prefs/behavior.js
+msgid "Reset all settings"
+msgstr "すべての設定をリセット"
+
 #: prefs/custom.js
 msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
@@ -962,73 +1069,55 @@ msgstr ""
 "する数値にその係数を掛けます。エディターがフォーカスを失い、マッピングが有効"
 "な場合に保存されます。"
 
-#: prefs/general.js
-msgid "Panel position"
-msgstr "パネル上の位置"
+#: prefs/display.js
+msgid "Primary vendor"
+msgstr "メインのプロバイダー"
 
-#: prefs/general.js
-msgid "Changes apply immediately."
-msgstr "変更はすぐに反映されます。"
-
-#: prefs/general.js
-msgid "Area"
-msgstr "エリア"
-
-#: prefs/general.js
-msgid "Left"
-msgstr "左"
-
-#: prefs/general.js
-msgid "Center (beside the clock)"
-msgstr "中央 (時計の隣)"
-
-#: prefs/general.js
-msgid "Right (beside the system menu)"
-msgstr "右 (システムメニューの隣)"
-
-#: prefs/general.js
-msgid "Position within the area"
-msgstr "エリア内の位置"
-
-#: prefs/general.js
-msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
-msgstr "0 が左端です。中央では 0 が時計の左、1 が時計の右になります"
-
-#: prefs/general.js
-msgid "Panel label"
-msgstr "パネルのラベル"
-
-#. Translators: the {token} names are literal placeholders the user
-#. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
 msgstr ""
-"プレースホルダー: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"プロバイダーが固定されていないときにパネルに表示され、ポップアップで最初に開"
+"かれ、スクロール切り替えの戻り先になります"
 
-#: prefs/general.js
-msgid "Bar format"
-msgstr "ラベルの書式"
+#: prefs/display.js
+msgid "Show vendor logos"
+msgstr "プロバイダーのロゴを表示"
 
-#: prefs/general.js
-msgid "Pace arrows"
-msgstr "ペース矢印"
+#: prefs/display.js
+msgid "Severity colors"
+msgstr "深刻度の色"
 
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
-"Skipped when the format already has a pace placeholder."
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
 msgstr ""
-"ラベルの末尾にセッションのペースを付けます: ↑ ペースを上回る、→ 順調、↓ 下回"
-"る。書式にすでにペースのプレースホルダーがある場合は付けません。"
+"深刻度のレベルごとに色を選びます。リセットすると、そのレベルは組み込みの既定"
+"値に戻ります。"
 
-#: prefs/general.js
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/display.js
+msgid "Low"
+msgstr "低"
+
+#: prefs/display.js
+msgid "Mid"
+msgstr "中"
+
+#: prefs/display.js
+msgid "High"
+msgstr "高"
+
+#: prefs/display.js
+msgid "Critical"
+msgstr "重大"
+
+#: prefs/panel.js
 msgid "Vendors on the panel"
 msgstr "パネルに表示するプロバイダー"
 
-#: prefs/general.js
+#: prefs/panel.js
 msgid ""
 "Each vendor switched on gets its own logo and label, side by side; clicking "
 "one opens the popup on it. With none on, the panel shows one vendor and "
@@ -1040,9 +1129,71 @@ msgstr ""
 "ネルには 1 つのプロバイダーだけが表示され、スクロールで切り替わります。中央エ"
 "リアでは、プロバイダーが増えると時計が中央からずれます。"
 
+#: prefs/panel.js
+msgid "Panel position"
+msgstr "パネル上の位置"
+
+#: prefs/panel.js
+msgid "Changes apply immediately."
+msgstr "変更はすぐに反映されます。"
+
+#: prefs/panel.js
+msgid "Area"
+msgstr "エリア"
+
+#: prefs/panel.js
+msgid "Left"
+msgstr "左"
+
+#: prefs/panel.js
+msgid "Center (beside the clock)"
+msgstr "中央 (時計の隣)"
+
+#: prefs/panel.js
+msgid "Right (beside the system menu)"
+msgstr "右 (システムメニューの隣)"
+
+#: prefs/panel.js
+msgid "Position within the area"
+msgstr "エリア内の位置"
+
+#: prefs/panel.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr "0 が左端です。中央では 0 が時計の左、1 が時計の右になります"
+
+#: prefs/panel.js
+msgid "Panel label"
+msgstr "パネルのラベル"
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/panel.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+"プレースホルダー: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+
+#: prefs/panel.js
+msgid "Bar format"
+msgstr "ラベルの書式"
+
+#: prefs/panel.js
+msgid "Pace arrows"
+msgstr "ペース矢印"
+
+#: prefs/panel.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+"ラベルの末尾にセッションのペースを付けます: ↑ ペースを上回る、→ 順調、↓ 下回"
+"る。書式にすでにペースのプレースホルダーがある場合は付けません。"
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/popup.js
 msgid ""
 "Optional extra lines shown above the popup. Empty uses the built-in layout. "
 "Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
@@ -1052,15 +1203,15 @@ msgstr ""
 "を使用します。プレースホルダー: {plan} {session_pct} {session_reset} "
 "{weekly_pct} {weekly_reset}"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Popup format"
 msgstr "ポップアップの書式"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show pace marker"
 msgstr "ペースマーカーを表示"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A tick at how much of the window has passed. Usage past it turns orange or "
 "red when it would run out before the reset."
@@ -1068,171 +1219,20 @@ msgstr ""
 "ウィンドウの経過位置を示す目盛りです。それを超えた使用量は、リセット前に使い"
 "切りそうな場合にオレンジまたは赤になります。"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show usage trend"
 msgstr "使用量の推移を表示"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A line of recent readings under each usage window, kept in the local cache"
 msgstr ""
 "各使用量ウィンドウの下に最近の計測値を線で表示します。計測値はローカルキャッ"
 "シュに保存されます"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Shortcut to open"
 msgstr "ポップアップを開くショートカット"
-
-#: prefs/general.js
-msgid "Primary vendor"
-msgstr "メインのプロバイダー"
-
-#: prefs/general.js
-msgid ""
-"Shown on the panel when no vendor is pinned, opened first in the popup, and "
-"the scroll-cycle reset target"
-msgstr ""
-"プロバイダーが固定されていないときにパネルに表示され、ポップアップで最初に開"
-"かれ、スクロール切り替えの戻り先になります"
-
-#: prefs/general.js
-msgid "Show vendor logos"
-msgstr "プロバイダーのロゴを表示"
-
-#: prefs/general.js
-msgid "Severity colors"
-msgstr "深刻度の色"
-
-#: prefs/general.js
-msgid ""
-"Pick a color per severity tier. Reset returns a tier to its built-in default."
-msgstr ""
-"深刻度のレベルごとに色を選びます。リセットすると、そのレベルは組み込みの既定"
-"値に戻ります。"
-
-#. Translators: Low/Mid/High/Critical are usage-severity tier names.
-#: prefs/general.js
-msgid "Low"
-msgstr "低"
-
-#: prefs/general.js
-msgid "Mid"
-msgstr "中"
-
-#: prefs/general.js
-msgid "High"
-msgstr "高"
-
-#: prefs/general.js
-msgid "Critical"
-msgstr "重大"
-
-#: prefs/general.js
-msgid "Refresh"
-msgstr "更新"
-
-#. Translators: %d is the minimum refresh interval in seconds.
-#: prefs/general.js
-#, javascript-format
-msgid "Minimum %d s: the upstream endpoints rate-limit below that."
-msgstr ""
-"最小 %d 秒: これより短いと、提供元のエンドポイントでレート制限がかかります。"
-
-#: prefs/general.js
-msgid "Refresh interval (seconds)"
-msgstr "更新間隔 (秒)"
-
-#: prefs/general.js
-msgid "Notifications"
-msgstr "通知"
-
-#: prefs/general.js
-msgid ""
-"Show a desktop notification the first time a usage window reaches the "
-"threshold. It re-arms when usage drops 7 points below it or the window "
-"resets, and warns 48 hours before a reset credit expires."
-msgstr ""
-"使用量ウィンドウが初めてしきい値に達したときにデスクトップ通知を表示します。"
-"使用量がしきい値より 7 ポイント下がるか、ウィンドウがリセットされると再び有効"
-"になります。リセットクレジットの期限の 48 時間前にも通知します。"
-
-#: prefs/general.js
-msgid "Notify on high usage"
-msgstr "使用量が多いときに通知"
-
-#: prefs/general.js
-msgid "Notification threshold (%)"
-msgstr "通知のしきい値 (%)"
-
-#: prefs/general.js
-msgid "Warn about unused weekly quota"
-msgstr "未使用の週間クォータを通知"
-
-#: prefs/general.js
-msgid "Once per week, when the weekly quota will reset with much of it unused"
-msgstr "週に一度、週間クォータが多く残ったままリセットされそうなとき"
-
-#: prefs/general.js
-msgid "Projected unused quota (%)"
-msgstr "未使用の見込み (%)"
-
-#: prefs/general.js
-msgid "Hours before the weekly reset"
-msgstr "週間リセットまでの時間"
-
-#: prefs/general.js
-msgid "Updates"
-msgstr "アップデート"
-
-#: prefs/general.js
-msgid "Check for updates"
-msgstr "アップデートを確認"
-
-#: prefs/general.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr "1 日 1 回、新しいリリースがあるか GitHub に問い合わせます"
-
-#: prefs/general.js
-msgid "Service status"
-msgstr "サービスの状態"
-
-#: prefs/general.js
-msgid "Show provider status"
-msgstr "プロバイダーの状態を表示"
-
-#: prefs/general.js
-msgid "Mark Claude and Codex when their official status page reports a problem"
-msgstr ""
-"公式のステータスページで問題が報告されたときに Claude と Codex に印を付けます"
-
-#: prefs/general.js
-msgid "Reset"
-msgstr "リセット"
-
-#: prefs/general.js
-msgid ""
-"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
-"its built-in default."
-msgstr ""
-"すべての設定 (プロバイダーのオン/オフ、パス、キー、書式、色) を組み込みの既定"
-"値に戻します。"
-
-#: prefs/general.js
-msgid "Reset all settings"
-msgstr "すべての設定をリセット"
-
-#: prefs/general.js
-msgid "Reset all settings?"
-msgstr "すべての設定をリセットしますか?"
-
-#: prefs/general.js
-msgid ""
-"This restores every setting to its built-in default and cannot be undone."
-msgstr "すべての設定が組み込みの既定値に戻ります。この操作は元に戻せません。"
-
-#: prefs/general.js prefs/shortcut-row.js
-msgid "Cancel"
-msgstr "キャンセル"
 
 #: prefs/secret-rows.js
 msgid "Keyring is locked."

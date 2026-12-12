@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:03-0300\n"
+"POT-Creation-Date: 2026-12-12 15:06-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -161,11 +161,11 @@ msgstr "常规"
 msgid "Panel"
 msgstr "面板"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "弹出窗口"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/display.js
 msgid "Display"
 msgstr "显示"
 
@@ -177,7 +177,7 @@ msgstr "行为"
 msgid "Vendors"
 msgstr "服务商"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/panel.js
 msgid "Custom"
 msgstr "自定义"
 
@@ -869,6 +869,108 @@ msgstr "5 小时会话"
 msgid "MCP tools (monthly)"
 msgstr "每月 MCP 工具"
 
+#: prefs/behavior.js
+msgid "Refresh"
+msgstr "刷新"
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/behavior.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr "最小 %d 秒：低于此值时上游端点会限制请求频率。"
+
+#: prefs/behavior.js
+msgid "Refresh interval (seconds)"
+msgstr "刷新间隔（秒）"
+
+#: prefs/behavior.js
+msgid "Projected unused quota (%)"
+msgstr "预计未使用额度 (%)"
+
+#: prefs/behavior.js
+msgid "Hours before the weekly reset"
+msgstr "每周重置前的小时数"
+
+#: prefs/behavior.js
+msgid "Notifications"
+msgstr "通知"
+
+#: prefs/behavior.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+"用量窗口首次达到阈值时显示桌面通知。用量降到阈值以下 7 个百分点或窗口重置后会"
+"重新启用，并在重置券到期前 48 小时发出提醒。"
+
+#: prefs/behavior.js
+msgid "Notify on high usage"
+msgstr "用量较高时通知"
+
+#: prefs/behavior.js
+msgid "Notification threshold (%)"
+msgstr "通知阈值（%）"
+
+#: prefs/behavior.js
+msgid "Warn about unused weekly quota"
+msgstr "提醒未用完的每周额度"
+
+#: prefs/behavior.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr "每周一次,在每周额度将在大量未用的情况下重置时"
+
+#: prefs/behavior.js
+msgid "Updates"
+msgstr "更新"
+
+#: prefs/behavior.js
+msgid "Check for updates"
+msgstr "检查更新"
+
+#: prefs/behavior.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr "每天向 GitHub 查询一次是否有新版本"
+
+#: prefs/behavior.js
+msgid "Service status"
+msgstr "服务状态"
+
+#: prefs/behavior.js
+msgid "Show provider status"
+msgstr "显示服务商状态"
+
+#: prefs/behavior.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr "官方状态页报告问题时标记 Claude 和 Codex"
+
+#: prefs/behavior.js
+msgid "Reset all settings?"
+msgstr "重置所有设置？"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr "这会将所有设置恢复为内置默认值，且无法撤销。"
+
+#: prefs/behavior.js prefs/shortcut-row.js
+msgid "Cancel"
+msgstr "取消"
+
+#: prefs/behavior.js
+msgid "Reset"
+msgstr "重置"
+
+#: prefs/behavior.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr "将所有设置（服务商开关、路径、密钥、格式和颜色）恢复为内置默认值。"
+
+#: prefs/behavior.js
+msgid "Reset all settings"
+msgstr "重置所有设置"
+
 #: prefs/custom.js
 msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
@@ -940,73 +1042,52 @@ msgstr ""
 "的货币（例如 \"USD\"）会将已用量 + 限额或文本显示为金额，可选的 scale 系数"
 "（例如 0.01）会与显示的数字相乘。编辑器失去焦点且映射有效时保存。"
 
-#: prefs/general.js
-msgid "Panel position"
-msgstr "面板位置"
+#: prefs/display.js
+msgid "Primary vendor"
+msgstr "主要服务商"
 
-#: prefs/general.js
-msgid "Changes apply immediately."
-msgstr "更改立即生效。"
-
-#: prefs/general.js
-msgid "Area"
-msgstr "区域"
-
-#: prefs/general.js
-msgid "Left"
-msgstr "左侧"
-
-#: prefs/general.js
-msgid "Center (beside the clock)"
-msgstr "中间（时钟旁）"
-
-#: prefs/general.js
-msgid "Right (beside the system menu)"
-msgstr "右侧（系统菜单旁）"
-
-#: prefs/general.js
-msgid "Position within the area"
-msgstr "区域内的位置"
-
-#: prefs/general.js
-msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
-msgstr "0 为最左；在中间区域，0 位于时钟左侧，1 位于右侧"
-
-#: prefs/general.js
-msgid "Panel label"
-msgstr "面板标签"
-
-#. Translators: the {token} names are literal placeholders the user
-#. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
 msgstr ""
-"占位符：{vendor_short} {session_pct}% {session_reset} {plan} {weekly_pct} "
-"{weekly_reset}"
+"未固定任何服务商时显示在面板上，在弹出窗口中最先展开，也是滚动切换的复位目标"
 
-#: prefs/general.js
-msgid "Bar format"
-msgstr "面板标签格式"
+#: prefs/display.js
+msgid "Show vendor logos"
+msgstr "显示服务商徽标"
 
-#: prefs/general.js
-msgid "Pace arrows"
-msgstr "节奏箭头"
+#: prefs/display.js
+msgid "Severity colors"
+msgstr "严重程度颜色"
 
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
-"Skipped when the format already has a pace placeholder."
-msgstr ""
-"在标签末尾附加会话节奏：↑ 超前，→ 正常，↓ 偏低。若格式中已有节奏占位符则不附"
-"加。"
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
+msgstr "为每个严重程度等级选择颜色。重置会将该等级恢复为内置默认值。"
 
-#: prefs/general.js
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/display.js
+msgid "Low"
+msgstr "低"
+
+#: prefs/display.js
+msgid "Mid"
+msgstr "中"
+
+#: prefs/display.js
+msgid "High"
+msgstr "高"
+
+#: prefs/display.js
+msgid "Critical"
+msgstr "严重"
+
+#: prefs/panel.js
 msgid "Vendors on the panel"
 msgstr "面板上的服务商"
 
-#: prefs/general.js
+#: prefs/panel.js
 msgid ""
 "Each vendor switched on gets its own logo and label, side by side; clicking "
 "one opens the popup on it. With none on, the panel shows one vendor and "
@@ -1017,9 +1098,71 @@ msgstr ""
 "窗口。全部关闭时，面板只显示一个服务商，滚动可切换。在中间区域，额外的服务商"
 "会使时钟偏离中心。"
 
+#: prefs/panel.js
+msgid "Panel position"
+msgstr "面板位置"
+
+#: prefs/panel.js
+msgid "Changes apply immediately."
+msgstr "更改立即生效。"
+
+#: prefs/panel.js
+msgid "Area"
+msgstr "区域"
+
+#: prefs/panel.js
+msgid "Left"
+msgstr "左侧"
+
+#: prefs/panel.js
+msgid "Center (beside the clock)"
+msgstr "中间（时钟旁）"
+
+#: prefs/panel.js
+msgid "Right (beside the system menu)"
+msgstr "右侧（系统菜单旁）"
+
+#: prefs/panel.js
+msgid "Position within the area"
+msgstr "区域内的位置"
+
+#: prefs/panel.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr "0 为最左；在中间区域，0 位于时钟左侧，1 位于右侧"
+
+#: prefs/panel.js
+msgid "Panel label"
+msgstr "面板标签"
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/panel.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+"占位符：{vendor_short} {session_pct}% {session_reset} {plan} {weekly_pct} "
+"{weekly_reset}"
+
+#: prefs/panel.js
+msgid "Bar format"
+msgstr "面板标签格式"
+
+#: prefs/panel.js
+msgid "Pace arrows"
+msgstr "节奏箭头"
+
+#: prefs/panel.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+"在标签末尾附加会话节奏：↑ 超前，→ 正常，↓ 偏低。若格式中已有节奏占位符则不附"
+"加。"
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/popup.js
 msgid ""
 "Optional extra lines shown above the popup. Empty uses the built-in layout. "
 "Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
@@ -1028,15 +1171,15 @@ msgstr ""
 "显示在弹出窗口顶部的可选附加行。留空则使用内置布局。占位符：{plan} "
 "{session_pct} {session_reset} {weekly_pct} {weekly_reset}"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Popup format"
 msgstr "弹出窗口格式"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show pace marker"
 msgstr "显示节奏标记"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A tick at how much of the window has passed. Usage past it turns orange or "
 "red when it would run out before the reset."
@@ -1044,161 +1187,18 @@ msgstr ""
 "在窗口已过去的位置显示一个刻度。超出刻度的用量若会在重置前耗尽，则变为橙色或"
 "红色。"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show usage trend"
 msgstr "显示用量趋势"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A line of recent readings under each usage window, kept in the local cache"
 msgstr "在每个用量窗口下方绘制近期读数的折线，数据保存在本地缓存中"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Shortcut to open"
 msgstr "打开弹出窗口的快捷键"
-
-#: prefs/general.js
-msgid "Primary vendor"
-msgstr "主要服务商"
-
-#: prefs/general.js
-msgid ""
-"Shown on the panel when no vendor is pinned, opened first in the popup, and "
-"the scroll-cycle reset target"
-msgstr ""
-"未固定任何服务商时显示在面板上，在弹出窗口中最先展开，也是滚动切换的复位目标"
-
-#: prefs/general.js
-msgid "Show vendor logos"
-msgstr "显示服务商徽标"
-
-#: prefs/general.js
-msgid "Severity colors"
-msgstr "严重程度颜色"
-
-#: prefs/general.js
-msgid ""
-"Pick a color per severity tier. Reset returns a tier to its built-in default."
-msgstr "为每个严重程度等级选择颜色。重置会将该等级恢复为内置默认值。"
-
-#. Translators: Low/Mid/High/Critical are usage-severity tier names.
-#: prefs/general.js
-msgid "Low"
-msgstr "低"
-
-#: prefs/general.js
-msgid "Mid"
-msgstr "中"
-
-#: prefs/general.js
-msgid "High"
-msgstr "高"
-
-#: prefs/general.js
-msgid "Critical"
-msgstr "严重"
-
-#: prefs/general.js
-msgid "Refresh"
-msgstr "刷新"
-
-#. Translators: %d is the minimum refresh interval in seconds.
-#: prefs/general.js
-#, javascript-format
-msgid "Minimum %d s: the upstream endpoints rate-limit below that."
-msgstr "最小 %d 秒：低于此值时上游端点会限制请求频率。"
-
-#: prefs/general.js
-msgid "Refresh interval (seconds)"
-msgstr "刷新间隔（秒）"
-
-#: prefs/general.js
-msgid "Notifications"
-msgstr "通知"
-
-#: prefs/general.js
-msgid ""
-"Show a desktop notification the first time a usage window reaches the "
-"threshold. It re-arms when usage drops 7 points below it or the window "
-"resets, and warns 48 hours before a reset credit expires."
-msgstr ""
-"用量窗口首次达到阈值时显示桌面通知。用量降到阈值以下 7 个百分点或窗口重置后会"
-"重新启用，并在重置券到期前 48 小时发出提醒。"
-
-#: prefs/general.js
-msgid "Notify on high usage"
-msgstr "用量较高时通知"
-
-#: prefs/general.js
-msgid "Notification threshold (%)"
-msgstr "通知阈值（%）"
-
-#: prefs/general.js
-msgid "Warn about unused weekly quota"
-msgstr "提醒未用完的每周额度"
-
-#: prefs/general.js
-msgid "Once per week, when the weekly quota will reset with much of it unused"
-msgstr "每周一次,在每周额度将在大量未用的情况下重置时"
-
-#: prefs/general.js
-msgid "Projected unused quota (%)"
-msgstr "预计未使用额度 (%)"
-
-#: prefs/general.js
-msgid "Hours before the weekly reset"
-msgstr "每周重置前的小时数"
-
-#: prefs/general.js
-msgid "Updates"
-msgstr "更新"
-
-#: prefs/general.js
-msgid "Check for updates"
-msgstr "检查更新"
-
-#: prefs/general.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr "每天向 GitHub 查询一次是否有新版本"
-
-#: prefs/general.js
-msgid "Service status"
-msgstr "服务状态"
-
-#: prefs/general.js
-msgid "Show provider status"
-msgstr "显示服务商状态"
-
-#: prefs/general.js
-msgid "Mark Claude and Codex when their official status page reports a problem"
-msgstr "官方状态页报告问题时标记 Claude 和 Codex"
-
-#: prefs/general.js
-msgid "Reset"
-msgstr "重置"
-
-#: prefs/general.js
-msgid ""
-"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
-"its built-in default."
-msgstr "将所有设置（服务商开关、路径、密钥、格式和颜色）恢复为内置默认值。"
-
-#: prefs/general.js
-msgid "Reset all settings"
-msgstr "重置所有设置"
-
-#: prefs/general.js
-msgid "Reset all settings?"
-msgstr "重置所有设置？"
-
-#: prefs/general.js
-msgid ""
-"This restores every setting to its built-in default and cannot be undone."
-msgstr "这会将所有设置恢复为内置默认值，且无法撤销。"
-
-#: prefs/general.js prefs/shortcut-row.js
-msgid "Cancel"
-msgstr "取消"
 
 #: prefs/secret-rows.js
 msgid "Keyring is locked."

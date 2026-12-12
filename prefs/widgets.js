@@ -6,6 +6,10 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {schemaRange, schemaChoices} from '../lib/prefs-pages.js';
 
+// User-facing strings are wrapped in `_()` inside the builders of prefs/, never
+// at module top level: the gettext domain is not yet bound when the module is
+// first evaluated.
+
 // Only a GSettings handler outlives the window (the settings object is the
 // extension's), so each one goes through onSetting, whose disconnect the
 // window runs on close-request. Signals on widgets die with them.

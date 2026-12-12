@@ -97,7 +97,6 @@ const OVERSIZED = {
     'lib/vendors/openrouter/parser.js': {file: 163},
     'lib/vendors/section-common.js': {file: 228},
     'prefs.js': {fn: 55},
-    'prefs/general.js': {file: 213, fn: 69},
     'tools/smoke-anthropic-refresh.js': {fn: 60},
     'ui/indicator.js': {file: 219},
     'ui/vendorSection.js': {file: 253, fn: 51},

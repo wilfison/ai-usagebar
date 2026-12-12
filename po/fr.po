@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:03-0300\n"
+"POT-Creation-Date: 2026-12-12 15:06-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -164,11 +164,11 @@ msgstr "Général"
 msgid "Panel"
 msgstr "Panneau"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "Fenêtre contextuelle"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/display.js
 msgid "Display"
 msgstr "Affichage"
 
@@ -180,7 +180,7 @@ msgstr "Comportement"
 msgid "Vendors"
 msgstr "Fournisseurs"
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/panel.js
 msgid "Custom"
 msgstr "Personnalisé"
 
@@ -893,6 +893,120 @@ msgstr "Session (5h)"
 msgid "MCP tools (monthly)"
 msgstr "Outils MCP (mensuel)"
 
+#: prefs/behavior.js
+msgid "Refresh"
+msgstr "Actualisation"
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/behavior.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr ""
+"Minimum %d s : les points de terminaison en amont limitent le débit en "
+"dessous."
+
+#: prefs/behavior.js
+msgid "Refresh interval (seconds)"
+msgstr "Intervalle d’actualisation (secondes)"
+
+#: prefs/behavior.js
+msgid "Projected unused quota (%)"
+msgstr "Quota inutilisé prévu (%)"
+
+#: prefs/behavior.js
+msgid "Hours before the weekly reset"
+msgstr "Heures avant la réinitialisation hebdomadaire"
+
+#: prefs/behavior.js
+msgid "Notifications"
+msgstr "Notifications"
+
+#: prefs/behavior.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+"Affiche une notification la première fois qu’une fenêtre d’utilisation "
+"atteint le seuil. Elle se réarme quand l’utilisation redescend de 7 points "
+"en dessous ou que la fenêtre se réinitialise, et prévient 48 heures avant "
+"l’expiration d’un crédit de réinitialisation."
+
+#: prefs/behavior.js
+msgid "Notify on high usage"
+msgstr "Notifier en cas d'utilisation élevée"
+
+#: prefs/behavior.js
+msgid "Notification threshold (%)"
+msgstr "Seuil de notification (%)"
+
+#: prefs/behavior.js
+msgid "Warn about unused weekly quota"
+msgstr "Avertir d'un quota hebdomadaire inutilisé"
+
+#: prefs/behavior.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr ""
+"Une fois par semaine, quand le quota hebdomadaire sera réinitialisé avec une "
+"bonne part inutilisée"
+
+#: prefs/behavior.js
+msgid "Updates"
+msgstr "Mises à jour"
+
+#: prefs/behavior.js
+msgid "Check for updates"
+msgstr "Rechercher les mises à jour"
+
+#: prefs/behavior.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr "Une fois par jour, demande à GitHub si une version plus récente existe"
+
+#: prefs/behavior.js
+msgid "Service status"
+msgstr "État du service"
+
+#: prefs/behavior.js
+msgid "Show provider status"
+msgstr "Afficher l'état du fournisseur"
+
+#: prefs/behavior.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr ""
+"Signaler Claude et Codex quand leur page d'état officielle indique un "
+"problème"
+
+#: prefs/behavior.js
+msgid "Reset all settings?"
+msgstr "Réinitialiser tous les paramètres ?"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr ""
+"Cela restaure chaque paramètre à sa valeur par défaut et ne peut pas être "
+"annulé."
+
+#: prefs/behavior.js prefs/shortcut-row.js
+msgid "Cancel"
+msgstr "Annuler"
+
+#: prefs/behavior.js
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: prefs/behavior.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr ""
+"Restaure chaque paramètre (interrupteurs de fournisseurs, chemins, clés, "
+"formats et couleurs) à sa valeur par défaut."
+
+#: prefs/behavior.js
+msgid "Reset all settings"
+msgstr "Réinitialiser tous les paramètres"
+
 #: prefs/custom.js
 msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
@@ -972,75 +1086,56 @@ msgstr ""
 "(p. ex. 0.01) multiplie les nombres affichés. Enregistré quand l’éditeur "
 "perd le focus et que le mappage est valide."
 
-#: prefs/general.js
-msgid "Panel position"
-msgstr "Position dans le panneau"
+#: prefs/display.js
+msgid "Primary vendor"
+msgstr "Fournisseur principal"
 
-#: prefs/general.js
-msgid "Changes apply immediately."
-msgstr "Les changements s’appliquent immédiatement."
-
-#: prefs/general.js
-msgid "Area"
-msgstr "Zone"
-
-#: prefs/general.js
-msgid "Left"
-msgstr "Gauche"
-
-#: prefs/general.js
-msgid "Center (beside the clock)"
-msgstr "Centre (à côté de l’horloge)"
-
-#: prefs/general.js
-msgid "Right (beside the system menu)"
-msgstr "Droite (à côté du menu système)"
-
-#: prefs/general.js
-msgid "Position within the area"
-msgstr "Position dans la zone"
-
-#: prefs/general.js
-msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
-msgstr ""
-"0 est la plus à gauche ; au centre, 0 est à gauche de l’horloge et 1 à droite"
-
-#: prefs/general.js
-msgid "Panel label"
-msgstr "Étiquette du panneau"
-
-#. Translators: the {token} names are literal placeholders the user
-#. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
 msgstr ""
-"Espaces réservés : {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Affiché dans le panneau quand aucun fournisseur n’est épinglé, ouvert en "
+"premier dans la fenêtre contextuelle, et cible de réinitialisation du "
+"défilement"
 
-#: prefs/general.js
-msgid "Bar format"
-msgstr "Format de la barre"
+#: prefs/display.js
+msgid "Show vendor logos"
+msgstr "Afficher les logos des fournisseurs"
 
-#: prefs/general.js
-msgid "Pace arrows"
-msgstr "Flèches de rythme"
+#: prefs/display.js
+msgid "Severity colors"
+msgstr "Couleurs de gravité"
 
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
-"Skipped when the format already has a pace placeholder."
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
 msgstr ""
-"Termine le libellé par le rythme de la session : ↑ au-dessus du rythme, → "
-"dans le rythme, ↓ en dessous. Omis si le format contient déjà un repère de "
-"rythme."
+"Choisissez une couleur pour chaque niveau de gravité. Réinitialiser rétablit "
+"la valeur par défaut du niveau."
 
-#: prefs/general.js
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/display.js
+msgid "Low"
+msgstr "Faible"
+
+#: prefs/display.js
+msgid "Mid"
+msgstr "Moyen"
+
+#: prefs/display.js
+msgid "High"
+msgstr "Élevé"
+
+#: prefs/display.js
+msgid "Critical"
+msgstr "Critique"
+
+#: prefs/panel.js
 msgid "Vendors on the panel"
 msgstr "Fournisseurs dans le panneau"
 
-#: prefs/general.js
+#: prefs/panel.js
 msgid ""
 "Each vendor switched on gets its own logo and label, side by side; clicking "
 "one opens the popup on it. With none on, the panel shows one vendor and "
@@ -1053,9 +1148,73 @@ msgstr ""
 "l’un à l’autre. Dans la zone centrale, les fournisseurs supplémentaires "
 "décentrent l’horloge."
 
+#: prefs/panel.js
+msgid "Panel position"
+msgstr "Position dans le panneau"
+
+#: prefs/panel.js
+msgid "Changes apply immediately."
+msgstr "Les changements s’appliquent immédiatement."
+
+#: prefs/panel.js
+msgid "Area"
+msgstr "Zone"
+
+#: prefs/panel.js
+msgid "Left"
+msgstr "Gauche"
+
+#: prefs/panel.js
+msgid "Center (beside the clock)"
+msgstr "Centre (à côté de l’horloge)"
+
+#: prefs/panel.js
+msgid "Right (beside the system menu)"
+msgstr "Droite (à côté du menu système)"
+
+#: prefs/panel.js
+msgid "Position within the area"
+msgstr "Position dans la zone"
+
+#: prefs/panel.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr ""
+"0 est la plus à gauche ; au centre, 0 est à gauche de l’horloge et 1 à droite"
+
+#: prefs/panel.js
+msgid "Panel label"
+msgstr "Étiquette du panneau"
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/panel.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+"Espaces réservés : {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+
+#: prefs/panel.js
+msgid "Bar format"
+msgstr "Format de la barre"
+
+#: prefs/panel.js
+msgid "Pace arrows"
+msgstr "Flèches de rythme"
+
+#: prefs/panel.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+"Termine le libellé par le rythme de la session : ↑ au-dessus du rythme, → "
+"dans le rythme, ↓ en dessous. Omis si le format contient déjà un repère de "
+"rythme."
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/popup.js
 msgid ""
 "Optional extra lines shown above the popup. Empty uses the built-in layout. "
 "Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
@@ -1065,15 +1224,15 @@ msgstr ""
 "contextuelle. Vide utilise la disposition intégrée. Espaces réservés : "
 "{plan} {session_pct} {session_reset} {weekly_pct} {weekly_reset}"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Popup format"
 msgstr "Format de la fenêtre contextuelle"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show pace marker"
 msgstr "Afficher le repère de rythme"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A tick at how much of the window has passed. Usage past it turns orange or "
 "red when it would run out before the reset."
@@ -1081,179 +1240,20 @@ msgstr ""
 "Un repère indiquant la part écoulée de la fenêtre. L’usage au-delà devient "
 "orange ou rouge s’il serait épuisé avant la réinitialisation."
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show usage trend"
 msgstr "Afficher la tendance d’utilisation"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A line of recent readings under each usage window, kept in the local cache"
 msgstr ""
 "Une ligne des relevés récents sous chaque fenêtre d’utilisation, conservée "
 "dans le cache local"
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Shortcut to open"
 msgstr "Raccourci d’ouverture"
-
-#: prefs/general.js
-msgid "Primary vendor"
-msgstr "Fournisseur principal"
-
-#: prefs/general.js
-msgid ""
-"Shown on the panel when no vendor is pinned, opened first in the popup, and "
-"the scroll-cycle reset target"
-msgstr ""
-"Affiché dans le panneau quand aucun fournisseur n’est épinglé, ouvert en "
-"premier dans la fenêtre contextuelle, et cible de réinitialisation du "
-"défilement"
-
-#: prefs/general.js
-msgid "Show vendor logos"
-msgstr "Afficher les logos des fournisseurs"
-
-#: prefs/general.js
-msgid "Severity colors"
-msgstr "Couleurs de gravité"
-
-#: prefs/general.js
-msgid ""
-"Pick a color per severity tier. Reset returns a tier to its built-in default."
-msgstr ""
-"Choisissez une couleur pour chaque niveau de gravité. Réinitialiser rétablit "
-"la valeur par défaut du niveau."
-
-#. Translators: Low/Mid/High/Critical are usage-severity tier names.
-#: prefs/general.js
-msgid "Low"
-msgstr "Faible"
-
-#: prefs/general.js
-msgid "Mid"
-msgstr "Moyen"
-
-#: prefs/general.js
-msgid "High"
-msgstr "Élevé"
-
-#: prefs/general.js
-msgid "Critical"
-msgstr "Critique"
-
-#: prefs/general.js
-msgid "Refresh"
-msgstr "Actualisation"
-
-#. Translators: %d is the minimum refresh interval in seconds.
-#: prefs/general.js
-#, javascript-format
-msgid "Minimum %d s: the upstream endpoints rate-limit below that."
-msgstr ""
-"Minimum %d s : les points de terminaison en amont limitent le débit en "
-"dessous."
-
-#: prefs/general.js
-msgid "Refresh interval (seconds)"
-msgstr "Intervalle d’actualisation (secondes)"
-
-#: prefs/general.js
-msgid "Notifications"
-msgstr "Notifications"
-
-#: prefs/general.js
-msgid ""
-"Show a desktop notification the first time a usage window reaches the "
-"threshold. It re-arms when usage drops 7 points below it or the window "
-"resets, and warns 48 hours before a reset credit expires."
-msgstr ""
-"Affiche une notification la première fois qu’une fenêtre d’utilisation "
-"atteint le seuil. Elle se réarme quand l’utilisation redescend de 7 points "
-"en dessous ou que la fenêtre se réinitialise, et prévient 48 heures avant "
-"l’expiration d’un crédit de réinitialisation."
-
-#: prefs/general.js
-msgid "Notify on high usage"
-msgstr "Notifier en cas d'utilisation élevée"
-
-#: prefs/general.js
-msgid "Notification threshold (%)"
-msgstr "Seuil de notification (%)"
-
-#: prefs/general.js
-msgid "Warn about unused weekly quota"
-msgstr "Avertir d'un quota hebdomadaire inutilisé"
-
-#: prefs/general.js
-msgid "Once per week, when the weekly quota will reset with much of it unused"
-msgstr ""
-"Une fois par semaine, quand le quota hebdomadaire sera réinitialisé avec une "
-"bonne part inutilisée"
-
-#: prefs/general.js
-msgid "Projected unused quota (%)"
-msgstr "Quota inutilisé prévu (%)"
-
-#: prefs/general.js
-msgid "Hours before the weekly reset"
-msgstr "Heures avant la réinitialisation hebdomadaire"
-
-#: prefs/general.js
-msgid "Updates"
-msgstr "Mises à jour"
-
-#: prefs/general.js
-msgid "Check for updates"
-msgstr "Rechercher les mises à jour"
-
-#: prefs/general.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr "Une fois par jour, demande à GitHub si une version plus récente existe"
-
-#: prefs/general.js
-msgid "Service status"
-msgstr "État du service"
-
-#: prefs/general.js
-msgid "Show provider status"
-msgstr "Afficher l'état du fournisseur"
-
-#: prefs/general.js
-msgid "Mark Claude and Codex when their official status page reports a problem"
-msgstr ""
-"Signaler Claude et Codex quand leur page d'état officielle indique un "
-"problème"
-
-#: prefs/general.js
-msgid "Reset"
-msgstr "Réinitialiser"
-
-#: prefs/general.js
-msgid ""
-"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
-"its built-in default."
-msgstr ""
-"Restaure chaque paramètre (interrupteurs de fournisseurs, chemins, clés, "
-"formats et couleurs) à sa valeur par défaut."
-
-#: prefs/general.js
-msgid "Reset all settings"
-msgstr "Réinitialiser tous les paramètres"
-
-#: prefs/general.js
-msgid "Reset all settings?"
-msgstr "Réinitialiser tous les paramètres ?"
-
-#: prefs/general.js
-msgid ""
-"This restores every setting to its built-in default and cannot be undone."
-msgstr ""
-"Cela restaure chaque paramètre à sa valeur par défaut et ne peut pas être "
-"annulé."
-
-#: prefs/general.js prefs/shortcut-row.js
-msgid "Cancel"
-msgstr "Annuler"
 
 #: prefs/secret-rows.js
 msgid "Keyring is locked."

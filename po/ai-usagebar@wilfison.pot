@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:03-0300\n"
+"POT-Creation-Date: 2026-12-12 15:06-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -165,11 +165,11 @@ msgstr ""
 msgid "Panel"
 msgstr ""
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr ""
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/display.js
 msgid "Display"
 msgstr ""
 
@@ -181,7 +181,7 @@ msgstr ""
 msgid "Vendors"
 msgstr ""
 
-#: lib/prefs-nav.js prefs/general.js
+#: lib/prefs-nav.js prefs/panel.js
 msgid "Custom"
 msgstr ""
 
@@ -868,6 +868,106 @@ msgstr ""
 msgid "MCP tools (monthly)"
 msgstr ""
 
+#: prefs/behavior.js
+msgid "Refresh"
+msgstr ""
+
+#. Translators: %d is the minimum refresh interval in seconds.
+#: prefs/behavior.js
+#, javascript-format
+msgid "Minimum %d s: the upstream endpoints rate-limit below that."
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Refresh interval (seconds)"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Projected unused quota (%)"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Hours before the weekly reset"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Notifications"
+msgstr ""
+
+#: prefs/behavior.js
+msgid ""
+"Show a desktop notification the first time a usage window reaches the "
+"threshold. It re-arms when usage drops 7 points below it or the window "
+"resets, and warns 48 hours before a reset credit expires."
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Notify on high usage"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Notification threshold (%)"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Warn about unused weekly quota"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Once per week, when the weekly quota will reset with much of it unused"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Updates"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Check for updates"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Once a day, ask GitHub whether a newer release exists"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Service status"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Show provider status"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Mark Claude and Codex when their official status page reports a problem"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Reset all settings?"
+msgstr ""
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone."
+msgstr ""
+
+#: prefs/behavior.js prefs/shortcut-row.js
+msgid "Cancel"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Reset"
+msgstr ""
+
+#: prefs/behavior.js
+msgid ""
+"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
+"its built-in default."
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Reset all settings"
+msgstr ""
+
 #: prefs/custom.js
 msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
@@ -934,69 +1034,51 @@ msgid ""
 "shown. Saved when the editor loses focus and the mapping is valid."
 msgstr ""
 
-#: prefs/general.js
-msgid "Panel position"
+#: prefs/display.js
+msgid "Primary vendor"
 msgstr ""
 
-#: prefs/general.js
-msgid "Changes apply immediately."
-msgstr ""
-
-#: prefs/general.js
-msgid "Area"
-msgstr ""
-
-#: prefs/general.js
-msgid "Left"
-msgstr ""
-
-#: prefs/general.js
-msgid "Center (beside the clock)"
-msgstr ""
-
-#: prefs/general.js
-msgid "Right (beside the system menu)"
-msgstr ""
-
-#: prefs/general.js
-msgid "Position within the area"
-msgstr ""
-
-#: prefs/general.js
-msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
-msgstr ""
-
-#: prefs/general.js
-msgid "Panel label"
-msgstr ""
-
-#. Translators: the {token} names are literal placeholders the user
-#. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
-"{weekly_pct} {weekly_reset}"
+"Shown on the panel when no vendor is pinned, opened first in the popup, and "
+"the scroll-cycle reset target"
 msgstr ""
 
-#: prefs/general.js
-msgid "Bar format"
+#: prefs/display.js
+msgid "Show vendor logos"
 msgstr ""
 
-#: prefs/general.js
-msgid "Pace arrows"
+#: prefs/display.js
+msgid "Severity colors"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/display.js
 msgid ""
-"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
-"Skipped when the format already has a pace placeholder."
+"Pick a color per severity tier. Reset returns a tier to its built-in default."
 msgstr ""
 
-#: prefs/general.js
+#. Translators: Low/Mid/High/Critical are usage-severity tier names.
+#: prefs/display.js
+msgid "Low"
+msgstr ""
+
+#: prefs/display.js
+msgid "Mid"
+msgstr ""
+
+#: prefs/display.js
+msgid "High"
+msgstr ""
+
+#: prefs/display.js
+msgid "Critical"
+msgstr ""
+
+#: prefs/panel.js
 msgid "Vendors on the panel"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/panel.js
 msgid ""
 "Each vendor switched on gets its own logo and label, side by side; clicking "
 "one opens the popup on it. With none on, the panel shows one vendor and "
@@ -1004,180 +1086,98 @@ msgid ""
 "center."
 msgstr ""
 
+#: prefs/panel.js
+msgid "Panel position"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Changes apply immediately."
+msgstr ""
+
+#: prefs/panel.js
+msgid "Area"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Left"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Center (beside the clock)"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Right (beside the system menu)"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Position within the area"
+msgstr ""
+
+#: prefs/panel.js
+msgid "0 is leftmost; in the center, 0 is left of the clock and 1 right of it"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Panel label"
+msgstr ""
+
 #. Translators: the {token} names are literal placeholders the user
 #. types: keep them verbatim, only translate the surrounding prose.
-#: prefs/general.js
+#: prefs/panel.js
+msgid ""
+"Placeholders: {vendor_short} {session_pct}% {session_reset} {plan} "
+"{weekly_pct} {weekly_reset}"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Bar format"
+msgstr ""
+
+#: prefs/panel.js
+msgid "Pace arrows"
+msgstr ""
+
+#: prefs/panel.js
+msgid ""
+"Ends the label with the session pace: ↑ ahead of pace, → on track, ↓ under. "
+"Skipped when the format already has a pace placeholder."
+msgstr ""
+
+#. Translators: the {token} names are literal placeholders the user
+#. types: keep them verbatim, only translate the surrounding prose.
+#: prefs/popup.js
 msgid ""
 "Optional extra lines shown above the popup. Empty uses the built-in layout. "
 "Placeholders: {plan} {session_pct} {session_reset} {weekly_pct} "
 "{weekly_reset}"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Popup format"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show pace marker"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A tick at how much of the window has passed. Usage past it turns orange or "
 "red when it would run out before the reset."
 msgstr ""
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Show usage trend"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid ""
 "A line of recent readings under each usage window, kept in the local cache"
 msgstr ""
 
-#: prefs/general.js
+#: prefs/popup.js
 msgid "Shortcut to open"
-msgstr ""
-
-#: prefs/general.js
-msgid "Primary vendor"
-msgstr ""
-
-#: prefs/general.js
-msgid ""
-"Shown on the panel when no vendor is pinned, opened first in the popup, and "
-"the scroll-cycle reset target"
-msgstr ""
-
-#: prefs/general.js
-msgid "Show vendor logos"
-msgstr ""
-
-#: prefs/general.js
-msgid "Severity colors"
-msgstr ""
-
-#: prefs/general.js
-msgid ""
-"Pick a color per severity tier. Reset returns a tier to its built-in default."
-msgstr ""
-
-#. Translators: Low/Mid/High/Critical are usage-severity tier names.
-#: prefs/general.js
-msgid "Low"
-msgstr ""
-
-#: prefs/general.js
-msgid "Mid"
-msgstr ""
-
-#: prefs/general.js
-msgid "High"
-msgstr ""
-
-#: prefs/general.js
-msgid "Critical"
-msgstr ""
-
-#: prefs/general.js
-msgid "Refresh"
-msgstr ""
-
-#. Translators: %d is the minimum refresh interval in seconds.
-#: prefs/general.js
-#, javascript-format
-msgid "Minimum %d s: the upstream endpoints rate-limit below that."
-msgstr ""
-
-#: prefs/general.js
-msgid "Refresh interval (seconds)"
-msgstr ""
-
-#: prefs/general.js
-msgid "Notifications"
-msgstr ""
-
-#: prefs/general.js
-msgid ""
-"Show a desktop notification the first time a usage window reaches the "
-"threshold. It re-arms when usage drops 7 points below it or the window "
-"resets, and warns 48 hours before a reset credit expires."
-msgstr ""
-
-#: prefs/general.js
-msgid "Notify on high usage"
-msgstr ""
-
-#: prefs/general.js
-msgid "Notification threshold (%)"
-msgstr ""
-
-#: prefs/general.js
-msgid "Warn about unused weekly quota"
-msgstr ""
-
-#: prefs/general.js
-msgid "Once per week, when the weekly quota will reset with much of it unused"
-msgstr ""
-
-#: prefs/general.js
-msgid "Projected unused quota (%)"
-msgstr ""
-
-#: prefs/general.js
-msgid "Hours before the weekly reset"
-msgstr ""
-
-#: prefs/general.js
-msgid "Updates"
-msgstr ""
-
-#: prefs/general.js
-msgid "Check for updates"
-msgstr ""
-
-#: prefs/general.js
-msgid "Once a day, ask GitHub whether a newer release exists"
-msgstr ""
-
-#: prefs/general.js
-msgid "Service status"
-msgstr ""
-
-#: prefs/general.js
-msgid "Show provider status"
-msgstr ""
-
-#: prefs/general.js
-msgid "Mark Claude and Codex when their official status page reports a problem"
-msgstr ""
-
-#: prefs/general.js
-msgid "Reset"
-msgstr ""
-
-#: prefs/general.js
-msgid ""
-"Restore every setting (vendor toggles, paths, keys, formats, and colors) to "
-"its built-in default."
-msgstr ""
-
-#: prefs/general.js
-msgid "Reset all settings"
-msgstr ""
-
-#: prefs/general.js
-msgid "Reset all settings?"
-msgstr ""
-
-#: prefs/general.js
-msgid ""
-"This restores every setting to its built-in default and cannot be undone."
-msgstr ""
-
-#: prefs/general.js prefs/shortcut-row.js
-msgid "Cancel"
 msgstr ""
 
 #: prefs/secret-rows.js
