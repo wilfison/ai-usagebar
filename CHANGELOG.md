@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The popup closes when you open the preferences** from it, instead of staying
+  open over the window.
 - **An outage no longer looks like a lost login.** When the Claude or Codex
   sign-in server was down, timed out or limited requests, and there was no
   recent usage to show, the card told you to sign in again. It now shows the

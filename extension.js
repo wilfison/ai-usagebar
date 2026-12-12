@@ -84,9 +84,15 @@ export default class AiUsagebarExtension extends Extension {
     _place() {
         const {box, index} = readConfig(this._settings).panel;
         this._indicator?.destroy();
-        this._indicator = new Indicator(this._controller, box, () => this.openPreferences(), this.path,
+        this._indicator = new Indicator(this._controller, box, () => this._leaveToPreferences(), this.path,
             this.metadata['version-name'], this._notifier);
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
+    }
+
+    // The popup's buttons are plain ones, which do not close it as a menu item does.
+    _leaveToPreferences() {
+        this._indicator.menu.itemActivated();
+        this.openPreferences();
     }
 
     disable() {

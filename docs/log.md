@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- The preferences buttons of the popup (footer and no vendor enabled) close it as they open the window. Updated panel and popup.
 - Project mascot added to `icons/`: a robot whose mouth is the usage bar, in five moods (`mascot-<mood>.svg` and `mascot-<mood>-symbolic.svg`). It shows in the popup footer, in the popup with no vendor enabled (blank until now), in every desktop notification, on the panel with the new `panel-mascot` setting, on the new About page of the preferences, and on the README and its card. New concept mascot; updated notifications, panel and popup, preferences window and README screenshots.
 - The update check also raises a desktop notification, once per version, that opens the releases page when clicked. The version notified is kept as `notified` in the `update_check` state. `Notifier.deliver()` holds what usage alerts and this one share: save the dedupe state, then show. Updated update check and notifications.
 - `CLAUDE.md` is now a short list of rules, commands and dangers that points to these docs for the rest. What only it said moved here: how to write a concept (new knowledge base convention) and the upstream sync steps (updated upstream sync).
