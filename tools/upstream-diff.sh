@@ -30,6 +30,7 @@ PORTED+=(
     src/pacing.rs src/countdown.rs src/format.rs src/display.rs src/notify.rs src/severity.rs
     src/context src/jwt.rs src/cache.rs src/history.rs
     src/balance.rs src/recommendation.rs src/detect.rs src/incident.rs
+    src/error.rs src/outcome.rs
     gnome-extension
 )
 
