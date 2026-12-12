@@ -73,6 +73,45 @@ const GI_BOUND_LIB = [
     'lib/update-store.js',
 ];
 
+// Code lines only: comments and blank lines are free.
+const codeLines = max => ['error', {max, skipBlankLines: true, skipComments: true}];
+const MAX_FILE_LINES = 150;
+const MAX_FUNCTION_LINES = 50;
+const MAX_COMPLEXITY = 20;
+
+// Files already over a size limit, each held at its size today. Lower a number
+// when the file shrinks and drop it once the limit fits; never raise or add one.
+const OVERSIZED = {
+    'lib/cache.js': {file: 204},
+    'lib/context/parser.js': {fn: 54, complexity: 35},
+    'lib/controller.js': {file: 453, fn: 61},
+    'lib/http.js': {file: 224, fn: 125},
+    'lib/incident.js': {file: 164},
+    'lib/pacing.js': {fn: 55},
+    'lib/trend.js': {file: 165},
+    'lib/vendors/anthropic/parser.js': {file: 276},
+    'lib/vendors/anthropic/section.js': {file: 174},
+    'lib/vendors/custom/parser.js': {file: 221},
+    'lib/vendors/fetch-common.js': {fn: 53, complexity: 30},
+    'lib/vendors/openai/parser.js': {file: 183},
+    'lib/vendors/openrouter/parser.js': {file: 165},
+    'lib/vendors/section-common.js': {file: 228},
+    'prefs.js': {fn: 55},
+    'prefs/general.js': {file: 213, fn: 69},
+    'prefs/widgets.js': {file: 337, fn: 83},
+    'tools/smoke-anthropic-refresh.js': {fn: 60},
+    'ui/indicator.js': {file: 219},
+    'ui/vendorSection.js': {file: 253, fn: 51},
+};
+
+function sizeRules({file = MAX_FILE_LINES, fn = MAX_FUNCTION_LINES, complexity = MAX_COMPLEXITY} = {}) {
+    return {
+        'max-lines': codeLines(file),
+        'max-lines-per-function': codeLines(fn),
+        'complexity': ['error', complexity],
+    };
+}
+
 export default [
     {
         // tmp/ holds local scratch (the upstream Rust clone among it), never shipped.
@@ -87,6 +126,12 @@ export default [
         },
         rules,
     },
+    {
+        files: ['**/*.js'],
+        ignores: ['tests/**'],
+        rules: sizeRules(),
+    },
+    ...Object.entries(OVERSIZED).map(([file, limits]) => ({files: [file], rules: sizeRules(limits)})),
     {
         files: ['lib/**/*.js'],
         ignores: GI_BOUND_LIB,
