@@ -4,8 +4,8 @@ title: Upstream sync
 description: make upstream-diff lists the Rust upstream changes since a tag that touch code this port mirrors.
 tags: [gnome-shell]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-12T14:30:00Z
+  by: claude/opus-5-5
+  at: 2026-12-12T20:06:28Z
 sources:
   - id: tool
     title: tools/upstream-diff.sh
@@ -14,7 +14,17 @@ sources:
 
 # Overview
 
-`make upstream-diff FROM=<last synced tag>` clones or fast-forwards [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar) into `tmp/ai-usagebar-rust` and prints the CHANGELOG entries since that tag, then the commits and files touching code this port mirrors (our vendors, shared pacing/format/notify logic, its `gnome-extension/`), and only counts the rest (macOS, Windows, TUI, vendors we lack).[^tool] Triage starts from that list. The last synced tag is v1.58.0. The script follows the upstream paths in its `PORTED` list: one per vendor directory in `lib/vendors/` (derived, with a warning when upstream has no directory of that name), plus every shared module ported from upstream, which is kept by hand; a path missing there is only counted. On a sync, also check that the [provider status](/features/provider-status.md) component names still exist on the live status pages.
+`make upstream-diff FROM=<last synced tag>` clones or fast-forwards [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar) into `tmp/ai-usagebar-rust` and prints the CHANGELOG entries since that tag, then the commits and files touching code this port mirrors (our vendors, shared pacing/format/notify logic, its `gnome-extension/`), and only counts the rest (macOS, Windows, TUI, vendors we lack).[^tool] Triage starts from that list. The last synced tag is v1.58.0. The script follows the upstream paths in its `PORTED` list: one per vendor directory in `lib/vendors/` (derived, with a warning when upstream has no directory of that name), plus every shared module ported from upstream, which is kept by hand; a path missing there is only counted.
+
+# Steps
+
+Get the list of changes this way, never from memory or from the GitHub release notes alone.
+
+1. Read the last synced tag above.
+2. Run `make upstream-diff FROM=<that tag>`. Add a shared module missing from `PORTED` first.
+3. Triage every CHANGELOG entry into worth porting, already covered here, or not applicable (macOS, Windows, TUI, tray, KDE, XFCE, packaging, vendors this port lacks, and the GNOME desktop widget, which was not adopted). For each candidate read the upstream diff in the clone (`git -C tmp/ai-usagebar-rust show <sha>`) and the local code it maps to before classifying it.
+4. Report that triage and stop. Implement only what the user then picks. The `upstream-triage` agent does steps 1 to 4.
+5. After porting, or when nothing applies: set the new last synced tag above, add the `docs/log.md` entry ("Upstream sync to vX.Y.Z", with what was ported and what was left out and why), cite `(upstream vX.Y.Z)` in the `CHANGELOG.md` entry of a ported change, and check that the [provider status](/features/provider-status.md) component names still exist on the live status pages.
 
 # GNOME Shell sources
 

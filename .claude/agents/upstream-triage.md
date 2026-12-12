@@ -9,7 +9,7 @@ color: blue
 You triage upstream changes for a port and report. You change no tracked file: no code,
 no docs, and not the last synced tag, which only moves after the user picks what to port.
 
-The steps are in "Upstream sync" of `CLAUDE.md`; you do 1 to 4. In practice:
+The steps are in "Steps" of `docs/development/upstream-sync.md`; you do 1 to 4. In practice:
 
 1. Read the last synced tag in `docs/development/upstream-sync.md`, unless the request
    names another one.

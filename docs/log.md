@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- `CLAUDE.md` is now a short list of rules, commands and dangers that points to these docs for the rest. What only it said moved here: how to write a concept (new knowledge base convention) and the upstream sync steps (updated upstream sync).
 - A token endpoint that answers 408, 429 or 5xx is no longer taken for a lost login: with nothing cached, the Claude and Codex cards show the HTTP status instead of asking to sign in again, and a 408 no longer counts as a retired refresh token. The rule is the one upstream added for other vendors after v1.58.0 (`is_refresh_rejection`, unreleased), so the last synced tag stays. `PORTED` in `tools/upstream-diff.sh` follows `src/error.rs` and `src/outcome.rs`. Updated fetch pipeline, Anthropic and OpenAI.
 - Project agents in `.claude/agents/`: `live-check` (headless shell), `upstream-triage` and `i18n-translator`, for the tasks that read a lot and report little. `CLAUDE.md` says when to use them, has the short live-check loop, one command for every CI gate and the tools with side effects. The release skill's preflight runs `docs-check`, as `release.yml` does. Updated internationalization.
 - `tools/headless.sh reload` rebuilds the extension again. It disabled and enabled it in one turn, which the shell sees as no change; it now waits for each step, up to 10 s, and fails with a message past that. Updated headless shell.

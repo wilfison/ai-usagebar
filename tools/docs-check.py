@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks the docs/ knowledge bundle (OKF 0.2) the way CLAUDE.md describes it.
+"""Checks the docs/ knowledge bundle (OKF 0.2) the way
+docs/development/knowledge-base.md describes it.
 
 - every concept has frontmatter with type, title, description, tags,
   generated.by / generated.at and sources (each with id, title, resource);

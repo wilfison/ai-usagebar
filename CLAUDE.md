@@ -1,175 +1,109 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Caveman file. Short word. Big detail live in `docs/`. Read doc before touch code.
 
-## What this is
+## What this
 
-A GNOME Shell extension (GJS, ES modules, `shell-version` 47 to 51, developed on 50) that shows AI plan
-usage in the top panel for Anthropic, OpenAI, Z.AI, OpenRouter, DeepSeek, Kimi, Ollama Cloud, Moonshot,
-MiniMax, Mistral and one user-mapped custom provider. Port of the Rust Waybar widget
-[ai-usagebar](https://github.com/akitaonrails/ai-usagebar). There is no build step: gnome-shell loads
-the JS as-is. This checkout is NOT the installed extension: `~/.local/share/gnome-shell/extensions/ai-usagebar@wilfison`
-is a separate copy, so editing here does not change the running shell. `tools/headless.sh` symlinks
-this checkout into its isolated HOME, so check changes there.
+GNOME Shell extension. GJS, ES modules, shell 47 to 51. Show AI plan usage in top panel.
+Port of Rust [ai-usagebar](https://github.com/akitaonrails/ai-usagebar). No build step.
+
+This checkout NOT the installed extension. Edit here, running shell not change. Check in headless shell.
+
+More: [overview](docs/overview.md). All docs: [index](docs/index.md).
 
 ## Commands
 
-The `Makefile` is the dev loop (`make` lists targets):
-
-```bash
-make test        # all tests (NO_COLOR=1 for plain output)
-gjs -m tests/lib/vendors/anthropic/parser.test.js   # one test file
-make lint        # tools/lint.sh
-make eslint      # needs `npm ci`
-make validate    # metadata.json + gschema --strict
-make i18n-check  # stale .pot / malformed .po
-make docs-check  # docs/ frontmatter, footnotes, links, indexes, log order
-make headless    # isolated headless gnome-shell (tools/headless.sh)
-make screenshots # regenerate screenshots/ (README images) from it
-make run         # nested gnome-shell (logs to this terminal)
-make pack        # release zip
-```
-
-CI runs schemas, test, lint, eslint, validate, i18n-check and docs-check. All of them take about 10 s
-and print little, so run them directly, before every commit:
+Before every commit, run all gates. About 10 s:
 
 ```bash
 NO_COLOR=1 make schemas test lint eslint validate i18n-check docs-check
 ```
 
-New tests mirror the source path
-(`lib/x.js` → `tests/lib/x.test.js`); shared fixtures live in
-`tests/_harness.js`.
+- `make` list all targets.
+- One test: `gjs -m tests/lib/vendors/anthropic/parser.test.js`.
+- `make eslint` need `npm ci` first.
 
-### Live check
-
-Shell-bound code is checked in the headless shell. The short loop (every subcommand, fake-data variable
-and gotcha is in `docs/development/headless.md`):
+Look at change live:
 
 ```bash
-tools/headless.sh start --fake-pct 40        # fake data; without it the vendors really fetch
+tools/headless.sh start --fake-pct 40   # no fake flag = real fetch
 tools/headless.sh popup open
-tools/headless.sh shot-popup NAME            # tmp/screenshots/NAME.png: look at it, then delete it
-tools/headless.sh set KEY VALUE              # a setting, VALUE in GVariant text; `refresh [ID]` fetches now
-tools/headless.sh prefs --page popup         # then shot-window NAME
-tools/headless.sh status                     # JS error count; `log 'JS ERROR'` shows them
-tools/headless.sh stop                       # always, when done
+tools/headless.sh shot-popup NAME       # tmp/screenshots/NAME.png: look, then delete
+tools/headless.sh status                # JS error count; `log 'JS ERROR'` show them
+tools/headless.sh stop                  # always, when done
 ```
 
-JS changes need `stop` + `start`; `reload` only reruns `enable()` on the same code.
+JS change need `stop` + `start`. `reload` keep old code.
 
-### Tools with side effects
+## Where to read
 
-- `tools/new-vendor.py ID Label SHORT` edits about ten tracked files and has no dry run: start from a
-  clean tree, then follow the TODO list it prints.
-- `make screenshots` stops a running headless shell and overwrites `screenshots/`. Needs `jq`, Pillow
-  and Chrome; look at the three images before committing.
-- `tools/smoke-anthropic-refresh.js --force` refreshes the real OAuth token and rewrites
-  `~/.claude/.credentials.json`. Agents never run it with `--force`; only the user does.
-
-### Project agents
-
-`.claude/agents/` has three that run in the background and return only a short report. Do the task
-inline when it is a command or two.
-
-- `live-check`: checks a change in the headless shell against the criteria you give it. One at a time,
-  and not while you use the headless shell yourself.
-- `upstream-triage`: steps 1 to 4 of "Upstream sync" below.
-- `i18n-translator`: template, all eight catalogs and `i18n-check`, once the English strings are final.
-
-## Architecture
-
-- `extension.js` builds the pure `lib/controller.js` once (config, poll timer, results, trends,
-  incidents, context scans; shell parts injected) and the view `ui/indicator.js` (rebuilt alone when
-  the panel position changes, repainting from the controller), owns the `toggle-menu` keybinding, and
-  releases all of it in `disable()`.
-  Everything created must be released on disable (widgets, GLib sources, signals, Soup session).
-- **Vendor adapters.** The indicator never branches per vendor. `lib/vendors/registry.js` maps an id
-  to a uniform adapter; what only some vendors have is an adapter capability (`statusPage`,
-  `contextSessions`, `activityDir`, `errorPlan`, `errorTexts`) with a default in `vendorAdapter()`, never an id check. Each vendor is `lib/vendors/<vendor>/` with `adapter.js`, `main.js` (fetch via
-  `runFetch()` in `fetch-common.js`, never throws), `parser.js` and `section.js` (both pure), plus
-  `windows.js` (its usage windows, read through `window-common.js`) where it has any. Shared
-  helpers sit flat in `lib/vendors/`. A vendor's `meta.js` descriptor gives its label, `readConfig()` entry
-  and its prefs page. Adding a vendor also means `lib/vendors.js` (append last: gschema enum order),
-  gschema keys (`tests/lib/vendors/meta.test.js` checks them) and an icon:
-  `tools/new-vendor.py ID Label SHORT` scaffolds all of it and prints what is left.
-- **Data flow.** `FetchResult` is `{ok:true, snapshot, stale, ...}` | `{ok:false, kind:'loading'}` |
-  `{ok:false, kind:'error', code, status?, message?, ...}`; that error shape (`FetchError`, in
-  `lib/fetch-error.js`) is also a stale result's `lastError`. Rendered as panel segments (`lib/panel-segments.js`) and
-  popup sections (`buildSection` → `ui/vendorSection.js`, which owns no prose).
-- **Config.** GSettings is the only source of truth, read through `lib/config.js` `readConfig()`;
-  resolution helpers in `lib/config-resolve.js`. `primary-vendor` is the default, `active-vendor` the
-  scroll/click selected one.
-- **Secrets.** Inline API keys and the custom extra headers (each vendor's `META.secrets`) live in
-  the keyring through `lib/secret-store.js`, the only `gi://Secret` user, which never prompts;
-  GSettings lists them in `keyring-secrets` and `lib/secrets.js` lays them over what `readConfig()` reads.
-- **Cache.** `lib/cache.js`: per-vendor dir with payload + `.last_error` / `.retry_after`, plus the owners' `.notified` / `.trend` through `readText` / `writeText`; storage only, no policy.
-  Payload is always the projected snapshot; bump the vendor's `CACHE_VERSION` when
-  its shape changes.
-- **HTTP.** `lib/http.js` is the only Soup user, async. Never block the main loop.
-- **Prefs** run in a separate process: `prefs.js` + `prefs/`, pure modules only (no adapter registry).
-  A new top-level dir needs `--extra-source` in `make pack`.
-
-## Documentation (`docs/`)
-
-`docs/` is the project knowledge base, in English, as plain markdown (Open Knowledge Format, OKF 0.2).
-Start at `docs/index.md`; areas are `architecture/`, `features/`, `vendors/`, `development/`. Read the
-relevant concept before changing that part of the code.
-
-Keep it in sync by hand when a change alters documented behavior (no OKF tooling needed):
-
-- One concept per file. Each starts with YAML frontmatter: `type` (required; reuse `Project`,
-  `Component`, `Contract`, `Behavior`, `Vendor`, `Playbook`, `Convention`), `title`, `description`
-  (quote it if it contains `: `), `tags` (reuse existing ones), `generated` (`by:` who wrote it, e.g.
-  `human:<id>` or `claude/<model>`; `at:` ISO datetime, bump it on edit) and `sources` (`id`, `title`,
-  `resource`: a repo-relative code path, or a GitHub URL for `.md` files outside `docs/`).
-- Cite a claim with a footnote on the source id (`text.[^cache]`); link other concepts with absolute
-  bundle paths (`[cache](/architecture/cache.md)`).
-- `index.md` files have no frontmatter (except the root one, which only carries `okf_version: "0.2"`)
-  and list every concept in their directory as `* [Title](file.md) - description`. Update the listing
-  when adding, renaming or removing a file.
-- Add a dated `## YYYY-MM-DD` entry, newest first, to `docs/log.md` saying what changed.
-- Document only what is in git; capture the why and cross-module behavior, not what one file says.
-
-## Upstream sync
-
-When asked to check or update from the upstream Rust project, get the list of changes this way,
-never from memory or from the GitHub release notes alone:
-
-1. Read the last synced tag in `docs/development/upstream-sync.md` ("The last synced tag is vX.Y.Z").
-2. Run `make upstream-diff FROM=<that tag>`. It clones or fast-forwards the upstream into
-   `tmp/ai-usagebar-rust` (gitignored) and prints the CHANGELOG entries since the tag, the commits
-   and files touching code this port mirrors, and a count of the rest. `PORTED` in
-   `tools/upstream-diff.sh` takes the vendors from `lib/vendors/` and lists the shared modules by hand; add a missing one first.
-3. Triage every CHANGELOG entry into: worth porting, already covered here, or not applicable
-   (macOS, Windows, TUI, tray, KDE, XFCE, packaging, vendors this port lacks, the GNOME desktop
-   widget, which was not adopted). For each candidate read the upstream diff in the clone
-   (`git -C tmp/ai-usagebar-rust show <sha>`) and the local code it maps to before classifying it.
-4. Report that triage and stop (the `upstream-triage` agent does steps 1 to 4). Implement only what the user then picks.
-5. After porting, or when nothing applies: set the new last synced tag in
-   `docs/development/upstream-sync.md`, add the `docs/log.md` entry ("Upstream sync to vX.Y.Z",
-   with what was ported and what was left out and why), cite `(upstream vX.Y.Z)` in the
-   `CHANGELOG.md` entry of a ported change, and check that the provider status component names
-   still exist on the live status pages.
+| Touch this | Read this |
+| --- | --- |
+| `extension.js`, `enable()` / `disable()` | [lifecycle](docs/architecture/lifecycle.md) |
+| `lib/controller.js`, poll | [controller](docs/architecture/controller.md) |
+| `ui/`, panel, popup | [panel and popup](docs/architecture/panel-and-popup.md) |
+| `lib/vendors/`, new vendor | [vendor adapters](docs/architecture/vendor-adapters.md), [one doc per vendor](docs/vendors/index.md) |
+| Fetch, `FetchResult`, errors | [fetch pipeline](docs/architecture/fetch-pipeline.md) |
+| `lib/cache.js`, `CACHE_VERSION` | [cache](docs/architecture/cache.md) |
+| `lib/http.js` | [HTTP](docs/architecture/http.md) |
+| GSettings, `readConfig()` | [config](docs/architecture/config.md) |
+| API keys, keyring | [secrets](docs/architecture/secrets.md) |
+| `prefs.js`, `prefs/` | [prefs](docs/architecture/prefs.md) |
+| Pace, trend, notifications, other features | [features](docs/features/index.md) |
+| Tests | [testing](docs/development/testing.md) |
+| `tools/headless.sh`, `AI_USAGEBAR_*` fake data | [headless](docs/development/headless.md) |
+| Strings, `po/` | [i18n](docs/development/i18n.md) |
+| README images | [screenshots](docs/development/screenshots.md) |
+| `docs/` | [knowledge base](docs/development/knowledge-base.md) |
+| Release | [release](docs/development/release.md) |
+| Upstream Rust | [upstream sync](docs/development/upstream-sync.md) |
 
 ## Rules
 
-- **Pure modules stay `gi://`-free**, gettext included: they take an injected `_ = (s) => s` (and
-  `ngettext`). Pure code must have tests; shell-bound code is checked live with `tools/headless.sh`
-  (`start --fake-pct 40`, `probe`, `shot`, `log`; `stop` + `start` after JS changes).
-  Dev env overrides: `AI_USAGEBAR_FAKE_PCT`, `AI_USAGEBAR_FAKE_PCT_<KIND>` (`_WEEKLY`, `_CREDITS`...), `AI_USAGEBAR_FAKE_ELAPSED`,
-  `AI_USAGEBAR_FAKE_TREND`, `AI_USAGEBAR_FAKE_ERROR`, `AI_USAGEBAR_FAKE_DELAY_MS`, `AI_USAGEBAR_PREFS_PAGE`.
-  README images: `make screenshots` (`tools/screenshots/`).
-- **i18n.** Strings are `_('plain literal')`, never template literals; interpolate with `vformat()`
-  from `lib/format.js`. After adding a string: `make pot`, `make update-po`, translate
-  (`make i18n-todo`, then `tools/i18n.sh fill FILE` with `{msgid: {lang: text}}`), `make i18n-check`.
-  `fill` silently skips plurals and msgids that do not match: run `make i18n-todo` again after it, and
-  edit plurals in the `.po` by hand. Brand names, `{tokens}` and `%s` stay
-  untranslated. Reuse existing catalog terms.
-- No legacy `imports.*` syntax (lint enforces).
+Code ([conventions](docs/development/conventions.md)):
+
+- Pure module no import `gi://`, no gettext. Take injected `_`. Pure code must have test.
+- `disable()` release all: widgets, GLib sources, signals, Soup session.
+- No vendor id check in indicator. Use adapter capability.
+- Only `lib/http.js` use Soup. Only `lib/secret-store.js` use `gi://Secret`. Never block main loop.
+- Snapshot shape change: bump vendor `CACHE_VERSION`.
+- New vendor go last in `lib/vendors.js`. Enum order matter.
+- `prefs/` run in own process. Pure modules only, no adapter registry.
+- New top-level dir need `--extra-source` in `make pack`.
+- No `imports.*`. Comment only for hidden why. Short.
+
+Text:
+
 - **No em dash (U+2014) anywhere**: code, strings, translations, docs, commits.
-- Commits are Conventional Commits; never cite PRD stories (`US-001`). PRs follow
-  `.github/pull_request_template.md`.
-- Comments only for a non-obvious why; keep them short.
-- Never commit or `cat` credential files (`*.credentials.json`, `auth.json`); use `jq 'keys'`.
-- Never claim "verified" from code reading alone.
+- String is `_('plain literal')`. No template literal. Fill with `vformat()`.
+- New string: translate all eight catalogs. `fill` skip plurals in silence, so run `make i18n-todo` again.
+- Behavior change: update doc and `docs/log.md` too.
+
+Git:
+
+- Conventional Commits. Never cite PRD story (`US-001`).
+- PR follow `.github/pull_request_template.md`.
+
+Truth:
+
+- Never say "verified" from reading code only. Run it.
+
+## Danger
+
+- Never commit or `cat` credential file (`*.credentials.json`, `auth.json`). Use `jq 'keys'`.
+- Agent never run `tools/smoke-anthropic-refresh.js --force`. It change real OAuth token. Only user run.
+- `tools/new-vendor.py` edit about ten files, no dry run. Start from clean tree.
+- `make screenshots` stop headless shell and overwrite `screenshots/`. Look at images before commit.
+
+## Upstream sync
+
+Follow [steps](docs/development/upstream-sync.md). Never from memory, never from release notes alone.
+Report triage, then stop. User pick. Only then port.
+
+## Agents
+
+In `.claude/agents/`. Run in background, give short report. Small task: do self, no agent.
+
+- `live-check`: look at change in headless shell. One at a time. Not while you use headless shell.
+- `upstream-triage`: upstream sync steps 1 to 4.
+- `i18n-translator`: all catalogs, once English text final.
