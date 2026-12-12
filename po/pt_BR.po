@@ -289,26 +289,26 @@ msgstr "0 mostra a contagem bruta de tokens em vez de um percentual"
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "Janela por modelo (JSON, ex.: {\"claude-opus-5\": 1000000})"
 
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
-msgid "Session"
-msgstr "Sessão"
-
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
-#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
-msgid "Weekly"
-msgstr "Semanal"
-
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-msgid "Sonnet only"
-msgstr "Apenas Sonnet"
-
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/present.js
 #, javascript-format
 msgid "%s minor units %s"
 msgstr "%s unidades menores %s"
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
+#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
+msgid "Session"
+msgstr "Sessão"
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
+#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
+#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
+msgid "Weekly"
+msgstr "Semanal"
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
+msgid "Sonnet only"
+msgstr "Apenas Sonnet"
 
 #: lib/vendors/anthropic/section.js
 msgid "out of credits"

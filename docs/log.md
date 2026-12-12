@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Split the Anthropic parser: the money blocks are parsed in `credits.js`, and what the label, notifications and severity read from a snapshot is in `readings.js`.
 - Moved the Claude Code session rows of the Anthropic card to `lib/vendors/anthropic/sessions.js`.
 - Split `lib/vendors/section-common.js`: the texts of a failure are in `error-text.js` and the pace fields of a row in `pace-text.js`.
 - Split the indicator: the popup cards are kept by `VendorCards` (`ui/vendorCards.js`), and `ui/extensionIcon.js` loads the extension's icons for it and the notifier.

@@ -282,25 +282,25 @@ msgstr ""
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr ""
 
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
+#: lib/vendors/anthropic/present.js
+#, javascript-format
+msgid "%s minor units %s"
+msgstr ""
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
 #: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
 msgid "Session"
 msgstr ""
 
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
 #: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
 #: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
 msgid "Weekly"
 msgstr ""
 
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
 msgid "Sonnet only"
-msgstr ""
-
-#. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
-#: lib/vendors/anthropic/present.js
-#, javascript-format
-msgid "%s minor units %s"
 msgstr ""
 
 #: lib/vendors/anthropic/section.js

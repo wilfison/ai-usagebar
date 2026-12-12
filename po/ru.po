@@ -290,26 +290,26 @@ msgstr "При 0 показывается число токенов вместо
 msgid "Window per model (JSON, e.g. {\"claude-opus-5\": 1000000})"
 msgstr "Окно для каждой модели (JSON, например {\"claude-opus-5\": 1000000})"
 
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
-msgid "Session"
-msgstr "Сеанс"
-
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
-#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
-msgid "Weekly"
-msgstr "Неделя"
-
-#: lib/vendors/anthropic/parser.js lib/vendors/anthropic/section.js
-msgid "Sonnet only"
-msgstr "Только Sonnet"
-
 #. Translators: "14157 minor units BRL": an amount in the currency's smallest unit.
 #: lib/vendors/anthropic/present.js
 #, javascript-format
 msgid "%s minor units %s"
 msgstr "%s разменных единиц %s"
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
+#: lib/vendors/minimax/windows.js lib/vendors/ollama/windows.js
+msgid "Session"
+msgstr "Сеанс"
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
+#: lib/vendors/kimi/windows.js lib/vendors/minimax/windows.js
+#: lib/vendors/ollama/windows.js lib/vendors/zai/windows.js
+msgid "Weekly"
+msgstr "Неделя"
+
+#: lib/vendors/anthropic/readings.js lib/vendors/anthropic/section.js
+msgid "Sonnet only"
+msgstr "Только Sonnet"
 
 #: lib/vendors/anthropic/section.js
 msgid "out of credits"

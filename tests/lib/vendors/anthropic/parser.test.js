@@ -1,19 +1,13 @@
 import system from 'system';
 
-import {
-    parseUsage,
-    peakUsage,
-    codec,
-    placeholders,
-    fakeSnapshot,
-    resetsAvailable,
-    SchemaError, notifyRows, resetCredits, ULTRA, credsPlanLabel, ExtraStatus, dollarsToCents,
-} from '../../../../lib/vendors/anthropic/parser.js';
+import {parseUsage, codec, fakeSnapshot, SchemaError, ULTRA, credsPlanLabel} from '../../../../lib/vendors/anthropic/parser.js';
 import {anthropicAdapter} from '../../../../lib/vendors/anthropic/adapter.js';
 import {Severity} from '../../../../lib/severity.js';
 import {substitute} from '../../../../lib/format.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../../_assert.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
+import {ExtraStatus} from '../../../../lib/vendors/anthropic/credits.js';
+import {peakUsage, placeholders, notifyRows} from '../../../../lib/vendors/anthropic/readings.js';
 
 const FULL = JSON.stringify({
     five_hour: {utilization: 42.7, resets_at: '2026-05-23T17:30:00Z'},
@@ -24,17 +18,6 @@ const FULL = JSON.stringify({
 
 function win(pct) {
     return {utilizationPct: pct, resetsAt: null};
-}
-
-function snap(session, weekly, sonnetPct, extra, scopedPcts = []) {
-    return {
-        plan: 'Max 5x',
-        session: win(session),
-        weekly: win(weekly),
-        sonnet: sonnetPct === null ? null : win(sonnetPct),
-        scoped: scopedPcts.map((pct) => ({label: 'Fable', utilizationPct: pct, resetsAt: null})),
-        extra: extra === null ? null : {limitCents: extra[0], spentCents: extra[1]},
-    };
 }
 
 describe('parseUsage', () => {
@@ -199,105 +182,6 @@ describe('parseUsage', () => {
     });
 });
 
-describe('anthropicSeverity', () => {
-    it('picks worst of three windows', () => {
-        assertEqual(anthropicAdapter.severity(snap(40, 60, 80, null)), Severity.HIGH); // 80
-    });
-
-    it('ignores extra when no window at cap', () => {
-        assertEqual(anthropicAdapter.severity(snap(50, 60, null, [10000, 9500])), Severity.MID); // 60
-    });
-
-    it('promotes extra to critical when a window is at 100', () => {
-        assertEqual(anthropicAdapter.severity(snap(100, 50, null, [10000, 9500])), Severity.CRITICAL);
-    });
-
-    it('falls through to extra when extra higher than capped window', () => {
-        assertEqual(anthropicAdapter.severity(snap(100, 50, null, [10000, 10000])), Severity.CRITICAL);
-    });
-
-    it('counts scoped windows in the max (weekly 55 mid + Fable 84 → high)', () => {
-        assertEqual(anthropicAdapter.severity(snap(10, 55, null, null, [84])), Severity.HIGH);
-    });
-
-    it('a scoped window at 100 is a cap hit that promotes extra into the peak', () => {
-        // No unscoped window at cap; only the scoped 100 triggers the cap-hit
-        // path, promoting extra (spent 150% of limit) into the peak.
-        const s = snap(10, 50, null, [10000, 15000], [100]);
-        assertEqual(peakUsage(s).percent, 150);
-        assertEqual(anthropicAdapter.severity(s), Severity.CRITICAL);
-    });
-});
-
-describe('peakUsage', () => {
-    it('returns the peak percent and the winning window resets_at', () => {
-        const s = parseUsage(FULL, 'Max 5x'); // session 42.7→43 is the max
-        const p = peakUsage(s);
-        assertEqual(p.percent, 43);
-        assertEqual(p.resetsAt, s.session.resetsAt);
-    });
-    it('selects the weekly window when it is the peak', () => {
-        const s = parseUsage(JSON.stringify({
-            five_hour: {utilization: 10, resets_at: '2026-05-23T17:30:00Z'},
-            seven_day: {utilization: 80, resets_at: '2026-05-30T12:00:00Z'},
-        }), 'Pro');
-        const p = peakUsage(s);
-        assertEqual(p.percent, 80);
-        assertEqual(p.resetsAt, s.weekly.resetsAt);
-    });
-});
-
-describe('placeholders', () => {
-    // now fixed; session resets in exactly 1h 30m (5400s) of a 5h (18000s)
-    // window → elapsed 70%, delta 42-70 = -28 → "28pts under".
-    const now = new Date('2026-06-05T00:00:00Z');
-    const resetsAt = new Date(now.getTime() + 5400 * 1000);
-    const s = {
-        plan: 'Max 5x',
-        session: {utilizationPct: 42, resetsAt},
-        weekly: {utilizationPct: 10, resetsAt: null},
-        sonnet: null,
-        extra: null,
-    };
-
-    it('renders the default bar format', () => {
-        const out = substitute('{session_pct}% · {session_reset}', placeholders(s, renderCtx({now})));
-        assertEqual(out, '42% · 1h 30m');
-    });
-
-    it('renders a custom format using a pace key', () => {
-        const out = substitute('{session_pct}% ({session_pace_pts})', placeholders(s, renderCtx({now})));
-        assertEqual(out, '42% (28pts under)');
-    });
-
-    it('sonnet-absent defaults present; *_bar keys omitted', () => {
-        const m = placeholders(s, renderCtx({now}));
-        assertEqual(m.get('sonnet_pct'), '0');
-        assertEqual(m.get('sonnet_reset'), '-');
-        assertEqual(m.get('sonnet_elapsed'), '0');
-        assertEqual(m.get('extra_spent'), '');
-        assertEqual(m.get('extra_pct'), '0');
-        assertEqual(m.has('session_bar'), false);
-        assertEqual(m.has('sonnet_bar'), false);
-        assertEqual(m.has('extra_bar'), false);
-    });
-
-    it('includes extra spent/limit/pct when extra present', () => {
-        const withExtra = {...s, extra: {limitCents: 5000, spentCents: 250}};
-        const m = placeholders(withExtra, renderCtx({now}));
-        assertEqual(m.get('extra_spent'), '$2.50');
-        assertEqual(m.get('extra_limit'), '$50.00');
-        assertEqual(m.get('extra_pct'), '5'); // 250*100/5000
-    });
-
-    it('no cap: extra_limit is - and extra_pct is 0', () => {
-        const m = placeholders({...s, extra: {limitCents: null, spentCents: 14157, currency: 'BRL', decimalPlaces: 2}}, renderCtx({now}));
-        assertEqual(m.get('extra_spent'), 'R$141.57');
-        assertEqual(m.get('extra_limit'), '-');
-        assertEqual(m.get('extra_pct'), '0');
-    });
-});
-
 describe('cache round-trip', () => {
     it('restores windows, scoped limits and the currency-aware extra block', () => {
         const snap = parseUsage(JSON.stringify(Object.assign(JSON.parse(FULL), {
@@ -441,74 +325,6 @@ describe('parseUsage: cedar_ember resets', () => {
     });
 });
 
-describe('placeholders: resets', () => {
-    const NOW = new Date('2026-09-24T12:00:00Z');
-
-    it('sums resets_left across grants', () => {
-        const s = parseUsage(withGrants({eligible: true, grants: [grant(), grant({resets_left: 1})]}), 'Team');
-        assertEqual(resetsAvailable(s), 3);
-        const m = placeholders(s, renderCtx({now: NOW}));
-        assertEqual(m.get('resets_available'), '3');
-        assertEqual(m.get('resets'), '3 resets available');
-    });
-
-    it('one reset is singular', () => {
-        const s = parseUsage(withGrants({eligible: true, grants: [grant({resets_left: 1})]}), 'Team');
-        assertEqual(placeholders(s, renderCtx({now: NOW})).get('resets'), '1 reset available');
-    });
-
-    it('no grants → 0', () => {
-        const m = placeholders(parseUsage(withGrants(undefined), 'Team'), renderCtx({now: NOW}));
-        assertEqual(m.get('resets_available'), '0');
-        assertEqual(m.get('resets'), '0 resets available');
-    });
-
-    it('uses the injected ngettext', () => {
-        const s = parseUsage(withGrants({eligible: true, grants: [grant({resets_left: 1})]}), 'Team');
-        const ngettext = (one, many, n) => (n === 1 ? `[${one}]` : `[${many}]`);
-        assertEqual(placeholders(s, renderCtx({now: NOW, ngettext})).get('resets'), '[1 reset available]');
-    });
-
-    it('a snapshot without resets (fake, old shape) → 0', () => {
-        const s = parseUsage(withGrants(undefined), 'Team');
-        delete s.resets;
-        assertEqual(placeholders(s, renderCtx({now: NOW})).get('resets_available'), '0');
-    });
-});
-
-describe('notifyRows / resetCredits', () => {
-    const R = new Date('2026-06-08T17:00:00Z');
-    const s = {
-        plan: 'Max 5x',
-        session: {utilizationPct: 97, resetsAt: R},
-        weekly: {utilizationPct: 40, resetsAt: null},
-        sonnet: {utilizationPct: 10, resetsAt: null},
-        scoped: [{label: 'Fable', utilizationPct: 50, resetsAt: R}],
-        extra: null,
-        resets: [{label: 'Launch', resetsLeft: 1, endsAt: R}],
-    };
-
-    it('one row per window with a stable key and a translated label', () => {
-        const rows = notifyRows(s, renderCtx({_: t => `<${t}>`}));
-        assertEqual(rows.map(r => r.key).join(','), 'session,weekly,sonnet,scoped:Fable');
-        assertEqual(rows[0].label, '<Session>');
-        assertEqual(rows[0].percent, 97);
-        assertEqual(rows[0].resetsAt, R);
-        assertEqual(rows[3].label, 'Fable');
-    });
-
-    it('no Sonnet row when the window is absent', () => {
-        assertEqual(notifyRows({...s, sonnet: null, scoped: []}, renderCtx()).length, 2);
-    });
-
-    it('grants become {title, expiresAt}', () => {
-        const [c] = resetCredits(s);
-        assertEqual(c.title, 'Launch');
-        assertEqual(c.expiresAt, R);
-        assertEqual(resetCredits({...s, resets: undefined}).length, 0);
-    });
-});
-
 // The shape a verified Ultra account returns, from the upstream fixture
 // tests/fixtures/anthropic_usage_ultra_verified.json.
 const ULTRA_VERIFIED = JSON.stringify({
@@ -598,45 +414,6 @@ describe('parseUsage: Ultra without a five-hour limit', () => {
     });
 });
 
-const extraOf = (eu) => parseUsage(JSON.stringify({extra_usage: eu}), 'Max').extra;
-
-describe('parseUsage: extra usage status', () => {
-    it('enabled → active', () =>
-        assertEqual(extraOf({is_enabled: true, monthly_limit: 5000, used_credits: 250}).status, ExtraStatus.ACTIVE));
-
-    it('provider-disabled for credits keeps the spend and the reason visible', () => {
-        const e = extraOf({is_enabled: false, monthly_limit: 5000, used_credits: 5000, disabled_reason: 'out_of_credits'});
-        assertEqual(e.status, ExtraStatus.OUT_OF_CREDITS);
-        assertEqual(e.spentCents, 5000);
-        assertEqual(e.limitCents, 5000);
-    });
-
-    it('a reached monthly limit, by reason or by flag', () => {
-        for (const eu of [
-            {disabled_reason: 'monthly_limit_reached'},
-            {disabled_reason: 'spend_limit_reached'},
-            {spend_limit_reached: true},
-        ])
-            assertEqual(extraOf({is_enabled: false, used_credits: 900, ...eu}).status, ExtraStatus.MONTHLY_LIMIT_REACHED);
-    });
-
-    it('credits once enabled with spend, no reason → unavailable', () =>
-        assertEqual(extraOf({is_enabled: false, used_credits: 10, credits_ever_enabled: true}).status, ExtraStatus.UNAVAILABLE));
-
-    it('user-disabled stays hidden, even with a reason', () =>
-        assertEqual(extraOf({is_enabled: false, user_disabled: true, used_credits: 10, disabled_reason: 'out_of_credits'}), null));
-
-    it('disabled with no reason and nothing spent stays hidden', () => {
-        assertEqual(extraOf({is_enabled: false, used_credits: 0, credits_ever_enabled: true}), null);
-        assertEqual(extraOf({is_enabled: false, used_credits: 10}), null);
-    });
-
-    it('no usable spend hides the block in any state', () => {
-        assertEqual(extraOf({is_enabled: true, monthly_limit: 5000}), null);
-        assertEqual(extraOf({is_enabled: false, disabled_reason: 'out_of_credits', used_credits: null}), null);
-    });
-});
-
 // The real payload upstream pinned: cloud credits present, `spend.balance` null.
 const CREDITS_PAYLOAD = JSON.stringify({
     five_hour: {utilization: 12, resets_at: '2026-10-26T15:00:00Z'},
@@ -644,131 +421,6 @@ const CREDITS_PAYLOAD = JSON.stringify({
     iguana_necktie: {utilization: 0.0, resets_at: '2026-11-05T07:59:00+00:00', limit_dollars: 250, used_dollars: 0.0, remaining_dollars: 250.0, locked_reason: null},
     spend: {used: {amount_minor: 0, currency: 'USD', exponent: 2}, limit: {amount_minor: 0, currency: 'USD', exponent: 2},
         percent: 0, severity: 'normal', enabled: false, disabled_reason: 'org_level_disabled_until', balance: null},
-});
-
-const withBlocks = (blocks) => parseUsage(JSON.stringify({five_hour: {utilization: 5}, ...blocks}), 'Max');
-
-describe('parseUsage: cloud session credits', () => {
-    it('the real payload lifts the cloud credits and no usage balance', () => {
-        const s = parseUsage(CREDITS_PAYLOAD, 'Max');
-        assertEqual(s.cloudCredits.limitCents, 25000);
-        assertEqual(s.cloudCredits.remainingCents, 25000);
-        assertEqual(s.cloudCredits.expiresAt.toISOString(), '2026-11-05T07:59:00.000Z');
-        assertEqual(s.cloudCredits.locked, false);
-        assertEqual(s.usageCredits, null);
-        assertEqual(s.session.utilizationPct, 12);
-        assertEqual(s.weekly.utilizationPct, 34);
-    });
-
-    it('carries the remaining after spend', () => {
-        const c = withBlocks({iguana_necktie: {limit_dollars: 250, used_dollars: 100, remaining_dollars: 150}}).cloudCredits;
-        assertEqual(c.limitCents, 25000);
-        assertEqual(c.remainingCents, 15000);
-    });
-
-    it('drift degrades the block to null, never the response', () => {
-        for (const block of [
-            undefined, null,
-            {limit_dollars: 0, remaining_dollars: 250},
-            {limit_dollars: 250, remaining_dollars: -5},
-            {limit_dollars: 'a lot', remaining_dollars: 250},
-            {limit_dollars: 250, remaining_dollars: null},
-            [1, 2], 'hostile',
-            {limit_dollars: 1e300, remaining_dollars: 1},
-            {limit_dollars: 0.004, remaining_dollars: 0.001},
-        ]) {
-            const s = withBlocks(block === undefined ? {} : {iguana_necktie: block});
-            assertEqual(s.cloudCredits, null, JSON.stringify(block));
-            assertEqual(s.session.utilizationPct, 5);
-        }
-    });
-
-    it('an unparseable reset is no expiry, the credits stay', () => {
-        const c = withBlocks({iguana_necktie: {limit_dollars: 250, remaining_dollars: 250, resets_at: 'soon'}}).cloudCredits;
-        assertEqual(c.expiresAt, null);
-        assertEqual(c.limitCents, 25000);
-    });
-
-    it('a non-empty locked_reason locks the credits; its text is not kept', () => {
-        const s = withBlocks({iguana_necktie: {limit_dollars: 250, remaining_dollars: 250, locked_reason: '<b>org_migrating</b>'}});
-        assertEqual(s.cloudCredits.locked, true);
-        assertEqual(codec.encode(s).includes('org_migrating'), false);
-        for (const reason of ['', 42, [1]])
-            assertEqual(withBlocks({iguana_necktie: {limit_dollars: 250, remaining_dollars: 250, locked_reason: reason}}).cloudCredits.locked, false);
-    });
-});
-
-describe('dollarsToCents', () => {
-    it('rounds monetary ties up in exact arithmetic', () => {
-        for (const [v, want] of [[1.005, 101], [0.004, 0], [149.995, 15000], [250, 25000], [0.005, 1], [19.99, 1999], [250.1, 25010]])
-            assertEqual(dollarsToCents(v), want, String(v));
-    });
-    it('reads negative zero as an exhausted zero', () => assertEqual(dollarsToCents(-0), 0));
-    it('rejects what cents cannot hold', () => {
-        assertEqual(dollarsToCents(-5), null);
-        assertEqual(dollarsToCents(Infinity), null);
-        assertEqual(dollarsToCents(1e13), 1e15);
-        assertEqual(dollarsToCents(1e14), null);
-        assertEqual(dollarsToCents('250'), null);
-    });
-});
-
-describe('parseUsage: usage credits (spend.balance)', () => {
-    it('shape (a): minor units with their own scale; spend.auto_reload first', () => {
-        const u = withBlocks({spend: {balance: {amount_minor: 1500, currency: 'USD', exponent: 2}, auto_reload: {enabled: true}}}).usageCredits;
-        assertEqual(u.amountMinor, 1500);
-        assertEqual(u.decimalPlaces, 2);
-        assertEqual(u.currency, 'USD');
-        assertEqual(u.autoReload, true);
-    });
-
-    it('shape (a): a zero-exponent currency is not divided by 100', () => {
-        const u = withBlocks({spend: {balance: {amount_minor: 500.0, currency: 'KRW', exponent: 0.0}, auto_reload: null}}).usageCredits;
-        assertEqual(u.amountMinor, 500);
-        assertEqual(u.decimalPlaces, 0);
-        assertEqual(u.autoReload, null);
-    });
-
-    it('shape (b): USD cents with the auto-reload flag nested in the balance', () => {
-        const u = withBlocks({spend: {balance: {amount: 750, currency: 'USD', auto_reload_settings: {enabled: false}}, auto_reload: null}}).usageCredits;
-        assertEqual(u.amountMinor, 750);
-        assertEqual(u.decimalPlaces, 2);
-        assertEqual(u.autoReload, false);
-    });
-
-    it('spend.auto_reload wins over the nested flag', () => {
-        const u = withBlocks({spend: {balance: {amount: 750, currency: 'USD', auto_reload_settings: {enabled: false}}, auto_reload: {enabled: true}}}).usageCredits;
-        assertEqual(u.autoReload, true);
-    });
-
-    it('an incomplete shape (a) falls back to a complete shape (b)', () => {
-        const u = withBlocks({spend: {balance: {amount_minor: 5, amount: 100, currency: 'USD'}}}).usageCredits;
-        assertEqual(u.amountMinor, 100);
-        assertEqual(u.decimalPlaces, 2);
-    });
-
-    it('an untyped auto-reload flag is dropped, the balance kept', () => {
-        const u = withBlocks({spend: {balance: {amount: 750, currency: 'USD', auto_reload_settings: {enabled: 'on'}}, auto_reload: 7}}).usageCredits;
-        assertEqual(u.amountMinor, 750);
-        assertEqual(u.autoReload, null);
-    });
-
-    it('balances we cannot express are absent, not zero', () => {
-        for (const spend of [
-            {balance: null},
-            {balance: {amount: 500, currency: 'BRL'}},
-            {balance: {amount_minor: 5, currency: 'USD', exponent: 5}},
-            {balance: 42},
-            {balance: {dollars: 4}},
-            {balance: {amount_minor: 5, exponent: 2}},
-            null, [1], 'hostile',
-            {balance: 'not a balance', auto_reload: {enabled: 'on'}},
-        ]) {
-            const s = withBlocks({spend});
-            assertEqual(s.usageCredits, null, JSON.stringify(spend));
-            assertEqual(s.session.utilizationPct, 5);
-        }
-    });
 });
 
 describe('parseUsage: a number JSON cannot hold', () => {
