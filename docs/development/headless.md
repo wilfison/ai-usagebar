@@ -4,8 +4,8 @@ title: Headless shell
 description: tools/headless.sh runs an isolated headless gnome-shell with its own HOME, dconf, cache and D-Bus to check the extension live.
 tags: [testing, gnome-shell]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-05T23:30:00Z
+  by: claude/opus-5-5
+  at: 2026-12-12T18:50:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -47,7 +47,7 @@ tools/headless.sh log 'JS ERROR|ai-usagebar'; tools/headless.sh stop
 
 # Gotchas
 
-- JS changes need `stop` + `start`: the shell loads them once. `reload` reruns `enable()` (auto-enable, the first poll) on the same JS and settings.
+- JS changes need `stop` + `start`: the shell loads them once. `reload` reruns `enable()` (auto-enable, the first poll) on the same JS and settings. It returns once the extension is enabled again, and fails when disabling or enabling takes over 10 s. By hand, do not call `disableExtension()` and `enableExtension()` in one `eval`: both only write settings the shell reads later, so nothing is rebuilt.[^headless]
 - In zsh a `$VAR` holding several words is not split: write `set KEY VALUE` per call instead of a shared prefix variable.
 - `prefs` closes the popup first, so `shot-window` is not covered.
 - `--lang LL` works without `LL.UTF-8` installed: the first other UTF-8 locale of `locale -a` becomes `LANG` and `LANGUAGE` is `LL:<that locale>`. The second entry is needed because GLib translates an extension's strings only when gnome-shell's own catalog has the active language, and a language without its language pack has none. Dates and numbers then follow the carrier locale, so only the strings are checked.[^headless]

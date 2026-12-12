@@ -26,8 +26,8 @@
 #   refresh [ID]          fetch one vendor now (default: every polled one), as
 #                         "Refresh all" does, so notifications can fire
 #   notifications         the delivered notifications, "title | body" per line
-#   reload                disable and enable the extension, keeping its dconf
-#                         (stop + start rebuilds the state dir)
+#   reload                disable and enable the extension, waiting for both and
+#                         keeping its dconf (stop + start rebuilds the state dir)
 #   probe                 the indicator's state as JSON
 #   click X Y | tap X Y | scroll X Y up|down | move X Y
 #   keys KEY...           press and release in order, e.g. keys Super_L u
@@ -116,6 +116,17 @@ js() {
     fi
     cat "$out"
     echo
+}
+
+# wait_for CODE MESSAGE: poll until the JS expression CODE is true, or die with
+# MESSAGE after 10s.
+wait_for() {
+    local tries=0
+    until [ "$( (js "String(Boolean($1))") 2>/dev/null)" = "true" ]; do
+        tries=$((tries + 1))
+        [ $tries -le 20 ] || die "$2"
+        sleep 0.5
+    done
 }
 
 # Virtual input devices, created once per shell and reused.
@@ -259,12 +270,7 @@ EOF
         running || [ $tries -lt 5 ] || die "the shell exited (see $STATE/shell.log)"
         sleep 1
     done
-    local tries2=0
-    until [ "$( (js "String(Boolean($IND))") 2>/dev/null)" = "true" ]; do
-        tries2=$((tries2 + 1))
-        [ $tries2 -le 20 ] || die "the extension did not load (see: $0 log 'JS ERROR|$UUID')"
-        sleep 0.5
-    done
+    wait_for "$IND" "the extension did not load (see: $0 log 'JS ERROR|$UUID')"
     # A fresh virtual device drops its first events, so they are spent here on a
     # harmless move rather than on the caller's first click.
     js "$INPUT_PRELUDE I.pointer.notify_absolute_motion(I.now(), 960, 700);" >/dev/null
@@ -342,7 +348,15 @@ notifications)
     js 'Main.messageTray.getSources().flatMap(s => s.notifications.map(n => `${n.title} | ${n.body}`)).join("\n")'
     ;;
 reload)
-    js 'Main.extensionManager.disableExtension("'"$UUID"'"); Main.extensionManager.enableExtension("'"$UUID"'"); "reloaded"'
+    # Both calls only write settings the shell reads later: enabled again before
+    # it has disabled the extension, nothing changes and nothing is rebuilt.
+    js "Main.extensionManager.disableExtension('$UUID')" >/dev/null
+    wait_for "!$IND" "the extension was not disabled within 10s (see: $0 log 'JS ERROR|$UUID')"
+    js "Main.extensionManager.enableExtension('$UUID')" >/dev/null
+    # 1 is ExtensionState.ACTIVE: an enable() that throws can leave the button behind.
+    wait_for "$IND && Main.extensionManager.lookup('$UUID').state === 1" \
+        "the extension was not enabled again within 10s (see: $0 log 'JS ERROR|$UUID')"
+    echo "reloaded"
     ;;
 move) js "$INPUT_PRELUDE I.pointer.notify_absolute_motion(I.now(), ${1:?x}, ${2:?y});" >/dev/null ;;
 click)

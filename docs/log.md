@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- `tools/headless.sh reload` rebuilds the extension again. It disabled and enabled it in one turn, which the shell sees as no change; it now waits for each step, up to 10 s, and fails with a message past that. Updated headless shell.
 - Split the controller: `VendorSource` (`lib/vendor-source.js`) fetches a vendor and owns its cache, `ContextStore` (`lib/context-store.js`) the context scans and `SecretReader` (`lib/secret-reader.js`) the keyring read.
 - Split `lib/http.js`: the same-origin redirect rule is in `lib/http-redirect.js` and the request and response conversions in `lib/http-util.js`. Redirects, bad input and disposing the session mid-request are now tested.
 - Moved the colour and popup row of an incident to `lib/incident-view.js`.
