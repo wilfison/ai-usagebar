@@ -163,3 +163,25 @@
 .aiusagebar-segments {
     spacing: 12px;
 }
+
+/* Blur my Shell (bms-*): it fills the submenu box, which would frame the card,
+   and the shell's inactive text is too faint over a blurred background. */
+.aiusagebar-popup.popup-menu-content .popup-sub-menu > StBoxLayout {
+    background-color: transparent !important;
+}
+
+.bms-popup-background-transparent .bms-popup-blurred .aiusagebar-card,
+.bms-popup-background-transparent .bms-popup-blurred .aiusagebar-footer,
+.bms-popup-background-dark .bms-popup-blurred .aiusagebar-card,
+.bms-popup-background-dark .bms-popup-blurred .aiusagebar-footer,
+.bms-popup-surface-dark .bms-popup-blurred .aiusagebar-card,
+.bms-popup-surface-dark .bms-popup-blurred .aiusagebar-footer {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.bms-popup-background-light .bms-popup-blurred .aiusagebar-card,
+.bms-popup-background-light .bms-popup-blurred .aiusagebar-footer,
+.bms-popup-surface-light .bms-popup-blurred .aiusagebar-card,
+.bms-popup-surface-light .bms-popup-blurred .aiusagebar-footer {
+    color: rgba(0, 0, 0, 0.75);
+}

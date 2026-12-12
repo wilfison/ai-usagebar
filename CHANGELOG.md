@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The popup looks right with Blur my Shell.** The card no longer has a second
+  frame around it, and its text and the footer are readable over the blur.
 - **The popup closes when you open the preferences** from it, instead of staying
   open over the window.
 - **An outage no longer looks like a lost login.** When the Claude or Codex
