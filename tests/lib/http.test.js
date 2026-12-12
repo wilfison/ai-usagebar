@@ -218,6 +218,15 @@ describe('http.request: redirects', () => {
         }
     ));
 
+    it('requests the escaped path and query as the server sent them', () => {
+        const seen = [];
+        withServer(req => {
+            seen.push(req.target);
+            return req.path === '/a' ? to(302, '/a%2Fb?x=1%262') : {status: 200};
+        }, url => runSync(request({url: `${url}/a`, timeoutMs: 1000})))();
+        assertDeepEqual(seen, ['/a', '/a%2Fb?x=1%262']);
+    });
+
     it('a 303 becomes a GET without a body', recorded(
         req => (req.path === '/a' ? to(303, '/b') : {status: 200}),
         (url, seen) => {

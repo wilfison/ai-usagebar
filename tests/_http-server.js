@@ -5,6 +5,8 @@ function collectRequest(msg) {
     const method = msg.get_method();
     const uri = msg.get_uri();
     const path = uri?.get_path() ?? '/';
+    const query = uri?.get_query() ?? null;
+    const target = query === null ? path : `${path}?${query}`;
     const headers = {};
     msg.get_request_headers().foreach((name, value) => {
         headers[name.toLowerCase()] = value;
@@ -15,7 +17,7 @@ function collectRequest(msg) {
     const data = flat?.get_data?.();
     if (data)
         bodyBytes = data instanceof Uint8Array ? data : new Uint8Array(data);
-    return {method, path, headers, bodyBytes};
+    return {method, path, target, headers, bodyBytes};
 }
 
 function writeResponse(msg, r) {
@@ -40,7 +42,8 @@ function writeResponse(msg, r) {
 }
 
 export function startServer(handler) {
-    const server = new Soup.Server({});
+    // Raw, or the server would decode the path a test looks at.
+    const server = new Soup.Server({raw_paths: true});
     server.add_handler(null, (srv, msg /*, path, query */) => {
         let r;
         try {

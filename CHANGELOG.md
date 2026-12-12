@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **A redirect to an address with escaped characters now reaches the right
+  page.** A provider or proxy that redirected to an address such as
+  `/a%2Fb?x=1%262` was asked for `/a/b?x=1&2` instead. Redirects to another
+  host, port or scheme are still never followed.
+
 ## [1.14.0] - 2026-12-08
 
 ### Added

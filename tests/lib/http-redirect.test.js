@@ -13,6 +13,22 @@ describe('redirectOf', () => {
         assertEqual(follow('https://api.example.com/v2'), 'https://api.example.com/v2');
     });
 
+    it('keeps the path and query escaped as they were sent', () => {
+        for (const [location, target] of [
+            ['/a%2Fb?x=1%262', '/a%2Fb?x=1%262'],
+            ['/a%3Fb%23c?x=%23%2B%3D', '/a%3Fb%23c?x=%23%2B%3D'],
+            ['/100%25?x=%2541', '/100%25?x=%2541'],
+            ['/caf%E9%00', '/caf%E9%00'],
+            ['/%2Fevil.example/', '/%2Fevil.example/'],
+            ['?y=%26', '/v1/usage?y=%26'],
+            ['/a b?x=c d', '/a%20b?x=c%20d'],
+            ['/x/%2e%2e/b', '/b'],
+        ])
+            assertEqual(follow(location), `https://api.example.com${target}`, location);
+        assertEqual(follow('?y=1', 302, {...sent, url: 'https://api.example.com/a%2Fb?x=1'}),
+            'https://api.example.com/a%2Fb?y=1', 'the path of the request');
+    });
+
     it('an explicit default port or another letter case is the same origin', () => {
         assertEqual(follow('https://api.example.com:443/v2') !== null, true);
         assertEqual(follow('https://API.example.com/v2') !== null, true);
@@ -26,6 +42,35 @@ describe('redirectOf', () => {
             'https://api.example.com@evil.example/', 'file:///etc/passwd',
         ])
             assertEqual(follow(location), null, location);
+    });
+
+    it('an escaped host is compared decoded', () => {
+        for (const location of ['https://api%2Eexample.com/v2', 'https://%61pi.example.com/v2'])
+            assertEqual(follow(location), 'https://api.example.com/v2', location);
+        for (const location of [
+            'https://api.example.com%2Eevil.example/', 'https://api.example.com%00.evil.example/', 'https://api.example.com%00/',
+            'https://api.example.com%2Fevil.example/', 'https://api.example.com%2F@evil.example/',
+            'https://api.example.com%40evil.example/', 'https://api.example.com%3A443/', 'https://api.example.com%3A8443/',
+            'https://api.example.com%5C.evil.example/', 'https://api.example.com%3F.evil.example/',
+            'https://api.example.com%23.evil.example/', 'https://api.example.com%20/', 'https://api.example.com%25/',
+            'https://api%252Eexample.com/',
+        ])
+            assertEqual(follow(location), null, location);
+    });
+
+    it('a userinfo or a backslash never passes another host off as ours', () => {
+        for (const location of [
+            'https://api.example.com:443@evil.example/', 'https://api.example.com%40@evil.example/',
+            'https://api.example.com%5C@evil.example/', 'https://api.example.com\\@evil.example/',
+            'https://api.example.com\\.evil.example/', 'https:\\\\evil.example/',
+            '///evil.example/', 'https:/evil.example/', 'https:evil.example/',
+        ])
+            assertEqual(follow(location), null, location);
+        // Ours all the same: what looks like a host is a userinfo or a path.
+        assertEqual(follow('https://evil.example%2F@api.example.com/'), 'https://evil.example%2F@api.example.com/');
+        assertEqual(follow('https://evil.example%40@api.example.com/'), 'https://evil.example%40@api.example.com/');
+        assertEqual(follow('/\\evil.example/')?.startsWith('https://api.example.com/'), true);
+        assertEqual(follow('\\\\evil.example/')?.startsWith('https://api.example.com/v1/'), true);
     });
 
     it('a missing or broken Location is not followed', () => {

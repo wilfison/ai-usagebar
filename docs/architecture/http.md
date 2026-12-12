@@ -5,7 +5,7 @@ description: "lib/http.js is the only Soup consumer: async libsoup3 on a shared 
 tags: [http, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:25:53Z
+  at: 2026-12-12T18:48:14Z
 sources:
   - id: http
     title: lib/http.js
@@ -22,6 +22,8 @@ sources:
 # Redirects
 
 Soup runs with `NO_REDIRECT`; the module follows 301/302/303/307/308 itself, at most 10 hops, and only within the same scheme, host and port. A cross-origin redirect is returned as the 3xx, so a credential can never be forwarded to another origin.[^redirect]
+
+The path, query and fragment of a `Location` are kept as they were sent (the `ENCODED_PATH`, `ENCODED_QUERY` and `ENCODED_FRAGMENT` flags of `GLib.Uri`), since a decoded `%2F` or `%26` names another resource. The host is compared decoded and written back escaped, so `api.example.com%2Eevil.example` or `api.example.com%40evil.example` never passes for `api.example.com`. The wider `ENCODED` flag is avoided: it still decodes the host, but `to_string()` then writes it unescaped, and the URL that is requested could name a host other than the one compared.[^redirect]
 
 # Timeout and cancelling
 
