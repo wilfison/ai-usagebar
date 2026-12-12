@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {buildSection, activityText} from '../../../../lib/vendors/anthropic/section.js';
-import {wrapWords, renderCtx} from '../../../../lib/vendors/section-common.js';
+import {renderCtx} from '../../../../lib/vendors/section-common.js';
 import {SESSION_MS, WEEKLY_MS} from '../../../../lib/vendors/anthropic/parser.js';
 import {calc} from '../../../../lib/pacing.js';
 import {resetClock, localDateHm, format as formatCountdown} from '../../../../lib/countdown.js';
@@ -280,23 +280,6 @@ describe('buildSection: injected translator', () => {
 
     it('routes the footer "Updated" text', () =>
         assertEqual(model.rows.at(-1).text, `«Updated ${localTimeHm(NOW)}»`));
-});
-
-describe('wrapWords: greedy word wrap', () => {
-    it('packs words and breaks at the width boundary', () =>
-        assertDeepEqual(wrapWords('one two three four five', 13),
-            ['one two three', 'four five']));
-
-    it('keeps an over-long word on its own line', () =>
-        assertDeepEqual(wrapWords('supercalifragilisticexpialidocious', 10),
-            ['supercalifragilisticexpialidocious']));
-
-    it('collapses interior whitespace', () =>
-        assertDeepEqual(wrapWords('a   b', 35), ['a b']));
-
-    it('empty string → []', () => assertDeepEqual(wrapWords('', 35), []));
-
-    it('whitespace-only → []', () => assertDeepEqual(wrapWords('   \t  ', 35), []));
 });
 
 describe('buildSection: resets', () => {

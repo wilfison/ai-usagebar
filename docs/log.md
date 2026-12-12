@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Split `lib/vendors/section-common.js`: the texts of a failure are in `error-text.js` and the pace fields of a row in `pace-text.js`.
 - Split the indicator: the popup cards are kept by `VendorCards` (`ui/vendorCards.js`), and `ui/extensionIcon.js` loads the extension's icons for it and the notifier.
 - Split the popup card renderer: row builders in `ui/cardRows.js`, the trend line in `ui/sparkline.js`, the card in `ui/vendorSection.js`.
 - The four General preferences pages have a file each (`prefs/panel.js`, `popup.js`, `display.js`, `behavior.js`) instead of `prefs/general.js`, and the Behavior page is built group by group. Updated preferences window and label placeholders.

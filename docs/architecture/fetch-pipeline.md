@@ -5,7 +5,7 @@ description: runFetch() is the shared fetch state machine; every vendor resolves
 tags: [cache, errors, polling]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:00:00Z
+  at: 2026-12-12T18:17:02Z
 sources:
   - id: fetch-common
     title: lib/vendors/fetch-common.js
@@ -51,7 +51,7 @@ An implicit discriminated union (there is no types module):
 | `{ok:false, kind:'loading'}` | No result yet, or a transport failure with no usable cache |
 | `{ok:false, kind:'error', ...FetchError}` | Failure; vendor `errorExtras` (e.g. `plan`) may ride along |
 
-A failure has one shape, `FetchError` `{code, status?, message?, loginCommand?, retryInMs?}` in `lib/fetch-error.js` (with `loading()`),[^fetch-error] used both by an error result and by the `lastError` of a stale one (and stored as JSON in `.last_error`). `code` is always symbolic: `http` (any other status; `message` is the response body on disk, the vendor's text in a result), `failed` (no HTTP status: a parse error, unreadable credentials, a token that could not be saved), `rate-limited` (carries `retryInMs`), `auth-rejected` (a 401/403, never with its body), `invalid-mapping`, `no-access-token` or `token-refresh-failed`; a vendor may add its own (any lowercase kebab-case word, `isCode()`), as Mistral's `billing-permission`, and words it in its adapter's `errorTexts`. `status` is the HTTP status when there was one. The OAuth vendors add `loginCommand` to their errors, so a rejected token, a failed refresh or a signed-out file says which command signs in again. `main.js` has no translator, so the code becomes text later, through one table per use in `section-common.js`: `errorText()` (the indicator calls it as `adapter.errorText()`) for an error result and `httpErrorRow()` for the row under a stale card (none for `failed`); a vendor's own `errorTexts` come first in both. A network failure with an empty or expired cache therefore shows "Loading…", not an error.
+A failure has one shape, `FetchError` `{code, status?, message?, loginCommand?, retryInMs?}` in `lib/fetch-error.js` (with `loading()`),[^fetch-error] used both by an error result and by the `lastError` of a stale one (and stored as JSON in `.last_error`). `code` is always symbolic: `http` (any other status; `message` is the response body on disk, the vendor's text in a result), `failed` (no HTTP status: a parse error, unreadable credentials, a token that could not be saved), `rate-limited` (carries `retryInMs`), `auth-rejected` (a 401/403, never with its body), `invalid-mapping`, `no-access-token` or `token-refresh-failed`; a vendor may add its own (any lowercase kebab-case word, `isCode()`), as Mistral's `billing-permission`, and words it in its adapter's `errorTexts`. `status` is the HTTP status when there was one. The OAuth vendors add `loginCommand` to their errors, so a rejected token, a failed refresh or a signed-out file says which command signs in again. `main.js` has no translator, so the code becomes text later, through one table per use in `lib/vendors/error-text.js`: `errorText()` (the indicator calls it as `adapter.errorText()`) for an error result and `httpErrorRow()` for the row under a stale card (none for `failed`); a vendor's own `errorTexts` come first in both. A network failure with an empty or expired cache therefore shows "Loading…", not an error.
 
 # One fetch per vendor
 

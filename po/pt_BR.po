@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:13-0300\n"
+"POT-Creation-Date: 2026-12-12 15:16-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -484,6 +484,59 @@ msgstr "API disponível"
 msgid "API unavailable"
 msgstr "API indisponível"
 
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "rate limited; next attempt in %s"
+msgstr "limite de requisições; próxima tentativa em %s"
+
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid ""
+"HTTP %d: authentication rejected; credentials may be missing, expired, or "
+"invalid"
+msgstr ""
+"HTTP %d: autenticação rejeitada; as credenciais podem estar ausentes, "
+"expiradas ou inválidas"
+
+#: lib/vendors/error-text.js
+msgid "The provider's answer quoted the key, so it is not shown."
+msgstr "A resposta do provedor citou a chave, por isso não é exibida."
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "Run %s to sign in again."
+msgstr "Execute %s para entrar novamente."
+
+#: lib/vendors/error-text.js
+msgid ""
+"The custom provider mapping or extra headers are not valid; fix them in the "
+"preferences."
+msgstr ""
+"O mapeamento ou os cabeçalhos extras do provedor personalizado não são "
+"válidos; corrija-os nas preferências."
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "No access token: run %s to log in."
+msgstr "Sem token de acesso: execute %s para entrar."
+
+#. Translators: %s is a command to run in a terminal, e.g. `codex login`.
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "Token refresh failed: run %s to sign in again."
+msgstr "Falha ao renovar o token: execute %s para entrar novamente."
+
+#: lib/vendors/error-text.js
+msgid "Keyring is locked. Unlock it to read the API key."
+msgstr "O chaveiro está bloqueado. Desbloqueie-o para ler a chave de API."
+
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
 #. Translators: "Kimi" is a brand name, usually keep untranslated.
 #: lib/vendors/kimi/meta.js
 msgid "Kimi"
@@ -737,58 +790,52 @@ msgstr "plano gratuito"
 msgid "paid tier"
 msgstr "plano pago"
 
-#: lib/vendors/section-common.js
+#: lib/vendors/pace-text.js
+msgid "Limit reached"
+msgstr "Limite atingido"
+
+#. Translators: "Limit in 1h 04m": when the window runs out at the current pace.
+#: lib/vendors/pace-text.js
 #, javascript-format
-msgid "rate limited; next attempt in %s"
-msgstr "limite de requisições; próxima tentativa em %s"
+msgid "Limit in %s"
+msgstr "Limite em %s"
 
-#: lib/vendors/section-common.js
+#. Translators: "~20% over pace": projected usage at the reset beyond 100%.
+#: lib/vendors/pace-text.js
 #, javascript-format
-msgid ""
-"HTTP %d: authentication rejected; credentials may be missing, expired, or "
-"invalid"
-msgstr ""
-"HTTP %d: autenticação rejeitada; as credenciais podem estar ausentes, "
-"expiradas ou inválidas"
+msgid "~%d%% over pace"
+msgstr "~%d%% acima do ritmo"
 
-#: lib/vendors/section-common.js
-msgid "The provider's answer quoted the key, so it is not shown."
-msgstr "A resposta do provedor citou a chave, por isso não é exibida."
+#: lib/vendors/pace-text.js
+msgid "Estimating…"
+msgstr "Estimando…"
 
-#. Translators: %s is a command to run in a terminal, e.g. `claude`.
-#: lib/vendors/section-common.js
+#: lib/vendors/pace-text.js
+msgid "on track"
+msgstr "no ritmo"
+
+#: lib/vendors/pace-text.js
 #, javascript-format
-msgid "Run %s to sign in again."
-msgstr "Execute %s para entrar novamente."
+msgid "%dpts ahead"
+msgstr "%d pts acima"
 
-#: lib/vendors/section-common.js
-msgid ""
-"The custom provider mapping or extra headers are not valid; fix them in the "
-"preferences."
-msgstr ""
-"O mapeamento ou os cabeçalhos extras do provedor personalizado não são "
-"válidos; corrija-os nas preferências."
-
-#. Translators: %s is a command to run in a terminal, e.g. `claude`.
-#: lib/vendors/section-common.js
+#: lib/vendors/pace-text.js
 #, javascript-format
-msgid "No access token: run %s to log in."
-msgstr "Sem token de acesso: execute %s para entrar."
+msgid "%dpts under"
+msgstr "%d pts abaixo"
 
-#. Translators: %s is a command to run in a terminal, e.g. `codex login`.
-#: lib/vendors/section-common.js
+#. Translators: "42% elapsed · 3pts ahead · on pace for 79%": how much of the window
+#. has passed, the pace, then the usage at the reset if that pace holds.
+#: lib/vendors/pace-text.js
 #, javascript-format
-msgid "Token refresh failed: run %s to sign in again."
-msgstr "Falha ao renovar o token: execute %s para entrar novamente."
+msgid "%d%% elapsed · %s · on pace for %d%%"
+msgstr "%d%% decorrido · %s · no ritmo atual, %d%%"
 
-#: lib/vendors/section-common.js
-msgid "Keyring is locked. Unlock it to read the API key."
-msgstr "O chaveiro está bloqueado. Desbloqueie-o para ler a chave de API."
-
-#: lib/vendors/section-common.js
+#. Translators: "42% elapsed · 3pts ahead": how much of the window has passed, then the pace.
+#: lib/vendors/pace-text.js
 #, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
+msgid "%d%% elapsed · %s"
+msgstr "%d%% decorrido · %s"
 
 #: lib/vendors/section-common.js
 #, javascript-format
@@ -813,53 +860,6 @@ msgstr "expirou em %s"
 #, javascript-format
 msgid "expires %s (%s)"
 msgstr "expira em %s (%s)"
-
-#: lib/vendors/section-common.js
-msgid "Limit reached"
-msgstr "Limite atingido"
-
-#. Translators: "Limit in 1h 04m": when the window runs out at the current pace.
-#: lib/vendors/section-common.js
-#, javascript-format
-msgid "Limit in %s"
-msgstr "Limite em %s"
-
-#. Translators: "~20% over pace": projected usage at the reset beyond 100%.
-#: lib/vendors/section-common.js
-#, javascript-format
-msgid "~%d%% over pace"
-msgstr "~%d%% acima do ritmo"
-
-#: lib/vendors/section-common.js
-msgid "Estimating…"
-msgstr "Estimando…"
-
-#: lib/vendors/section-common.js
-msgid "on track"
-msgstr "no ritmo"
-
-#: lib/vendors/section-common.js
-#, javascript-format
-msgid "%dpts ahead"
-msgstr "%d pts acima"
-
-#: lib/vendors/section-common.js
-#, javascript-format
-msgid "%dpts under"
-msgstr "%d pts abaixo"
-
-#. Translators: "42% elapsed · 3pts ahead · on pace for 79%": how much of the window
-#. has passed, the pace, then the usage at the reset if that pace holds.
-#: lib/vendors/section-common.js
-#, javascript-format
-msgid "%d%% elapsed · %s · on pace for %d%%"
-msgstr "%d%% decorrido · %s · no ritmo atual, %d%%"
-
-#. Translators: "42% elapsed · 3pts ahead": how much of the window has passed, then the pace.
-#: lib/vendors/section-common.js
-#, javascript-format
-msgid "%d%% elapsed · %s"
-msgstr "%d%% decorrido · %s"
 
 #. Translators: "40% used": how much of a usage window is spent.
 #: lib/vendors/section-common.js
