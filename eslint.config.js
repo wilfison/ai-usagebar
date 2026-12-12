@@ -83,7 +83,6 @@ const MAX_COMPLEXITY = 20;
 // Files already over a size limit, each held at its size today. Lower a number
 // when the file shrinks and drop it once the limit fits; never raise or add one.
 const OVERSIZED = {
-    'lib/context/parser.js': {fn: 54, complexity: 33},
     'lib/controller.js': {file: 453, fn: 61},
     'lib/http.js': {file: 223, fn: 125},
     'lib/pacing.js': {fn: 55},
