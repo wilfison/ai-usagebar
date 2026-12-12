@@ -5,7 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.15.0] - 2026-12-12
+
+### Added
+
+- **See how many Claude Code sessions are working or waiting for you.** With
+  *Show session context* on, the Sessions group of the Claude card starts with
+  a line such as "2 working · 1 waiting for you". It is read again each time
+  you open the popup, and only sessions that are still running count
+  (upstream v1.34.0).
+- **Scale the numbers of a custom provider.** A metric or text row of the
+  mapping takes an optional `scale`, for an API that reports cents or a
+  fraction: `1250` with `"scale": 0.01` and `"currency": "USD"` shows
+  `$12.50`.
+
+### Changed
+
+- Editing the custom provider's mapping now fetches its usage again at once,
+  instead of showing the reading made with the old mapping.
 
 ### Fixed
 
