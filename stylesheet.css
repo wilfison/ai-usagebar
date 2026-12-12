@@ -58,10 +58,6 @@
     font-size: 0.85em;
 }
 
-.aiusagebar-pace-alert {
-    font-size: 0.85em;
-}
-
 .aiusagebar-row {
     spacing: 8px;
 }
@@ -77,10 +73,6 @@
 
 .aiusagebar-bar {
     height: 6px;
-    border-radius: 3px;
-}
-
-.aiusagebar-bar-track {
     background-color: rgba(127, 127, 127, 0.25);
     border-radius: 3px;
 }

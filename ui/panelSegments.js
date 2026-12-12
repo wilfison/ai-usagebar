@@ -12,8 +12,7 @@ import {severityColor} from '../lib/severity.js';
 // Panel badge for a vendor: its short code, upper-cased (e.g. "CLD", "GPT");
 // a provider named by the user derives it from the configured name.
 function vendorTag(id, config) {
-    const adapter = getAdapter(id);
-    return (adapter.shortCode ? adapter.shortCode(config) : adapter.vendorShort).toUpperCase();
+    return getAdapter(id).shortCode(config).toUpperCase();
 }
 
 // What the vendor badges (popup headers and panel segments) are drawn from.
@@ -83,7 +82,7 @@ export class PanelSegments {
         this._signature = this._signatureOf(config);
     }
 
-    paint(id, result, {config, theme, now = new Date()}) {
+    paint(id, result, {config, theme}) {
         const segment = this._segments.get(id);
         if (!segment)
             return;
@@ -92,7 +91,7 @@ export class PanelSegments {
             barFormat: config.barFormat,
             paceArrows: config.showPaceArrows,
             alone: this._segments.size === 1,
-            now,
+            now: new Date(),
         }, _, ngettext);
         const color = model.tone === Tone.SEVERITY ? severityColor(model.severity, theme) : theme.fg;
         segment.label.text = model.text;

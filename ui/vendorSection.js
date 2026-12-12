@@ -4,6 +4,7 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {sparkPath} from '../lib/trend.js';
 import {makeBar} from './bar.js';
 import {iconButton} from './tooltip.js';
 
@@ -12,6 +13,10 @@ function label(text, opts = null) {
     if (opts?.styleClass)
         props.style_class = opts.styleClass;
     const l = new St.Label(props);
+    if (opts?.expand)
+        l.x_expand = true;
+    if (opts?.align)
+        l.x_align = opts.align;
     if (opts?.wrap) {
         l.x_expand = true;
         l.clutter_text.line_wrap = true;
@@ -48,11 +53,9 @@ function metric() {
 }
 
 // The title on the left and, when there is one, a short value on the right.
-function metricHead(title, trailing, trailingOpts) {
+function metricHead(title, trailing, trailingOpts, titleClass = 'aiusagebar-metric-title') {
     const head = row();
-    const name = label(title, {styleClass: 'aiusagebar-metric-title'});
-    name.x_expand = true;
-    head.add_child(name);
+    head.add_child(label(title, {styleClass: titleClass, expand: true}));
     if (trailing)
         head.add_child(label(trailing, trailingOpts));
     return head;
@@ -61,7 +64,7 @@ function metricHead(title, trailing, trailingOpts) {
 function buildWindowRow(model, showPace, textColor) {
     const m = metric();
     m.add_child(metricHead(model.title, model.paceAlert, {
-        styleClass: 'aiusagebar-pace-alert',
+        styleClass: 'aiusagebar-metric-detail',
         color: textColor(model.paceColor ?? model.color),
     }));
 
@@ -74,14 +77,13 @@ function buildWindowRow(model, showPace, textColor) {
     if (model.subtitle) {
         // Ellipsized rather than widening the popup: a custom metric's
         // footnote travels in the subtitle.
-        const reset = label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail'});
-        reset.x_expand = true;
-        reset.x_align = Clutter.ActorAlign.END;
-        detail.add_child(reset);
+        detail.add_child(label(model.subtitle, {
+            styleClass: 'aiusagebar-dim aiusagebar-metric-detail', expand: true, align: Clutter.ActorAlign.END,
+        }));
     }
     m.add_child(detail);
 
-    const trend = model.trend?.length >= 3;
+    const trend = Boolean(model.trend);
     // Beside a sparkline the footnote wraps instead of being cut short: the
     // popup's width is fixed and the projection sits at its end.
     const footnote = model.paceFootnote
@@ -111,16 +113,13 @@ function sparkline(values) {
         const cr = area.get_context();
         const [width, height] = area.get_surface_size();
         if (width > 2 && height > 2) {
-            const min = Math.min(...values);
-            const span = Math.max(...values) - min;
-            const x = i => 1 + (i / (values.length - 1)) * (width - 2);
-            const y = v => (span === 0 ? height / 2 : height - 1 - ((v - min) / span) * (height - 2));
+            const [first, ...rest] = sparkPath(values, width, height);
             const fg = area.get_theme_node().get_foreground_color();
             cr.setSourceRGBA(fg.red / 255, fg.green / 255, fg.blue / 255, fg.alpha / 255);
             cr.setLineWidth(1.5);
-            cr.moveTo(x(0), y(values[0]));
-            for (let i = 1; i < values.length; i++)
-                cr.lineTo(x(i), y(values[i]));
+            cr.moveTo(...first);
+            for (const point of rest)
+                cr.lineTo(...point);
             cr.stroke();
         }
         cr.$dispose();
@@ -148,11 +147,11 @@ function buildTextLine(model, textColor) {
     const line = row();
     if (model.icon)
         line.add_child(makeIcon(model.icon, dim && !model.color));
-    let text;
-    if (model.color)
-        text = label(model.text, {color: textColor(model.color), wrap: true});
-    else
-        text = label(model.text, {styleClass: dim ? 'aiusagebar-dim' : null, wrap: true});
+    const text = label(model.text, {
+        color: textColor(model.color),
+        styleClass: dim && !model.color ? 'aiusagebar-dim' : null,
+        wrap: true,
+    });
     if (!model.subtitle) {
         line.add_child(text);
         return line;
@@ -166,12 +165,7 @@ function buildTextLine(model, textColor) {
 
 function buildGroupedRow(model) {
     const r = column({x_expand: true, style_class: 'aiusagebar-grouped-row'});
-    const head = row();
-    const name = label(model.label, {styleClass: 'aiusagebar-dim'});
-    name.x_expand = true;
-    head.add_child(name);
-    head.add_child(label(model.valueText));
-    r.add_child(head);
+    r.add_child(metricHead(model.label, model.valueText, null, 'aiusagebar-dim'));
 
     const bar = makeBar(model.pct, model.color);
     bar.add_style_class_name('aiusagebar-grouped-bar');
@@ -184,7 +178,7 @@ function buildGroupedRow(model) {
 }
 
 function buildHttpError(model) {
-    const block = column({x_expand: true, style_class: 'aiusagebar-metric'});
+    const block = metric();
     const head = row();
     if (model.icon)
         head.add_child(makeIcon(model.icon));
@@ -247,23 +241,15 @@ export class VendorCard {
         this._plan.text = text.toLowerCase() === this._name.toLowerCase() ? '' : text;
     }
 
-    // A one-line body (loading, no data, an error): `opts` takes a `color`,
-    // `dim` and an `iconName`.
-    setMessage(text, opts = {}) {
+    // A one-line body (loading, no data, an error), from a text row. The plan
+    // and the last update stay as they were.
+    setMessage(textRow, textColor) {
         this._body.destroy_all_children();
-        const line = row();
-        if (opts.iconName)
-            line.add_child(makeIcon(opts.iconName, opts.dim));
-        line.add_child(label(text, {
-            color: opts.color,
-            styleClass: !opts.color && opts.dim ? 'aiusagebar-dim' : null,
-            wrap: true,
-        }));
-        this._body.add_child(line);
+        this._body.add_child(buildTextLine(textRow, textColor));
     }
 
     // `textColor` maps a palette colour to one legible as text on the popup.
-    setModel(model, {showPace = false, textColor = c => c} = {}) {
+    setModel(model, {showPace, textColor}) {
         this._body.destroy_all_children();
         this.setPlan(model.title);
         this._updated = '';

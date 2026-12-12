@@ -4,8 +4,8 @@ title: Controller
 description: The pure owner of the config, the poll, every vendor's result, trend, incident and context scan, built once in enable() so a panel move rebuilds only the view.
 tags: [gnome-shell, polling, pure-modules]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-12T12:00:00Z
+  by: claude/fable-5-2
+  at: 2026-12-12T14:40:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -67,6 +67,8 @@ The controller talks to one view at a time (`attach` / `detach`). A result that 
 | `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
 | `onRepaint()` | settings applied | repaints every segment and card |
 | `onUpdateDue()` | a poll tick, or `update-check-enabled` changed | runs `UpdateItem.check()` |
+
+The view paints the cards only while the popup is open: a card is not seen in a closed popup and opening it repaints them all, so a callback that lands meanwhile repaints the segments alone.
 
 The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, and `cardView(id)`, the `cardModel()` of a card (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
 - the refresh buttons call `refresh(id, {all: true})` and `refreshAll()`;

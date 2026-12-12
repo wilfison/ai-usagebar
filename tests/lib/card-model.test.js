@@ -34,13 +34,13 @@ const opts = (extra = {}) => ({adapter: stubAdapter(), now: NOW, theme, ...extra
 describe('cardModel', () => {
     it('no result yet asks for a refresh', () => {
         const view = cardModel(undefined, opts());
-        assertDeepEqual(view.message, {text: 'No data: use "Refresh all"', dim: true});
+        assertDeepEqual(view.message, {kind: 'text', text: 'No data: use "Refresh all"', tone: 'dim'});
         assertEqual(view.model, undefined);
         assertEqual(view.incident, null);
     });
 
     it('loading is a dim message', () => {
-        assertDeepEqual(cardModel({ok: false, kind: 'loading'}, opts()).message, {text: 'Loading…', dim: true});
+        assertDeepEqual(cardModel({ok: false, kind: 'loading'}, opts()).message, {kind: 'text', text: 'Loading…', tone: 'dim'});
     });
 
     it('an error is a critical message worded by the adapter, with its plan title when it has one', () => {
@@ -49,7 +49,8 @@ describe('cardModel', () => {
         assertEqual(view.plan, 'plan:[Max]');
         assertEqual(view.message.text, 'text:[boom]');
         assertEqual(view.message.color, severityColor(Severity.CRITICAL, theme));
-        assertEqual(view.message.iconName, 'dialog-warning-symbolic');
+        assertEqual(view.message.icon, 'dialog-warning-symbolic');
+        assertEqual(view.message.kind, 'text');
         assertEqual(cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).plan, undefined);
     });
 

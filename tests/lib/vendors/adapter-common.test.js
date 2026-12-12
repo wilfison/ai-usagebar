@@ -34,11 +34,11 @@ describe('vendorAdapter', () => {
         const a = vendorAdapter({id: 'zz', parser, buildSection, fetchSnapshot: fetch});
         assertDeepEqual(Object.keys(a).sort(), [
             'activityDir', 'buildSection', 'contextSessions', 'display', 'errorPlan', 'errorText', 'fakeSnapshot', 'fetchSnapshot', 'icon',
-            'id', 'notifyRows', 'peakUsage', 'placeholders', 'resetCredits', 'severity', 'statusPage', 'vendorShort',
+            'id', 'notifyRows', 'peakUsage', 'placeholders', 'resetCredits', 'severity', 'shortCode', 'statusPage',
         ]);
         assertEqual(a.id, 'zz');
         assertEqual(a.icon, 'i');
-        assertEqual(a.vendorShort, 'abc');
+        assertEqual(a.shortCode(), 'abc');
         assertEqual(a.fetchSnapshot, fetch);
         assertEqual(a.fakeSnapshot, parser.fakeSnapshot);
     });

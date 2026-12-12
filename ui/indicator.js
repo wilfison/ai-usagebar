@@ -11,6 +11,7 @@ import {warnOnFailure} from '../lib/controller.js';
 import {enabledVendors} from '../lib/config-resolve.js';
 import {vendorLabel, vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
 import {footerRow} from '../lib/vendors/section-common.js';
+import {rgbToHex} from '../lib/color.js';
 import {luminance, legibleOnDark} from '../lib/theme.js';
 import {VendorCard} from './vendorSection.js';
 import {ActionBar} from './actionBar.js';
@@ -36,11 +37,9 @@ class Indicator extends PanelMenu.Button {
         this.menu.box.add_style_class_name('aiusagebar-popup');
 
         this._controller = controller;
-        this._openPreferences = openPreferences;
         this._path = extensionPath;
         this._cancellable = new Gio.Cancellable();
         this._renderTimeoutId = null;
-        this._destroyed = false;
         this._darkPopup = true;
         this._vendorItems = new Map();  // vendorId -> VendorCard
         this._enabledSig = '';
@@ -54,19 +53,18 @@ class Indicator extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._actions = new ActionBar(this._tooltip, [
             {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},
-            {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: () => this._openPreferences?.()},
+            {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: openPreferences},
         ]);
         this.menu.addMenuItem(this._actions.item);
         this._update = new UpdateItem(version, this._cancellable);
         this.menu.addMenuItem(this._update.item);
 
         this._rebuildVendorSections(config);
-        this._rebuildSegments(config);
+        this._segments.rebuild(config);
+        this._paintSegments();
 
         // Live countdowns: re-render the cards only while open.
         this.menu.connectObject('open-state-changed', (_m, open) => {
-            if (this._destroyed)
-                return;
             if (open)
                 this._onPopupOpen();
             else
@@ -84,10 +82,8 @@ class Indicator extends PanelMenu.Button {
     }
 
     onVendorChanged(id) {
-        if (this._destroyed)
-            return;
         this._paintSegment(id);
-        this._renderVendorSection(id);
+        this._renderCards([id]);
     }
 
     // The poll set or the active vendor moved: follow with the cards and
@@ -97,20 +93,16 @@ class Indicator extends PanelMenu.Button {
         this._maybeRebuildVendorSections(config);
         if (this._segments.maybeRebuild(config))
             this._paintSegments();
-        for (const id of added)
-            this._renderVendorSection(id);
+        this._renderCards(added);
         if (activeChanged)
             this._setActiveExpansion(this._controller.activeId);
     }
 
     // Repaint every panel segment and every card from the controller's state.
     onRepaint() {
-        if (this._destroyed)
-            return;
         try {
             this._paintSegments();
-            for (const id of this._vendorItems.keys())
-                this._renderVendorSection(id);
+            this._renderCards(this._vendorItems.keys());
         } catch (e) {
             console.warn(`ai-usagebar: re-render failed: ${e}`);
         }
@@ -123,11 +115,10 @@ class Indicator extends PanelMenu.Button {
 
     // --- The view itself ---
 
-    // Removes the GLib source stored in `this[field]`, if any.
-    _clearSource(field) {
-        if (this[field]) {
-            GLib.Source.remove(this[field]);
-            this[field] = null;
+    _stopRerender() {
+        if (this._renderTimeoutId) {
+            GLib.Source.remove(this._renderTimeoutId);
+            this._renderTimeoutId = null;
         }
     }
 
@@ -157,11 +148,21 @@ class Indicator extends PanelMenu.Button {
             });
             this.menu.addMenuItem(card.item, idx);
             this._vendorItems.set(id, card);
-            this._renderVendorSection(id);
         });
 
         this._enabledSig = this._enabledSignature(config);
         this._setActiveExpansion(this._controller.activeId);
+        this._renderCards(this._vendorItems.keys());
+    }
+
+    // The cards are only seen in the open popup, and opening it repaints them
+    // all, so a closed one is left as it is.
+    _renderCards(ids) {
+        if (!this.menu.isOpen)
+            return;
+        for (const id of ids)
+            this._renderVendorSection(id);
+        this._updateStatus();
     }
 
     _renderVendorSection(id) {
@@ -175,9 +176,8 @@ class Indicator extends PanelMenu.Button {
         } else {
             if (view.plan)
                 card.setPlan(view.plan);
-            card.setMessage(view.message.text, {...view.message, color: this._textColor(view.message.color)});
+            card.setMessage(view.message, c => this._textColor(c));
         }
-        this._updateStatus();
     }
 
     // The footer shows the most recent successful fetch among the cards.
@@ -195,8 +195,7 @@ class Indicator extends PanelMenu.Button {
     // The shell theme is dark when its menu foreground is light.
     _readPopupScheme() {
         const fg = this.menu.box.get_theme_node().get_foreground_color();
-        const hex = `#${[fg.red, fg.green, fg.blue].map(v => v.toString(16).padStart(2, '0')).join('')}`;
-        this._darkPopup = luminance(hex) > 0.5;
+        this._darkPopup = luminance(rgbToHex(fg.red / 255, fg.green / 255, fg.blue / 255)) > 0.5;
     }
 
     _setActiveExpansion(activeId) {
@@ -208,9 +207,6 @@ class Indicator extends PanelMenu.Button {
     }
 
     vfunc_scroll_event(event) {
-        if (this._destroyed)
-            return Clutter.EVENT_PROPAGATE;
-
         const dir = event.get_scroll_direction();
         let delta;
         if (dir === Clutter.ScrollDirection.UP)
@@ -227,11 +223,6 @@ class Indicator extends PanelMenu.Button {
         // the active-vendor write) re-resolves and fetches the new vendor.
         this._setActiveExpansion(next);
         return Clutter.EVENT_STOP;
-    }
-
-    _rebuildSegments(config) {
-        this._segments.rebuild(config);
-        this._paintSegments();
     }
 
     _paintSegments() {
@@ -273,14 +264,14 @@ class Indicator extends PanelMenu.Button {
     }
 
     _onPopupClose() {
-        this._clearSource('_renderTimeoutId');
+        this._stopRerender();
         this._tooltip.hide();
     }
 
     // Symbolic name (-symbolic.svg) so St recolors it to the menu foreground;
     // a plain icon would render its currentColor as black and vanish in dark.
-    _vendorGicon(id = null) {
-        const name = id !== null && this._controller.config.showVendorIcons ? vendorIconName(id) : GENERIC_ICON;
+    _vendorGicon(id) {
+        const name = this._controller.config.showVendorIcons ? vendorIconName(id) : GENERIC_ICON;
         const f = Gio.File.new_for_path(GLib.build_filenamev([this._path, 'icons', `${name}.svg`]));
         return new Gio.FileIcon({file: f});
     }
@@ -288,10 +279,10 @@ class Indicator extends PanelMenu.Button {
     // Runs on any destroy, from JS or from the shell tearing the panel down,
     // so nothing here may outlive the actor. The controller is the extension's.
     _onDestroy() {
-        this._destroyed = true;
         this._controller.detach(this);
 
-        this._clearSource('_renderTimeoutId');
+        this._stopRerender();
+        // Before the menu closes on its way out.
         this.menu.disconnectObject(this);
         this._cancellable.cancel();
         this._tooltip.destroy();

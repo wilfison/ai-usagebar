@@ -4,10 +4,6 @@ import St from 'gi://St';
 
 import {fillSegments} from '../lib/pace-fill.js';
 
-function clamp(n, lo, hi) {
-    return n < lo ? lo : (n > hi ? hi : n);
-}
-
 const MARKER_W = 2;
 
 // A fill (usage) bar whose children are sized from the *allocated* width every
@@ -17,9 +13,9 @@ const MARKER_W = 2;
 // preferred width.
 const Bar = GObject.registerClass(
 class AiUsageBar extends St.Widget {
-    _init(fraction, markerFraction, overColor) {
+    _init(fraction, markerFraction, color, overColor) {
         super._init({
-            style_class: 'aiusagebar-bar aiusagebar-bar-track',
+            style_class: 'aiusagebar-bar',
             x_expand: true,
             layout_manager: new Clutter.FixedLayout(),
         });
@@ -27,12 +23,13 @@ class AiUsageBar extends St.Widget {
         this._markerFraction = markerFraction;
 
         this._fill = new St.Widget({style_class: 'aiusagebar-bar-fill'});
+        if (color)
+            this._fill.set_style(`background-color: ${color};`);
         this.add_child(this._fill);
 
         // A second fill segment painted past the marker in the pace colour, so
-        // the stretch that overshoots the expected ritmo stands out. Built only
-        // when both a marker and a pace colour are present; otherwise the fill
-        // stays single-colour, exactly as before.
+        // the stretch that overshoots the expected pace stands out. Built only
+        // when both a marker and a pace colour are present.
         this._overFill = null;
         if (markerFraction !== null && overColor) {
             this._overFill = new St.Widget({style_class: 'aiusagebar-bar-fill'});
@@ -47,11 +44,6 @@ class AiUsageBar extends St.Widget {
             this._marker = new St.Widget({style_class: 'aiusagebar-bar-marker'});
             this.add_child(this._marker);
         }
-    }
-
-    setFillColor(color) {
-        if (color)
-            this._fill.set_style(`background-color: ${color};`);
     }
 
     vfunc_allocate(box) {
@@ -83,10 +75,6 @@ class AiUsageBar extends St.Widget {
 });
 
 export function makeBar(pct, color = null, elapsedPct = null, overColor = null) {
-    const fraction = clamp(pct, 0, 100) / 100;
-    const markerFraction = typeof elapsedPct === 'number' ? clamp(elapsedPct, 0, 100) / 100 : null;
-
-    const bar = new Bar(fraction, markerFraction, overColor);
-    bar.setFillColor(color);
-    return bar;
+    // fillSegments() clamps both fractions.
+    return new Bar(pct / 100, typeof elapsedPct === 'number' ? elapsedPct / 100 : null, color, overColor);
 }
