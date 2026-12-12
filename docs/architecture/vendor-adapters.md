@@ -4,8 +4,8 @@ title: Vendor adapters
 description: The indicator drives every vendor through one uniform Adapter; each vendor is a directory with adapter, main, parser and section modules.
 tags: [vendors, pure-modules]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-12T14:40:00Z
+  by: claude/opus-5-5
+  at: 2026-12-12T17:51:06Z
 sources:
   - id: new-vendor
     title: tools/new-vendor.py
@@ -49,7 +49,7 @@ Each vendor lives in `lib/vendors/<vendor>/`:
 
 The three take one render context, `ctx = {now, theme, _, ngettext}` (`renderCtx()` in `section-common.js` gives the defaults, and the adapter applies it, so a caller passes only what it has); the row helpers (`windowRows()`, `closingRows()`, `balanceSection()`, `windowRow()`) take the same object, so adding a field touches no signature.[^adapter-common]
 
-Shared helpers stay flat in `lib/vendors/`: `fetch-common.js` (`runFetch()`, `vendorFetch()`), `redact.js`, `oauth-authorize.js`, `parse-common.js` (`SchemaError`, JSON decode, `parseInstant`, window lengths), `placeholder-common.js`, `section-common.js` (`windowRow()`, `pacedWindowRow()`, `closingRows()`, `noWindowsRow()`, `errorText()`), `snapshot-cache.js`, `window-common.js` and `balance-common.js`. The OAuth refresh both CLIs share is `lib/oauth/refresh.js`. What modules outside `lib/vendors/` also use lives in `lib/`: `fetch-error.js` (the error shape and codes, `errorResult()`, `loading()`) and `key-fingerprint.js`.
+Shared helpers stay flat in `lib/vendors/`: `fetch-common.js` (`runFetch()`, `vendorFetch()`), `redact.js`, `oauth-authorize.js`, `parse-common.js` (`SchemaError`, JSON decode, `parseInstant`, window lengths), `placeholder-common.js`, `section-common.js` (`windowRow()`, `pacedWindowRow()`, `closingRows()`, `noWindowsRow()`, `errorText()`), `snapshot-cache.js`, `window-common.js` and `balance-common.js`. The OAuth refresh both CLIs share is `lib/oauth/refresh.js`. What modules outside `lib/vendors/` also use lives in `lib/`: `fetch-error.js` (the error shape and codes, `errorResult()`, `loading()`), `key-fingerprint.js` and `json.js` (`isObject()`, `parseJsonObject()`).
 
 A window used to be listed once per consumer (popup rows, notifications, peak, placeholders), each with its own keys and labels. `window-common.js` reads the vendor's `WINDOWS` table instead: `windowRows()`, `windowNotifyRows()`, `windowPeak()` and `windowPlaceholders()`.[^window-common] A label is a function of the translator (`_ => _('Weekly')`), so the literal stays inside `_()` for xgettext. What used to differ silently between vendors is now an option at the call: `skipZero` (Z.AI, MiniMax and Mistral leave a 0% window out of the peak, so an all-zero peak has no reset; Kimi, Ollama Cloud and OpenAI keep it), `missing` / `sharedMissing` (required, one of `Missing.BLANK` / `Missing.ZERO` in `placeholder-common.js`, see [label placeholders](/features/label-placeholders.md)) and `needsReset` (MiniMax notifies only windows that state a reset). Kimi and OpenAI fill their window tokens through it too (Kimi with `suffixes: ['pct', 'reset']`); Mistral still writes `placeholders()` by hand, as its budgets have no pace, and Anthropic has no table (scoped windows and extra usage).
 
