@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    parseUsage, placeholders, peakUsage, formatNumber, SchemaError,
+    parseUsage, placeholders, peakUsage, SchemaError,
     shortCode, notifyRows, codec, fakeSnapshot, CACHE_VERSION,
 } from '../../../../lib/vendors/custom/parser.js';
 import {validateMapping, mappingKey} from '../../../../lib/vendors/custom/mapping.js';
@@ -177,15 +177,6 @@ describe('placeholders / peak / severity', () => {
         assertEqual(peakUsage(s).percent, 43);
         assertEqual(customAdapter.severity(s), Severity.LOW);
         assertEqual(peakUsage({metrics: []}).percent, null);
-    });
-});
-
-describe('formatNumber', () => {
-    it('integers verbatim, fractions to at most 2 places', () => {
-        assertEqual(formatNumber(100), '100');
-        assertEqual(formatNumber(2.5), '2.5');
-        assertEqual(formatNumber(1 / 3), '0.33');
-        assertEqual(formatNumber(2.0), '2');
     });
 });
 

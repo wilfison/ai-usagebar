@@ -6,6 +6,7 @@ import {
     localTimeHm,
     localTimeHms,
     formatMoney,
+    formatDecimal,
     sanitizeUntrusted,
     checkedResetTitle,
     resetsAvailableText,
@@ -253,6 +254,19 @@ describe('pluralEn', () => {
         assertEqual(pluralEn('a', 'b', 0), 'b');
         assertEqual(pluralEn('a', 'b', 2), 'b');
     });
+});
+
+describe('formatDecimal', () => {
+    it('keeps at most two decimals and drops trailing zeros', () => {
+        const cases = [[100, '100'], [0, '0'], [2.5, '2.5'], [1 / 3, '0.33'], [2.0, '2'], [1.05, '1.05'], [1234567, '1234567'], [-2.5, '-2.5']];
+        for (const [n, text] of cases)
+            assertEqual(formatDecimal(n), text);
+    });
+    it('never reads as a negative zero', () => {
+        assertEqual(formatDecimal(-0.001), '0');
+        assertEqual(formatDecimal(-0), '0');
+    });
+    it('leaves an exponent alone', () => assertEqual(formatDecimal(1e30), '1e+30'));
 });
 
 system.exit(summary());
