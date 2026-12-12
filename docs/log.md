@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-12
+
+- Review fixes, session activity. A context scan that lands after the context monitor went off no longer brings the sessions back, and an errored refresh drops an activity read still in flight; a session file named with leading zeros (`007.json`) is skipped, since it would count one process twice; the activity read is gated by `activityDir` alone, the session scan by `contextSessions`. Updated controller.
+
 ## 2026-12-11
 
 - Review fixes. Custom provider: the snapshot records a fingerprint of the whole mapping (`mappingKey()`) where it recorded only the scales, so any mapping edit (a pointer, a currency, a label) rejects the cache, fresh or stale, as the `refetchOn` promise needs. Session activity: a read that started before a newer one no longer overwrites it; a field of the wrong type in a session file is read as absent, as upstream, instead of dropping the file; turning the context monitor off forgets the readings; the process probe takes the scan's Cancellable; the "no recent sessions" line is not shown under a non-idle activity line. Updated custom provider, custom provider setup and context monitor.

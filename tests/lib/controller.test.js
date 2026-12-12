@@ -367,6 +367,22 @@ describe('Controller: session activity, late and stale readings', () => {
         assertEqual(c._sessionsFor('anthropic'), null);
         c.destroy();
     });
+
+    it('a scan landing after the option went off leaves nothing behind', () => {
+        const {c, settings, timers, activity} = setup(on);
+        let land;
+        activity.pending = [new Promise(r => (land = r))];
+        runSync(c.refresh('anthropic'));
+        settings.set_boolean('context-enabled', false);
+        timers.fire('idle');
+        land({working: 1, waiting: 0});
+        settle();
+        settings.set_boolean('context-enabled', true);
+        timers.fire('idle');
+        assertEqual(c._activityFor('anthropic'), null);
+        assertEqual(c._sessionsFor('anthropic'), null);
+        c.destroy();
+    });
 });
 
 describe('Controller: views', () => {

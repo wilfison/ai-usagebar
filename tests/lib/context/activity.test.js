@@ -12,7 +12,7 @@ describe('filePid', () => {
         assertEqual(filePid('4294967295.json'), 4294967295);
     });
     it('any other name is not a session file', () => {
-        for (const name of ['notes.json', '106.json.tmp', '.json', '-1.json', '1e3.json', '4294967296.json', '١٢.json'])
+        for (const name of ['notes.json', '106.json.tmp', '.json', '-1.json', '1e3.json', '4294967296.json', '١٢.json', '007.json'])
             assertEqual(filePid(name), null, name);
     });
 });

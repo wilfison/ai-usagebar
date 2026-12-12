@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-11T13:00:00Z
+  at: 2026-12-12T12:00:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -52,7 +52,7 @@ The module has no `gi://` import. Everything that touches the shell comes in thr
 - the `primary-vendor` sync;
 - that an option turned off clears its state;
 - scroll and click selection;
-- context scans only for an adapter with `contextSessions`;
+- context scans only for an adapter with `contextSessions`, and activity reads only for one whose `activityDir` names a directory;
 - a second view seeing the results without a fetch;
 - that `destroy()` leaves no source or handler behind.
 
