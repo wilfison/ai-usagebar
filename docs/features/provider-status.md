@@ -5,7 +5,7 @@ description: The Claude and Codex cards take the colour of their official status
 tags: [http, cache, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:22:35Z
+  at: 2026-12-12T18:29:57Z
 sources:
   - id: incident
     title: lib/incident.js
@@ -16,6 +16,9 @@ sources:
   - id: indicator
     title: lib/controller.js
     resource: lib/controller.js
+  - id: vendor-source
+    title: lib/vendor-source.js
+    resource: lib/vendor-source.js
   - id: card
     title: ui/vendorSection.js
     resource: ui/vendorSection.js
@@ -41,10 +44,10 @@ A page lists many products, so components are named one by one and matched by ex
 
 # Fetch and cache
 
-The [controller](/architecture/controller.md)'s `_fetchVendor()` runs `fetchIncident()` beside the usage fetch (`Promise.all`), so the mark refreshes on the same poll and the card waits at most the status request's own 4 s timeout.[^indicator] The raw summary body is cached for 5 minutes in its own [cache](/architecture/cache.md) directory (`incidents/status.claude.com`, `incidents/status.openai.com`); a non-2xx, transport failure or non-JSON body arms that directory's retry marker for 5 minutes. A failure is never read as "no incident" and never answered with an older body: it yields no mark, which says nothing about the provider's health.[^incident]
+The [controller](/architecture/controller.md)'s `VendorSource` runs `fetchIncident()` beside the usage fetch (`Promise.all`), so the mark refreshes on the same poll and the card waits at most the status request's own 4 s timeout.[^vendor-source] The raw summary body is cached for 5 minutes in its own [cache](/architecture/cache.md) directory (`incidents/status.claude.com`, `incidents/status.openai.com`); a non-2xx, transport failure or non-JSON body arms that directory's retry marker for 5 minutes. A failure is never read as "no incident" and never answered with an older body: it yields no mark, which says nothing about the provider's health.[^incident]
 
 # Rendering
 
 While the page flags the vendor, `VendorCard.setIncident()` colours the header name and appends `▲` in every card state (data, loading, error), and a data card opens with a warning row holding the title over the status label.[^card] Colours come from the theme: yellow degraded, orange partial outage, red major outage, blue maintenance,[^incident-view] brightened on a dark popup like other text. The panel label is unchanged.
 
-The `provider-status` setting (on by default, *Behavior* page) turns it off; off, no status request is made and the marks clear on the next repaint.[^indicator] `AI_USAGEBAR_FAKE_INCIDENT=<severity>` (`tools/headless.sh start --fake-incident partial_outage`) answers every status page with a fake incident, see [headless](/development/headless.md).
+The `provider-status` setting (on by default, *Behavior* page) turns it off; off, no status request is made[^vendor-source] and the marks clear on the next repaint.[^indicator] `AI_USAGEBAR_FAKE_INCIDENT=<severity>` (`tools/headless.sh start --fake-incident partial_outage`) answers every status page with a fake incident, see [headless](/development/headless.md).

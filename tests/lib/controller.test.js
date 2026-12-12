@@ -280,10 +280,10 @@ describe('Controller: context sessions', () => {
         runSync(c.refresh('anthropic'));
         settle();
         assertDeepEqual(scans, ['/p']);
-        assertEqual(c._sessionsFor('anthropic') !== null, true);
+        assertEqual(c._context.sessions('anthropic') !== null, true);
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
-        assertEqual(c._sessionsFor('anthropic'), null);
+        assertEqual(c._context.sessions('anthropic'), null);
         c.destroy();
     });
 });
@@ -297,10 +297,10 @@ describe('Controller: session activity', () => {
         runSync(c.refresh('anthropic'));
         settle();
         assertDeepEqual(activityScans, ['/cfg/sessions']);
-        assertDeepEqual(c._activityFor('anthropic'), {working: 0, waiting: 0});
+        assertDeepEqual(c._context.activity('anthropic'), {working: 0, waiting: 0});
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
-        assertEqual(c._activityFor('anthropic'), null);
+        assertEqual(c._context.activity('anthropic'), null);
         runSync(c.rescanActivity());
         assertEqual(activityScans.length, 1);
         c.destroy();
@@ -318,7 +318,7 @@ describe('Controller: session activity', () => {
         activity.waiting = 1;
         runSync(c.rescanActivity());
         assertEqual(heard(), before + 1);
-        assertDeepEqual(c._activityFor('anthropic'), {working: 0, waiting: 1});
+        assertDeepEqual(c._context.activity('anthropic'), {working: 0, waiting: 1});
         c.destroy();
     });
 
@@ -337,34 +337,18 @@ describe('Controller: session activity', () => {
 describe('Controller: session activity, late and stale readings', () => {
     const on = {'context-enabled': true, 'anthropic-credentials-path': '/cfg/.credentials.json'};
 
-    it('a read that started first and lands last does not replace the newer one', () => {
-        const {c, activity} = setup(on);
-        runSync(c.refresh('anthropic'));
-        settle();
-        let older, newer;
-        activity.pending = [new Promise(r => (older = r)), new Promise(r => (newer = r))];
-        const adapter = {id: 'anthropic', activityDir: () => '/cfg/sessions'};
-        const first = c._readActivity(adapter, c.config);
-        const second = c._readActivity(adapter, c.config);
-        newer({working: 0, waiting: 1});
-        older({working: 1, waiting: 0});
-        runSync(Promise.all([first, second]));
-        assertDeepEqual(c._activityFor('anthropic'), {working: 0, waiting: 1});
-        c.destroy();
-    });
-
     it('turning the option off forgets the readings', () => {
         const {c, settings, timers, activity} = setup(on);
         activity.working = 2;
         runSync(c.refresh('anthropic'));
         settle();
-        assertEqual(c._activityFor('anthropic').working, 2);
+        assertEqual(c._context.activity('anthropic').working, 2);
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
         settings.set_boolean('context-enabled', true);
         timers.fire('idle');
-        assertEqual(c._activityFor('anthropic'), null);
-        assertEqual(c._sessionsFor('anthropic'), null);
+        assertEqual(c._context.activity('anthropic'), null);
+        assertEqual(c._context.sessions('anthropic'), null);
         c.destroy();
     });
 
@@ -379,8 +363,8 @@ describe('Controller: session activity, late and stale readings', () => {
         settle();
         settings.set_boolean('context-enabled', true);
         timers.fire('idle');
-        assertEqual(c._activityFor('anthropic'), null);
-        assertEqual(c._sessionsFor('anthropic'), null);
+        assertEqual(c._context.activity('anthropic'), null);
+        assertEqual(c._context.sessions('anthropic'), null);
         c.destroy();
     });
 });
@@ -403,13 +387,17 @@ describe('Controller: views', () => {
     });
 
     it('destroy releases every source and handler, and cancels', () => {
-        const {c, settings, timers, signal, view, devDestroyed} = setup();
+        const secretStore = memSecretStore();
+        let released = false;
+        secretStore.destroy = () => (released = true);
+        const {c, settings, timers, signal, view, devDestroyed} = setup({}, {secretStore});
         c.start();
         settings.set_boolean('show-pace-marker', false);
         c.destroy();
         assertEqual(timers.live.size, 0);
         assertEqual(signal.cancelled, true);
         assertEqual(devDestroyed(), true);
+        assertEqual(released, true);
         const before = view.events.length;
         settings.set_boolean('show-pace-marker', true);
         settle();

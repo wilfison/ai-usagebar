@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:06:12Z
+  at: 2026-12-12T18:45:29Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -16,6 +16,12 @@ sources:
   - id: controller
     title: lib/controller.js
     resource: lib/controller.js
+  - id: reader
+    title: lib/secret-reader.js
+    resource: lib/secret-reader.js
+  - id: source
+    title: lib/vendor-source.js
+    resource: lib/vendor-source.js
   - id: fields
     title: prefs/secret-fields.js
     resource: prefs/secret-fields.js
@@ -42,7 +48,7 @@ The secrets are what each vendor descriptor lists in `META.secrets`: every inlin
 
 The order for a key is therefore: its environment variable, then a non-empty setting, then the keyring.
 
-The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only. `start()` reads them before the first poll, and again when `keyring-secrets` or `keyring-revision` changes (a repaint, no fetch: the new key is used from the next poll, as a changed inline key always was).[^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential.
+The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll, and again when `keyring-secrets` or `keyring-revision` changes (a repaint, no fetch: the new key is used from the next poll, as a changed inline key always was).[^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential.
 
 # Never a prompt
 
@@ -54,7 +60,7 @@ KWallet and KeePassXC implement the same Secret Service API but were not tested.
 
 # Locked keyring
 
-A vendor whose secret was read as locked, with no environment variable set in its place, fails with `keyring-locked` ("Keyring is locked. Unlock it to read the API key.") and sends nothing; a vendor faked by the dev overrides is not stopped.[^controller] A read the keyring cannot settle (locked, or the Secret Service not answering yet at login) keeps the value already read, if any, and is retried on each poll tick, so unlocking the keyring brings the card back at the next poll. A read that lands after a newer one is dropped.
+A vendor whose secret was read as locked, with no environment variable set in its place, fails with `keyring-locked` ("Keyring is locked. Unlock it to read the API key.") and sends nothing; a vendor faked by the dev overrides is not stopped.[^source] A read the keyring cannot settle (locked, or the Secret Service not answering yet at login) keeps the value already read, if any, and is retried on each poll tick, so unlocking the keyring brings the card back at the next poll.[^controller] A read that lands after a newer one is dropped.[^reader]
 
 # Migration
 

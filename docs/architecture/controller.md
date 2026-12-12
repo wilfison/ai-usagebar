@@ -4,12 +4,21 @@ title: Controller
 description: The pure owner of the config, the poll, every vendor's result, trend, incident and context scan, built once in enable() so a panel move rebuilds only the view.
 tags: [gnome-shell, polling, pure-modules]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-12T14:40:00Z
+  by: claude/opus-5-5
+  at: 2026-12-12T18:45:29Z
 sources:
   - id: controller
     title: lib/controller.js
     resource: lib/controller.js
+  - id: secret-reader
+    title: lib/secret-reader.js
+    resource: lib/secret-reader.js
+  - id: context-store
+    title: lib/context-store.js
+    resource: lib/context-store.js
+  - id: vendor-source
+    title: lib/vendor-source.js
+    resource: lib/vendor-source.js
   - id: controller-test
     title: tests/lib/controller.test.js
     resource: tests/lib/controller.test.js
@@ -29,8 +38,14 @@ sources:
 - the active vendor and the poll set;
 - the poll timer, and the settings idle with the keys it collects;
 - the `VendorPoller` with every vendor's last result;
-- the `TrendStore`, the status page incidents and the context scans, each per vendor;
-- one `Cache` per directory.
+- the status page incidents, per vendor.
+
+What can stand alone is in its own class, built by the controller, which passes in what it needs; the two stores ask it whether their option is on and report a change through a callback:
+
+- `VendorSource` fetches a vendor and its status page, reads and writes its trend file, holds one `Cache` per directory and lets the dev overrides take their place;[^vendor-source]
+- `ContextStore` runs the context scans and keeps their last readings;[^context-store]
+- `SecretReader` reads the keyring and lays its values over the settings ([secrets](/architecture/secrets.md));[^secret-reader]
+- `TrendStore` keeps each vendor's [usage trend](/features/usage-trend.md).
 
 It is built once in `enable()`, before the first `_place()`.[^ext] A panel item cannot change area in place, so a panel move destroys the `Indicator` and builds a new one. Before, the Indicator owned all of this state and a rebuild threw it away, with exceptions to make up for it (the notifier outside, the cache TTL against a refetch). Now a rebuild replaces only widgets, and the new view paints at once from the controller's state, with no fetch. See [extension lifecycle](/architecture/lifecycle.md).
 
