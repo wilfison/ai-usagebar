@@ -23,15 +23,12 @@ export function badgeSignature(config) {
 // One badge + label per panel vendor, inside the indicator's button.
 export class PanelSegments {
     // `vendorGicon(id)` is the vendor's logo as a GIcon.
-    constructor(vendorGicon) {
+    constructor(controller, vendorGicon) {
+        this._controller = controller;
         this._vendorGicon = vendorGicon;
         this._segments = new Map();     // vendorId -> {box, label}
         this._signature = '';
         this.actor = new St.BoxLayout({style_class: 'panel-status-menu-box aiusagebar-segments'});
-    }
-
-    ids() {
-        return [...this._segments.keys()];
     }
 
     // [id, {box, label}] pairs, for tools/headless.sh probe.
@@ -47,9 +44,8 @@ export class PanelSegments {
 
     maybeRebuild(config) {
         if (this._signatureOf(config) === this._signature)
-            return false;
+            return;
         this.rebuild(config);
-        return true;
     }
 
     rebuild(config) {
@@ -80,13 +76,20 @@ export class PanelSegments {
             this._segments.set(id, {box, label});
         }
         this._signature = this._signatureOf(config);
+        this.paintAll();
     }
 
-    paint(id, result, {config, theme}) {
+    paintAll() {
+        for (const id of this._segments.keys())
+            this.paint(id);
+    }
+
+    paint(id) {
         const segment = this._segments.get(id);
         if (!segment)
             return;
-        const model = segmentModel(result, {
+        const {config, theme} = this._controller;
+        const model = segmentModel(this._controller.shownResult(id), {
             adapter: getAdapter(id),
             barFormat: config.barFormat,
             paceArrows: config.showPaceArrows,

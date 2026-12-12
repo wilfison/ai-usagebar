@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Split the indicator: the popup cards are kept by `VendorCards` (`ui/vendorCards.js`), and `ui/extensionIcon.js` loads the extension's icons for it and the notifier.
 - Split the popup card renderer: row builders in `ui/cardRows.js`, the trend line in `ui/sparkline.js`, the card in `ui/vendorSection.js`.
 - The four General preferences pages have a file each (`prefs/panel.js`, `popup.js`, `display.js`, `behavior.js`) instead of `prefs/general.js`, and the Behavior page is built group by group. Updated preferences window and label placeholders.
 - `prefs/widgets.js` keeps only the plain GSettings rows; the secret rows, the JSON editor, the colour row, the shortcut row and the vendor pages (`specPage()`) have a file each. The editor's two ways of keeping its text, in the setting or as a secret, are two stores behind the same focus handler. Updated preferences window and secrets.

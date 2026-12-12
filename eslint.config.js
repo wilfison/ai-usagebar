@@ -98,7 +98,6 @@ const OVERSIZED = {
     'lib/vendors/section-common.js': {file: 228},
     'prefs.js': {fn: 55},
     'tools/smoke-anthropic-refresh.js': {fn: 60},
-    'ui/indicator.js': {file: 219},
 };
 
 function sizeRules({file = MAX_FILE_LINES, fn = MAX_FUNCTION_LINES, complexity = MAX_COMPLEXITY} = {}) {

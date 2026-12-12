@@ -1,12 +1,10 @@
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {decide, parseState, serializeState, Urgency, NOTIFIED_FILE} from '../lib/notify.js';
 import {vendorLabel, GENERIC_ICON} from '../lib/vendors.js';
+import {extensionIcon} from './extensionIcon.js';
 
 // Desktop notifications for usage thresholds and expiring reset credits. Owned
 // by the extension, not the indicator, so a panel move keeps the delivered ones.
@@ -74,7 +72,7 @@ export class Notifier {
     }
 
     _icon() {
-        return new Gio.FileIcon({file: Gio.File.new_for_path(GLib.build_filenamev([this._path, 'icons', `${GENERIC_ICON}.svg`]))});
+        return extensionIcon(this._path, GENERIC_ICON);
     }
 
     destroy() {

@@ -5,7 +5,7 @@ description: How results render as panel segments and popup sections, and how si
 tags: [gnome-shell, polling]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:00:00Z
+  at: 2026-12-12T18:14:50Z
 sources:
   - id: segments
     title: lib/panel-segments.js
@@ -26,10 +26,10 @@ sources:
 
 # Rendering
 
-`ui/indicator.js` is a view: it holds the widgets and repaints from the [controller](/architecture/controller.md), which tells it when a vendor changed, when the poll set moved and when everything needs a repaint.[^controller] A [FetchResult](/architecture/fetch-pipeline.md) is rendered two ways:
+`ui/indicator.js` is a view: it holds the widgets (`PanelSegments` on the panel, `VendorCards` in the popup) and repaints from the [controller](/architecture/controller.md), which tells it when a vendor changed, when the poll set moved and when everything needs a repaint.[^controller] A [FetchResult](/architecture/fetch-pipeline.md) is rendered two ways:
 
 - **Panel segment**: `PanelSegments.rebuild()` in `ui/panelSegments.js` draws the vendor's logo (or short code); `segmentModel()`[^segments] gives the `{text, tone, severity}` beside it: `panelLabel(barFormat, adapter.placeholders(snapshot))` coloured by `adapter.severity(snapshot)`, with a trailing `⏸` when stale; `⚠` on error; `Loading…` (or `…` beside other segments) while loading.
-- **Popup section**: an accordion, one expandable `VendorCard` (`ui/vendorSection.js`) per enabled vendor, with the active vendor's expanded. Its header carries the logo, the name, the plan and a refresh button for that vendor alone; its body is a rounded card repainted on every render from `cardModel()`,[^card-model] which picks the message (no data, loading, an error) or builds `adapter.buildSection(...)` and adds the tooltip-format rows, the usage trend and the provider status incident; the widget only applies it, so that choice is tested without the shell. The rows follow the upstream Linux Mint tray: a window row is its title with the pace alert on the right, the bar, "N% used" against the reset, then the elapsed line. Bars use the severity palette as is; the same colours as text are brightened by `legibleOnDark()` (`lib/theme.js`) when the shell theme is dark, because the palette red is too dark to read as small type there.
+- **Popup section**: an accordion, one expandable `VendorCard` (`ui/vendorSection.js`) per enabled vendor, kept by `VendorCards` (`ui/vendorCards.js`), with the active vendor's expanded. Its header carries the logo, the name, the plan and a refresh button for that vendor alone; its body is a rounded card repainted on every render from `cardModel()`,[^card-model] which picks the message (no data, loading, an error) or builds `adapter.buildSection(...)` and adds the tooltip-format rows, the usage trend and the provider status incident; the widget only applies it, so that choice is tested without the shell. The rows follow the upstream Linux Mint tray: a window row is its title with the pace alert on the right, the bar, "N% used" against the reset, then the elapsed line. Bars use the severity palette as is; the same colours as text are brightened by `legibleOnDark()` (`lib/theme.js`) when the shell theme is dark, because the palette red is too dark to read as small type there.
 
 The footer under the sections shows the most recent successful fetch among them, then "Refresh all" and the preferences button. A section's own "Updated" time is the tooltip of its refresh button, and is also printed inside the card after a failed refresh, when that section is older than the footer says.
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:06-0300\n"
+"POT-Creation-Date: 2026-12-12 15:13-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Spanish\n"
@@ -1284,15 +1284,15 @@ msgstr "Actualizar todo"
 msgid "Preferences"
 msgstr "Preferencias"
 
-#: ui/indicator.js
-msgid "Refresh now"
-msgstr "Actualizar ahora"
-
 #. Translators: %s is the version number of the newer release (e.g. "1.6.0").
 #: ui/updateItem.js
 #, javascript-format
 msgid "Update available: %s"
 msgstr "Actualización disponible: %s"
+
+#: ui/vendorCards.js
+msgid "Refresh now"
+msgstr "Actualizar ahora"
 
 #~ msgid "Breakdown"
 #~ msgstr "Desglose"
