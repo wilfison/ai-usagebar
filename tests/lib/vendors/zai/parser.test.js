@@ -203,7 +203,7 @@ describe('placeholders', () => {
 
     it('renders the shared cross-vendor format', () => {
         const s = parseEnvelope(env([{type: 'TOKENS_LIMIT', unit: 3, percentage: 42}]), null);
-        assertEqual(substitute('{vendor_short} {session_pct}%', placeholders(s, renderCtx({now}))), 'zai 42%');
+        assertEqual(substitute('{session_pct}%', placeholders(s, renderCtx({now}))), '42%');
     });
 
     it('absent session → session_reset is -', () => {

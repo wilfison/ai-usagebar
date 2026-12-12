@@ -261,8 +261,8 @@ describe('placeholders', () => {
     };
 
     it('renders the default bar format', () => {
-        const out = substitute('{vendor_short} {session_pct}% · {session_reset}', placeholders(s, renderCtx({now})));
-        assertEqual(out, 'cld 42% · 1h 30m');
+        const out = substitute('{session_pct}% · {session_reset}', placeholders(s, renderCtx({now})));
+        assertEqual(out, '42% · 1h 30m');
     });
 
     it('renders a custom format using a pace key', () => {
@@ -280,7 +280,6 @@ describe('placeholders', () => {
         assertEqual(m.has('session_bar'), false);
         assertEqual(m.has('sonnet_bar'), false);
         assertEqual(m.has('extra_bar'), false);
-        assertEqual(m.get('icon'), '󰚩');
     });
 
     it('includes extra spent/limit/pct when extra present', () => {

@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- `vendorAdapter()` fills the `{icon}` and `{vendor_short}` placeholders from the parser's `ICON` and `VENDOR_SHORT`, which every parser did by hand; the custom provider still names its own short code. Updated vendor adapters.
 - Codex credit counts and the custom provider's plain numbers share `formatDecimal()` in `lib/format.js`, so a custom figure just below zero reads `0`, not `-0`.
 - MiniMax and Mistral validate a cached window with the same `cachedWindow()`, now in `snapshot-cache.js`.
 - The context scans walk directories through one `listDir()` in `lib/gio-file.js`. A transcript subdirectory that fails while it is being read now loses only what was left of it instead of ending the scan. A sessions directory that exists but cannot be listed is reported as a failed read, which keeps the last counts, instead of reading as no activity.

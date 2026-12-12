@@ -272,7 +272,7 @@ describe('placeholders', () => {
             limits: [{window: {duration: 300, timeUnit: 'MINUTE'}, detail: {limit: 100, used: 12, remaining: 88}}],
         }));
         const m = placeholders(s, renderCtx({now}));
-        assertEqual(substitute('{vendor_short} {session_pct}% w{weekly_pct}%', m), 'kmi 12% w42%');
+        assertEqual(substitute('{session_pct}% w{weekly_pct}%', m), '12% w42%');
         assertEqual(m.get('kimi_window_pct'), '12');
         assertEqual(m.get('kimi_weekly_pct'), '42');
         assertEqual(m.get('kimi_plan'), 'Pro');

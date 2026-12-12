@@ -221,8 +221,8 @@ describe('placeholders', () => {
 
     it('renders the shared cross-vendor format', () => {
         const s = parseUsage(REAL, null);
-        assertEqual(substitute('{vendor_short} {session_pct}% · {session_reset}', placeholders(s, renderCtx({now}))),
-            `gpt 1% · ${placeholders(s, renderCtx({now})).get('session_reset')}`);
+        assertEqual(substitute('{session_pct}% · {session_reset}', placeholders(s, renderCtx({now}))),
+            `1% · ${placeholders(s, renderCtx({now})).get('session_reset')}`);
     });
 
     it('emits the oai_* family with credit balance n/a when absent', () => {

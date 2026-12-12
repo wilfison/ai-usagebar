@@ -37,6 +37,8 @@ for (const [id, adapter] of Object.entries(ADAPTERS)) {
             const values = adapter.placeholders(snap, {now: NOW, ngettext: (s, p, n) => (n === 1 ? s : p)});
             for (const key of SHARED)
                 assertEqual(values.has(key), true, `${id}: {${key}}`);
+            assertEqual(values.get('icon'), adapter.icon);
+            assertEqual(values.get('vendor_short'), adapter.shortCode(CONFIG).toLowerCase());
         });
         it('renders the default bar format', () =>
             checkLabel(id, adapter.placeholders(snap, {now: NOW, ngettext: (s, p, n) => (n === 1 ? s : p)})));

@@ -127,7 +127,7 @@ describe('placeholders', () => {
     });
 
     it('renders the shared cross-vendor format', () =>
-        assertEqual(substitute('{vendor_short} {session_pct}%', placeholders(snap, renderCtx({now: new Date()}))), 'opr 26%'));
+        assertEqual(substitute('{session_pct}%', placeholders(snap, renderCtx({now: new Date()}))), '26%'));
 });
 
 describe('fakeSnapshot', () => {

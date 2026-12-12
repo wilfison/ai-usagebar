@@ -42,6 +42,13 @@ describe('vendorAdapter', () => {
         assertEqual(a.fetchSnapshot, fetch);
         assertEqual(a.fakeSnapshot, parser.fakeSnapshot);
     });
+    it('puts the icon and short code in the placeholders, unless the parser names its own', () => {
+        const labelsOf = own => Object.fromEntries(vendorAdapter({
+            id: 'zz', parser: {...parser, placeholders: () => new Map(own)}, buildSection, fetchSnapshot: () => null,
+        }).placeholders({}));
+        assertDeepEqual(labelsOf([['plan', 'P']]), {icon: 'i', vendor_short: 'abc', plan: 'P'});
+        assertEqual(labelsOf([['vendor_short', 'own']]).vendor_short, 'own');
+    });
     it('fills the render context of the parser and section calls', () => {
         const seen = [];
         const spy = name => (...args) => {
