@@ -17,7 +17,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 0
@@ -42,9 +42,9 @@ jobs:
           sudo install -m755 "$tmp/extract/usr/bin/gnome-extensions" /usr/local/bin/gnome-extensions
           gnome-extensions version
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Install eslint deps
         run: npm ci
