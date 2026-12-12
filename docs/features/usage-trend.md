@@ -5,11 +5,14 @@ description: A line of recent readings under each usage window, sampled on fresh
 tags: [cache, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:13:43Z
+  at: 2026-12-12T18:22:08Z
 sources:
   - id: trend
     title: lib/trend.js
     resource: lib/trend.js
+  - id: trend-line
+    title: lib/trend-line.js
+    resource: lib/trend-line.js
   - id: store
     title: lib/trend-store.js
     resource: lib/trend-store.js
@@ -29,7 +32,7 @@ sources:
 
 # Overview
 
-With *Show usage trend* on (`usage-trend`, the default), each usage window in the popup gets a small line of its recent readings beside the [pace](/features/pace.md) footnote, scaled to their own range, in the dimmed text colour.[^sparkline] It is drawn once a window has three samples. Beside it the footnote wraps rather than being cut short, since the popup's width is fixed.[^card]
+With *Show usage trend* on (`usage-trend`, the default), each usage window in the popup gets a small line of its recent readings beside the [pace](/features/pace.md) footnote, scaled to their own range, in the dimmed text colour.[^sparkline] It is drawn once a window has three samples.[^trend-line] Beside it the footnote wraps rather than being cut short, since the popup's width is fixed.[^card]
 
 # Sampling
 

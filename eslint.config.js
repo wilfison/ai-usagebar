@@ -88,7 +88,6 @@ const OVERSIZED = {
     'lib/http.js': {file: 223, fn: 125},
     'lib/incident.js': {file: 152},
     'lib/pacing.js': {fn: 55},
-    'lib/trend.js': {file: 161},
     'lib/vendors/fetch-common.js': {fn: 53, complexity: 30},
     'tools/smoke-anthropic-refresh.js': {fn: 60},
 };

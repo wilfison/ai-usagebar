@@ -1,7 +1,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import {sparkPath} from '../lib/trend.js';
+import {sparkPath} from '../lib/trend-line.js';
 
 // Recent readings as a line scaled to their own range, in the dimmed text
 // colour; a flat series sits at mid height.
