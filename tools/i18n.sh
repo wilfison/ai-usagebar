@@ -63,16 +63,15 @@ compile-locale)
     ;;
 check)
     tmp="$(mktemp)"
+    trap 'rm -f "$tmp"' EXIT
     extract "$tmp"
     # The POT-Creation-Date header changes on every run; ignore it when diffing.
     if ! diff -u \
         <(grep -v '^"POT-Creation-Date:' "$POT") \
         <(grep -v '^"POT-Creation-Date:' "$tmp"); then
         echo "i18n-check: ${POT} is stale: run 'make pot' and commit the result"
-        rm -f "$tmp"
         exit 1
     fi
-    rm -f "$tmp"
     for po in po/*.po; do
         msgfmt --check --check-format -o /dev/null "$po"
     done

@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Dev tools. `tools/headless.sh` takes the input seat from the stage's backend, since `Clutter.get_default_backend()` is gone in GNOME 51 and `start`, `click`, `keys`, `scroll` and `tap` failed silently there; an error thrown in `eval` code now goes to stderr, so a caller that drops the value still shows it. `tools/upstream-diff.sh` derives the vendor half of `PORTED` from `lib/vendors/` and warns about a vendor with no upstream directory of that name. `tools/smoke-anthropic-refresh.js` follows the async credential helpers again. Updated upstream sync.
 - Review fixes, session activity. A context scan that lands after the context monitor went off no longer brings the sessions back, and an errored refresh drops an activity read still in flight; a session file named with leading zeros (`007.json`) is skipped, since it would count one process twice; the activity read is gated by `activityDir` alone, the session scan by `contextSessions`. Updated controller.
 
 ## 2026-12-11

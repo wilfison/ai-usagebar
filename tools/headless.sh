@@ -46,12 +46,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 UUID="ai-usagebar@wilfison"
-SCHEMA_ID="org.gnome.shell.extensions.ai-usagebar"
 SCHEMA="org.gnome.shell.extensions.ai-usagebar"
 STATE="${AI_USAGEBAR_HEADLESS_DIR:-/tmp/ai-usagebar-headless}"
 HOME_DIR="$STATE/home"
 DISPLAY_NAME="ai-usagebar-headless"
 HELPER="ai-usagebar-headless-helper@local"
+IND="Main.panel.statusArea['$UUID']"
 # Mirrors FAKE_PCT_KINDS in lib/debug.js, hyphenated.
 FAKE_PCT_KINDS="session weekly monthly sonnet scoped mcp code-review credits"
 
@@ -63,6 +63,14 @@ die() {
 bus() {
     [ -s "$STATE/bus" ] || die "not running (run: $0 start)"
     cat "$STATE/bus"
+}
+
+# gcall DEST PATH METHOD ARGS...: a D-Bus call on the isolated session bus.
+gcall() {
+    local dest="$1" path="$2" method="$3" address
+    shift 3
+    address="$(bus)"
+    DBUS_SESSION_BUS_ADDRESS="$address" gdbus call --session --dest "$dest" --object-path "$path" --method "$method" "$@"
 }
 
 # Pids of this instance's processes, matched by environment so nothing from the
@@ -84,13 +92,13 @@ running() {
 # harness (the helper extension enables it only inside this throwaway session).
 # The code travels through a file because gdbus unescapes \n and \" in its
 # arguments, and the value comes back through a file because gdbus prints
-# GVariant escapes.
+# GVariant escapes. A thrown error goes to stderr, so a caller that drops the
+# value still shows it.
 js() {
     local in="$STATE/eval.js" out="$STATE/eval.out" reply
     printf '%s' "$1" >"$in"
     rm -f "$out"
-    reply="$(DBUS_SESSION_BUS_ADDRESS="$(bus)" gdbus call --session --dest org.gnome.Shell \
-        --object-path /org/gnome/Shell --method org.gnome.Shell.Eval \
+    reply="$(gcall org.gnome.Shell /org/gnome/Shell org.gnome.Shell.Eval \
         "(() => { const GLib = imports.gi.GLib; let text;
             try {
                 const r = eval(new TextDecoder().decode(GLib.file_get_contents('$in')[1]));
@@ -101,15 +109,21 @@ js() {
             GLib.file_set_contents('$out', text);
             return true; })()" 2>&1)" || die "eval failed: $reply"
     [ -f "$out" ] || die "eval refused: $reply (unsafe mode off?)"
+    if grep -q '^ERROR: ' "$out"; then
+        cat "$out" >&2
+        echo >&2
+        return 1
+    fi
     cat "$out"
     echo
-    ! grep -q '^ERROR: ' "$out"
 }
 
 # Virtual input devices, created once per shell and reused.
 INPUT_PRELUDE='const Clutter = imports.gi.Clutter; const GLib = imports.gi.GLib;
 globalThis.__aiubInput ??= (() => {
-    const seat = Clutter.get_default_backend().get_default_seat();
+    // Clutter.get_default_backend() is gone in GNOME 51.
+    const backend = global.stage.context?.get_backend() ?? Clutter.get_default_backend();
+    const seat = backend.get_default_seat();
     const make = type => seat.create_virtual_device(type);
     return {
         pointer: make(Clutter.InputDeviceType.POINTER_DEVICE),
@@ -121,7 +135,7 @@ globalThis.__aiubInput ??= (() => {
 const I = globalThis.__aiubInput;'
 
 PROBE='(() => {
-    const i = Main.panel.statusArea["'"$UUID"'"];
+    const i = '"$IND"';
     if (!i)
         return {loaded: false};
     const geometry = actor => {
@@ -142,15 +156,15 @@ PROBE='(() => {
 })()'
 
 start() {
-    local lang="" fake_pct="" fake_error="" fake_delay="" fake_incident="" kind
-    local fake_elapsed="" fake_trend="" dark="" refresh="" keyring=""
-    local -a fake_kind_envs=() extra_envs=()
+    local lang="" dark="" refresh="" keyring="" kind
+    # The shell's extra environment, in the order given.
+    local -a envs=()
     while [ $# -gt 0 ]; do
         case "$1" in
         --lang) lang="$2"; shift 2 ;;
-        --fake-pct) fake_pct="$2"; shift 2 ;;
-        --fake-elapsed) fake_elapsed="$2"; shift 2 ;;
-        --fake-trend) fake_trend=1; shift ;;
+        --fake-pct) envs+=("AI_USAGEBAR_FAKE_PCT=$2"); shift 2 ;;
+        --fake-elapsed) envs+=("AI_USAGEBAR_FAKE_ELAPSED=$2"); shift 2 ;;
+        --fake-trend) envs+=("AI_USAGEBAR_FAKE_TREND=1"); shift ;;
         --dark) dark=1; shift ;;
         --keyring) keyring=1; shift ;;
         --refresh-interval) refresh="$2"; shift 2 ;;
@@ -159,14 +173,14 @@ start() {
             [[ " $FAKE_PCT_KINDS " == *" $kind "* ]] || die "unknown fake pct kind: $kind (one of: $FAKE_PCT_KINDS)"
             [ $# -ge 2 ] || die "$1 needs a value"
             kind="${kind//-/_}"
-            fake_kind_envs+=("AI_USAGEBAR_FAKE_PCT_${kind^^}=$2")
+            envs+=("AI_USAGEBAR_FAKE_PCT_${kind^^}=$2")
             shift 2 ;;
-        --fake-error) fake_error="$2"; shift 2 ;;
-        --fake-delay) fake_delay="$2"; shift 2 ;;
-        --fake-incident) fake_incident="$2"; shift 2 ;;
+        --fake-error) envs+=("AI_USAGEBAR_FAKE_ERROR=$2"); shift 2 ;;
+        --fake-delay) envs+=("AI_USAGEBAR_FAKE_DELAY_MS=$2"); shift 2 ;;
+        --fake-incident) envs+=("AI_USAGEBAR_FAKE_INCIDENT=$2"); shift 2 ;;
         --env)
             [[ "$2" == [A-Za-z_]*=* ]] || die "--env needs NAME=VALUE"
-            extra_envs+=("$2"); shift 2 ;;
+            envs+=("$2"); shift 2 ;;
         *) die "unknown option: $1" ;;
         esac
     done
@@ -176,8 +190,11 @@ start() {
     mkdir -p "$HOME_DIR/.local/share/gnome-shell/extensions/$HELPER" "$STATE/run"
     chmod 700 "$STATE/run"
     ln -s "$ROOT" "$HOME_DIR/.local/share/gnome-shell/extensions/$UUID"
+    # The helper loads wherever the extension does.
+    local versions
+    versions="$(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))["shell-version"]))' "$ROOT/metadata.json")"
     cat >"$HOME_DIR/.local/share/gnome-shell/extensions/$HELPER/metadata.json" <<EOF
-{"uuid": "$HELPER", "name": "ai-usagebar headless helper", "description": "Turns on unsafe mode for Eval; test sessions only.", "shell-version": ["47", "48", "49", "50", "51"]}
+{"uuid": "$HELPER", "name": "ai-usagebar headless helper", "description": "Turns on unsafe mode for Eval; test sessions only.", "shell-version": $versions}
 EOF
     cat >"$HOME_DIR/.local/share/gnome-shell/extensions/$HELPER/extension.js" <<'EOF'
 export default class {
@@ -230,14 +247,7 @@ EOF
         HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/.config" XDG_DATA_HOME="$HOME_DIR/.local/share" \
         XDG_CACHE_HOME="$HOME_DIR/.cache" XDG_RUNTIME_DIR="$STATE/run" \
         LANG="$locale" LANGUAGE="$languages" \
-        ${fake_pct:+AI_USAGEBAR_FAKE_PCT="$fake_pct"} \
-        ${fake_kind_envs[@]+"${fake_kind_envs[@]}"} \
-        ${extra_envs[@]+"${extra_envs[@]}"} \
-        ${fake_elapsed:+AI_USAGEBAR_FAKE_ELAPSED="$fake_elapsed"} \
-        ${fake_trend:+AI_USAGEBAR_FAKE_TREND=1} \
-        ${fake_error:+AI_USAGEBAR_FAKE_ERROR="$fake_error"} \
-        ${fake_delay:+AI_USAGEBAR_FAKE_DELAY_MS="$fake_delay"} \
-        ${fake_incident:+AI_USAGEBAR_FAKE_INCIDENT="$fake_incident"} \
+        ${envs[@]+"${envs[@]}"} \
         dbus-run-session -- "$STATE/session.sh" >"$STATE/shell.log" 2>&1 </dev/null &
 
     # Probes run in a subshell: js dies while the shell is not on the bus yet,
@@ -250,7 +260,7 @@ EOF
         sleep 1
     done
     local tries2=0
-    until [ "$( (js "String(Boolean(Main.panel.statusArea['$UUID']))") 2>/dev/null)" = "true" ]; do
+    until [ "$( (js "String(Boolean($IND))") 2>/dev/null)" = "true" ]; do
         tries2=$((tries2 + 1))
         [ $tries2 -le 20 ] || die "the extension did not load (see: $0 log 'JS ERROR|$UUID')"
         sleep 0.5
@@ -261,7 +271,7 @@ EOF
     # A session starts in the overview; leave it so shots show the desktop.
     js 'Main.overview.hide();' >/dev/null
     sleep 0.5
-    echo "headless: running (locale $locale${fake_pct:+, fake pct $fake_pct}${fake_kind_envs[*]:+, ${fake_kind_envs[*]}}${fake_elapsed:+, fake elapsed $fake_elapsed}${fake_trend:+, fake trend}${fake_error:+, fake error $fake_error}${fake_delay:+, fake delay ${fake_delay}ms}${fake_incident:+, fake incident $fake_incident}); state in $STATE"
+    echo "headless: running (locale $locale${envs[*]:+, ${envs[*]}}); state in $STATE"
 }
 
 stop() {
@@ -279,6 +289,14 @@ stop() {
         echo "headless: stopped"
     fi
     rm -f "$STATE/bus"
+}
+
+# shot_rect NAME CODE: a shot of the "x y w h" rectangle CODE evaluates to.
+shot_rect() {
+    local geometry
+    geometry="$(js "$2")" || exit 1
+    # shellcheck disable=SC2086  # four numbers.
+    "$0" shot "$1" $geometry
 }
 
 cmd="${1:-}"
@@ -300,13 +318,12 @@ gsettings)
     ;;
 probe) js "$PROBE" ;;
 set)
-    "$0" gsettings set "$SCHEMA_ID" "${1:?usage: $0 set KEY VALUE}" "${2:?usage: $0 set KEY VALUE}"
+    "$0" gsettings set "$SCHEMA" "${1:?usage: $0 set KEY VALUE}" "${2:?usage: $0 set KEY VALUE}"
     ;;
-get) "$0" gsettings get "$SCHEMA_ID" "${1:?usage: $0 get KEY}" ;;
+get) "$0" gsettings get "$SCHEMA" "${1:?usage: $0 get KEY}" ;;
 popup)
     case "${1:-}" in
-    open) js 'Main.panel.statusArea["'"$UUID"'"].menu.open(); "open"' >/dev/null ;;
-    close) js 'Main.panel.statusArea["'"$UUID"'"].menu.close(); "closed"' >/dev/null ;;
+    open | close) js "$IND.menu.$1();" >/dev/null ;;
     *) die "usage: $0 popup open|close" ;;
     esac
     ;;
@@ -316,7 +333,7 @@ refresh)
         [[ "$1" =~ ^[a-z]+$ ]] || die "usage: $0 refresh [ID]"
         ids="[\"$1\"]"
     fi
-    js 'const i = Main.panel.statusArea["'"$UUID"'"];
+    js 'const i = '"$IND"';
         const ids = '"$ids"' ?? i._controller.pollIds;
         ids.forEach(id => i._controller.refresh(id, {all: true}).catch(logError));
         ids.join(" ")'
@@ -359,25 +376,31 @@ prefs)
         page="${2:?usage: $0 prefs [--page ID]}"
     fi
     # An open popup would cover the window in a shot.
-    js 'Main.panel.statusArea["'"$UUID"'"]?.menu.close(); ""' >/dev/null 2>&1 || true
+    js "$IND?.menu.close();" >/dev/null 2>&1 || true
     # The prefs service is D-Bus activated, so the page travels in the
     # activation environment of its next (fresh) process.
-    DBUS_SESSION_BUS_ADDRESS="$(bus)" gdbus call --session --dest org.freedesktop.DBus \
-        --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.UpdateActivationEnvironment \
+    gcall org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.UpdateActivationEnvironment \
         "{'AI_USAGEBAR_PREFS_PAGE': '$page'}" >/dev/null
     # The prefs service outlives its window and keeps the .mo it loaded, so a
     # fresh process is the only way to see new translations.
     for pid in $(own_pids WAYLAND_DISPLAY "$DISPLAY_NAME" 'org.gnome.Shell.Extensions'); do
         kill "$pid" 2>/dev/null || true
+        for _ in $(seq 20); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.1
+        done
     done
-    sleep 1
     # Until the service is activated gdbus cannot introspect the signature, so
     # the dict is typed explicitly and the call retried.
     for _ in 1 2 3 4 5; do
-        if DBUS_SESSION_BUS_ADDRESS="$(bus)" gdbus call --session --dest org.gnome.Shell.Extensions \
-            --object-path /org/gnome/Shell/Extensions --method org.gnome.Shell.Extensions.OpenExtensionPrefs \
+        if gcall org.gnome.Shell.Extensions /org/gnome/Shell/Extensions org.gnome.Shell.Extensions.OpenExtensionPrefs \
             "$UUID" '' '@a{sv} {}' >/dev/null 2>&1; then
-            sleep 3
+            for _ in $(seq 30); do
+                [ "$(js 'global.get_window_actors().length')" = 0 ] || break
+                sleep 0.1
+            done
+            # The first paint.
+            sleep 0.5
             js 'global.get_window_actors().map(a => { const r = a.meta_window.get_frame_rect(); return {title: a.meta_window.get_title(), geometry: [r.x, r.y, r.width, r.height]}; })'
             exit 0
         fi
@@ -389,36 +412,29 @@ shot)
     name="${1:?usage: $0 shot NAME [X Y W H]}"
     mkdir -p "$ROOT/tmp/screenshots"
     file="$ROOT/tmp/screenshots/${name}.png"
-    DBUS_SESSION_BUS_ADDRESS="$(bus)" gdbus call --session --dest org.gnome.Shell.Screenshot \
-        --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.ScreenshotArea \
+    gcall org.gnome.Shell.Screenshot /org/gnome/Shell/Screenshot org.gnome.Shell.Screenshot.ScreenshotArea \
         "${2:-0}" "${3:-0}" "${4:-1920}" "${5:-1080}" false "$file" >/dev/null
     echo "$file"
     ;;
 shot-popup)
-    name="${1:?usage: $0 shot-popup NAME}"
-    geometry="$(js 'const i = Main.panel.statusArea["'"$UUID"'"];
+    shot_rect "${1:?usage: $0 shot-popup NAME}" 'const i = '"$IND"';
         if (!i?.menu.isOpen)
             throw new Error("the popup is not open");
         const b = i.menu.box;
         const [x, y] = b.get_transformed_position();
         const [w, h] = b.get_transformed_size();
-        [x, y, w, h].map(Math.round).join(" ")')" || die "$geometry"
-    # shellcheck disable=SC2086  # four numbers.
-    "$0" shot "$name" $geometry
+        [x, y, w, h].map(Math.round).join(" ")'
     ;;
 shot-window)
-    name="${1:?usage: $0 shot-window NAME}"
-    geometry="$(js 'const a = global.get_window_actors()[0];
+    shot_rect "${1:?usage: $0 shot-window NAME}" 'const a = global.get_window_actors()[0];
         if (!a)
             throw new Error("no window open");
         const r = a.meta_window.get_frame_rect();
-        [r.x, r.y, r.width, r.height].join(" ")')" || die "$geometry"
-    # shellcheck disable=SC2086  # four numbers.
-    "$0" shot "$name" $geometry
+        [r.x, r.y, r.width, r.height].join(" ")'
     ;;
 keyring)
     running || die "not running"
-    DBUS_SESSION_BUS_ADDRESS="$(bus)" HOME="$STATE/home" XDG_RUNTIME_DIR="$STATE/run" \
+    DBUS_SESSION_BUS_ADDRESS="$(bus)" HOME="$HOME_DIR" XDG_RUNTIME_DIR="$STATE/run" \
         gjs -m "$ROOT/tools/keyring.js" "$@"
     ;;
 log)

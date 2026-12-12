@@ -4,12 +4,13 @@ import GLib from 'gi://GLib';
 import {
     defaultCredsPath,
     readCreds,
-    planLabel,
     needsRefresh,
     refresh,
+    applyRefresh,
     writeBack,
 } from '../lib/oauth/anthropic.js';
 import {request, disposeSession} from '../lib/http.js';
+import {credsPlanLabel} from '../lib/vendors/anthropic/parser.js';
 
 const EXIT = {
     ok: 0,
@@ -46,51 +47,32 @@ function printHelp() {
     print('  --path PATH   override default ~/.claude/.credentials.json');
 }
 
-function topLevelKeys(path) {
+async function topLevelKeys(path) {
     try {
-        const {raw} = readCreds(path);
+        const {raw} = await readCreds(path);
         return Object.keys(raw).sort();
     } catch (_) {
         return [];
     }
 }
 
-function runSync(promise) {
-    const loop = GLib.MainLoop.new(null, false);
-    let value, err, done = false;
-    Promise.resolve(promise).then(
-        v => { value = v; done = true; loop.quit(); },
-        e => { err = e; done = true; loop.quit(); }
-    );
-    if (!done)
-        loop.run();
-    if (err)
-        throw err;
-    return value;
-}
-
 function nowSecs() {
     return Math.trunc(GLib.get_real_time() / 1_000_000);
 }
 
+const FAILURE_TEXT = {
+    transport: r => `TRANSPORT: ${r.message}`,
+    http: r => `HTTP ${r.status}: ${r.body}`,
+    schema: r => `SCHEMA: ${r.message}`,
+};
+
 function reportRefreshFailure(result) {
-    if (result.kind === 'transport') {
-        print(`TRANSPORT: ${result.message}`);
-        return EXIT.transport;
-    }
-    if (result.kind === 'http') {
-        print(`HTTP ${result.status}: ${result.body}`);
-        return EXIT.http;
-    }
-    if (result.kind === 'schema') {
-        print(`SCHEMA: ${result.message}`);
-        return EXIT.schema;
-    }
-    print(`UNKNOWN failure kind: ${JSON.stringify(result)}`);
-    return EXIT.generic;
+    const text = FAILURE_TEXT[result.kind];
+    print(text ? text(result) : `UNKNOWN failure kind: ${JSON.stringify(result)}`);
+    return text ? EXIT[result.kind] : EXIT.generic;
 }
 
-function main() {
+async function main() {
     let args;
     try {
         args = parseArgs(system.programArgs);
@@ -109,7 +91,7 @@ function main() {
 
     let oauth;
     try {
-        ({oauth} = readCreds(path));
+        ({oauth} = await readCreds(path));
     } catch (e) {
         if (e?.code === 'ENOENT') {
             print(`ENOENT: ${path} not found. Run \`claude\` to authenticate.`);
@@ -119,7 +101,7 @@ function main() {
         return EXIT.generic;
     }
 
-    const label = planLabel(oauth);
+    const label = credsPlanLabel(oauth);
     const expiresAtSecs = Math.trunc(oauth.expiresAtMs / 1000);
     const deltaSecs = expiresAtSecs - nowSecs();
     print(`plan: ${label}`);
@@ -132,12 +114,12 @@ function main() {
         return EXIT.ok;
     }
 
-    const before = topLevelKeys(path);
+    const before = await topLevelKeys(path);
     print(`top-level keys before: ${JSON.stringify(before)}`);
 
     let result;
     try {
-        result = runSync(refresh(request, oauth.refreshToken));
+        result = await refresh(request, oauth.refreshToken);
     } catch (e) {
         print(`error: refresh threw: ${e?.message ?? e}`);
         disposeSession();
@@ -148,25 +130,21 @@ function main() {
     if (!result.ok)
         return reportRefreshFailure(result);
 
-    const merged = {
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken ?? oauth.refreshToken,
-        expiresAtMs: (nowSecs() + result.expiresIn) * 1000,
-        subscriptionType: oauth.subscriptionType,
-        rateLimitTier: oauth.rateLimitTier,
-        scopes: oauth.scopes,
-    };
-
-    const writeResult = writeBack(path, merged);
+    applyRefresh(oauth, result, Date.now());
+    const writeResult = await writeBack(path, oauth);
     if (!writeResult.ok) {
         print(`IO: ${writeResult.message}`);
         return EXIT.io;
     }
 
-    const after = topLevelKeys(path);
+    const after = await topLevelKeys(path);
     print(`top-level keys after:  ${JSON.stringify(after)}`);
     print('refresh + writeBack: OK');
     return EXIT.ok;
 }
 
-system.exit(main());
+const loop = GLib.MainLoop.new(null, false);
+let code = EXIT.generic;
+main().then(c => { code = c; }, e => printerr(`error: ${e?.message ?? e}`)).finally(() => loop.quit());
+loop.run();
+system.exit(code);

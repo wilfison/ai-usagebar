@@ -16,14 +16,14 @@ root_files=()
 for f in extension.js prefs.js; do
     [ -f "$f" ] && root_files+=("$f")
 done
-files=$( { find "${scan_dirs[@]}" -name '*.js' 2>/dev/null; printf '%s\n' "${root_files[@]}"; } | sort)
 
-for f in $files; do
-    if [ -n "$(tail -c1 "$f")" ]; then
-        echo "NO TRAILING NEWLINE: $f"
-        fail=1
-    fi
-done
+# One grep for every file: -z reads a file as one record, -L lists those not
+# ending in a newline. Empty files pass.
+unterminated=$(find "${scan_dirs[@]}" "${root_files[@]}" -name '*.js' -size +0 -print0 2>/dev/null | xargs -0 grep -LzP '\n\z' | sort)
+if [ -n "$unterminated" ]; then
+    echo "$unterminated" | sed 's/^/NO TRAILING NEWLINE: /'
+    fail=1
+fi
 
 if grep -RnE --include='*.js' '(^|[^a-zA-Z_.])imports\.' "${scan_dirs[@]}" "${root_files[@]}" 2>/dev/null; then
     echo "FOUND LEGACY imports.* USAGE (see above)"

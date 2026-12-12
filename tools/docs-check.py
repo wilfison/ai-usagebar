@@ -35,7 +35,7 @@ def check_concept(path, text):
     fm = frontmatter(text)
     if fm is None:
         bad(path, "no frontmatter")
-        return set()
+        return
     for key in ("type", "title", "description", "tags", "generated", "sources"):
         if not re.search(rf"^{key}:", fm, re.M):
             bad(path, f"frontmatter lacks {key}")
@@ -54,7 +54,6 @@ def check_concept(path, text):
     for ref in sorted(set(re.findall(r"\[\^([^\]]+)\]", body))):
         if ref not in ids:
             bad(path, f"footnote [^{ref}] has no source")
-    return ids
 
 
 def check_links(path, text):

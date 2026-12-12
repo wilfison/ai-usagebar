@@ -42,10 +42,9 @@ def main():
         die("SHORT is 2 to 4 lowercase letters (the token prefix and badge)")
     if (ROOT / "lib/vendors" / vid).exists():
         die(f"lib/vendors/{vid} already exists")
-    camel = vid
     env = f"{vid.upper()}_API_KEY"
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    subst = {"__ID__": vid, "__LABEL__": label, "__SHORT__": short, "__CAMEL__": camel, "__ENV__": env, "__NOW__": now}
+    subst = {"__ID__": vid, "__LABEL__": label, "__SHORT__": short, "__ENV__": env, "__NOW__": now}
 
     def render(name):
         text = (TMPL / name).read_text()
@@ -69,8 +68,8 @@ def main():
     insert("lib/vendors.js", "]);\n\nexport const VENDOR_IDS", f"    {vid},\n")
     reg = (ROOT / "lib/vendors/registry.js").read_text()
     last_import = re.findall(r"^import \{\w+\} from '\./\w+/adapter\.js';\n", reg, re.M)[-1]
-    insert("lib/vendors/registry.js", last_import, f"import {{{camel}Adapter}} from './{vid}/adapter.js';\n", before=False)
-    insert("lib/vendors/registry.js", "});\n\nexport function getAdapter", f"    {vid}: {camel}Adapter,\n")
+    insert("lib/vendors/registry.js", last_import, f"import {{{vid}Adapter}} from './{vid}/adapter.js';\n", before=False)
+    insert("lib/vendors/registry.js", "});\n\nexport function getAdapter", f"    {vid}: {vid}Adapter,\n")
 
     schema = "schemas/org.gnome.shell.extensions.ai-usagebar.gschema.xml"
     values = [int(v) for v in re.findall(r'<value nick="\w+" value="(\d+)"/>', (ROOT / schema).read_text())]

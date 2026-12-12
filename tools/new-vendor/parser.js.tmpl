@@ -2,7 +2,7 @@
 // docs/vendors/__ID__.md), port the upstream parser and its test payloads.
 import {fakeKindWindow} from '../fake.js';
 import {targetedCodec} from '../snapshot-cache.js';
-import {SchemaError, isObject, decodeJsonObject, SESSION_MS, WEEKLY_MS} from '../parse-common.js';
+import {SchemaError, decodeJsonObject, SESSION_MS, WEEKLY_MS} from '../parse-common.js';
 import {windowNotifyRows, windowPeak, windowPlaceholders} from '../window-common.js';
 import {Missing} from '../placeholder-common.js';
 import {WINDOWS} from './windows.js';
@@ -14,9 +14,7 @@ export const VENDOR_SHORT = '__SHORT__';
 
 // TODO: read the real response. A window is {utilizationPct, resetsAt, windowMs}.
 export function parseUsage(bytesOrText) {
-    const obj = decodeJsonObject(bytesOrText, '__ID__ usage response');
-    if (!isObject(obj))
-        throw new SchemaError('__ID__: not an object');
+    decodeJsonObject(bytesOrText, '__ID__ usage response');
     throw new SchemaError('__ID__: parser not written yet');
 }
 

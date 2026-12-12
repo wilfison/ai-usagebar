@@ -97,7 +97,7 @@ never from memory or from the GitHub release notes alone:
 2. Run `make upstream-diff FROM=<that tag>`. It clones or fast-forwards the upstream into
    `tmp/ai-usagebar-rust` (gitignored) and prints the CHANGELOG entries since the tag, the commits
    and files touching code this port mirrors, and a count of the rest. `PORTED` in
-   `tools/upstream-diff.sh` must cover every vendor in `lib/vendors.js`; add the missing paths first.
+   `tools/upstream-diff.sh` takes the vendors from `lib/vendors/` and lists the shared modules by hand; add a missing one first.
 3. Triage every CHANGELOG entry into: worth porting, already covered here, or not applicable
    (macOS, Windows, TUI, tray, KDE, XFCE, packaging, vendors this port lacks, the GNOME desktop
    widget, which was not adopted). For each candidate read the upstream diff in the clone

@@ -17,16 +17,18 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 H="$ROOT/tools/headless.sh"
 SHOTS="$ROOT/tmp/screenshots"
-SCHEMA="org.gnome.shell.extensions.ai-usagebar"
+SESSION="${SESSION:-90}"
+WEEKLY="${WEEKLY:-75}"
+SCOPED="${SCOPED:-45}"
 
 "$H" stop >/dev/null
 trap '"$H" stop >/dev/null' EXIT
 "$H" start --dark --refresh-interval 86400 --fake-trend \
-    --fake-pct "${SCOPED:-45}" --fake-pct-session "${SESSION:-90}" \
-    --fake-pct-weekly "${WEEKLY:-75}" --fake-pct-scoped "${SCOPED:-45}" \
+    --fake-pct "$SCOPED" --fake-pct-session "$SESSION" \
+    --fake-pct-weekly "$WEEKLY" --fake-pct-scoped "$SCOPED" \
     --fake-elapsed "${ELAPSED:-62}"
-"$H" gsettings set "$SCHEMA" show-pace-marker true
-"$H" gsettings set "$SCHEMA" usage-trend true
+"$H" set show-pace-marker true
+"$H" set usage-trend true
 sleep 1
 "$H" eval "$(cat "$ROOT/tools/screenshots/showcase.js")" >/dev/null
 
@@ -51,10 +53,10 @@ rm -rf "$FRAMES_DIR"
 mkdir -p "$FRAMES_DIR"
 n="${FRAMES:-18}"
 [ "$n" -ge 2 ] || n=2
+step() { echo $(( $1 * 8 / 100 + ($1 - $1 * 8 / 100) * k / (n - 1) )); }
 for k in $(seq 0 $((n - 1))); do
-    step() { echo $(( $1 * 8 / 100 + ($1 - $1 * 8 / 100) * k / (n - 1) )); }
     first=$([ "$k" -eq 0 ] && echo true || echo false)
-    "$H" eval "globalThis.__aiubFrame = {session: $(step "${SESSION:-90}"), weekly: $(step "${WEEKLY:-75}"), scoped: $(step "${SCOPED:-45}"), first: $first}; $(cat "$ROOT/tools/screenshots/anim-frame.js")" >/dev/null
+    "$H" eval "globalThis.__aiubFrame = {session: $(step "$SESSION"), weekly: $(step "$WEEKLY"), scoped: $(step "$SCOPED"), first: $first}; $(cat "$ROOT/tools/screenshots/anim-frame.js")" >/dev/null
     sleep 0.3
     name="$(printf '%02d' "$k")"
     "$H" shot-popup "readme-frames/$name" >/dev/null
