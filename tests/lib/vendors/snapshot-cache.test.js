@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {encodeSnapshot, decodeSnapshot, encodeTargeted, decodeTargeted, targetedCodec} from '../../../lib/vendors/snapshot-cache.js';
+import {encodeSnapshot, decodeSnapshot, encodeTargeted, decodeTargeted, targetedCodec, cachedWindow} from '../../../lib/vendors/snapshot-cache.js';
 import {SchemaError} from '../../../lib/vendors/parse-common.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../_assert.js';
 
@@ -74,6 +74,23 @@ describe('targetedCodec', () => {
         });
         assertDeepEqual(codec.decode(codec.encode({a: 1, junk: true}, 't'), 't'), {a: 1});
         assertThrows(() => codec.decode(codec.encode({a: 'x'}, 't'), 't'));
+    });
+});
+
+describe('cachedWindow', () => {
+    const win = {utilizationPct: 42, resetsAt: new Date(0), windowMs: 1000};
+
+    it('keeps only the window fields', () => {
+        assertDeepEqual(cachedWindow({...win, junk: 1}, 'x'), win);
+        assertDeepEqual(cachedWindow({...win, resetsAt: null, windowMs: null}, 'x'), {utilizationPct: 42, resetsAt: null, windowMs: null});
+    });
+    it('is null for a window the snapshot lacked', () => {
+        assertEqual(cachedWindow(null, 'x'), null);
+        assertEqual(cachedWindow(undefined, 'x'), null);
+    });
+    it('throws on a broken field', () => {
+        for (const bad of ['x', [], {}, {...win, utilizationPct: '42'}, {...win, resetsAt: 0}, {...win, windowMs: 0}, {...win, windowMs: undefined}])
+            assertThrows(() => cachedWindow(bad, 'x'));
     });
 });
 

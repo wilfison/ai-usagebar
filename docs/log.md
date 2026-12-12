@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- MiniMax and Mistral validate a cached window with the same `cachedWindow()`, now in `snapshot-cache.js`.
 - The context scans walk directories through one `listDir()` in `lib/gio-file.js`. A transcript subdirectory that fails while it is being read now loses only what was left of it instead of ending the scan. A sessions directory that exists but cannot be listed is reported as a failed read, which keeps the last counts, instead of reading as no activity.
 - One check for a JSON object. `lib/json.js` holds `isObject()` and `parseJsonObject()` (the top-level object of a text, or null), which a dozen readers of sidecars, tokens, transcripts and responses each wrote by hand. An array where an object is expected is now refused everywhere, as most of them already did. Updated vendor adapters.
 - Shared async file access. `lib/gio-file.js` holds the Gio async pieces that were split between the cache and the context scans, some of them in both (`gioCall()`, `loadBytesAsync()`, `isCancelled()`, `isNotFound()`, the modification time, `atomicWrite()`); the credential files and the update state import them from there instead of from the cache. Updated snapshot cache and testing.
