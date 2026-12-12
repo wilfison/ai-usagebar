@@ -2,6 +2,7 @@ import GLib from 'gi://GLib';
 
 import {SecretStore, KeyringState} from '../lib/secret-store.js';
 import {KEYRING_SECRETS, KEYRING_REVISION} from '../lib/secrets.js';
+import {onSetting} from './widgets.js';
 
 const WRITE_DELAY_MS = 800;
 
@@ -51,7 +52,7 @@ export class SecretFields {
         this._pending.set(key, {id, value, onWritten});
     }
 
-    // A write is waiting or running for `key` (any key when omitted).
+    // A write is waiting for `key`; with no key, one is waiting or running for any.
     isBusy(key = null) {
         return key === null ? this._pending.size > 0 || this._inFlight > 0 : this._pending.has(key);
     }
@@ -133,10 +134,8 @@ export class SecretFields {
     // Calls `fn` when `key` may have changed outside its field: the setting
     // itself, the keyring list or revision (a reset, another window).
     watch(key, fn, cleanups) {
-        for (const k of [key, KEYRING_SECRETS, KEYRING_REVISION]) {
-            const id = this._settings.connect(`changed::${k}`, () => fn());
-            cleanups.push(() => this._settings.disconnect(id));
-        }
+        for (const k of [key, KEYRING_SECRETS, KEYRING_REVISION])
+            onSetting(this._settings, k, () => fn(), cleanups);
     }
 
     destroy() {

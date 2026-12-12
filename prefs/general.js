@@ -7,12 +7,12 @@ import {vformat} from '../lib/format.js';
 import {defaultTheme} from '../lib/theme.js';
 import {prefsNav} from '../lib/prefs-nav.js';
 import {VENDOR_LABELS} from '../lib/vendors.js';
-import {schemaRange, schemaChoices} from '../lib/prefs-pages.js';
+import {schemaRange} from '../lib/prefs-pages.js';
 import {withPinned} from '../lib/config-resolve.js';
 import {providerName} from '../lib/vendors/custom/mapping.js';
 import {KEYRING_SECRETS} from '../lib/secrets.js';
 import {
-    switchRow, entryRow, boundSpinRow, comboRow, colorRow, shortcutRow, onSetting,
+    switchRow, entryRow, boundSpinRow, comboRow, choiceRow, colorRow, shortcutRow, onSetting,
 } from './widgets.js';
 
 
@@ -22,18 +22,17 @@ import {
 
 export function buildPanelPage(settings, cleanups) {
     const page = new Adw.PreferencesPage();
-    // The combo follows the schema's choice order.
-    const boxes = schemaChoices(settings.settings_schema, 'panel-box');
-
     const positionGroup = new Adw.PreferencesGroup({
         title: _('Panel position'),
         description: _('Changes apply immediately.'),
     });
-    positionGroup.add(comboRow(settings, 'panel-box', {
+    positionGroup.add(choiceRow(settings, 'panel-box', {
         title: _('Area'),
-        labels: [_('Left'), _('Center (beside the clock)'), _('Right (beside the system menu)')],
-        read: () => boxes.indexOf(settings.get_string('panel-box')),
-        write: i => settings.set_string('panel-box', boxes[i]),
+        labels: {
+            left: _('Left'),
+            center: _('Center (beside the clock)'),
+            right: _('Right (beside the system menu)'),
+        },
     }, cleanups));
     positionGroup.add(boundSpinRow(settings, 'panel-index', {
         title: _('Position within the area'),
