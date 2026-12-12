@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:16-0300\n"
+"POT-Creation-Date: 2026-12-12 15:19-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -302,81 +302,6 @@ msgid "%s minor units %s"
 msgstr "%s 最小单位 %s"
 
 #: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "session %s"
-msgstr "会话 %s"
-
-#: lib/vendors/anthropic/section.js
-msgid "unknown project"
-msgstr "未知项目"
-
-#: lib/vendors/anthropic/section.js
-msgid "unknown model"
-msgstr "未知模型"
-
-#. Translators: "84,000 / 200,000 tokens · claude-opus-5 · last active 14:03:12".
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%s / %s tokens · %s · last active %s"
-msgstr "%s / %s tokens · %s · 最后活动 %s"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%s tokens"
-msgstr "%s tokens"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "window size is not configured · %s · last active %s"
-msgstr "未配置窗口大小 · %s · 最后活动 %s"
-
-#: lib/vendors/anthropic/section.js
-msgid "compacted"
-msgstr "已压缩"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "compacted · waiting for the next response · %s · last active %s"
-msgstr "已压缩 · 等待下一次响应 · %s · 最后活动 %s"
-
-#: lib/vendors/anthropic/section.js
-msgid "unknown"
-msgstr "未知"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "context usage unavailable · %s · last active %s"
-msgstr "上下文用量不可用 · %s · 最后活动 %s"
-
-#. Translators: %d Claude Code sessions are busy working right now.
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%d working"
-msgid_plural "%d working"
-msgstr[0] "%d 个工作中"
-
-#. Translators: %d Claude Code sessions wait for the user (a question or a permission prompt).
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%d waiting for you"
-msgid_plural "%d waiting for you"
-msgstr[0] "%d 个等待回复"
-
-#: lib/vendors/anthropic/section.js
-msgid "Sessions"
-msgstr "会话"
-
-#: lib/vendors/anthropic/section.js
-msgid "no recent Claude Code sessions"
-msgstr "没有最近的 Claude Code 会话"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "… and %d more session"
-msgid_plural "… and %d more sessions"
-msgstr[0] "…还有 %d 个会话"
-
-#: lib/vendors/anthropic/section.js
 msgid "out of credits"
 msgstr "额度已用完"
 
@@ -437,6 +362,81 @@ msgstr "自动充值：关"
 #, javascript-format
 msgid "Claude %s"
 msgstr "Claude %s"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "session %s"
+msgstr "会话 %s"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "unknown project"
+msgstr "未知项目"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "unknown model"
+msgstr "未知模型"
+
+#. Translators: "84,000 / 200,000 tokens · claude-opus-5 · last active 14:03:12".
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%s / %s tokens · %s · last active %s"
+msgstr "%s / %s tokens · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%s tokens"
+msgstr "%s tokens"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "window size is not configured · %s · last active %s"
+msgstr "未配置窗口大小 · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "compacted"
+msgstr "已压缩"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "compacted · waiting for the next response · %s · last active %s"
+msgstr "已压缩 · 等待下一次响应 · %s · 最后活动 %s"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "unknown"
+msgstr "未知"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "context usage unavailable · %s · last active %s"
+msgstr "上下文用量不可用 · %s · 最后活动 %s"
+
+#. Translators: %d Claude Code sessions are busy working right now.
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%d working"
+msgid_plural "%d working"
+msgstr[0] "%d 个工作中"
+
+#. Translators: %d Claude Code sessions wait for the user (a question or a permission prompt).
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%d waiting for you"
+msgid_plural "%d waiting for you"
+msgstr[0] "%d 个等待回复"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "Sessions"
+msgstr "会话"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "no recent Claude Code sessions"
+msgstr "没有最近的 Claude Code 会话"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "… and %d more session"
+msgid_plural "… and %d more sessions"
+msgstr[0] "…还有 %d 个会话"
 
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js

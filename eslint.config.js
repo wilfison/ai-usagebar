@@ -90,7 +90,6 @@ const OVERSIZED = {
     'lib/pacing.js': {fn: 55},
     'lib/trend.js': {file: 161},
     'lib/vendors/anthropic/parser.js': {file: 274},
-    'lib/vendors/anthropic/section.js': {file: 174},
     'lib/vendors/custom/parser.js': {file: 215},
     'lib/vendors/fetch-common.js': {fn: 53, complexity: 30},
     'lib/vendors/openai/parser.js': {file: 177},

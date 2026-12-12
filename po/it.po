@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 15:16-0300\n"
+"POT-Creation-Date: 2026-12-12 15:19-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -311,85 +311,6 @@ msgid "%s minor units %s"
 msgstr "%s unità minime %s"
 
 #: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "session %s"
-msgstr "sessione %s"
-
-#: lib/vendors/anthropic/section.js
-msgid "unknown project"
-msgstr "progetto sconosciuto"
-
-#: lib/vendors/anthropic/section.js
-msgid "unknown model"
-msgstr "modello sconosciuto"
-
-#. Translators: "84,000 / 200,000 tokens · claude-opus-5 · last active 14:03:12".
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%s / %s tokens · %s · last active %s"
-msgstr "%s / %s token · %s · ultima attività %s"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%s tokens"
-msgstr "%s token"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "window size is not configured · %s · last active %s"
-msgstr "dimensione della finestra non configurata · %s · ultima attività %s"
-
-#: lib/vendors/anthropic/section.js
-msgid "compacted"
-msgstr "compattata"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "compacted · waiting for the next response · %s · last active %s"
-msgstr ""
-"compattata · in attesa della prossima risposta · %s · ultima attività %s"
-
-#: lib/vendors/anthropic/section.js
-msgid "unknown"
-msgstr "sconosciuto"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "context usage unavailable · %s · last active %s"
-msgstr "utilizzo del contesto non disponibile · %s · ultima attività %s"
-
-#. Translators: %d Claude Code sessions are busy working right now.
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%d working"
-msgid_plural "%d working"
-msgstr[0] "%d al lavoro"
-msgstr[1] "%d al lavoro"
-
-#. Translators: %d Claude Code sessions wait for the user (a question or a permission prompt).
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "%d waiting for you"
-msgid_plural "%d waiting for you"
-msgstr[0] "%d in attesa di risposta"
-msgstr[1] "%d in attesa di risposta"
-
-#: lib/vendors/anthropic/section.js
-msgid "Sessions"
-msgstr "Sessioni"
-
-#: lib/vendors/anthropic/section.js
-msgid "no recent Claude Code sessions"
-msgstr "nessuna sessione recente di Claude Code"
-
-#: lib/vendors/anthropic/section.js
-#, javascript-format
-msgid "… and %d more session"
-msgid_plural "… and %d more sessions"
-msgstr[0] "… e %d altra sessione"
-msgstr[1] "… e altre %d sessioni"
-
-#: lib/vendors/anthropic/section.js
 msgid "out of credits"
 msgstr "crediti esauriti"
 
@@ -450,6 +371,85 @@ msgstr "ricarica automatica: disattivata"
 #, javascript-format
 msgid "Claude %s"
 msgstr "Claude %s"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "session %s"
+msgstr "sessione %s"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "unknown project"
+msgstr "progetto sconosciuto"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "unknown model"
+msgstr "modello sconosciuto"
+
+#. Translators: "84,000 / 200,000 tokens · claude-opus-5 · last active 14:03:12".
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%s / %s tokens · %s · last active %s"
+msgstr "%s / %s token · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%s tokens"
+msgstr "%s token"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "window size is not configured · %s · last active %s"
+msgstr "dimensione della finestra non configurata · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "compacted"
+msgstr "compattata"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "compacted · waiting for the next response · %s · last active %s"
+msgstr ""
+"compattata · in attesa della prossima risposta · %s · ultima attività %s"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "unknown"
+msgstr "sconosciuto"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "context usage unavailable · %s · last active %s"
+msgstr "utilizzo del contesto non disponibile · %s · ultima attività %s"
+
+#. Translators: %d Claude Code sessions are busy working right now.
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%d working"
+msgid_plural "%d working"
+msgstr[0] "%d al lavoro"
+msgstr[1] "%d al lavoro"
+
+#. Translators: %d Claude Code sessions wait for the user (a question or a permission prompt).
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "%d waiting for you"
+msgid_plural "%d waiting for you"
+msgstr[0] "%d in attesa di risposta"
+msgstr[1] "%d in attesa di risposta"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "Sessions"
+msgstr "Sessioni"
+
+#: lib/vendors/anthropic/sessions.js
+msgid "no recent Claude Code sessions"
+msgstr "nessuna sessione recente di Claude Code"
+
+#: lib/vendors/anthropic/sessions.js
+#, javascript-format
+msgid "… and %d more session"
+msgid_plural "… and %d more sessions"
+msgstr[0] "… e %d altra sessione"
+msgstr[1] "… e altre %d sessioni"
 
 #: lib/vendors/balance-common.js lib/vendors/openrouter/parser.js
 #: lib/vendors/openrouter/section.js
