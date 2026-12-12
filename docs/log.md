@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Moved the colour and popup row of an incident to `lib/incident-view.js`.
 - Split `lib/trend.js`: which samples each row draws, and their path, are in `lib/trend-line.js`.
 - Moved the OpenRouter recent models to `lib/vendors/openrouter/activity.js`.
 - Split the custom provider parser: `lib/vendors/custom/values.js` reads one value through a pointer and `readings.js` holds what is read from a snapshot.

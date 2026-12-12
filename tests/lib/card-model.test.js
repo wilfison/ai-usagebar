@@ -2,7 +2,8 @@ import system from 'system';
 
 import {cardModel} from '../../lib/card-model.js';
 import {emptyTrend, recordTrend} from '../../lib/trend.js';
-import {IncidentSeverity, incidentColor} from '../../lib/incident.js';
+import {IncidentSeverity} from '../../lib/incident.js';
+import {incidentColor} from '../../lib/incident-view.js';
 import {severityColor, Severity} from '../../lib/severity.js';
 import {defaultTheme} from '../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';

@@ -1,11 +1,9 @@
 import system from 'system';
 
 import {
-    parseSummary, fetchIncident, incidentRow, incidentColor, parseFakeIncident, fakeIncident,
-    INCIDENT_TTL_MS, INCIDENT_TIMEOUT_MS, IncidentSeverity,
+    parseSummary, fetchIncident, parseFakeIncident, fakeIncident, INCIDENT_TTL_MS, INCIDENT_TIMEOUT_MS,
 } from '../../lib/incident.js';
 import {getAdapter} from '../../lib/vendors/registry.js';
-import {defaultTheme} from '../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync, httpStub, res, resTransport, withCacheHome, backdate, retryArmed} from '../_harness.js';
 
@@ -196,22 +194,6 @@ describe('fetchIncident', () => {
         assertEqual(runSync(fetchIncident(pageOf('kimi'), {http, cache, now: NOW})), null);
         assertEqual(http.calls.length, 0);
     }));
-});
-
-describe('incidentRow', () => {
-    const theme = defaultTheme();
-
-    it('a warning text row in the severity colour, labelled by status', () => {
-        const row = incidentRow({severity: 'partial_outage', title: 'Claude Code down', url: 'u'}, theme, s => `T:${s}`);
-        assertDeepEqual(row, {kind: 'text', icon: 'dialog-warning-symbolic', text: 'Claude Code down', color: theme.orange, subtitle: 'T:Partial outage'});
-    });
-
-    it('maps each severity to the status page colour', () => {
-        assertEqual(incidentColor(IncidentSeverity.MAJOR, theme), theme.red);
-        assertEqual(incidentColor(IncidentSeverity.PARTIAL, theme), theme.orange);
-        assertEqual(incidentColor(IncidentSeverity.DEGRADED, theme), theme.yellow);
-        assertEqual(incidentColor(IncidentSeverity.MAINTENANCE, theme), theme.blue);
-    });
 });
 
 describe('fake incident', () => {
