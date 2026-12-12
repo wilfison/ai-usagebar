@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {filePid, parseSessionFile, statFields, isRunning, isIdle, sessionsDirOf} from '../../../lib/context/activity.js';
+import {filePid, parseSessionFile, statFields, isRunning, isIdle, noActivity, sameActivity, sessionsDirOf} from '../../../lib/context/activity.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 
 const file = (extra = {}, pid = 101) => JSON.stringify({pid, sessionId: 's', cwd: '/w', kind: 'interactive', status: 'busy', ...extra});
@@ -80,6 +80,14 @@ describe('isIdle', () => {
         assertEqual(isIdle(null), true);
         assertEqual(isIdle({working: 0, waiting: 0}), true);
         assertEqual(isIdle({working: 0, waiting: 1}), false);
+    });
+});
+
+describe('sameActivity', () => {
+    it('compares both counts', () => {
+        assertEqual(sameActivity(noActivity(), {working: 0, waiting: 0}), true);
+        assertEqual(sameActivity(noActivity(), {working: 1, waiting: 0}), false);
+        assertEqual(sameActivity({working: 1, waiting: 1}, {working: 1, waiting: 2}), false);
     });
 });
 
