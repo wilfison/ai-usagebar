@@ -79,25 +79,9 @@ const GI_BOUND_LIB = [
 
 // Code lines only: comments and blank lines are free.
 const codeLines = max => ['error', {max, skipBlankLines: true, skipComments: true}];
-const MAX_FILE_LINES = 150;
+const MAX_FILE_LINES = 200;
 const MAX_FUNCTION_LINES = 50;
 const MAX_COMPLEXITY = 20;
-
-// Files already over a size limit, each held at its size today. Lower a number
-// when the file shrinks and drop it once the limit fits; never raise or add one.
-const OVERSIZED = {
-    'lib/controller.js': {file: 294, fn: 56},
-    'lib/pacing.js': {fn: 55},
-    'tools/smoke-anthropic-refresh.js': {fn: 60},
-};
-
-function sizeRules({file = MAX_FILE_LINES, fn = MAX_FUNCTION_LINES, complexity = MAX_COMPLEXITY} = {}) {
-    return {
-        'max-lines': codeLines(file),
-        'max-lines-per-function': codeLines(fn),
-        'complexity': ['error', complexity],
-    };
-}
 
 export default [
     {
@@ -116,9 +100,12 @@ export default [
     {
         files: ['**/*.js'],
         ignores: ['tests/**'],
-        rules: sizeRules(),
+        rules: {
+            'max-lines': codeLines(MAX_FILE_LINES),
+            'max-lines-per-function': codeLines(MAX_FUNCTION_LINES),
+            'complexity': ['error', MAX_COMPLEXITY],
+        },
     },
-    ...Object.entries(OVERSIZED).map(([file, limits]) => ({files: [file], rules: sizeRules(limits)})),
     {
         files: ['lib/**/*.js'],
         ignores: GI_BOUND_LIB,

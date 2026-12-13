@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:45:29Z
+  at: 2026-12-13T18:30:00Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -48,7 +48,7 @@ The secrets are what each vendor descriptor lists in `META.secrets`: every inlin
 
 The order for a key is therefore: its environment variable, then a non-empty setting, then the keyring.
 
-The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll, and again when `keyring-secrets` or `keyring-revision` changes (a repaint, no fetch: the new key is used from the next poll, as a changed inline key always was).[^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential.
+The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll (once more if one changes during that read), and again when `keyring-secrets` or `keyring-revision` changes (a repaint, no fetch: the new key is used from the next poll, as a changed inline key always was).[^reader][^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential.
 
 # Never a prompt
 

@@ -4,7 +4,7 @@
 /* global Main */
 (() => {
     const i = Main.panel.statusArea['ai-usagebar@wilfison'];
-    const s = i?._controller._poller._results.get('anthropic')?.snapshot;
+    const s = i?._controller.shownResult('anthropic')?.snapshot;
     if (!s)
         throw new Error('no Anthropic snapshot (is it faked?)');
     s.plan = 'Max 5x';

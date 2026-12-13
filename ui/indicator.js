@@ -7,7 +7,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {warnOnFailure} from '../lib/controller.js';
+import {warnOnFailure} from '../lib/log.js';
 import {vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
 import {shownMood} from '../lib/shown-mood.js';
 import {footerRow} from '../lib/vendors/section-common.js';

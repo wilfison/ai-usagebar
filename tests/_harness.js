@@ -222,6 +222,30 @@ export function extensionSchema() {
     return source.lookup(SCHEMA_ID, false);
 }
 
+// Timers the test fires by kind; `live` holds the ones not removed.
+export function fakeTimers() {
+    let next = 1;
+    const live = new Map();
+    const add = kind => (secs, fn) => {
+        const id = next++;
+        live.set(id, kind === 'idle' ? {kind, fn: secs} : {kind, secs, fn});
+        return id;
+    };
+    return {
+        live,
+        seconds: add('seconds'),
+        idle: add('idle'),
+        remove: id => live.delete(id),
+        fire(kind = 'seconds') {
+            for (const [id, t] of [...live]) {
+                if (t.kind === kind && !t.fn())
+                    live.delete(id);
+            }
+        },
+        of: kind => [...live.values()].filter(t => t.kind === kind),
+    };
+}
+
 // Settings on a memory backend of their own, so nothing reaches the user's
 // dconf and each call starts from the defaults; `overrides` maps keys to
 // plain values, typed from the schema.

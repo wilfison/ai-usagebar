@@ -5,8 +5,8 @@
 /* global Main */
 (() => {
     const i = Main.panel.statusArea['ai-usagebar@wilfison'];
-    const c = i._controller;
-    const s = c._poller._results.get('anthropic').snapshot;
+    const c = i._controller._vendors;
+    const s = c.shownResult('anthropic').snapshot;
     const f = globalThis.__aiubFrame;
     const windows = {session: s.session, weekly: s.weekly, 'scoped:Fable': s.scoped[0]};
     const values = {session: f.session, weekly: f.weekly, 'scoped:Fable': f.scoped};

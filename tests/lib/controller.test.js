@@ -4,36 +4,12 @@ import GLib from 'gi://GLib';
 import {Controller} from '../../lib/controller.js';
 import {fakeSnapshot} from '../../lib/vendors/anthropic/parser.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {runSync, testSettings, memCache, memSecretStore} from '../_harness.js';
+import {fakeTimers, runSync, testSettings, memCache, memSecretStore} from '../_harness.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 
 const PCTS = Object.freeze({base: 40, elapsed: 0, session: 40, weekly: 40, sonnet: 40, scoped: 40, credits: 40});
 const fresh = () => ({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0});
 const INCIDENT = {severity: 'partial_outage', title: 'down', url: 'u'};
-
-// Timers the test fires by kind; `live` holds the ones not removed.
-function fakeTimers() {
-    let next = 1;
-    const live = new Map();
-    const add = kind => (secs, fn) => {
-        const id = next++;
-        live.set(id, kind === 'idle' ? {kind, fn: secs} : {kind, secs, fn});
-        return id;
-    };
-    return {
-        live,
-        seconds: add('seconds'),
-        idle: add('idle'),
-        remove: id => live.delete(id),
-        fire(kind) {
-            for (const [id, t] of [...live]) {
-                if (t.kind === kind && !t.fn())
-                    live.delete(id);
-            }
-        },
-        of: kind => [...live.values()].filter(t => t.kind === kind),
-    };
-}
 
 // Lets the fetches started so far settle.
 const settle = () => runSync(new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
@@ -180,6 +156,20 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
+    it('provider-status turned on asks the status page at once; off fetches nothing', () => {
+        const {c, settings, timers, fetched} = setup({'provider-status': false}, {incident: INCIDENT});
+        settings.set_boolean('provider-status', true);
+        timers.fire('idle');
+        settle();
+        assertEqual(c.cardView('anthropic').incident, INCIDENT);
+        assertDeepEqual(fetched, ['anthropic']);
+        settings.set_boolean('provider-status', false);
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, ['anthropic']);
+        c.destroy();
+    });
+
     it('the footer time is the latest successful fetch', () => {
         const {c} = setup({}, {results: {openai: {ok: false, kind: 'error', code: 'failed', message: 'x'}}});
         assertEqual(c.latestFetch(['anthropic']), null);
@@ -207,6 +197,7 @@ describe('Controller: settings', () => {
     it('a new refresh interval re-arms the poll timer', () => {
         const {c, settings, timers} = setup();
         c.start();
+        settle();
         settings.set_int('refresh-interval', 600);
         timers.fire('idle');
         assertDeepEqual(timers.of('seconds').map(t => t.secs), [600]);
@@ -261,10 +252,10 @@ describe('Controller: settings', () => {
         const {c, settings, timers} = setup({'usage-trend': true});
         runSync(c.refresh('anthropic'));
         settle();
-        assertEqual(c._trends.get('anthropic') !== null, true);
+        assertEqual(c._vendors._trends.get('anthropic') !== null, true);
         settings.set_boolean('usage-trend', false);
         timers.fire('idle');
-        assertEqual(c._trends.get('anthropic'), null);
+        assertEqual(c._vendors._trends.get('anthropic'), null);
         c.destroy();
     });
 });
@@ -306,10 +297,10 @@ describe('Controller: context sessions', () => {
         runSync(c.refresh('anthropic'));
         settle();
         assertDeepEqual(scans, ['/p']);
-        assertEqual(c._context.sessions('anthropic') !== null, true);
+        assertEqual(c._vendors._context.sessions('anthropic') !== null, true);
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
-        assertEqual(c._context.sessions('anthropic'), null);
+        assertEqual(c._vendors._context.sessions('anthropic'), null);
         c.destroy();
     });
 });
@@ -323,10 +314,10 @@ describe('Controller: session activity', () => {
         runSync(c.refresh('anthropic'));
         settle();
         assertDeepEqual(activityScans, ['/cfg/sessions']);
-        assertDeepEqual(c._context.activity('anthropic'), {working: 0, waiting: 0});
+        assertDeepEqual(c._vendors._context.activity('anthropic'), {working: 0, waiting: 0});
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
-        assertEqual(c._context.activity('anthropic'), null);
+        assertEqual(c._vendors._context.activity('anthropic'), null);
         runSync(c.rescanActivity());
         assertEqual(activityScans.length, 1);
         c.destroy();
@@ -344,7 +335,7 @@ describe('Controller: session activity', () => {
         activity.waiting = 1;
         runSync(c.rescanActivity());
         assertEqual(heard(), before + 1);
-        assertDeepEqual(c._context.activity('anthropic'), {working: 0, waiting: 1});
+        assertDeepEqual(c._vendors._context.activity('anthropic'), {working: 0, waiting: 1});
         c.destroy();
     });
 
@@ -368,13 +359,13 @@ describe('Controller: session activity, late and stale readings', () => {
         activity.working = 2;
         runSync(c.refresh('anthropic'));
         settle();
-        assertEqual(c._context.activity('anthropic').working, 2);
+        assertEqual(c._vendors._context.activity('anthropic').working, 2);
         settings.set_boolean('context-enabled', false);
         timers.fire('idle');
         settings.set_boolean('context-enabled', true);
         timers.fire('idle');
-        assertEqual(c._context.activity('anthropic'), null);
-        assertEqual(c._context.sessions('anthropic'), null);
+        assertEqual(c._vendors._context.activity('anthropic'), null);
+        assertEqual(c._vendors._context.sessions('anthropic'), null);
         c.destroy();
     });
 
@@ -389,8 +380,8 @@ describe('Controller: session activity, late and stale readings', () => {
         settle();
         settings.set_boolean('context-enabled', true);
         timers.fire('idle');
-        assertEqual(c._context.activity('anthropic'), null);
-        assertEqual(c._context.sessions('anthropic'), null);
+        assertEqual(c._vendors._context.activity('anthropic'), null);
+        assertEqual(c._vendors._context.sessions('anthropic'), null);
         c.destroy();
     });
 });
@@ -418,7 +409,9 @@ describe('Controller: views', () => {
         secretStore.destroy = () => (released = true);
         const {c, settings, timers, signal, view, devDestroyed} = setup({}, {secretStore});
         c.start();
+        settle();
         settings.set_boolean('show-pace-marker', false);
+        assertEqual(timers.live.size, 2, 'the poll timer and the settings idle');
         c.destroy();
         assertEqual(timers.live.size, 0);
         assertEqual(signal.cancelled, true);
@@ -558,6 +551,27 @@ describe('Controller: secrets from the keyring', () => {
         settings.set_uint('keyring-revision', 1);
         settle();
         assertEqual(c.config.vendors.zai.apiKey, 'sk-ring');
+        c.destroy();
+    });
+
+    it('a secret changed during the first read is read before the first poll', () => {
+        const gates = [];
+        const secretStore = memSecretStore({values: {'zai-api-key': 'old'}});
+        const lookup = secretStore.lookup;
+        secretStore.lookup = async key => {
+            const r = await lookup(key);
+            return new Promise(resolve => gates.push(() => resolve(r)));
+        };
+        const {c, settings, configs} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        settle();
+        secretStore.values.set('zai-api-key', 'new');
+        settings.set_uint('keyring-revision', 1);
+        gates.shift()();
+        settle();
+        gates.shift()?.();
+        settle();
+        assertDeepEqual(configs.map(config => config.vendors.zai.apiKey), ['new']);
         c.destroy();
     });
 

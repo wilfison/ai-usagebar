@@ -104,7 +104,7 @@ describe('hexBlend', () => {
 });
 
 describe('indicator color resolution (config.colors)', () => {
-    // Mirrors ui/indicator.js._rebuildTheme(): withOverrides(defaultTheme(),
+    // Mirrors LiveConfig.update(): withOverrides(defaultTheme(),
     // config.colors), where config.colors is the {low,mid,high,critical} map
     // readConfig() produces (each value a hex string or null when unset).
     it('a colors map resolves each tier to its override', () => {
