@@ -26,13 +26,13 @@ export class DevFetch {
         this._fakeIncident = parseFakeIncident(GLib.getenv(FAKE_INCIDENT_ENV));
         this._delayIds = new Set();
         if (this._fakePcts !== null)
-            log(`ai-usagebar: ${FAKE_PCT_ENV} ${formatFakePcts(this._fakePcts)}${this._fakeTrend ? ', seeded trend' : ''}, overriding usage fetch`);
+            console.log(`ai-usagebar: ${FAKE_PCT_ENV} ${formatFakePcts(this._fakePcts)}${this._fakeTrend ? ', seeded trend' : ''}, overriding usage fetch`);
         if (this._fakeErrors !== null)
-            log(`ai-usagebar: ${FAKE_ERROR_ENV}=${[...this._fakeErrors].map(([id, f]) => `${id}:${f}`).join(',')}, failing those fetches`);
+            console.log(`ai-usagebar: ${FAKE_ERROR_ENV}=${[...this._fakeErrors].map(([id, f]) => `${id}:${f}`).join(',')}, failing those fetches`);
         if (this._fakeDelayMs !== null)
-            log(`ai-usagebar: ${FAKE_DELAY_ENV}=${this._fakeDelayMs}, delaying every fetch`);
+            console.log(`ai-usagebar: ${FAKE_DELAY_ENV}=${this._fakeDelayMs}, delaying every fetch`);
         if (this._fakeIncident !== null)
-            log(`ai-usagebar: ${FAKE_INCIDENT_ENV}=${this._fakeIncident}, faking every status page`);
+            console.log(`ai-usagebar: ${FAKE_INCIDENT_ENV}=${this._fakeIncident}, faking every status page`);
     }
 
     // Whether run() answers synthetic usage for `adapter`, never to be persisted.

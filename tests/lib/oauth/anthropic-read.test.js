@@ -95,9 +95,9 @@ describe('oauth/anthropic readCreds', () => {
             throw new Error('expected throw');
         } catch (e) {
             if (!String(e.message).includes('Run `claude` to re-authenticate.'))
-                throw new Error(`message missing phrase: ${e.message}`);
+                throw new Error(`message missing phrase: ${e.message}`, {cause: e});
             if (!String(e.message).includes(path))
-                throw new Error(`message missing path: ${e.message}`);
+                throw new Error(`message missing path: ${e.message}`, {cause: e});
         }
     }));
 
