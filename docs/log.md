@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Dependabot checks the npm tooling and the GitHub Actions once a month, one grouped PR each. Updated testing.
 - ESLint 10, as 9 is out of support, with the formatting rules from `@stylistic/eslint-plugin`. The import limits cover what was only written down: Soup and Secret stay in their one file, no GTK in the Shell process, no Shell library or HTTP in the preferences, no dynamic `import()` of `gi://`. Six more correctness rules are on. Updated conventions.
 - Moving the panel item (`panel-box`, `panel-index`) or disabling the extension with the popup open no longer logs `this.bin is undefined` from the shell's `BoxPointer`: the Indicator closes the popup without animation before it is destroyed. Updated extension lifecycle.
 - Turning `provider-status` on asks the status pages of the polled vendors at once, not at the next poll. Updated provider status and extension lifecycle.

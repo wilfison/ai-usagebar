@@ -5,7 +5,7 @@ description: Pure modules get gjs unit tests mirroring the source path; gi-bound
 tags: [testing, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-13T18:20:00Z
+  at: 2026-12-13T19:12:32Z
 sources:
   - id: run
     title: tests/run.js
@@ -19,6 +19,9 @@ sources:
   - id: ci
     title: CI workflow
     resource: .github/workflows/ci.yml
+  - id: dependabot
+    title: Dependabot config
+    resource: .github/dependabot.yml
 ---
 
 # The boundary
@@ -45,3 +48,5 @@ New tests mirror the source path (`lib/vendors/zai/parser.js` → `tests/lib/ven
 # CI gate
 
 `.github/workflows/ci.yml` runs `make schemas`, `make test`, `tools/lint.sh`, `npx eslint .`, `make validate`, `make i18n-check` and `make docs-check` on every PR and every push to `main`.[^ci] The [release](/development/release.md) workflow re-runs the same gate.
+
+Dependabot opens at most one PR a month for the npm tooling and one for the GitHub Actions, which go through this gate.[^dependabot]
