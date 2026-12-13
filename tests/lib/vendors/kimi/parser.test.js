@@ -392,6 +392,27 @@ describe('placeholders: pace', () => {
         assertEqual(placeholders(parseUsage(JSON.stringify({usage: {limit: 100, used: 1, remaining: 99}})), renderCtx({now})).get('session_pace'), ''));
     it('the monthly shape has no weekly pace', () =>
         assertEqual(placeholders(parseUsage(MONTHLY), renderCtx({now})).get('weekly_pace'), ''));
+
+    it('the 5h and weekly windows carry their own elapsed and pace tokens', () => {
+        const m = placeholders(parseUsage(body), renderCtx({now}));
+        assertEqual(m.get('kimi_window_elapsed'), '40');
+        assertEqual(m.get('kimi_window_pace'), '↑');
+        assertEqual(m.get('kimi_window_pace_indicator'), '↑');
+        assertEqual(m.get('kimi_weekly_elapsed'), '14');
+        assertEqual(m.get('kimi_weekly_pace'), '↓');
+        assertEqual(m.get('kimi_weekly_pace_indicator'), '↓');
+    });
+    it('an absent window leaves them empty', () => {
+        const m = placeholders(parseUsage(JSON.stringify({usage: {limit: 100, used: 1, remaining: 99}})), renderCtx({now}));
+        for (const key of ['kimi_window_elapsed', 'kimi_window_pace', 'kimi_window_pace_indicator'])
+            assertEqual(m.get(key), '', key);
+    });
+    it('the monthly pool has no pace tokens', () => {
+        const m = placeholders(parseUsage(MONTHLY), renderCtx({now}));
+        assertEqual(m.has('kimi_monthly_pct'), true);
+        for (const key of ['kimi_monthly_elapsed', 'kimi_monthly_pace', 'kimi_monthly_pace_indicator'])
+            assertEqual(m.has(key), false, key);
+    });
 });
 
 system.exit(summary());

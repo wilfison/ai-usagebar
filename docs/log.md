@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Label tokens: Kimi's 5h and weekly windows gain `_elapsed`, `_pace` and `_pace_indicator` (upstream PR #754, unreleased, so the last synced tag stays), and Anthropic gains `{scoped_model}` and the `{scoped_*}` family for the first model-scoped weekly window (upstream has `_model`, `_pct`, `_reset` and `_elapsed`; the pace tokens are this port's). A window in a `WINDOWS` table may name its own `suffixes`. Updated label placeholders and vendor adapters.
 - The popup looks right with Blur my Shell on: no second frame around the card, and readable text in the card and the footer over the blur. Only `stylesheet.css` changed. Updated panel and popup.
 - The preferences buttons of the popup (footer and no vendor enabled) close it as they open the window. Updated panel and popup.
 - Project mascot added to `icons/`: a robot whose mouth is the usage bar, in five moods (`mascot-<mood>.svg` and `mascot-<mood>-symbolic.svg`). It shows in the popup footer, in the popup with no vendor enabled (blank until now), in every desktop notification, on the panel with the new `panel-mascot` setting, on the new About page of the preferences, and on the README and its card. New concept mascot; updated notifications, panel and popup, preferences window and README screenshots.

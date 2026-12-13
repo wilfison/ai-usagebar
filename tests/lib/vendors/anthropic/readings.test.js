@@ -113,6 +113,29 @@ describe('placeholders', () => {
         assertEqual(m.has('extra_bar'), false);
     });
 
+    it('scoped tokens describe the first model-scoped weekly window', () => {
+        // 5d 2h left of 7d: 27% elapsed.
+        const fable = {label: 'Fable', utilizationPct: 84, resetsAt: new Date(now.getTime() + (5 * 24 + 2) * 3600 * 1000)};
+        const other = {label: 'Other', utilizationPct: 1, resetsAt: null};
+        const m = placeholders({...s, scoped: [fable, other]}, renderCtx({now}));
+        assertEqual(m.get('scoped_model'), 'Fable');
+        assertEqual(m.get('scoped_pct'), '84');
+        assertEqual(m.get('scoped_reset'), '5d 2h');
+        assertEqual(m.get('scoped_elapsed'), '27');
+        assertEqual(m.get('scoped_pace'), '↑');
+        assertEqual(m.get('scoped_pace_pts'), '57pts ahead');
+    });
+
+    it('without a scoped window the scoped tokens are neutral', () => {
+        for (const snap of [s, {...s, scoped: []}]) {
+            const m = placeholders(snap, renderCtx({now}));
+            assertEqual(m.get('scoped_model'), '');
+            assertEqual(m.get('scoped_pct'), '0');
+            assertEqual(m.get('scoped_reset'), '-');
+            assertEqual(m.get('scoped_elapsed'), '0');
+        }
+    });
+
     it('includes extra spent/limit/pct when extra present', () => {
         const withExtra = {...s, extra: {limitCents: 5000, spentCents: 250}};
         const m = placeholders(withExtra, renderCtx({now}));

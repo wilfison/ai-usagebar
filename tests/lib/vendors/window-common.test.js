@@ -103,6 +103,15 @@ describe('windowPlaceholders', () => {
         assertEqual(m.has('zz_session_elapsed'), false);
         assertEqual(m.has('session_elapsed'), true);
     });
+    it('a window names its own suffixes, whatever the call asks', () => {
+        const windows = [WINDOWS[0], {...WINDOWS[2], suffixes: ['pct', 'reset']}];
+        const m = new Map();
+        windowPlaceholders(m, windows, {session: win(40), extraPool: win(9)}, {now: NOW}, {prefix: 'zz', missing: Missing.BLANK});
+        assertEqual(m.has('zz_session_pace'), true);
+        assertEqual(m.get('zz_extra_pct'), '9');
+        assertEqual(m.has('zz_extra_pace'), false);
+        assertEqual(m.has('zz_extra_elapsed'), false);
+    });
     it('a window without its own length takes the fallback', () => {
         const own = fill({session: win(40, IN_1H, 5 * HOUR)});
         assertEqual(fill({session: {utilizationPct: 40, resetsAt: IN_1H}}).get('session_elapsed'), own.get('session_elapsed'));
