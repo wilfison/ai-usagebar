@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-13T18:00:07Z
+  at: 2026-12-13T18:30:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -13,6 +13,12 @@ sources:
   - id: vendor-store
     title: lib/vendor-store.js
     resource: lib/vendor-store.js
+  - id: vendor-selection
+    title: lib/vendor-selection.js
+    resource: lib/vendor-selection.js
+  - id: poll-loop
+    title: lib/poll-loop.js
+    resource: lib/poll-loop.js
   - id: settings-watch
     title: lib/settings-watch.js
     resource: lib/settings-watch.js
@@ -38,17 +44,15 @@ sources:
 
 # Overview
 
-`lib/controller.js` and the classes it builds hold everything the extension knows between an enable and a disable. The controller itself keeps what is not about one vendor:[^controller]
+`lib/controller.js` and the classes it builds hold everything the extension knows between an enable and a disable. The controller itself keeps only the live config and the theme built from it, applies a settings change to its parts and is all the view talks to.[^controller]
 
-- the config, kept current by the settings `changed` signal, and the theme built from it;
-- the active vendor and the poll set;
-- the poll timer.
-
-It builds three classes and passes in what they need:
+It builds five classes and passes in what they need:
 
 - `VendorStore` keeps what is known of each vendor, its status page incident included, and reacts to a fresh result (a notification, a trend sample, a context scan). It reads the live config and the poll set through callbacks, and `applyOptions()` drops the readings of an option turned off;[^vendor-store]
+- `VendorSelection` holds the active vendor and the poll set, and writes `active-vendor` for a scroll, a click or a new primary vendor. `sync(config)` resolves both again and answers what moved;[^vendor-selection]
+- `PollLoop` says when the poll set is fetched: at the start, on each beat of the poll timer and on a wake-up. Before the start a new interval arms nothing, so no beat comes before the keyring is read;[^poll-loop]
 - `SettingsWatch` sorts the settings' `changed` signal: a secret that moved and a new primary vendor are told at once, and the keys of one main-loop turn are handed over once, from an idle;[^settings-watch]
-- `SecretReader` reads the keyring and lays its values over the settings ([secrets](/architecture/secrets.md)).[^secret-reader]
+- `SecretReader` reads the keyring, again when a secret changes or could not be settled, and lays its values over the settings ([secrets](/architecture/secrets.md)).[^secret-reader]
 
 `VendorStore` in turn builds:
 
@@ -65,7 +69,7 @@ It is built once in `enable()`, before the first `_place()`.[^ext] A panel item 
 
 The module has no `gi://` import. Everything that touches the shell comes in through the constructor:[^controller]
 
-- `settings`: the GSettings object; the controller uses only `connect`, `disconnect`, `get_string` and `set_string`, plus `readConfig()`;
+- `settings`: the GSettings object, handed on to `SettingsWatch` (the signal), `VendorSelection` (the vendor keys) and `SecretReader`, through which `readConfig()` reads it;
 - `timers` (`seconds`, `idle`, `remove`);
 - `http`, `getenv` and `signal`, the Cancellable of every request and scan;
 - `devFetch`, the dev overrides;

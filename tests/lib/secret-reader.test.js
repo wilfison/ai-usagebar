@@ -53,12 +53,43 @@ describe('SecretReader', () => {
 
     it('without a keyring there is nothing to move or lock', () => {
         const {reader, state} = setup(null, {overrides: {'zai-api-key': 'sk-plain'}});
-        runSync(reader.migrate());
+        runSync(reader.loadFirst());
         assertEqual(reader.view().get_string('zai-api-key'), 'sk-plain');
-        runSync(reader.load());
         assertEqual(reader.isLockedFor('zai'), false);
         assertEqual(state.reads, 1);
         reader.destroy();
+    });
+
+    it('a change during the first read is read by it; a later one by reload()', () => {
+        const store = memSecretStore({values: {'zai-api-key': 'old'}});
+        const {reader, state} = setup(store);
+        const lookup = store.lookup;
+        let early;
+        store.lookup = async key => {
+            const found = await lookup(key);
+            if (!early) {
+                store.values.set('zai-api-key', 'new');
+                early = reader.reload();
+            }
+            return found;
+        };
+        runSync(reader.loadFirst());
+        assertEqual(runSync(early), false);
+        assertEqual(reader.view().get_string('zai-api-key'), 'new');
+        assertEqual(state.reads, 2);
+        assertEqual(runSync(reader.reload()), true);
+        assertEqual(state.reads, 3);
+    });
+
+    it('settle() reads again only what was left unsettled', () => {
+        const store = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
+        const {reader, state} = setup(store);
+        runSync(reader.load());
+        store.state = 'ok';
+        runSync(reader.settle());
+        assertEqual(reader.view().get_string('zai-api-key'), 'sk-ring');
+        runSync(reader.settle());
+        assertEqual(state.reads, 2);
     });
 
     it('destroy() releases the keyring, and a read landing later changes nothing', () => {

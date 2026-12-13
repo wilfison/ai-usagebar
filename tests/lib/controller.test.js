@@ -183,6 +183,7 @@ describe('Controller: settings', () => {
     it('a new refresh interval re-arms the poll timer', () => {
         const {c, settings, timers} = setup();
         c.start();
+        settle();
         settings.set_int('refresh-interval', 600);
         timers.fire('idle');
         assertDeepEqual(timers.of('seconds').map(t => t.secs), [600]);
@@ -394,7 +395,9 @@ describe('Controller: views', () => {
         secretStore.destroy = () => (released = true);
         const {c, settings, timers, signal, view, devDestroyed} = setup({}, {secretStore});
         c.start();
+        settle();
         settings.set_boolean('show-pace-marker', false);
+        assertEqual(timers.live.size, 2, 'the poll timer and the settings idle');
         c.destroy();
         assertEqual(timers.live.size, 0);
         assertEqual(signal.cancelled, true);

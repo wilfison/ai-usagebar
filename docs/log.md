@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- A `refresh-interval` changed while `start()` still reads the keyring no longer arms the poll timer early; the start arms it with the new interval. Updated controller.
+- Split the controller further: `VendorSelection` (`lib/vendor-selection.js`) holds the active vendor and the poll set, `PollLoop` (`lib/poll-loop.js`) the poll timer and the wake-up, and `SecretReader` the first keyring read and when to read it again. The controller keeps the config, the theme and the view contract. No behavior change. Updated controller.
 - Two races fixed. A secret changed while `start()` reads the keyring is read before the first poll, not at the next change. An incident that lands after `provider-status` was turned off mid-fetch is dropped, so turning it on again does not show it. Updated secrets, and the sources of provider status and usage trend, now in `lib/vendor-store.js`; `fakeTimers()` is listed in testing.
 - The ESLint file size limit goes from 150 to 200 lines of code; function size and complexity limits are unchanged. `OVERSIZED` is gone: no file is over a limit any more. Updated conventions.
 - Split the controller: `VendorStore` (`lib/vendor-store.js`) keeps each vendor's result, trend, incident and context scan and reacts to a fresh result, and `SettingsWatch` (`lib/settings-watch.js`) sorts the settings' `changed` signal. `warnOnFailure()` is in `lib/log.js`. `calc()` in `lib/pacing.js` and the Anthropic refresh smoke tool are cut into shorter functions. No behavior change. Updated controller.
