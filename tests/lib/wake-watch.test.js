@@ -2,6 +2,7 @@ import system from 'system';
 
 import {WakeWatch, SETTLE_SECS} from '../../lib/wake-watch.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {fakeTimers} from '../_harness.js';
 
 function fakeMonitor(available = true) {
     const handlers = new Map();
@@ -35,25 +36,6 @@ function fakeBus() {
         sleep(sleeping) {
             for (const s of subs.values())
                 s.fn(this, s.sender, s.path, s.iface, s.member, {deepUnpack: () => [sleeping]});
-        },
-    };
-}
-
-function fakeTimers() {
-    const live = new Map();
-    let next = 1;
-    return {
-        live,
-        seconds(secs, fn) {
-            live.set(next, {secs, fn});
-            return next++;
-        },
-        remove: id => live.delete(id),
-        fire() {
-            for (const [id, t] of [...live]) {
-                if (!t.fn())
-                    live.delete(id);
-            }
         },
     };
 }

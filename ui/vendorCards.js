@@ -1,6 +1,6 @@
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {warnOnFailure} from '../lib/controller.js';
+import {warnOnFailure} from '../lib/log.js';
 import {enabledVendors} from '../lib/config-resolve.js';
 import {vendorLabel} from '../lib/vendors.js';
 import {rgbToHex} from '../lib/color.js';

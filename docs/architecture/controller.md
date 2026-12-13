@@ -4,12 +4,18 @@ title: Controller
 description: The pure owner of the config, the poll, every vendor's result, trend, incident and context scan, built once in enable() so a panel move rebuilds only the view.
 tags: [gnome-shell, polling, pure-modules]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-13T02:06:23Z
+  by: claude/opus-5-5
+  at: 2026-12-13T18:00:07Z
 sources:
   - id: controller
     title: lib/controller.js
     resource: lib/controller.js
+  - id: vendor-store
+    title: lib/vendor-store.js
+    resource: lib/vendor-store.js
+  - id: settings-watch
+    title: lib/settings-watch.js
+    resource: lib/settings-watch.js
   - id: secret-reader
     title: lib/secret-reader.js
     resource: lib/secret-reader.js
@@ -32,20 +38,26 @@ sources:
 
 # Overview
 
-`lib/controller.js` holds everything the extension knows between an enable and a disable:[^controller]
+`lib/controller.js` and the classes it builds hold everything the extension knows between an enable and a disable. The controller itself keeps what is not about one vendor:[^controller]
 
 - the config, kept current by the settings `changed` signal, and the theme built from it;
 - the active vendor and the poll set;
-- the poll timer, and the settings idle with the keys it collects;
-- the `VendorPoller` with every vendor's last result;
-- the status page incidents, per vendor.
+- the poll timer.
 
-What can stand alone is in its own class, built by the controller, which passes in what it needs; the two stores ask it whether their option is on and report a change through a callback:
+It builds three classes and passes in what they need:
 
-- `VendorSource` fetches a vendor and its status page, reads and writes its trend file, holds one `Cache` per directory and lets the dev overrides take their place;[^vendor-source]
-- `ContextStore` runs the context scans and keeps their last readings;[^context-store]
-- `SecretReader` reads the keyring and lays its values over the settings ([secrets](/architecture/secrets.md));[^secret-reader]
-- `TrendStore` keeps each vendor's [usage trend](/features/usage-trend.md).
+- `VendorStore` keeps what is known of each vendor, its status page incident included, and reacts to a fresh result (a notification, a trend sample, a context scan). It reads the live config and the poll set through callbacks, and `applyOptions()` drops the readings of an option turned off;[^vendor-store]
+- `SettingsWatch` sorts the settings' `changed` signal: a secret that moved and a new primary vendor are told at once, and the keys of one main-loop turn are handed over once, from an idle;[^settings-watch]
+- `SecretReader` reads the keyring and lays its values over the settings ([secrets](/architecture/secrets.md)).[^secret-reader]
+
+`VendorStore` in turn builds:
+
+- `VendorPoller`, with every vendor's last result;
+- `VendorSource`, which fetches a vendor and its status page, reads and writes its trend file, holds one `Cache` per directory and lets the dev overrides take their place;[^vendor-source]
+- `ContextStore`, which runs the context scans and keeps their last readings;[^context-store]
+- `TrendStore`, which keeps each vendor's [usage trend](/features/usage-trend.md).
+
+The last two ask whether their option is on and report a change through a callback.
 
 It is built once in `enable()`, before the first `_place()`.[^ext] A panel item cannot change area in place, so a panel move destroys the `Indicator` and builds a new one. Before, the Indicator owned all of this state and a rebuild threw it away, with exceptions to make up for it (the notifier outside, the cache TTL against a refetch). Now a rebuild replaces only widgets, and the new view paints at once from the controller's state, with no fetch. See [extension lifecycle](/architecture/lifecycle.md).
 

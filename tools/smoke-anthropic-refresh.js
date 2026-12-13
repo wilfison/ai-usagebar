@@ -72,6 +72,37 @@ function reportRefreshFailure(result) {
     return text ? EXIT[result.kind] : EXIT.generic;
 }
 
+// Rotates the real token: the pair on disk is replaced.
+async function forceRefresh(path, oauth) {
+    const before = await topLevelKeys(path);
+    print(`top-level keys before: ${JSON.stringify(before)}`);
+
+    let result;
+    try {
+        result = await refresh(request, oauth.refreshToken);
+    } catch (e) {
+        print(`error: refresh threw: ${e?.message ?? e}`);
+        return EXIT.generic;
+    } finally {
+        disposeSession();
+    }
+
+    if (!result.ok)
+        return reportRefreshFailure(result);
+
+    applyRefresh(oauth, result, Date.now());
+    const writeResult = await writeBack(path, oauth);
+    if (!writeResult.ok) {
+        print(`IO: ${writeResult.message}`);
+        return EXIT.io;
+    }
+
+    const after = await topLevelKeys(path);
+    print(`top-level keys after:  ${JSON.stringify(after)}`);
+    print('refresh + writeBack: OK');
+    return EXIT.ok;
+}
+
 async function main() {
     let args;
     try {
@@ -110,37 +141,7 @@ async function main() {
     const need = needsRefresh(expiresAtSecs, nowSecs());
     print(`needsRefresh: ${need}`);
 
-    if (!args.force) {
-        return EXIT.ok;
-    }
-
-    const before = await topLevelKeys(path);
-    print(`top-level keys before: ${JSON.stringify(before)}`);
-
-    let result;
-    try {
-        result = await refresh(request, oauth.refreshToken);
-    } catch (e) {
-        print(`error: refresh threw: ${e?.message ?? e}`);
-        disposeSession();
-        return EXIT.generic;
-    }
-    disposeSession();
-
-    if (!result.ok)
-        return reportRefreshFailure(result);
-
-    applyRefresh(oauth, result, Date.now());
-    const writeResult = await writeBack(path, oauth);
-    if (!writeResult.ok) {
-        print(`IO: ${writeResult.message}`);
-        return EXIT.io;
-    }
-
-    const after = await topLevelKeys(path);
-    print(`top-level keys after:  ${JSON.stringify(after)}`);
-    print('refresh + writeBack: OK');
-    return EXIT.ok;
+    return args.force ? forceRefresh(path, oauth) : EXIT.ok;
 }
 
 const loop = GLib.MainLoop.new(null, false);
