@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Moving the panel item (`panel-box`, `panel-index`) or disabling the extension with the popup open no longer logs `this.bin is undefined` from the shell's `BoxPointer`: the Indicator closes the popup without animation before it is destroyed. Updated extension lifecycle.
 - Turning `provider-status` on asks the status pages of the polled vendors at once, not at the next poll. Updated provider status and extension lifecycle.
 - `LiveConfig` (`lib/live-config.js`) takes the config, the theme and the enabled vendors out of the controller. The theme is rebuilt each time the config is applied, so `settingsEffects()` has no `rebuildTheme` any more. With the usage trend on, any applied change loads a trend missing in memory, as after a failed write, instead of waiting for the next fetch. Updated controller and extension lifecycle.
 - A `refresh-interval` changed while `start()` still reads the keyring no longer arms the poll timer early; the start arms it with the new interval. Updated controller.

@@ -196,6 +196,9 @@ class Indicator extends PanelMenu.Button {
         this._stopRerender();
         // Before the menu closes on its way out.
         this.menu.disconnectObject(this);
+        // The shell's destroy() would animate the close, and an expanded card
+        // then has the disposed popup laid out again (a JS error).
+        this.menu.close({animate: false});
         this._cancellable.cancel();
         this._tooltip.destroy();
         this._update.destroy();
