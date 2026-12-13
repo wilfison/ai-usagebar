@@ -45,6 +45,35 @@ describe('buildSection (openai)', () => {
         assertEqual(m.rows[2].title, 'Code review (weekly)');
     });
 
+    it('adds a row per window of a named limit, after code review', () => {
+        const s = base();
+        s.codeReview = win(20, 4 * 24 * 60, WEEKLY_MS);
+        s.additionalLimits = [
+            {name: 'GPT-5.3-Codex-Spark', session: win(12, 60, SESSION_MS), weekly: win(34, 2 * 24 * 60, WEEKLY_MS)},
+            {name: 'gpt-reserve', session: null, weekly: win(71, 2 * 24 * 60, WEEKLY_MS)},
+        ];
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
+        assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'window', 'window', 'window', 'window', 'footer']);
+        assertDeepEqual(m.rows.slice(3, 6).map(r => r.title),
+            ['GPT-5.3-Codex-Spark (5h)', 'GPT-5.3-Codex-Spark (7d)', 'gpt-reserve (7d)']);
+        assertEqual(m.rows[5].pct, 71);
+        assertEqual(m.rows[5].reset, '2d 0h');
+    });
+
+    it('names a model Codex cannot dispatch to, with its return when stated', () => {
+        const s = base();
+        s.unavailableModels = [
+            {model: 'gpt-6-astra', availableAt: new Date(NOW.getTime() + 125 * MIN)},
+            {model: 'gpt-7', availableAt: null},
+            {model: 'gpt-8', availableAt: new Date(NOW.getTime() - MIN)},
+        ];
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
+        const rows = m.rows.filter(r => r.kind === 'text');
+        assertDeepEqual(rows.map(r => r.text), ['gpt-6-astra', 'gpt-7', 'gpt-8']);
+        assertDeepEqual(rows.map(r => r.subtitle), ['Back in 2h 05m', 'At capacity', 'At capacity']);
+        assertEqual(rows[0].color, theme.red);
+    });
+
     it('renders a credits block as a grouped count, without message estimates', () => {
         const s = base();
         s.credits = {balance: '62500', hasCredits: true, unlimited: false,

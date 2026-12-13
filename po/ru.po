@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 19:37-0300\n"
+"POT-Creation-Date: 2026-12-12 23:05-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -707,6 +707,28 @@ msgstr "Сбросы"
 #: lib/vendors/openai/section.js
 msgid "None available"
 msgstr "Нет доступных"
+
+#. Translators: a named Codex limit and its window, like "GPT-5.3-Codex-Spark (5h)".
+#: lib/vendors/openai/section.js
+#, javascript-format
+msgid "%s (5h)"
+msgstr "%s (5 ч)"
+
+#. Translators: a named Codex limit and its window, like "gpt-reserve (7d)".
+#: lib/vendors/openai/section.js
+#, javascript-format
+msgid "%s (7d)"
+msgstr "%s (7 д)"
+
+#. Translators: "Back in 2h 05m": when an unavailable model returns.
+#: lib/vendors/openai/section.js
+#, javascript-format
+msgid "Back in %s"
+msgstr "Вернётся через %s"
+
+#: lib/vendors/openai/section.js
+msgid "At capacity"
+msgstr "Нет свободной мощности"
 
 #: lib/vendors/openai/section.js
 msgid "Codex 5h: not reported"

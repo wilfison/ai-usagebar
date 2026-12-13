@@ -122,6 +122,22 @@ describe('placeholders: session_/weekly_ pace aliases', () => {
         assertEqual(m.get('weekly_pace'), '↓');
     });
 
+    it('extra limits and unavailable models are empty without any', () => {
+        assertEqual(m.get('oai_extra_limits'), '');
+        assertEqual(m.get('oai_unavailable_models'), '');
+    });
+
+    it('extra limits name each limit with its highest window', () => {
+        const w = utilizationPct => ({utilizationPct, resetsAt: null, windowMs: WEEKLY_MS});
+        const filled = placeholders({
+            ...snap,
+            additionalLimits: [{name: 'Spark', session: w(12), weekly: w(34)}, {name: 'gpt-reserve', session: null, weekly: w(71)}],
+            unavailableModels: [{model: 'gpt-6-astra', availableAt: null}, {model: 'gpt-7', availableAt: null}],
+        }, renderCtx({now: PACE_NOW}));
+        assertEqual(filled.get('oai_extra_limits'), 'Spark 34% · gpt-reserve 71%');
+        assertEqual(filled.get('oai_unavailable_models'), 'gpt-6-astra, gpt-7');
+    });
+
     it('a window at its cap shows no pace glyph', () => {
         const capped = placeholders({...snap, session: {...snap.session, utilizationPct: 100}}, renderCtx({now: PACE_NOW}));
         assertEqual(capped.get('session_pace'), '');
