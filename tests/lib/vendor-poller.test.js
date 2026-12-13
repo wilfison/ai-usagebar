@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {VendorPoller} from '../../lib/vendor-poller.js';
+import {VendorPoller, RETRY_GAP_MS} from '../../lib/vendor-poller.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync} from '../_harness.js';
 
@@ -119,6 +119,91 @@ describe('VendorPoller', () => {
         p.seed('a');
         assertEqual(p.result('a').ok, true);
         assertDeepEqual(p.entries().map(([id]) => id), ['a']);
+    });
+});
+
+describe('VendorPoller: late', () => {
+    const MAX_AGE = 300_000;
+    // A poller whose clock and next result the test moves.
+    function clocked() {
+        const state = {now: NOW, res: ok()};
+        const p = new VendorPoller({run: () => Promise.resolve({res: state.res}), isPolled: () => true, now: () => state.now});
+        const fetchAs = res => {
+            state.res = res;
+            runSync(p.refresh('a'));
+        };
+        return {p, state, fetchAs};
+    }
+    const stale = {ok: true, snapshot: {}, stale: true, cacheAgeMs: 900_000};
+
+    it('a vendor with no result, or only its loading seed, is late', () => {
+        const {p} = clocked();
+        assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
+        p.seed('a');
+        assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
+    });
+
+    it('a fetch that failed offline with no cache is late at once', () => {
+        const {p, fetchAs} = clocked();
+        fetchAs({ok: false, kind: 'loading'});
+        assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
+    });
+
+    it('a fresh reading is late only once the interval has passed', () => {
+        const {p, state, fetchAs} = clocked();
+        fetchAs(ok());
+        state.now = NOW + MAX_AGE - 1;
+        assertDeepEqual(p.late(['a'], MAX_AGE), []);
+        state.now = NOW + MAX_AGE;
+        assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
+    });
+
+    it('the interval counts from the last try, not from the age of a cached reading', () => {
+        const {p, state, fetchAs} = clocked();
+        fetchAs(ok(MAX_AGE));
+        state.now = NOW + 1000;
+        assertDeepEqual(p.late(['a'], MAX_AGE), []);
+    });
+
+    it('a stale reading is asked again after the retry gap, not before', () => {
+        const {p, state, fetchAs} = clocked();
+        fetchAs(stale);
+        state.now = NOW + RETRY_GAP_MS - 1;
+        assertDeepEqual(p.late(['a'], MAX_AGE), []);
+        state.now = NOW + RETRY_GAP_MS;
+        assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
+    });
+
+    it('a plain error waits for the interval', () => {
+        const {p, state, fetchAs} = clocked();
+        fetchAs({ok: false, kind: 'error', code: 'auth-rejected', status: 401});
+        state.now = NOW + RETRY_GAP_MS;
+        assertDeepEqual(p.late(['a'], MAX_AGE), []);
+        state.now = NOW + MAX_AGE;
+        assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
+    });
+
+    it('answers only for the ids asked, in their order', () => {
+        const {p, fetchAs} = clocked();
+        fetchAs(ok());
+        assertDeepEqual(p.late(['b', 'a', 'c'], MAX_AGE), ['b', 'c']);
+    });
+});
+
+describe('VendorPoller: latestFetch', () => {
+    it('is the newest successful fetch among the ids, or null', () => {
+        const ages = {a: 5000, b: 1000};
+        const p = new VendorPoller({
+            run: id => Promise.resolve({res: id === 'c' ? {ok: false, kind: 'error'} : ok(ages[id])}),
+            isPolled: () => true,
+            now: () => NOW,
+        });
+        assertEqual(p.latestFetch(['a', 'b']), null);
+        for (const id of ['a', 'b', 'c'])
+            runSync(p.refresh(id));
+        assertEqual(p.latestFetch(['a', 'b', 'c']).getTime(), NOW - 1000);
+        assertEqual(p.latestFetch(['a']).getTime(), NOW - 5000);
+        assertEqual(p.latestFetch(['c']), null);
     });
 });
 

@@ -122,6 +122,32 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
+    it('a wake-up fetches nothing while the readings are recent', () => {
+        const {c, timers, fetched} = setup();
+        c.wake();
+        c.start();
+        settle();
+        c.wake();
+        settle();
+        assertDeepEqual(fetched, ['anthropic']);
+        assertEqual(timers.of('seconds').length, 1);
+        c.destroy();
+        c.wake();
+        assertDeepEqual(fetched, ['anthropic']);
+    });
+
+    it('a wake-up fetches a vendor whose fetch failed offline, leaving the poll timer alone', () => {
+        const {c, timers, fetched} = setup({}, {results: {anthropic: {ok: false, kind: 'loading'}}});
+        c.start();
+        settle();
+        const [timer] = timers.of('seconds');
+        c.wake();
+        settle();
+        assertDeepEqual(fetched, ['anthropic', 'anthropic']);
+        assertEqual(timers.of('seconds')[0], timer);
+        c.destroy();
+    });
+
     it('a tick refetches and asks the view to check for an update', () => {
         const {c, timers, fetched, view} = setup();
         c.start();

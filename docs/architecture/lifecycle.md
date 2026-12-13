@@ -5,7 +5,7 @@ description: enable() builds the Controller and the Indicator view and adds the 
 tags: [gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-12-08T15:00:00Z
+  at: 2026-12-13T02:06:23Z
 sources:
   - id: ext
     title: extension.js
@@ -16,21 +16,34 @@ sources:
   - id: controller
     title: lib/controller.js
     resource: lib/controller.js
+  - id: wake
+    title: lib/wake-watch.js
+    resource: lib/wake-watch.js
+  - id: poller
+    title: lib/vendor-poller.js
+    resource: lib/vendor-poller.js
 ---
 
 # Overview
 
-`extension.js` is small but owns five things:[^ext]
+`extension.js` is small but owns six things:[^ext]
 
 - the [Controller](/architecture/controller.md) (`lib/controller.js`), built once with the settings and the shell parts it is given (timers, HTTP, cache, context scan, notifier): the config, the poll, every result and the state beside it;
 - the `Indicator` (`ui/indicator.js`), the view: built in `_place()` with the controller, the panel box, an `openPreferences` callback, the extension path and `version-name`, then added to the panel at the configured box and index;
 - the `Notifier` and the Soup session of the [HTTP layer](/architecture/http.md);
 - the `toggle-menu` keybinding (`Super+U`), bound on the extension so it survives rebuilds;
+- the `WakeWatch` (`lib/wake-watch.js`), which calls the controller's `wake()` when the machine is back (see below);
 - the `changed::panel-box` / `changed::panel-index` handlers. A panel item cannot change area in place, so a new position destroys and rebuilds the Indicator, once per main-loop turn even when both keys change. Only widgets go: the controller and its results stay, so the new view paints at once and nothing is fetched. `_place()` reads the position from the settings itself, as the controller applies the same change from an idle of its own.
 
 The controller gets a `SecretStore` (`lib/secret-store.js`) and releases it on destroy. `start()`, after the first `_place()`, moves plain-text secrets into the keyring and reads them (see [secrets and the keyring](/architecture/secrets.md)), runs the [auto-enable](/features/auto-enable.md) pass on settings that see them, then the first poll; a vendor auto-enable turns on joins the poll set through the settings change.
 
-`disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the Indicator, the Controller and the Notifier, in that order, and disposes the Soup session.
+`disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the WakeWatch, the Indicator, the Controller and the Notifier, in that order, and disposes the Soup session.
+
+# Waking up
+
+The poll timer is a GLib timeout, which does not count the time the machine sleeps, and a fetch that fails offline waits for the next tick. So after a suspend, or a spell without network, the panel kept an old reading for up to a whole `refresh-interval`. `WakeWatch` listens for two signals: `network-changed` of `Gio.NetworkMonitor` with the network available, and logind's `PrepareForSleep(false)` on the system bus (skipped while offline, as the network coming back follows; without a system bus only the network is watched).[^wake] A wake-up comes as a burst of them, so one call is made once they have been quiet for 5 s.
+
+`Controller.wake()` then fetches only the late vendors of the poll set, which `VendorPoller.late()` picks: one with no result or still loading (a fetch that failed offline with nothing cached ends there), one last tried a whole interval ago, and one showing a stale reading, at most once a minute.[^poller] A recent reading and a plain error (a rejected login, an HTTP status) wait for their tick, so a network that flaps does not multiply the requests. The poll timer is left alone. Not checked live: neither signal can be raised in the headless shell.
 
 # The release invariant
 
@@ -41,3 +54,5 @@ The discipline is split in two. The Controller's `destroy()` removes the poll ti
 # Settings effects
 
 The controller collects keys changed in one main-loop turn (a reset, a prefs page writing two keys) and applies them once from an idle; the pure `settingsEffects(keys)` in `lib/settings-effect.js` asks for each effect at most once: `interval` (re-arm the poll timer, for `refresh-interval`), `updateCheck` (for `update-check-enabled`) or `sync`: re-resolve the poll set, fetch only vendors that newly joined it or whose descriptor lists a changed key in `refetchOn` (see [vendor adapters](/architecture/vendor-adapters.md)), and repaint every section; `rebuildTheme` for `color-*` keys. `primary-vendor` is handled before it: it forces `active-vendor`, whose own change then lands here. Settings themselves are covered in [configuration](/architecture/config.md).
+[^wake]: [lib/wake-watch.js](../../lib/wake-watch.js)
+[^poller]: [lib/vendor-poller.js](../../lib/vendor-poller.js)

@@ -14,6 +14,7 @@ import {scanSessions} from './lib/context/scan.js';
 import {Controller} from './lib/controller.js';
 import {disposeSession, request, setUserAgent} from './lib/http.js';
 import {SecretStore} from './lib/secret-store.js';
+import {WakeWatch} from './lib/wake-watch.js';
 import {autoEnable} from './ui/autoEnable.js';
 import {DevFetch} from './ui/devFetch.js';
 import {Indicator} from './ui/indicator.js';
@@ -27,6 +28,15 @@ const TIMERS = Object.freeze({
     idle: fn => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => (fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE)),
     remove: id => GLib.Source.remove(id),
 });
+
+// Null where there is none (a container): only the network is watched then.
+function systemBus() {
+    try {
+        return Gio.DBus.system;
+    } catch {
+        return null;
+    }
+}
 
 export default class AiUsagebarExtension extends Extension {
     enable() {
@@ -61,6 +71,12 @@ export default class AiUsagebarExtension extends Extension {
         this._place();
         this._controller.start();
         removeLegacyMirror();
+        this._wakeWatch = new WakeWatch({
+            monitor: Gio.NetworkMonitor.get_default(),
+            bus: systemBus(),
+            timers: TIMERS,
+            onWake: () => this._controller?.wake(),
+        });
 
         // Bound here, not on the indicator, so it survives _place() rebuilds.
         Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
@@ -102,6 +118,8 @@ export default class AiUsagebarExtension extends Extension {
             GLib.Source.remove(this._placeId);
             this._placeId = null;
         }
+        this._wakeWatch.destroy();
+        this._wakeWatch = null;
         this._indicator.destroy();
         this._indicator = null;
         this._controller.destroy();

@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Back from a suspend or a spell offline, the late vendors are fetched at once instead of at the next tick of the poll timer, which does not count the time asleep. The pure `lib/wake-watch.js` listens to `Gio.NetworkMonitor` and to logind's `PrepareForSleep`, and `Controller.wake()` fetches what `VendorPoller.late()` picks: nothing yet, still loading, last tried an interval ago, or stale (at most once a minute). `latestFetch()` moved to the poller. Not from upstream. The pure parts are tested; the two signals were not raised live. Updated extension lifecycle and controller.
 - Label tokens: Kimi's 5h and weekly windows gain `_elapsed`, `_pace` and `_pace_indicator` (upstream PR #754, unreleased, so the last synced tag stays), and Anthropic gains `{scoped_model}` and the `{scoped_*}` family for the first model-scoped weekly window (upstream has `_model`, `_pct`, `_reset` and `_elapsed`; the pace tokens are this port's). A window in a `WINDOWS` table may name its own `suffixes`. Updated label placeholders and vendor adapters.
 - The popup looks right with Blur my Shell on: no second frame around the card, and readable text in the card and the footer over the blur. Only `stylesheet.css` changed. Updated panel and popup.
 - The preferences buttons of the popup (footer and no vendor enabled) close it as they open the window. Updated panel and popup.
