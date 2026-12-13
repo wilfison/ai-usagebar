@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Turning `provider-status` on asks the status pages of the polled vendors at once, not at the next poll. Updated provider status and extension lifecycle.
+- `LiveConfig` (`lib/live-config.js`) takes the config, the theme and the enabled vendors out of the controller. The theme is rebuilt each time the config is applied, so `settingsEffects()` has no `rebuildTheme` any more. With the usage trend on, any applied change loads a trend missing in memory, as after a failed write, instead of waiting for the next fetch. Updated controller and extension lifecycle.
 - A `refresh-interval` changed while `start()` still reads the keyring no longer arms the poll timer early; the start arms it with the new interval. Updated controller.
 - Split the controller further: `VendorSelection` (`lib/vendor-selection.js`) holds the active vendor and the poll set, `PollLoop` (`lib/poll-loop.js`) the poll timer and the wake-up, and `SecretReader` the first keyring read and when to read it again. The controller keeps the config, the theme and the view contract. No behavior change. Updated controller.
 - Two races fixed. A secret changed while `start()` reads the keyring is read before the first poll, not at the next change. An incident that lands after `provider-status` was turned off mid-fetch is dropped, so turning it on again does not show it. Updated secrets, and the sources of provider status and usage trend, now in `lib/vendor-store.js`; `fakeTimers()` is listed in testing.

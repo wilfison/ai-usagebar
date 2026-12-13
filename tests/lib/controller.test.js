@@ -156,6 +156,20 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
+    it('provider-status turned on asks the status page at once; off fetches nothing', () => {
+        const {c, settings, timers, fetched} = setup({'provider-status': false}, {incident: INCIDENT});
+        settings.set_boolean('provider-status', true);
+        timers.fire('idle');
+        settle();
+        assertEqual(c.cardView('anthropic').incident, INCIDENT);
+        assertDeepEqual(fetched, ['anthropic']);
+        settings.set_boolean('provider-status', false);
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, ['anthropic']);
+        c.destroy();
+    });
+
     it('the footer time is the latest successful fetch', () => {
         const {c} = setup({}, {results: {openai: {ok: false, kind: 'error', code: 'failed', message: 'x'}}});
         assertEqual(c.latestFetch(['anthropic']), null);

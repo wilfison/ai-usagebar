@@ -82,6 +82,18 @@ describe('VendorStore', () => {
         store.destroy();
     });
 
+    it('a changed key outdates the vendors it concerns alone', () => {
+        const {store, state, config} = setup();
+        const ids = ['anthropic', 'deepseek', 'zai'];
+        assertDeepEqual(store.outdatedBy(['bar-format'], ids), []);
+        assertDeepEqual(store.outdatedBy(['deepseek-currency'], ids), ['deepseek']);
+        assertDeepEqual(store.outdatedBy(['deepseek-currency'], ['zai']), []);
+        assertDeepEqual(store.outdatedBy(['provider-status'], ids), ['anthropic']);
+        state.config = config({'provider-status': false});
+        assertDeepEqual(store.outdatedBy(['provider-status'], ids), []);
+        store.destroy();
+    });
+
     it('a view that throws does not fail the refresh', () => {
         const {store} = setup({onChange: () => {
             throw new Error('render');

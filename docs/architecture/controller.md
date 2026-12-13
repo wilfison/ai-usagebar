@@ -5,11 +5,14 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-13T18:30:00Z
+  at: 2026-12-13T18:21:23Z
 sources:
   - id: controller
     title: lib/controller.js
     resource: lib/controller.js
+  - id: live-config
+    title: lib/live-config.js
+    resource: lib/live-config.js
   - id: vendor-store
     title: lib/vendor-store.js
     resource: lib/vendor-store.js
@@ -44,10 +47,11 @@ sources:
 
 # Overview
 
-`lib/controller.js` and the classes it builds hold everything the extension knows between an enable and a disable. The controller itself keeps only the live config and the theme built from it, applies a settings change to its parts and is all the view talks to.[^controller]
+`lib/controller.js` and the classes it builds hold everything the extension knows between an enable and a disable. The controller itself wires its parts, applies a settings change to them and is all the view talks to.[^controller]
 
-It builds five classes and passes in what they need:
+It builds six classes and passes in what they need:
 
+- `LiveConfig` holds the config as last applied, with the theme and the enabled vendors that derive from it;[^live-config]
 - `VendorStore` keeps what is known of each vendor, its status page incident included, and reacts to a fresh result (a notification, a trend sample, a context scan). It reads the live config and the poll set through callbacks, and `applyOptions()` drops the readings of an option turned off;[^vendor-store]
 - `VendorSelection` holds the active vendor and the poll set, and writes `active-vendor` for a scroll, a click or a new primary vendor. `sync(config)` resolves both again and answers what moved;[^vendor-selection]
 - `PollLoop` says when the poll set is fetched: at the start, on each beat of the poll timer and on a wake-up. Before the start a new interval arms nothing, so no beat comes before the keyring is read;[^poll-loop]

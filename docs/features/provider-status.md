@@ -5,7 +5,7 @@ description: The Claude and Codex cards take the colour of their official status
 tags: [http, cache, privacy]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-13T18:20:00Z
+  at: 2026-12-13T18:31:26Z
 sources:
   - id: incident
     title: lib/incident.js
@@ -50,4 +50,4 @@ The [controller](/architecture/controller.md)'s `VendorSource` runs `fetchIncide
 
 While the page flags the vendor, `VendorCard.setIncident()` colours the header name and appends `▲` in every card state (data, loading, error), and a data card opens with a warning row holding the title over the status label.[^card] Colours come from the theme: yellow degraded, orange partial outage, red major outage, blue maintenance,[^incident-view] brightened on a dark popup like other text. The panel label is unchanged.
 
-The `provider-status` setting (on by default, *Behavior* page) turns it off; off, no status request is made[^vendor-source] and the marks clear on the next repaint.[^vendor-store] `AI_USAGEBAR_FAKE_INCIDENT=<severity>` (`tools/headless.sh start --fake-incident partial_outage`) answers every status page with a fake incident, see [headless](/development/headless.md).
+The `provider-status` setting (on by default, *Behavior* page) turns it off; off, no status request is made[^vendor-source] and the marks clear on the next repaint. Turned on, the polled vendors with a status page are fetched at once.[^vendor-store] `AI_USAGEBAR_FAKE_INCIDENT=<severity>` (`tools/headless.sh start --fake-incident partial_outage`) answers every status page with a fake incident, see [headless](/development/headless.md).

@@ -5,7 +5,7 @@ description: enable() builds the Controller and the Indicator view and adds the 
 tags: [gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-12-13T02:06:23Z
+  at: 2026-12-13T18:31:26Z
 sources:
   - id: ext
     title: extension.js
@@ -49,10 +49,10 @@ The poll timer is a GLib timeout, which does not count the time the machine slee
 
 Everything created in `enable()` must be released in `disable()`: widgets, GLib timeout sources (`GLib.Source.remove`), signal handlers, the Soup session of the [HTTP layer](/architecture/http.md), and the Cancellable. Extension reviewers reject extensions that leak on disable. The one exception is an OAuth token refresh already sent, left to finish for at most 15 s ([HTTP layer](/architecture/http.md)).
 
-The discipline is split in two. The Controller's `destroy()` removes the poll timer and the settings idle, disconnects its `changed` handler, cancels its Cancellable (every request and context scan) and releases the dev overrides' timers.[^controller] The Indicator's `_onDestroy()` releases the view: it runs on any destroy, from JS or from the shell tearing the panel down, detaches from the controller, and frees the popup's re-render timer and the menu signal (`connectObject` / `disconnectObject`, `_clearSource()`).[^indicator] Each part it builds under `ui/` owns its own too: `Tooltip` (the hover label shared by the footer and card buttons, with its timer), `PanelSegments` and `UpdateItem` (with the view's own Cancellable). A new part that holds a source or a signal needs its own `destroy()` called from whichever of the two owns it.
+The discipline is split in two. The Controller's `destroy()` removes the poll timer and the settings idle, disconnects its `changed` handler, cancels its Cancellable (every request and context scan) and releases the dev overrides' timers.[^controller] The Indicator's `_onDestroy()` releases the view: it runs on any destroy, from JS or from the shell tearing the panel down, detaches from the controller, and frees the popup's re-render timer and the menu signal (`connectObject` / `disconnectObject`, `_stopRerender()`).[^indicator] Each part it builds under `ui/` owns its own too: `Tooltip` (the hover label shared by the footer and card buttons, with its timer), `PanelSegments` and `UpdateItem` (with the view's own Cancellable). A new part that holds a source or a signal needs its own `destroy()` called from whichever of the two owns it.
 
 # Settings effects
 
-The controller collects keys changed in one main-loop turn (a reset, a prefs page writing two keys) and applies them once from an idle; the pure `settingsEffects(keys)` in `lib/settings-effect.js` asks for each effect at most once: `interval` (re-arm the poll timer, for `refresh-interval`), `updateCheck` (for `update-check-enabled`) or `sync`: re-resolve the poll set, fetch only vendors that newly joined it or whose descriptor lists a changed key in `refetchOn` (see [vendor adapters](/architecture/vendor-adapters.md)), and repaint every section; `rebuildTheme` for `color-*` keys. `primary-vendor` is handled before it: it forces `active-vendor`, whose own change then lands here. Settings themselves are covered in [configuration](/architecture/config.md).
+The controller collects keys changed in one main-loop turn (a reset, a prefs page writing two keys) and applies them once from an idle; the pure `settingsEffects(keys)` in `lib/settings-effect.js` asks for each effect at most once: `interval` (re-arm the poll timer, for `refresh-interval`), `updateCheck` (for `update-check-enabled`) or `sync`: re-resolve the poll set, fetch only vendors that newly joined it or whose descriptor lists a changed key in `refetchOn` (see [vendor adapters](/architecture/vendor-adapters.md)) or that have a status page when [provider status](/features/provider-status.md) is turned on, and repaint every section. `primary-vendor` is handled before it: it forces `active-vendor`, whose own change then lands here. Settings themselves are covered in [configuration](/architecture/config.md).
 [^wake]: [lib/wake-watch.js](../../lib/wake-watch.js)
 [^poller]: [lib/vendor-poller.js](../../lib/vendor-poller.js)
