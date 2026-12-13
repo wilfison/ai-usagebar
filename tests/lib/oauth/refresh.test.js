@@ -41,13 +41,13 @@ describe('postTokenRefresh', () => {
         const c = {};
         post(http, {cancellable: c, timeoutMs: 5});
         assertDeepEqual(http.calls[0], {
-            method: 'POST', url: OPTS.endpoint, headers: OPTS.headers, body: OPTS.body, timeoutMs: 5, cancellable: c,
+            method: 'POST', url: OPTS.endpoint, headers: OPTS.headers, body: OPTS.body, timeoutMs: 5, cancellable: c, finishOnceSent: true,
         });
     });
     it('defaults the timeout to 25 s', () => {
         const http = httpStub(res(200, '{"access_token":"at"}'));
         post(http);
-        assertEqual(http.calls[0].timeoutMs, 25_000);
+        assertEqual(http.calls[0].timeoutMs, 15_000);
     });
     it('a 2xx with an access token answers the payload', () => {
         const r = post(httpStub(res(200, '{"access_token":"at","expires_in":60}')));

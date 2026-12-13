@@ -94,4 +94,4 @@ The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (th
 
 # What stays module-level
 
-The lock in `withMutex()` (`lib/vendors/fetch-common.js`) still spans controllers. A disable and enable (the screen lock) builds a new controller while the old one's fetch may still be in flight. The Soup session of the [HTTP layer](/architecture/http.md) belongs to the extension and is disposed in `disable()`.
+The lock in `withMutex()` (`lib/vendors/fetch-common.js`) still spans controllers. A disable and enable (the screen lock) builds a new controller while the old one's fetch may still be in flight. The Soup session of the [HTTP layer](/architecture/http.md) belongs to the extension and is disposed in `disable()`; only a token refresh already sent goes on, and the same lock makes the new controller's fetch wait for it.

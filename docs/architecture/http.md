@@ -27,4 +27,8 @@ The path, query and fragment of a `Location` are kept as they were sent (the `EN
 
 # Timeout and cancelling
 
-Default timeout is 10 s, for the whole redirect chain. The caller's cancellable, the timeout and `disposeSession()` all set off one cancellable per request (`startGuard()`), so `request()` always settles: it resolves with an `error` (`timeout`, `cancelled`, `transport`) and never rejects. Only bad arguments (no url, headers that are not a plain object, a body of an unsupported type) throw, at once; an invalid URL resolves as `transport`.[^http] Pure helpers sit in `lib/http-util.js`.
+Default timeout is 10 s, for the whole redirect chain. The caller's cancellable, the timeout and `disposeSession()` all set off one cancellable per request (`startGuard()`), so `request()` always settles: it resolves with an `error` (`timeout`, `cancelled`, `transport`) and never rejects. Only bad arguments (no url, headers that are not a plain object, a body of an unsupported type) throw, at once; an invalid URL resolves as `transport`.[^http] Pure helpers sit in `lib/http-util.js`. A caller already cancelled is answered at once, without opening a session.
+
+# A request that outlives disable()
+
+`finishOnceSent` marks a request whose answer must not be lost. Once sent, only its timeout ends it (it must have one): neither the caller's cancellable nor `disposeSession()` does, and it has a session of its own, aborted when it settles. Only `postTokenRefresh()` uses it, with 15 s: the token endpoints rotate the refresh token, so an answer dropped by the screen lock would leave the CLI with a spent one. The new pair is saved, then the fetch stops, as every later request sees the cancelled signal.[^http] It is the one exception to the release rule of the [lifecycle](/architecture/lifecycle.md).

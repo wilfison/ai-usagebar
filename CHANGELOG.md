@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   online, providers with old numbers are refreshed within seconds instead of at
   the next scheduled refresh.
 
+### Fixed
+
+- **Locking the screen no longer risks a logout.** Locking it at the exact moment
+  the extension renewed a Claude or Codex login could lose the new login, and the
+  command line tool then asked to sign in again. The renewal now finishes first.
+
 ## [1.16.0] - 2026-12-12
 
 ### Added

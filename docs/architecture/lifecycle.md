@@ -47,7 +47,7 @@ The poll timer is a GLib timeout, which does not count the time the machine slee
 
 # The release invariant
 
-Everything created in `enable()` must be released in `disable()`: widgets, GLib timeout sources (`GLib.Source.remove`), signal handlers, the Soup session of the [HTTP layer](/architecture/http.md), and the Cancellable. Extension reviewers reject extensions that leak on disable.
+Everything created in `enable()` must be released in `disable()`: widgets, GLib timeout sources (`GLib.Source.remove`), signal handlers, the Soup session of the [HTTP layer](/architecture/http.md), and the Cancellable. Extension reviewers reject extensions that leak on disable. The one exception is an OAuth token refresh already sent, left to finish for at most 15 s ([HTTP layer](/architecture/http.md)).
 
 The discipline is split in two. The Controller's `destroy()` removes the poll timer and the settings idle, disconnects its `changed` handler, cancels its Cancellable (every request and context scan) and releases the dev overrides' timers.[^controller] The Indicator's `_onDestroy()` releases the view: it runs on any destroy, from JS or from the shell tearing the panel down, detaches from the controller, and frees the popup's re-render timer and the menu signal (`connectObject` / `disconnectObject`, `_clearSource()`).[^indicator] Each part it builds under `ui/` owns its own too: `Tooltip` (the hover label shared by the footer and card buttons, with its timer), `PanelSegments` and `UpdateItem` (with the view's own Cancellable). A new part that holds a source or a signal needs its own `destroy()` called from whichever of the two owns it.
 

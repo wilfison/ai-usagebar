@@ -295,7 +295,10 @@ describe('http.request: bad input and dispose', () => {
     it('an already cancelled caller is answered without a request', () => {
         const c = new Gio.Cancellable();
         c.cancel();
-        assertEqual(runSync(request({url: 'http://127.0.0.1:1/', cancellable: c, timeoutMs: 1000})).error.kind, 'cancelled');
+        disposeSession();
+        for (const finishOnceSent of [false, true])
+            assertEqual(runSync(request({url: 'http://127.0.0.1:1/', cancellable: c, timeoutMs: 1000, finishOnceSent})).error.kind, 'cancelled');
+        assertEqual(_debug().sessionExists, false, 'no session is opened for it');
     });
 
     it('disposing the session cancels what is in flight', withServer(
@@ -320,9 +323,42 @@ describe('http.request: bad input and dispose', () => {
             }
             assertEqual(res.error.kind, 'cancelled');
             assertEqual(removed.length, 1);
-            assertDeepEqual(_debug(), {activeTimeouts: 0, pendingCancellables: 0, sessionExists: false});
+            assertDeepEqual(_debug(), {activeTimeouts: 0, pendingCancellables: 0, finishing: 0, sessionExists: false});
         }
     ));
+});
+
+describe('http.request: finishOnceSent', () => {
+    const IDLE = {activeTimeouts: 0, pendingCancellables: 0, finishing: 0, sessionExists: false};
+
+    it('its answer survives the caller cancelling and the session being disposed', withServer(
+        () => ({status: 200, body: 'rotated', delayMs: 100}),
+        url => {
+            disposeSession();
+            const cancellable = new Gio.Cancellable();
+            const res = runSync(() => {
+                const pending = request({url, timeoutMs: 2000, cancellable, finishOnceSent: true});
+                cancellable.cancel();
+                disposeSession();
+                assertEqual(_debug().finishing, 1);
+                return pending;
+            });
+            assertEqual(res.error, null);
+            assertEqual(decode(res.bodyBytes), 'rotated');
+            assertDeepEqual(_debug(), IDLE);
+        }
+    ));
+
+    it('its timeout still ends it', withServer(
+        () => ({status: 200, delayMs: 2000}),
+        url => {
+            assertEqual(runSync(request({url, timeoutMs: 50, finishOnceSent: true})).error.kind, 'timeout');
+            assertDeepEqual(_debug(), IDLE);
+        }
+    ));
+
+    it('is refused without a timeout', () =>
+        assertThrows(() => request({url: 'http://127.0.0.1:1/', timeoutMs: 0, finishOnceSent: true})));
 });
 
 system.exit(summary());
