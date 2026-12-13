@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:05-0300\n"
+"POT-Creation-Date: 2026-12-12 23:32-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -553,6 +553,34 @@ msgstr "Il portachiavi è bloccato. Sbloccalo per leggere la chiave API."
 #, javascript-format
 msgid "HTTP %s"
 msgstr "HTTP %s"
+
+#: lib/vendors/grok/meta.js
+msgid "Team ID (organization keys only)"
+msgstr "ID del team (solo chiavi di organizzazione)"
+
+#: lib/vendors/grok/meta.js
+msgid "Not a team ID: it must be a UUID."
+msgstr "Non è un ID del team: deve essere un UUID."
+
+#. Translators: "Grok (xAI)" is a brand name, usually keep untranslated.
+#: lib/vendors/grok/meta.js
+msgid "Grok (xAI)"
+msgstr "Grok (xAI)"
+
+#. Translators: "Settings" and "Management Keys" are pages of the xAI console, in English there.
+#: lib/vendors/grok/meta.js
+msgid ""
+"Disabled by default; requires an xAI management key (console.x.ai, Settings, "
+"Management Keys), not an inference API key."
+msgstr ""
+"Disattivato per impostazione predefinita; richiede una chiave di gestione "
+"xAI (console.x.ai, Settings, Management Keys), non una chiave API di "
+"inferenza."
+
+#. Translators: credit bought in advance for the xAI API; under the balance.
+#: lib/vendors/grok/section.js
+msgid "Prepaid API credit"
+msgstr "Credito API prepagato"
 
 #. Translators: "Kimi" is a brand name, usually keep untranslated.
 #: lib/vendors/kimi/meta.js

@@ -17,6 +17,7 @@ All vendors plug in through the [vendor adapter](/architecture/vendor-adapters.m
 * [Moonshot](moonshot.md) - Moonshot API balance by region, optional tank.
 * [MiniMax](minimax.md) - Token Plan interval and weekly quota by region.
 * [Mistral](mistral.md) - Monthly API and Vibe Code budgets.
+* [Grok (xAI)](grok.md) - Prepaid xAI API credit with a management key, optional tank.
 
 # User-mapped
 

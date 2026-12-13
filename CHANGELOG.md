@@ -5,6 +5,33 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **A new provider: Grok (xAI).** It shows the prepaid credit left on an xAI API
+  team, in US dollars, not the SuperGrok plan. It needs a *management* key from
+  console.x.ai, in the preferences or in `XAI_MANAGEMENT_KEY`; the API key that
+  calls the models does not work. A key of a whole organization also needs the
+  *Team ID*. Set a balance tank to see the credit as a consumption bar, and use
+  `{grok_balance}` and `{grok_pct}` in the label. It is off until you add a key,
+  and reading a balance was not tested against a live account.
+- **Codex limits beside the main one.** When Codex reports extra named limits,
+  the OpenAI card shows a row for each of their windows, with pace. A model you
+  cannot use right now gets a red row that says when it is back. In the label,
+  use `{oai_extra_limits}` and `{oai_unavailable_models}` (upstream v1.11.0).
+- **More label placeholders.** Kimi's 5h and weekly windows gain the elapsed
+  share and the pace (`{kimi_window_pace}`, `{kimi_weekly_pace}` and the matching
+  `_elapsed` and `_pace_indicator`). Claude gains `{scoped_model}`,
+  `{scoped_pct}`, `{scoped_reset}` and the rest of that family, for the weekly
+  limit of a single model.
+
+### Changed
+
+- **Fresh numbers when you come back.** After the computer wakes up or gets back
+  online, providers with old numbers are refreshed within seconds instead of at
+  the next scheduled refresh.
+
 ## [1.16.0] - 2026-12-12
 
 ### Added

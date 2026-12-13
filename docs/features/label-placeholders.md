@@ -37,7 +37,7 @@ Two settings take `{token}` placeholders, both under *General* in preferences:[^
 - **Bar format** under *Panel* (`bar-format`, default `{session_pct}% · {session_reset}`). Each pinned vendor fills its own segment.
 - **Popup format** under *Popup* (`tooltip-format`, extra popup rows, empty by default). One row per line.
 
-Each vendor's adapter fills a map of values; `substitute()` swaps every `{token}` it knows. An unknown token is left as typed. A window the vendor did not report reads one of two ways, chosen per vendor (`Missing` in `lib/vendors/placeholder-common.js`, which every caller must name): blank (empty strings) in OpenAI, Kimi, Ollama Cloud, MiniMax's own tokens and Anthropic's session on a plan without one; zero (`0`, `-`, `0`, no pace) in Z.AI, MiniMax's shared `session_*` / `weekly_*`, Anthropic's other windows, and the shared keys of the windowless vendors (DeepSeek, Moonshot, OpenRouter, Mistral without an API budget). The custom provider maps its first two metrics to the shared keys, and one its mapping lacks reads blank.[^placeholder-common] With **Pace arrows** on, the session arrow is appended to the label, unless the format already places a pace token.[^format]
+Each vendor's adapter fills a map of values; `substitute()` swaps every `{token}` it knows. An unknown token is left as typed. A window the vendor did not report reads one of two ways, chosen per vendor (`Missing` in `lib/vendors/placeholder-common.js`, which every caller must name): blank (empty strings) in OpenAI, Kimi, Ollama Cloud, MiniMax's own tokens and Anthropic's session on a plan without one; zero (`0`, `-`, `0`, no pace) in Z.AI, MiniMax's shared `session_*` / `weekly_*`, Anthropic's other windows, and the shared keys of the windowless vendors (DeepSeek, Moonshot, Grok, OpenRouter, Mistral without an API budget). The custom provider maps its first two metrics to the shared keys, and one its mapping lacks reads blank.[^placeholder-common] With **Pace arrows** on, the session arrow is appended to the label, unless the format already places a pace token.[^format]
 
 # Shared tokens
 
@@ -52,7 +52,7 @@ Every vendor provides:
 | `{session_elapsed}`, `{weekly_elapsed}` | Share of the window already passed |
 | `{session_pace}`, `{weekly_pace}` | `↑` ahead of pace, `→` on track, `↓` under (only vendors with a reset time) |
 
-OpenRouter, DeepSeek and Moonshot have no usage windows. There `{session_pct}` / `{weekly_pct}` hold the consumed share (OpenRouter) or `0` (DeepSeek and Moonshot; `{session_pct}` is the consumed share once a [balance tank](/vendors/deepseek.md) is set), the `*_reset` tokens are `-` and the `*_elapsed` ones `0`.[^openrouter][^deepseek] See [pace](/features/pace.md) for what the arrows mean.
+OpenRouter, DeepSeek, Moonshot and Grok have no usage windows. There `{session_pct}` / `{weekly_pct}` hold the consumed share (OpenRouter) or `0` (DeepSeek, Moonshot and Grok; `{session_pct}` is the consumed share once a [balance tank](/vendors/deepseek.md) is set), the `*_reset` tokens are `-` and the `*_elapsed` ones `0`.[^openrouter][^deepseek] See [pace](/features/pace.md) for what the arrows mean.
 
 # Vendor tokens
 
@@ -68,6 +68,7 @@ OpenRouter, DeepSeek and Moonshot have no usage windows. There `{session_pct}` /
 | Moonshot | `{mns_balance}` (available), `{mns_voucher}`, `{mns_cash}`, `{mns_pct}` (share of the balance tank consumed, empty without a tank), `{currency}` |
 | MiniMax | `{mnx_session_*}`, `{mnx_weekly_*}`, `{mnx_video_*}`, `{mnx_video_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator` (the video ones empty when the plan has no video pool); `{plan}` is `MiniMax Token Plan` |
 | Mistral | `{mis_api_pct}`, `{mis_api_reset}`, `{mis_vibe_pct}`, `{mis_vibe_reset}`, `{mis_api_budget}`, `{mis_vibe_budget}`, `{mis_payg}` (`on`/`off`), `{mis_plan}`; `session_*` is the API budget and `weekly_*` Vibe Code, with no pace |
+| Grok (xAI) | `{grok_balance}`, `{grok_pct}` (share of the balance tank consumed, empty without a tank), `{currency}` |
 | Custom provider | `{custom_plan}`, `{custom_<i>_pct}`, `{custom_<i>_reset}` for each metric, counting from 0 ([custom provider setup](/features/custom-provider-setup.md)) |
 
 # Examples

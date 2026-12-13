@@ -12,6 +12,7 @@
     <value nick="moonshot" value="8"/>
     <value nick="minimax" value="9"/>
     <value nick="mistral" value="10"/>
+    <value nick="grok" value="11"/>
   </enum>
 
   <schema id="org.gnome.shell.extensions.ai-usagebar"
@@ -515,6 +516,37 @@
       <default>''</default>
       <summary>Custom provider mapping</summary>
       <description>A JSON object mapping response fields by JSON Pointer to metrics and texts. See the README.</description>
+    </key>
+
+    <key name="grok-enabled" type="b">
+      <default>false</default>
+      <summary>Enable Grok (xAI)</summary>
+      <description>Whether the xAI API prepaid balance is polled and shown. Off by default; requires a management key.</description>
+    </key>
+
+    <key name="grok-api-key-env" type="s">
+      <default>'XAI_MANAGEMENT_KEY'</default>
+      <summary>xAI management key environment variable</summary>
+      <description>Name of the environment variable holding the xAI management key (takes precedence over the inline key). An inference key does not work.</description>
+    </key>
+
+    <key name="grok-api-key" type="s">
+      <default>''</default>
+      <summary>xAI inline management key</summary>
+      <description>Inline xAI management key used when the environment variable is unset. Empty means none.</description>
+    </key>
+
+    <key name="grok-team-id" type="s">
+      <default>''</default>
+      <summary>xAI team id</summary>
+      <description>The xAI team whose balance is read. Empty asks the management key for its team; a key of a whole organization needs it set.</description>
+    </key>
+
+    <key name="grok-display-limit" type="i">
+      <default>0</default>
+      <range min="0" max="100000000"/>
+      <summary>Grok balance tank</summary>
+      <description>How much balance was put in, in whole US dollars. With a tank the balance shows as a consumption bar and percentage. 0 means no tank.</description>
     </key>
 
   </schema>

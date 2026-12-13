@@ -31,6 +31,7 @@ const LAYOUT = {
     ],
     minimax: [['switch', 'minimax-enabled'], ['entry', 'minimax-api-key-env'], ['password', 'minimax-api-key'], ['combo', 'minimax-region']],
     mistral: [['switch', 'mistral-enabled'], ['entry', 'mistral-api-key-env'], ['password', 'mistral-api-key']],
+    grok: [['switch', 'grok-enabled'], ['entry', 'grok-api-key-env'], ['password', 'grok-api-key'], ['entry', 'grok-team-id'], ['spin', 'grok-display-limit']],
 };
 
 describe('vendorPageSpec: coverage', () => {
@@ -115,6 +116,12 @@ describe('vendorPageSpec: details', () => {
 });
 
 describe('validated entries', () => {
+    it('the xAI team id is checked before it is saved', () => {
+        const row = rowsOf(vendorPageSpec('grok', fake)).find(r => r.key === 'grok-team-id');
+        assertDeepEqual(row.validate('', fake), []);
+        assertDeepEqual(row.validate('6f1b7c1e-0000-4000-8000-00000000abcd', fake), []);
+        assertEqual(row.validate('team-1', fake).length, 1);
+    });
     it('the model windows entry is checked before it is saved', () => {
         const row = rowsOf(vendorPageSpec('anthropic', fake)).find(r => r.key === 'context-model-windows');
         assertEqual(typeof row.validate, 'function');

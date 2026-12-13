@@ -31,7 +31,7 @@ Every `enable()` runs one detection pass before the indicator is built, so the f
 
 Local only: no network, no file, no cache read.[^detect]
 
-- API-key vendors (Z.AI, OpenRouter, DeepSeek, Kimi, Ollama, Moonshot, MiniMax, Mistral): the configured env var is set and non-empty, or the inline key is non-empty. The env var is read with the same `GLib.getenv` the fetch uses, so it sees the gnome-shell session environment, not a terminal's.
+- API-key vendors (Z.AI, OpenRouter, DeepSeek, Kimi, Ollama, Moonshot, MiniMax, Mistral, Grok): the configured env var is set and non-empty, or the inline key is non-empty. The env var is read with the same `GLib.getenv` the fetch uses, so it sees the gnome-shell session environment, not a terminal's.
 - Mistral is detected like the others. Upstream keeps it opt-in only; this port includes it on purpose.
 
 An env lookup that fails counts as no credential and does not stop the others; a failed pass only logs a warning. The vendors turned on are logged with `console.debug`; nothing is shown to the user.[^auto-enable]

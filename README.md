@@ -51,6 +51,7 @@ the logo** under *Panel* in the settings.
 | **Moonshot** | API balance (global or China), optional tank bar | API key |
 | **MiniMax** | Token Plan interval and weekly usage, video pool | Token Plan API key |
 | **Mistral** | Monthly API and Vibe Code budgets | API key with billing read access |
+| **Grok (xAI)** | Prepaid API credit, optional tank bar (not the SuperGrok plan) | xAI management key |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
 Claude and Codex need no setup: the extension reads the login those tools already saved. The first time it sees an API-key provider whose key is already set (environment variable or settings), it turns that provider on; turn one off and it stays off.
@@ -81,8 +82,9 @@ Open the settings with the ⚙️ button at the bottom of the popup (or run
 2. Paste the API key where one is needed. You can also set it as an environment
    variable (`ZAI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`,
    `KIMI_API_KEY`, `OLLAMA_API_KEY`, `MOONSHOT_API_KEY`, `MINIMAX_API_KEY`,
-   `MISTRAL_API_KEY`). Moonshot and MiniMax also ask for the region: **Global**
-   or **China**.
+   `MISTRAL_API_KEY`, `XAI_MANAGEMENT_KEY`). Moonshot and MiniMax also ask for
+   the region: **Global** or **China**. Grok takes a *management* key from
+   [console.x.ai](https://console.x.ai), not the API key you use to call the models.
 3. Under **General**, pick where the label goes, what it shows and how often it
    refreshes.
 
@@ -162,13 +164,13 @@ in it you get an error instead of the other currency.
 </details>
 
 <details>
-<summary><b>Balance tank (DeepSeek, Moonshot)</b></summary>
+<summary><b>Balance tank (DeepSeek, Moonshot, Grok)</b></summary>
 
 These providers only report how much money is left, so there is no bar. On the
 provider's page, set **Balance tank** to how much you put in (in the
 currency shown). The popup then shows a bar like `75% of $200.00 used ($50.00 left)`,
-the label colors follow how much is spent, and `{session_pct}` (also `{ds_pct}`
-or `{mns_pct}`) carries the percentage. Set it back to 0 for the plain balance.
+the label colors follow how much is spent, and `{session_pct}` (also `{ds_pct}`,
+`{mns_pct}` or `{grok_pct}`) carries the percentage. Set it back to 0 for the plain balance.
 
 </details>
 
@@ -193,6 +195,8 @@ count.
   is not.
 - MiniMax: a Token Plan key, for the region it was created in; a pay-as-you-go
   key does not work.
+- Grok: a management key of a whole organization, not of one team, also needs
+  the **Team ID** on the provider's page.
 - OpenRouter also takes an optional management key
   (`OPENROUTER_MANAGEMENT_API_KEY`) to list your two latest models.
 - An environment variable wins over the key typed in settings. Variable names and

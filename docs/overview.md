@@ -1,7 +1,7 @@
 ---
 type: Project
 title: AI Usage Bar
-description: GNOME Shell extension showing AI plan usage in the top panel for seven vendors plus a user-mapped custom provider.
+description: GNOME Shell extension showing AI plan usage in the top panel for eleven vendors plus a user-mapped custom provider.
 resource: https://github.com/wilfison/ai-usagebar
 tags: [gnome-shell, distribution, privacy]
 generated:
@@ -18,7 +18,7 @@ sources:
 
 # Overview
 
-A GNOME Shell extension (GJS, ES modules) that shows plan usage for Anthropic, OpenAI, Z.AI, OpenRouter, DeepSeek, Kimi and Ollama Cloud, plus one [custom provider](/features/custom-provider.md).[^readme] It supports `shell-version` 47 to 51[^metadata] and is developed and tested on 50.[^readme]
+A GNOME Shell extension (GJS, ES modules) that shows plan usage for Anthropic, OpenAI, Z.AI, OpenRouter, DeepSeek, Kimi, Ollama Cloud, Moonshot, MiniMax, Mistral and Grok (xAI), plus one [custom provider](/features/custom-provider.md).[^readme] It supports `shell-version` 47 to 51[^metadata] and is developed and tested on 50.[^readme]
 
 It is a GNOME port of the Rust Waybar widget [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar); changes there are pulled in through [upstream sync](/development/upstream-sync.md).
 

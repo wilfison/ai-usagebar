@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:05-0300\n"
+"POT-Creation-Date: 2026-12-12 23:32-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -539,6 +539,31 @@ msgstr ""
 #: lib/vendors/error-text.js
 #, javascript-format
 msgid "HTTP %s"
+msgstr ""
+
+#: lib/vendors/grok/meta.js
+msgid "Team ID (organization keys only)"
+msgstr ""
+
+#: lib/vendors/grok/meta.js
+msgid "Not a team ID: it must be a UUID."
+msgstr ""
+
+#. Translators: "Grok (xAI)" is a brand name, usually keep untranslated.
+#: lib/vendors/grok/meta.js
+msgid "Grok (xAI)"
+msgstr ""
+
+#. Translators: "Settings" and "Management Keys" are pages of the xAI console, in English there.
+#: lib/vendors/grok/meta.js
+msgid ""
+"Disabled by default; requires an xAI management key (console.x.ai, Settings, "
+"Management Keys), not an inference API key."
+msgstr ""
+
+#. Translators: credit bought in advance for the xAI API; under the balance.
+#: lib/vendors/grok/section.js
+msgid "Prepaid API credit"
 msgstr ""
 
 #. Translators: "Kimi" is a brand name, usually keep untranslated.

@@ -53,6 +53,12 @@ describe('readConfig: schema defaults', () => {
         assertEqual(cfg.vendors.moonshot.region, 'global');
         assertEqual(cfg.vendors.moonshot.displayLimit, null);
     });
+    it('grok: off, team from the key, no tank', () => {
+        assertEqual(cfg.vendors.grok.enabled, false);
+        assertEqual(cfg.vendors.grok.apiKeyEnv, 'XAI_MANAGEMENT_KEY');
+        assertEqual(cfg.vendors.grok.teamId, null);
+        assertEqual(cfg.vendors.grok.displayLimit, null);
+    });
     it('deepseek has no balance tank by default', () => assertEqual(cfg.vendors.deepseek.displayLimit, null));
     it('kimi disabled by default', () => assertEqual(cfg.vendors.kimi.enabled, false));
     it('kimi env var name default', () => assertEqual(cfg.vendors.kimi.apiKeyEnv, 'KIMI_API_KEY'));

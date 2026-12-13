@@ -7,7 +7,7 @@ describe('VENDOR_IDS: canonical order', () => {
     it('lists vendors in fixed order', () =>
         assertDeepEqual(
             [...VENDOR_IDS],
-            ['anthropic', 'openai', 'zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot', 'minimax', 'mistral']
+            ['anthropic', 'openai', 'zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'custom', 'moonshot', 'minimax', 'mistral', 'grok']
         ));
     it('is frozen', () => assertEqual(Object.isFrozen(VENDOR_IDS), true));
 });
@@ -19,7 +19,7 @@ describe('VENDOR_LABELS', () => {
     it('is ordered to match VENDOR_IDS', () =>
         assertDeepEqual(
             [...VENDOR_LABELS],
-            ['Anthropic', 'OpenAI', 'Z.AI', 'OpenRouter', 'DeepSeek', 'Kimi', 'Ollama', 'Custom', 'Moonshot', 'MiniMax', 'Mistral']
+            ['Anthropic', 'OpenAI', 'Z.AI', 'OpenRouter', 'DeepSeek', 'Kimi', 'Ollama', 'Custom', 'Moonshot', 'MiniMax', 'Mistral', 'Grok (xAI)']
         ));
 });
 
