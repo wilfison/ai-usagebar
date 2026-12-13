@@ -5,7 +5,7 @@ description: "Repository rules that are not enforced by a compiler: imports, pun
 tags: [pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-13T18:00:07Z
+  at: 2026-12-13T18:57:07Z
 sources:
   - id: lint
     title: tools/lint.sh
@@ -21,7 +21,9 @@ sources:
 # Code
 
 - Stay on the GNOME ESM surface: `gi://` and `resource:///org/gnome/shell/…` imports, no legacy `imports.*`. `tools/lint.sh` rejects `imports.*`, missing trailing newlines and SPDX headers.[^lint]
-- Pure modules stay `gi://`-free, gettext included ([i18n](/development/i18n.md), [testing](/development/testing.md)). ESLint enforces it: `no-restricted-imports` refuses `gi://` and `resource:///` in `lib/` outside the gi-bound list `GI_BOUND_LIB` in `eslint.config.js`, and refuses the adapter registry, vendor adapters, `ui/` and Shell modules in `prefs.js` / `prefs/`.[^eslint]
+- Pure modules stay `gi://`-free, gettext included ([i18n](/development/i18n.md), [testing](/development/testing.md)). ESLint enforces it: `no-restricted-imports` refuses `gi://` and `resource:///` in `lib/` outside the gi-bound list `GI_BOUND_LIB` in `eslint.config.js`.[^eslint]
+- ESLint keeps the other import limits too: Soup only in `lib/http.js` and Secret only in `lib/secret-store.js`; no GTK, Gdk or Adw in `extension.js` / `ui/`; no adapter registry, vendor adapter, `lib/http.js`, `ui/` or Shell module or library in `prefs.js` / `prefs/`. A dynamic `import()` of `gi://` or `resource://` is refused, as these limits do not see it; only `lib/secret-store.js` has one, since libsecret may be missing. `tests/` and `tools/` are free.[^eslint]
+- Formatting rules come from `@stylistic/eslint-plugin`: ESLint is dropping its own.[^eslint]
 - Outside `tests/`, a file holds at most 200 lines of code, a function 50, with a complexity of at most 20; comments and blank lines are not counted, so a comment is never cut to fit. ESLint enforces it, with no exempted file: split one that outgrows a limit.[^eslint]
 - A vertical `St.BoxLayout` sets `layout_manager.orientation` after construction (`column()` in `ui/cardRows.js`). The `vertical` property was removed in GNOME 51 and `orientation` only exists from 48, so neither works as a constructor property across 47 to 51; the layout manager's own property does. `tools/lint.sh` rejects `vertical:` in shell and prefs code.[^lint]
 - Comments are a last resort: only for a non-obvious why (a workaround, an invariant, a gotcha), short.

@@ -20,6 +20,12 @@ const rules = {
     'no-var': 'error',
     'prefer-const': 'error',
     'eqeqeq': ['error', 'smart'],
+    'array-callback-return': 'error',
+    'consistent-return': 'error',
+    'default-param-last': 'error',
+    'no-self-compare': 'error',
+    'no-template-curly-in-string': 'error',
+    'no-unreachable-loop': 'error',
 
     // Style: matches the existing tree (GNOME Shell GJS conventions)
     '@stylistic/indent': ['error', 4, {
@@ -71,6 +77,18 @@ const GI_BOUND_LIB = [
     'lib/update-store.js',
 ];
 
+const NO_SOUP = {group: ['gi://Soup*'], message: 'only lib/http.js uses Soup.'};
+const NO_SECRET = {group: ['gi://Secret*'], message: 'only lib/secret-store.js uses Secret.'};
+
+// no-restricted-imports does not see import(), so a dynamic one is refused.
+const restrictImports = (...patterns) => ({
+    'no-restricted-imports': ['error', {patterns}],
+    'no-restricted-syntax': ['error', {
+        selector: 'ImportExpression[source.value=/^(gi|resource):/]',
+        message: 'import gi:// and resource:// statically, so the import limits see it.',
+    }],
+});
+
 // Code lines only: comments and blank lines are free.
 const codeLines = max => ['error', {max, skipBlankLines: true, skipComments: true}];
 const MAX_FILE_LINES = 200;
@@ -104,26 +122,46 @@ export default defineConfig([
         },
     },
     {
+        // The last block that matches a file wins, its limits are not added up.
+        files: ['lib/**/*.js'],
+        rules: restrictImports(NO_SOUP, NO_SECRET),
+    },
+    {
+        files: ['lib/http.js'],
+        rules: restrictImports(NO_SECRET),
+    },
+    {
+        // Loads Secret with import(), as libsecret may be missing.
+        files: ['lib/secret-store.js'],
+        rules: {...restrictImports(NO_SOUP), 'no-restricted-syntax': 'off'},
+    },
+    {
         files: ['lib/**/*.js'],
         ignores: GI_BOUND_LIB,
-        rules: {
-            'no-restricted-imports': ['error', {patterns: [{
-                group: ['gi://*', 'resource:///*'],
-                message: 'lib/ modules stay pure: inject what needs gi (see CLAUDE.md), or list the file in GI_BOUND_LIB.',
-            }]}],
-        },
+        rules: restrictImports({
+            group: ['gi://*', 'resource:///*'],
+            message: 'lib/ modules stay pure: inject what needs gi (see CLAUDE.md), or list the file in GI_BOUND_LIB.',
+        }),
+    },
+    {
+        files: ['extension.js', 'ui/**/*.js'],
+        rules: restrictImports(NO_SOUP, NO_SECRET, {
+            group: ['gi://Adw*', 'gi://Gdk*', 'gi://Gtk*'],
+            message: 'the Shell process must not load GTK: that belongs in prefs/.',
+        }),
     },
     {
         // The prefs process has no Shell: no adapters (they reach Soup and the
         // shell's modules), no ui/.
         files: ['prefs.js', 'prefs/**/*.js'],
-        rules: {
-            'no-restricted-imports': ['error', {patterns: [{
-                // Case matters: org/gnome/Shell/Extensions is the prefs side.
-                caseSensitive: true,
-                group: ['**/vendors/registry.js', '**/vendors/*/adapter.js', '**/ui/*', 'resource:///org/gnome/shell/*'],
-                message: 'prefs runs in its own process: import only pure lib/ modules.',
-            }]}],
-        },
+        rules: restrictImports(NO_SOUP, NO_SECRET, {
+            // Case matters: org/gnome/Shell/Extensions is the prefs side.
+            caseSensitive: true,
+            group: [
+                '**/vendors/registry.js', '**/vendors/*/adapter.js', '**/lib/http.js', '**/ui/*',
+                'resource:///org/gnome/shell/*', 'gi://Clutter*', 'gi://Meta*', 'gi://Shell*', 'gi://St*',
+            ],
+            message: 'prefs runs in its own process: no Shell, no HTTP, no adapters.',
+        }),
     },
 ]);
