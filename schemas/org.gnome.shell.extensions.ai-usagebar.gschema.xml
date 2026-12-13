@@ -338,7 +338,7 @@
     <key name="kimi-enabled" type="b">
       <default>false</default>
       <summary>Enable Kimi</summary>
-      <description>Whether the Kimi vendor is polled and shown. Off by default; requires an API key.</description>
+      <description>Whether the Kimi vendor is polled and shown. Off by default; requires an API key or a Kimi Code login.</description>
     </key>
 
     <key name="kimi-api-key-env" type="s">
@@ -351,6 +351,23 @@
       <default>''</default>
       <summary>Kimi inline API key</summary>
       <description>Inline Kimi API key used when the environment variable is unset. Empty means none.</description>
+    </key>
+
+    <key name="kimi-credentials-path" type="s">
+      <default>''</default>
+      <summary>Kimi Code credentials path override</summary>
+      <description>Path to the credentials file of the Kimi Code CLI, whose login is used without an API key. Empty uses ~/.kimi-code/credentials/kimi-code.json.</description>
+    </key>
+
+    <key name="kimi-region" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="global"/>
+        <choice value="cn"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Kimi region</summary>
+      <description>global uses kimi.ai; cn uses kimi.com. auto follows the region Kimi Code was installed for, cn without one.</description>
     </key>
 
     <key name="ollama-enabled" type="b">

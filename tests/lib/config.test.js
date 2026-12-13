@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {readConfig, anthropicCredsPath, codexAuthPath} from '../../lib/config.js';
+import {readConfig, anthropicCredsPath, codexAuthPath, kimiCredsPath} from '../../lib/config.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {testSettings as makeSettings} from '../_harness.js';
@@ -62,6 +62,11 @@ describe('readConfig: schema defaults', () => {
     it('deepseek has no balance tank by default', () => assertEqual(cfg.vendors.deepseek.displayLimit, null));
     it('kimi disabled by default', () => assertEqual(cfg.vendors.kimi.enabled, false));
     it('kimi env var name default', () => assertEqual(cfg.vendors.kimi.apiKeyEnv, 'KIMI_API_KEY'));
+    it('kimi: automatic region, default login file', () => {
+        assertEqual(cfg.vendors.kimi.region, 'auto');
+        assertEqual(cfg.vendors.kimi.credentialsPath, null);
+        assertEqual(kimiCredsPath(cfg).endsWith('/.kimi-code/credentials/kimi-code.json'), true);
+    });
     it('kimi api key unset → null', () => assertEqual(cfg.vendors.kimi.apiKey, null));
     it('ollama disabled by default', () => assertEqual(cfg.vendors.ollama.enabled, false));
     it('ollama env var name default', () => assertEqual(cfg.vendors.ollama.apiKeyEnv, 'OLLAMA_API_KEY'));

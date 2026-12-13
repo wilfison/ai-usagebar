@@ -70,6 +70,8 @@ const GI_BOUND_LIB = [
     'lib/http.js',
     'lib/oauth/anthropic.js',
     'lib/oauth/creds-file.js',
+    'lib/oauth/dir-lock.js',
+    'lib/oauth/kimi.js',
     'lib/oauth/openai.js',
     'lib/secret-store.js',
     'lib/update-store.js',

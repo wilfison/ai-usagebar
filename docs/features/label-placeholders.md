@@ -63,7 +63,7 @@ OpenRouter, DeepSeek, Moonshot and Grok have no usage windows. There `{session_p
 | Z.AI | `{zai_plan}`; `{zai_session_*}`, `{zai_weekly_*}`, `{zai_mcp_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator` |
 | OpenRouter | `{or_label}`, `{or_balance}`, `{or_total}`, `{or_used}`, `{or_used_today}`, `{or_used_week}`, `{or_used_month}`, `{or_consumed_pct}`, `{or_free_tier}`, `{or_limit}`, `{or_limit_remaining}` |
 | DeepSeek | `{ds_balance}`, `{ds_granted}`, `{ds_topped_up}`, `{ds_available}`, `{currency}`; `{ds_pct}` (share of the balance tank consumed, empty without a tank) |
-| Kimi | `{kimi_plan}`; `{kimi_window_*}` and `{kimi_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`; `{kimi_monthly_pct}`, `{kimi_monthly_reset}` (the monthly pool has no pace) |
+| Kimi | `{kimi_plan}`; `{kimi_window_*}` and `{kimi_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`, `_used`, `_limit`, `_remaining` (the API's counts); `{kimi_monthly_pct}`, `{kimi_monthly_reset}` (the monthly pool has no pace and no counts) |
 | Ollama Cloud | `{oll_plan}`; `{oll_session_*}`, `{oll_weekly_*}`, `{oll_monthly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator`; on a credits plan `{oll_balance}`, `{oll_allowance}`, `{oll_purchased}`; `{oll_cost}` is always `-`, kept so older formats render[^ollama] |
 | Moonshot | `{mns_balance}` (available), `{mns_voucher}`, `{mns_cash}`, `{mns_pct}` (share of the balance tank consumed, empty without a tank), `{currency}` |
 | MiniMax | `{mnx_session_*}`, `{mnx_weekly_*}`, `{mnx_video_*}`, `{mnx_video_weekly_*}` with `_pct`, `_reset`, `_elapsed`, `_pace`, `_pace_indicator` (the video ones empty when the plan has no video pool); `{plan}` is `MiniMax Token Plan` |

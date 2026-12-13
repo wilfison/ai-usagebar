@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:32-0300\n"
+"POT-Creation-Date: 2026-12-12 23:48-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,6 +202,12 @@ msgstr ""
 msgid "API key (inline)"
 msgstr ""
 
+#. Translators: the choice that lets the extension pick the region.
+#. Translators: the choice that lets the extension pick the currency.
+#: lib/prefs-rows.js
+msgid "Automatic"
+msgstr ""
+
 #: lib/prefs-rows.js
 msgid "Region"
 msgstr ""
@@ -217,11 +223,6 @@ msgstr ""
 
 #: lib/prefs-rows.js
 msgid "Balance currency"
-msgstr ""
-
-#. Translators: the choice that lets the extension pick the currency.
-#: lib/prefs-rows.js
-msgid "Automatic"
 msgstr ""
 
 #: lib/prefs-rows.js lib/vendors/section-common.js
@@ -262,7 +263,7 @@ msgstr ""
 msgid "Credentials path: empty uses ~/.claude/.credentials.json."
 msgstr ""
 
-#: lib/vendors/anthropic/meta.js
+#: lib/vendors/anthropic/meta.js lib/vendors/kimi/meta.js
 msgid "Credentials path"
 msgstr ""
 
@@ -569,6 +570,14 @@ msgstr ""
 #. Translators: "Kimi" is a brand name, usually keep untranslated.
 #: lib/vendors/kimi/meta.js
 msgid "Kimi"
+msgstr ""
+
+#. Translators: "Kimi Code" is a command line tool, usually keep untranslated.
+#: lib/vendors/kimi/meta.js
+msgid ""
+"Disabled by default. Needs an API key or, without one, a Kimi Code login. "
+"Credentials path: empty uses ~/.kimi-code/credentials/kimi-code.json. The "
+"automatic region follows Kimi Code."
 msgstr ""
 
 #. Translators: "Kimi" is a brand name, kept verbatim.

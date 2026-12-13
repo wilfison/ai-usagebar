@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {accountTarget, claudeIdentity, claudeJsonCandidates, chatgptIdentity} from '../../../lib/oauth/identity.js';
+import {accountTarget, claudeIdentity, claudeJsonCandidates, chatgptIdentity, kimiIdentity} from '../../../lib/oauth/identity.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {fakeJwt} from '../../_harness.js';
 
@@ -40,6 +40,15 @@ describe('claudeJsonCandidates', () => {
         assertDeepEqual(claudeJsonCandidates('/h/.claude/.credentials.json', '/h'), ['/h/.claude.json', '/h/.claude/.claude.json']));
     it('a CLAUDE_CONFIG_DIR keeps it beside the credentials', () =>
         assertDeepEqual(claudeJsonCandidates('/work/claude/.credentials.json', '/h'), ['/work/claude/.claude.json']));
+});
+
+describe('kimiIdentity', () => {
+    const of = (accessToken, refreshToken = '') => kimiIdentity({accessToken, refreshToken});
+    it('is the user a token names, the access token first', () => {
+        assertEqual(of(fakeJwt({sub: 'u1'}), fakeJwt({sub: 'u2'})), 'u1');
+        assertEqual(of('', fakeJwt({user_id: 'u2'})), 'u2');
+    });
+    it('is null for opaque tokens', () => assertEqual(of('opaque', 'opaque'), null));
 });
 
 describe('chatgptIdentity', () => {

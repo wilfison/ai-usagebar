@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:32-0300\n"
+"POT-Creation-Date: 2026-12-12 23:48-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -199,6 +199,12 @@ msgstr "Variabile d'ambiente della chiave API"
 msgid "API key (inline)"
 msgstr "Chiave API (diretta)"
 
+#. Translators: the choice that lets the extension pick the region.
+#. Translators: the choice that lets the extension pick the currency.
+#: lib/prefs-rows.js
+msgid "Automatic"
+msgstr "Automatica"
+
 #: lib/prefs-rows.js
 msgid "Region"
 msgstr "Regione"
@@ -215,11 +221,6 @@ msgstr "Cina"
 #: lib/prefs-rows.js
 msgid "Balance currency"
 msgstr "Valuta del saldo"
-
-#. Translators: the choice that lets the extension pick the currency.
-#: lib/prefs-rows.js
-msgid "Automatic"
-msgstr "Automatica"
 
 #: lib/prefs-rows.js lib/vendors/section-common.js
 msgid "Balance tank"
@@ -265,7 +266,7 @@ msgstr "Anthropic"
 msgid "Credentials path: empty uses ~/.claude/.credentials.json."
 msgstr "Percorso delle credenziali: se vuoto usa ~/.claude/.credentials.json."
 
-#: lib/vendors/anthropic/meta.js
+#: lib/vendors/anthropic/meta.js lib/vendors/kimi/meta.js
 msgid "Credentials path"
 msgstr "Percorso delle credenziali"
 
@@ -586,6 +587,18 @@ msgstr "Credito API prepagato"
 #: lib/vendors/kimi/meta.js
 msgid "Kimi"
 msgstr "Kimi"
+
+#. Translators: "Kimi Code" is a command line tool, usually keep untranslated.
+#: lib/vendors/kimi/meta.js
+msgid ""
+"Disabled by default. Needs an API key or, without one, a Kimi Code login. "
+"Credentials path: empty uses ~/.kimi-code/credentials/kimi-code.json. The "
+"automatic region follows Kimi Code."
+msgstr ""
+"Disattivato per impostazione predefinita. Richiede una chiave API o, in "
+"mancanza, un accesso a Kimi Code. Percorso delle credenziali: se vuoto usa "
+"~/.kimi-code/credentials/kimi-code.json. La regione automatica segue Kimi "
+"Code."
 
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js

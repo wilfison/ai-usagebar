@@ -20,11 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the OpenAI card shows a row for each of their windows, with pace. A model you
   cannot use right now gets a red row that says when it is back. In the label,
   use `{oai_extra_limits}` and `{oai_unavailable_models}` (upstream v1.11.0).
+- **Kimi without an API key.** Switch Kimi on and it uses the login of the Kimi
+  Code command line tool; an API key, when set, still wins. A new *Region*
+  setting picks kimi.com or kimi.ai, and by default follows Kimi Code. Not
+  tested against a live account.
 - **More label placeholders.** Kimi's 5h and weekly windows gain the elapsed
   share and the pace (`{kimi_window_pace}`, `{kimi_weekly_pace}` and the matching
-  `_elapsed` and `_pace_indicator`). Claude gains `{scoped_model}`,
-  `{scoped_pct}`, `{scoped_reset}` and the rest of that family, for the weekly
-  limit of a single model.
+  `_elapsed` and `_pace_indicator`), and their counts (`{kimi_window_used}`,
+  `{kimi_window_limit}`, `{kimi_window_remaining}` and the same for `weekly`).
+  Claude gains `{scoped_model}`, `{scoped_pct}`, `{scoped_reset}` and the rest of
+  that family, for the weekly limit of a single model.
 
 ### Changed
 

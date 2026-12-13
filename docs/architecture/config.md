@@ -35,4 +35,4 @@ The pure resolution helpers live in `lib/config-resolve.js`: `normalizeActive`, 
 
 # API keys
 
-An API key is taken from its environment variable when set, otherwise from the key typed in preferences, which lives in the keyring rather than in GSettings when there is one (see [secrets and the keyring](/architecture/secrets.md); `readConfig()` reads it through `secretSettings()`); the variable names and the two OAuth credential paths are configurable (see [vendors](/vendors/)).
+An API key is taken from its environment variable when set, otherwise from the key typed in preferences, which lives in the keyring rather than in GSettings when there is one (see [secrets and the keyring](/architecture/secrets.md); `readConfig()` reads it through `secretSettings()`); the variable names and the three OAuth credential paths (Claude, Codex and Kimi Code) are configurable (see [vendors](/vendors/)).

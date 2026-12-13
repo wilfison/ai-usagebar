@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:32-0300\n"
+"POT-Creation-Date: 2026-12-12 23:48-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Spanish\n"
@@ -199,6 +199,12 @@ msgstr "Variable de entorno de la clave de API"
 msgid "API key (inline)"
 msgstr "Clave de API (en línea)"
 
+#. Translators: the choice that lets the extension pick the region.
+#. Translators: the choice that lets the extension pick the currency.
+#: lib/prefs-rows.js
+msgid "Automatic"
+msgstr "Automática"
+
 #: lib/prefs-rows.js
 msgid "Region"
 msgstr "Región"
@@ -215,11 +221,6 @@ msgstr "China"
 #: lib/prefs-rows.js
 msgid "Balance currency"
 msgstr "Moneda del saldo"
-
-#. Translators: the choice that lets the extension pick the currency.
-#: lib/prefs-rows.js
-msgid "Automatic"
-msgstr "Automática"
 
 #: lib/prefs-rows.js lib/vendors/section-common.js
 msgid "Balance tank"
@@ -265,7 +266,7 @@ msgstr "Anthropic"
 msgid "Credentials path: empty uses ~/.claude/.credentials.json."
 msgstr "Ruta de credenciales: vacío usa ~/.claude/.credentials.json."
 
-#: lib/vendors/anthropic/meta.js
+#: lib/vendors/anthropic/meta.js lib/vendors/kimi/meta.js
 msgid "Credentials path"
 msgstr "Ruta de credenciales"
 
@@ -584,6 +585,17 @@ msgstr "Crédito de API prepagado"
 #: lib/vendors/kimi/meta.js
 msgid "Kimi"
 msgstr "Kimi"
+
+#. Translators: "Kimi Code" is a command line tool, usually keep untranslated.
+#: lib/vendors/kimi/meta.js
+msgid ""
+"Disabled by default. Needs an API key or, without one, a Kimi Code login. "
+"Credentials path: empty uses ~/.kimi-code/credentials/kimi-code.json. The "
+"automatic region follows Kimi Code."
+msgstr ""
+"Desactivado por defecto. Requiere una clave de API o, sin ella, una sesión "
+"iniciada en Kimi Code. Ruta de credenciales: vacío usa ~/.kimi-code/"
+"credentials/kimi-code.json. La región automática sigue a Kimi Code."
 
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js

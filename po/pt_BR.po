@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:32-0300\n"
+"POT-Creation-Date: 2026-12-12 23:48-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -199,6 +199,12 @@ msgstr "Variável de ambiente da chave de API"
 msgid "API key (inline)"
 msgstr "Chave de API (embutida)"
 
+#. Translators: the choice that lets the extension pick the region.
+#. Translators: the choice that lets the extension pick the currency.
+#: lib/prefs-rows.js
+msgid "Automatic"
+msgstr "Automática"
+
 #: lib/prefs-rows.js
 msgid "Region"
 msgstr "Região"
@@ -215,11 +221,6 @@ msgstr "China"
 #: lib/prefs-rows.js
 msgid "Balance currency"
 msgstr "Moeda do saldo"
-
-#. Translators: the choice that lets the extension pick the currency.
-#: lib/prefs-rows.js
-msgid "Automatic"
-msgstr "Automática"
 
 #: lib/prefs-rows.js lib/vendors/section-common.js
 msgid "Balance tank"
@@ -265,7 +266,7 @@ msgstr "Anthropic"
 msgid "Credentials path: empty uses ~/.claude/.credentials.json."
 msgstr "Caminho das credenciais: vazio usa ~/.claude/.credentials.json."
 
-#: lib/vendors/anthropic/meta.js
+#: lib/vendors/anthropic/meta.js lib/vendors/kimi/meta.js
 msgid "Credentials path"
 msgstr "Caminho das credenciais"
 
@@ -584,6 +585,17 @@ msgstr "Crédito pré-pago da API"
 #: lib/vendors/kimi/meta.js
 msgid "Kimi"
 msgstr "Kimi"
+
+#. Translators: "Kimi Code" is a command line tool, usually keep untranslated.
+#: lib/vendors/kimi/meta.js
+msgid ""
+"Disabled by default. Needs an API key or, without one, a Kimi Code login. "
+"Credentials path: empty uses ~/.kimi-code/credentials/kimi-code.json. The "
+"automatic region follows Kimi Code."
+msgstr ""
+"Desligado por padrão. Precisa de uma chave de API ou, sem ela, de um login "
+"do Kimi Code. Caminho das credenciais: vazio usa ~/.kimi-code/credentials/"
+"kimi-code.json. A região automática segue o Kimi Code."
 
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js

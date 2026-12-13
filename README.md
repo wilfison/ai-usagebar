@@ -46,7 +46,7 @@ the logo** under *Panel* in the settings.
 | **Z.AI / GLM** | Plan usage and reset times | API key |
 | **OpenRouter** | Credit balance and usage | API key |
 | **DeepSeek** | Balance, optional tank bar | API key |
-| **Kimi** | Weekly quota and 5h window, plan | API key |
+| **Kimi** | Weekly quota and 5h window, plan | Be logged in to Kimi Code, or an API key |
 | **Ollama Cloud** | Session and weekly usage, or monthly credits | API key ([create one](https://ollama.com/settings/keys)) |
 | **Moonshot** | API balance (global or China), optional tank bar | API key |
 | **MiniMax** | Token Plan interval and weekly usage, video pool | Token Plan API key |
@@ -54,7 +54,7 @@ the logo** under *Panel* in the settings.
 | **Grok (xAI)** | Prepaid API credit, optional tank bar (not the SuperGrok plan) | xAI management key |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
-Claude and Codex need no setup: the extension reads the login those tools already saved. The first time it sees an API-key provider whose key is already set (environment variable or settings), it turns that provider on; turn one off and it stays off.
+Claude and Codex need no setup: the extension reads the login those tools already saved. Kimi can use the Kimi Code login the same way, once you switch it on. The first time it sees an API-key provider whose key is already set (environment variable or settings), it turns that provider on; turn one off and it stays off.
 
 ## 📦 Install
 
@@ -190,6 +190,8 @@ count.
 
 - Claude: `~/.claude/.credentials.json` (refreshed automatically).
 - Codex: `~/.codex/auth.json`.
+- Kimi: `~/.kimi-code/credentials/kimi-code.json` (refreshed automatically), used
+  only without an API key.
 - Mistral: the key must be allowed to read billing usage (the organization
   needs the `see_org_inference_usage` permission); the card says so when it
   is not.
@@ -200,7 +202,7 @@ count.
 - OpenRouter also takes an optional management key
   (`OPENROUTER_MANAGEMENT_API_KEY`) to list your two latest models.
 - An environment variable wins over the key typed in settings. Variable names and
-  both paths can be changed in settings.
+  these paths can be changed in settings.
 
 </details>
 

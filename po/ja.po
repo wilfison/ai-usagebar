@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:32-0300\n"
+"POT-Creation-Date: 2026-12-12 23:48-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -198,6 +198,12 @@ msgstr "API キーの環境変数"
 msgid "API key (inline)"
 msgstr "API キー (直接入力)"
 
+#. Translators: the choice that lets the extension pick the region.
+#. Translators: the choice that lets the extension pick the currency.
+#: lib/prefs-rows.js
+msgid "Automatic"
+msgstr "自動"
+
 #: lib/prefs-rows.js
 msgid "Region"
 msgstr "リージョン"
@@ -214,11 +220,6 @@ msgstr "中国"
 #: lib/prefs-rows.js
 msgid "Balance currency"
 msgstr "残高の通貨"
-
-#. Translators: the choice that lets the extension pick the currency.
-#: lib/prefs-rows.js
-msgid "Automatic"
-msgstr "自動"
 
 #: lib/prefs-rows.js lib/vendors/section-common.js
 msgid "Balance tank"
@@ -259,7 +260,7 @@ msgstr "Anthropic"
 msgid "Credentials path: empty uses ~/.claude/.credentials.json."
 msgstr "認証情報のパス: 空の場合は ~/.claude/.credentials.json を使用します。"
 
-#: lib/vendors/anthropic/meta.js
+#: lib/vendors/anthropic/meta.js lib/vendors/kimi/meta.js
 msgid "Credentials path"
 msgstr "認証情報のパス"
 
@@ -577,6 +578,17 @@ msgstr "前払い API クレジット"
 #: lib/vendors/kimi/meta.js
 msgid "Kimi"
 msgstr "Kimi"
+
+#. Translators: "Kimi Code" is a command line tool, usually keep untranslated.
+#: lib/vendors/kimi/meta.js
+msgid ""
+"Disabled by default. Needs an API key or, without one, a Kimi Code login. "
+"Credentials path: empty uses ~/.kimi-code/credentials/kimi-code.json. The "
+"automatic region follows Kimi Code."
+msgstr ""
+"既定では無効です。API キー、またはキーがない場合は Kimi Code へのログインが必"
+"要です。認証情報のパス: 空の場合は ~/.kimi-code/credentials/kimi-code.json を"
+"使用します。リージョンの自動設定は Kimi Code に従います。"
 
 #. Translators: "Kimi" is a brand name, kept verbatim.
 #: lib/vendors/kimi/section.js

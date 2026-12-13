@@ -23,7 +23,7 @@ const LAYOUT = {
         ['entry', 'openrouter-management-key-env'], ['password', 'openrouter-management-key'],
     ],
     deepseek: [['switch', 'deepseek-enabled'], ['entry', 'deepseek-api-key-env'], ['password', 'deepseek-api-key'], ['combo', 'deepseek-currency'], ['spin', 'deepseek-display-limit']],
-    kimi: [['switch', 'kimi-enabled'], ['entry', 'kimi-api-key-env'], ['password', 'kimi-api-key']],
+    kimi: [['switch', 'kimi-enabled'], ['entry', 'kimi-api-key-env'], ['password', 'kimi-api-key'], ['entry', 'kimi-credentials-path'], ['combo', 'kimi-region']],
     ollama: [['switch', 'ollama-enabled'], ['entry', 'ollama-api-key-env'], ['password', 'ollama-api-key'], ['entry', 'ollama-plan']],
     moonshot: [
         ['switch', 'moonshot-enabled'], ['entry', 'moonshot-api-key-env'], ['password', 'moonshot-api-key'],

@@ -72,6 +72,17 @@ describe('parseUsage', () => {
         assertEqual(parseUsage('{"usage":{"limit":"100","used":"26"}}').weekly.utilizationPct, 26);
     });
 
+    it('keeps the counts, deriving the one that is missing', () => {
+        const counts = body => {
+            const w = parseUsage(body).weekly;
+            return [w.used, w.limit, w.remaining].join('/');
+        };
+        assertEqual(counts('{"usage":{"limit":"500","used":"123","remaining":"377"}}'), '123/500/377');
+        assertEqual(counts('{"usage":{"limit":100,"used":26}}'), '26/100/74');
+        assertEqual(counts('{"usage":{"limit":100,"remaining":74}}'), '26/100/74');
+        assertEqual(counts('{"usage":{"limit":100,"used":130}}'), '130/100/0');
+    });
+
     it('zero counts are valid', () => {
         assertEqual(parseUsage('{"usage":{"limit":"100","used":"0","remaining":"100"}}').weekly.utilizationPct, 0);
     });
@@ -207,7 +218,7 @@ describe('plan label', () => {
         assertThrows(() => codec.decode(MONTHLY)));
 
     it('a cache of the count-based shape is refused', () => {
-        assertEqual(CACHE_VERSION, 3);
+        assertEqual(CACHE_VERSION, 4);
         assertThrows(() => codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {plan: null, weekly: null, monthly: null,
             window: {limit: 0, used: 0, remaining: 0, resetAt: null}}})));
     });
@@ -332,6 +343,26 @@ describe('fakeSnapshot: per-kind percentages', () => {
 
 const PACE_NOW = new Date('2026-06-05T12:00:00Z');
 const halfway = windowMs => new Date(PACE_NOW.getTime() + windowMs / 2);
+
+describe('placeholders: counts', () => {
+    const COUNTS = ['used', 'limit', 'remaining'];
+    const read = (snapshot, key) => {
+        const m = placeholders(snapshot, renderCtx({now: PACE_NOW}));
+        return COUNTS.map(c => m.get(`kimi_${key}_${c}`)).join('/');
+    };
+
+    it('the 5h and weekly windows state their counts, zero included', () => {
+        assertEqual(read(parseUsage(STRING_NUMS), 'window'), '15/100/85');
+        assertEqual(read(parseUsage(STRING_NUMS), 'weekly'), '26/100/74');
+        assertEqual(read(parseUsage('{"usage":{"limit":100,"used":0}}'), 'weekly'), '0/100/100');
+        assertEqual(read(fakeSnapshot(40), 'window'), '40/100/60');
+    });
+
+    it('a window the account lacks leaves them empty', () => {
+        assertEqual(read(parseUsage(MONTHLY), 'weekly'), '//');
+        assertEqual(read(parseUsage('{"usage":{"limit":100,"used":26}}'), 'window'), '//');
+    });
+});
 
 describe('placeholders: elapsed aliases', () => {
     const block = windowMs => ({utilizationPct: 30, resetsAt: halfway(windowMs), windowMs});
