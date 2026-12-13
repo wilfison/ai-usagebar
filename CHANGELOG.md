@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.17.0] - 2026-12-13
 
 ### Added
 
@@ -18,12 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and reading a balance was not tested against a live account.
 - **Codex limits beside the main one.** When Codex reports extra named limits,
   the OpenAI card shows a row for each of their windows, with pace. A model you
-  cannot use right now gets a red row that says when it is back. In the label,
-  use `{oai_extra_limits}` and `{oai_unavailable_models}` (upstream v1.11.0).
+  cannot use right now gets a red row that says when it is back, or that it is at
+  capacity. In the label, use `{oai_extra_limits}` and `{oai_unavailable_models}`.
+  These limits do not change the label color or send notifications. Not tested
+  against a live account (upstream v1.11.0).
 - **Kimi without an API key.** Switch Kimi on and it uses the login of the Kimi
-  Code command line tool; an API key, when set, still wins. A new *Region*
-  setting picks kimi.com or kimi.ai, and by default follows Kimi Code. Not
-  tested against a live account.
+  Code command line tool, renewing it when needed; an API key, when set, still
+  wins. *Credentials path* points to a login kept elsewhere. Not tested against a
+  live account.
+- **A region for Kimi.** The new *Region* setting picks kimi.com (China) or
+  kimi.ai (Global), for the login and for an API key.
 - **More label placeholders.** Kimi's 5h and weekly windows gain the elapsed
   share and the pace (`{kimi_window_pace}`, `{kimi_weekly_pace}` and the matching
   `_elapsed` and `_pace_indicator`), and their counts (`{kimi_window_used}`,
@@ -36,12 +40,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fresh numbers when you come back.** After the computer wakes up or gets back
   online, providers with old numbers are refreshed within seconds instead of at
   the next scheduled refresh.
+- **Kimi follows the region of Kimi Code.** It always used kimi.com. Now, if Kimi
+  Code is installed for the global region, kimi.ai is used, even with an API key.
+  If your key is from kimi.com, set *Region* to *China*.
 
 ### Fixed
 
 - **Locking the screen no longer risks a logout.** Locking it at the exact moment
   the extension renewed a Claude or Codex login could lose the new login, and the
-  command line tool then asked to sign in again. The renewal now finishes first.
+  command line tool then asked to sign in again. The renewal now gets
+  up to 15 seconds to finish.
 
 ## [1.16.0] - 2026-12-12
 
