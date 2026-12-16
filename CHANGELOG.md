@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.1] - 2026-12-16
+
+### Fixed
+
+- **Low notification thresholds notify again.** With the threshold at 7% or
+  less, a window notified once and never again until it reset. It now notifies
+  again after its usage falls to 0% (upstream, unreleased).
+- **No repeat notification for a sliding window.** When a rolling window hovered
+  just below and above the threshold, its moving reset could look like a new
+  window and notify a second time (upstream, unreleased).
+- **The custom provider follows edited headers.** Changing the auth header, the
+  auth scheme or an extra header kept showing the reading fetched with the old
+  ones until the cache aged out. It is now fetched again at once, like an edited
+  URL or mapping (upstream, unreleased).
+- **Turning on *Show provider status* checks the status pages at once,** instead
+  of showing no incident until the next refresh.
+- **A key changed while the extension starts is used** from the first refresh,
+  and a *Refresh interval* changed at that moment no longer starts a refresh
+  before the keys are read.
+- **An incident is no longer shown again** when *Show provider status* is turned
+  off and back on right after a refresh.
+- **No more errors in the log** when the panel item is moved, or the extension
+  is disabled, with the popup open.
+
 ## [1.17.0] - 2026-12-13
 
 ### Added
