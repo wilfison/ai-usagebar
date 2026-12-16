@@ -29,7 +29,7 @@ sources:
 `decide()` in `lib/notify.js` is pure and runs only after a **fresh** fetch.[^notify] Its inputs come from the adapter's `notifyRows` (one `{key, label, percent, resetsAt}` per window, plus `windowMs` when the window has a known length) and `resetCredits` (`{title, expiresAt}`).
 
 - A window fires once at the threshold (default 97%).[^readme]
-- It re-arms when usage drops below threshold minus 7. When its reset moves more than 90 minutes later than the latest one recorded, it counts as a new window: still over the threshold, it fires again on that same fetch. The tolerance keeps jitter and a window sliding between fetches from re-firing.
+- It re-arms when usage drops below threshold minus 7; at a threshold of 7 or less, below that bound there is only 0%, so it re-arms at 0%. When its reset moves more than 90 minutes later than the latest one recorded, it counts as a new window: still over the threshold, it fires again on that same fetch. The tolerance keeps jitter and a window sliding between fetches from re-firing.
 - A reset credit fires once, 48 h before it expires.
 
 # Unused weekly quota

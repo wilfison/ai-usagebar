@@ -27,10 +27,10 @@ function run(rows, previous = null, extra = {}) {
 
 // Feeds each percentage through decide in turn, carrying the state, and
 // returns how many notifications each step fired.
-function sequence(steps) {
+function sequence(steps, extra = {}) {
     let state = null;
     return steps.map(step => {
-        const r = run([typeof step === 'number' ? row(step) : step], state);
+        const r = run([typeof step === 'number' ? row(step) : step], state, extra);
         state = r.state;
         return r.fired.length;
     });
@@ -71,6 +71,15 @@ describe('decide: threshold', () => {
 
     it('97 → 89 → 97 re-fires', () => {
         assertDeepEqual(sequence([97, 89, 97]), [1, 0, 1]);
+    });
+
+    it('a threshold of 7 or less re-arms at 0%', () => {
+        for (const threshold of [1, 5, 7])
+            assertDeepEqual(sequence([threshold, 0, threshold].map(p => row(p, null)), {threshold}), [1, 0, 1]);
+    });
+
+    it('a low threshold does not re-arm above 0%', () => {
+        assertDeepEqual(sequence([5, 1, 5, 0, 5].map(p => row(p, null)), {threshold: 5}), [1, 0, 0, 0, 1]);
     });
 
     it('a later reset re-arms while still above the threshold', () => {

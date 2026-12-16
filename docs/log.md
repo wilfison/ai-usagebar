@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-16
+
+- A notification threshold of 7 or less re-arms when usage falls to 0%: its re-arm bound, threshold minus 7, was 0 or below, so such a window never fired again until its reset moved. Port of upstream #769 (unreleased). Updated notifications.
+
 ## 2026-12-13
 
 - Dependabot checks the npm tooling and the GitHub Actions once a month, one grouped PR each. Updated testing.
