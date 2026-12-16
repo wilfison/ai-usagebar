@@ -132,6 +132,26 @@ describe('decide: reset tolerance', () => {
         assertDeepEqual(sequence(steps), [1, ...Array(29).fill(0)]);
     });
 
+    it('a sliding reset is followed inside the hysteresis band', () => {
+        let state = null;
+        const at = (minute, percent) => {
+            const now = new Date(NOW.getTime() + minute * MINUTE);
+            const r = run([row(percent, new Date(now.getTime() + 5 * HOUR))], state, {now});
+            state = r.state;
+            return r.fired.length;
+        };
+        const alerts = [];
+        for (let minute = 0; minute <= 120; minute += 5) {
+            if (at(minute, 99))
+                alerts.push(minute);
+        }
+        assertDeepEqual(alerts, [0]);
+        assertEqual(state.entries['Claude::session'].notifiedAt, NOW.getTime());
+        // Time just below the threshold still belongs to this crossing.
+        assertDeepEqual([at(180, 96), at(240, 99)], [0, 0]);
+        assertEqual(at(7 * 60, 99), 1);
+    });
+
     it('the record follows the latest reset and keeps its notifiedAt', () => {
         const first = run([row(100, R1)]);
         const later = run([row(100, shifted(5 * MINUTE))], first.state,

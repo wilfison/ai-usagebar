@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- A notified window follows its sliding reset also while usage sits inside the hysteresis band, below the threshold. Before, only readings at or over the threshold moved the recorded reset, so a rolling window hovering around the threshold could count its drift as a new window and fire again. Port of upstream dbffc91e (unreleased). Updated notifications.
 - A notification threshold of 7 or less re-arms when usage falls to 0%: its re-arm bound, threshold minus 7, was 0 or below, so such a window never fired again until its reset moved. Port of upstream #769 (unreleased). Updated notifications.
 
 ## 2026-12-13
