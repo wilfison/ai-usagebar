@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    validateMapping, mappingKey, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, authHeaderOf,
+    validateMapping, mappingKey, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
     DEFAULT_AUTH_HEADER,
 } from '../../../../lib/vendors/custom/mapping.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
@@ -134,6 +134,15 @@ describe('scale', () => {
         assertEqual(key === mappingKey(metric(0.1)), false);
         assertEqual(key === mappingKey(metric(undefined)), false);
         assertEqual(mappingKey({texts: [{label: 'A', value: '/a'}]}) === mappingKey({texts: [{label: 'A', value: '/b'}]}), false);
+    });
+
+    it('requestKey follows the headers, not their order, and holds none of them', () => {
+        const base = {authHeader: 'Authorization', authScheme: 'Bearer', extraHeaders: {'X-Team': 'core', 'X-Org': 'acme'}};
+        const key = requestKey(base);
+        assertEqual(/^[0-9a-f]{8}$/u.test(key), true);
+        assertEqual(key, requestKey({...base, extraHeaders: {'X-Org': 'acme', 'X-Team': 'core'}}));
+        for (const edit of [{authHeader: 'X-Api-Key'}, {authScheme: 'Token'}, {extraHeaders: {'X-Team': 'ops', 'X-Org': 'acme'}}, {extraHeaders: {}}])
+            assertEqual(key === requestKey({...base, ...edit}), false, JSON.stringify(edit));
     });
 });
 

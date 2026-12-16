@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {parseUsage, codec, targetKey} from '../../../../lib/vendors/custom/parser.js';
-import {requestHeaders} from '../../../../lib/vendors/custom/mapping.js';
+import {requestHeaders, requestKey} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
 import {customAdapter, looksLikeToken} from '../../../../lib/vendors/custom/adapter.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
@@ -212,6 +212,38 @@ describe('fetchSnapshot (custom): an edited mapping', () => {
         backdate(cache, 120);
         assertEqual(fetch(cache, httpStub(res(500, 'x')), usd).ok, false);
         assertEqual(fetch(cache, httpStub(res(500, 'x')), eur).stale, true);
+    }));
+});
+
+describe('fetchSnapshot (custom): edited headers', () => {
+    const cfg = extraHeaders => ({authHeader: 'Authorization', authScheme: 'Bearer', extraHeaders});
+    const fetch = (cache, http, c) => runSync(fetchSnapshot(deps(cache, http, {headers: requestHeaders(c, 'k'), request: requestKey(c)})));
+    const core = cfg({'X-Team': 'core-team-secret-1'});
+    const ops = cfg({'X-Team': 'ops'});
+
+    it('are fetched again inside the TTL, the same ones are served from the cache', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, LIVE)), core);
+        const same = httpStub(res(200, LIVE));
+        assertEqual(fetch(cache, same, core).ok, true);
+        assertEqual(same.calls.length, 0);
+        for (const c of [ops, {...ops, authScheme: 'Token'}]) {
+            const http = httpStub(res(200, LIVE));
+            fetch(cache, http, c);
+            assertEqual(http.calls.length, 1);
+        }
+    }));
+
+    it('never fall back to a reading fetched with other headers', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, LIVE)), core);
+        backdate(cache, 120);
+        assertEqual(fetch(cache, httpStub(res(500, 'x')), ops).ok, false);
+        assertEqual(fetch(cache, httpStub(res(500, 'x')), core).stale, true);
+    }));
+
+    it('the cache holds no header value', withTemp(({cache}) => {
+        fetch(cache, httpStub(res(200, LIVE)), core);
+        const onDisk = new TextDecoder().decode(runSync(cache.maybePayload()));
+        assertEqual(onDisk.includes('core-team-secret-1'), false);
     }));
 });
 

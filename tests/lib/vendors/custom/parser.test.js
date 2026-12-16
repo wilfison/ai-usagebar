@@ -145,7 +145,7 @@ describe('currency', () => {
     it('the "of" is translated', () =>
         assertEqual(amountText({used: 1, limit: 2, currency: null}, s => s.replace('of', 'de')), '1 de 2'));
     it('a cache from before the raw amount is refused', () => {
-        assertEqual(CACHE_VERSION, 4);
+        assertEqual(CACHE_VERSION, 5);
         let threw = false;
         try {
             codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {metrics: [], texts: []}}));
