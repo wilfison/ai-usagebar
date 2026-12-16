@@ -14,7 +14,7 @@ sources:
 
 # Overview
 
-`make upstream-diff FROM=<last synced tag>` clones or fast-forwards [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar) into `tmp/ai-usagebar-rust` and prints the CHANGELOG entries since that tag, then the commits and files touching code this port mirrors (our vendors, shared pacing/format/notify logic, its `gnome-extension/`), and only counts the rest (macOS, Windows, TUI, vendors we lack).[^tool] Triage starts from that list. The last synced tag is v1.58.0. The script follows the upstream paths in its `PORTED` list: one per vendor directory in `lib/vendors/` (derived, with a warning when upstream has no directory of that name), plus every shared module ported from upstream, which is kept by hand; a path missing there is only counted.
+`make upstream-diff FROM=<last synced tag>` clones or fast-forwards [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar) into `tmp/ai-usagebar-rust` and prints the CHANGELOG entries since that tag, then the commits and files touching code this port mirrors (our vendors, shared pacing/format/notify logic, its `gnome-extension/`), and only counts the rest (macOS, Windows, TUI, vendors we lack).[^tool] Triage starts from that list. The last synced tag is v1.58.0. The script follows the upstream paths in its `PORTED` list: one per vendor directory in `lib/vendors/` (derived, with a warning when upstream has no directory of that name), plus every shared module ported from upstream (`src/report.rs` among them, for the trend samples), which is kept by hand; a path missing there is only counted.
 
 # Steps
 
