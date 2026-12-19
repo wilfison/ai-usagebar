@@ -3,8 +3,8 @@
 # What changed in the upstream Rust widget since the tag we last synced with:
 # its CHANGELOG entries, and the commits and files that touch code we port
 # (our vendors, the shared pacing/format/notify logic, its GNOME extension).
-# Everything else (macOS, Windows, TUI, Omarchy, KDE, vendors we lack) is only
-# counted, so the triage starts from a short list.
+# Everything else (macOS, Windows, most of the TUI, Omarchy, KDE, vendors we
+# lack) is only counted, so the triage starts from a short list.
 #
 #   tools/upstream-diff.sh FROM_TAG [TO_REF]     e.g. tools/upstream-diff.sh v1.50.0
 #
@@ -20,7 +20,8 @@ FROM="${1:?usage: $0 FROM_TAG [TO_REF]}"
 TO="${2:-origin/main}"
 
 # Upstream paths that hold logic we port: every vendor here (upstream names its
-# directory by the same id), then the shared modules, kept by hand.
+# directory by the same id), then the shared modules and the one TUI file whose
+# rule we mirror, kept by hand.
 PORTED=()
 for meta in "$ROOT"/lib/vendors/*/meta.js; do
     PORTED+=("src/$(basename "$(dirname "$meta")")")
@@ -30,7 +31,7 @@ PORTED+=(
     src/pacing.rs src/countdown.rs src/format.rs src/display.rs src/notify.rs src/severity.rs
     src/context src/jwt.rs src/cache.rs src/history.rs
     src/balance.rs src/recommendation.rs src/detect.rs src/incident.rs
-    src/error.rs src/outcome.rs src/report.rs
+    src/error.rs src/outcome.rs src/report.rs src/vendor.rs src/tui/panels.rs
     gnome-extension
 )
 
