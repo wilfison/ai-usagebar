@@ -48,6 +48,6 @@ The [controller](/architecture/controller.md)'s `VendorSource` runs `fetchIncide
 
 # Rendering
 
-While the page flags the vendor, `VendorCard.setIncident()` colours the header name and appends `▲` in every card state (data, loading, error), and a data card opens with a warning row holding the title over the status label.[^card] Colours come from the theme: yellow degraded, orange partial outage, red major outage, blue maintenance,[^incident-view] brightened on a dark popup like other text. The panel label is unchanged.
+While the page flags the vendor, `VendorCard.setIncident()` colours the header name and the logo (over its brand colour, and the generic icon too) and appends `▲` to the name in every card state (data, loading, error), and a data card opens with a warning row holding the title over the status label.[^card] Colours come from the theme: yellow degraded, orange partial outage, red major outage, blue maintenance,[^incident-view] brightened on a dark popup like other text. The panel label is unchanged.
 
 The `provider-status` setting (on by default, *Behavior* page) turns it off; off, no status request is made[^vendor-source] and the marks clear on the next repaint. Turned on, the polled vendors with a status page are fetched at once.[^vendor-store] `AI_USAGEBAR_FAKE_INCIDENT=<severity>` (`tools/headless.sh start --fake-incident partial_outage`) answers every status page with a fake incident, see [headless](/development/headless.md).

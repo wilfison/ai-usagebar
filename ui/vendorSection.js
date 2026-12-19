@@ -13,12 +13,15 @@ const BLOCK_BREAKS = new Set(['group-heading', 'spacer']);
 // string comes from the caller or the section model.
 export class VendorCard {
     // `refreshLabel` names the header button; `onRefresh` runs on its click.
-    constructor({gicon, name, tooltip, refreshLabel, onRefresh}) {
+    // `brandColor` tints the logo, or null leaves it the text colour.
+    constructor({gicon, brandColor = null, name, tooltip, refreshLabel, onRefresh}) {
         this._name = name;
+        this._brandColor = brandColor;
         this._updated = '';
 
         this.item = new PopupMenu.PopupSubMenuMenuItem(name, true);
         this.item.icon.gicon = gicon;
+        this._tintIcon(brandColor);
         this.item.label.add_style_class_name('aiusagebar-vendor-name');
 
         this._plan = label('', {styleClass: 'aiusagebar-dim aiusagebar-vendor-plan'});
@@ -38,10 +41,17 @@ export class VendorCard {
         this.item.menu.addMenuItem(holder);
     }
 
-    // A status page incident colours the name and marks it; null clears both.
+    _tintIcon(color) {
+        this.item.icon.set_style(color ? `color: ${color};` : null);
+    }
+
+    // A status page incident colours the name and the logo, over its brand
+    // colour, and marks the name; null clears them.
     setIncident(incident, color) {
+        const tone = incident && color ? color : null;
         this.item.label.text = incident ? `${this._name} ▲` : this._name;
-        this.item.label.set_style(incident && color ? `color: ${color};` : null);
+        this.item.label.set_style(tone ? `color: ${tone};` : null);
+        this._tintIcon(tone ?? this._brandColor);
     }
 
     // The header button is held while this vendor's fetch is in flight.

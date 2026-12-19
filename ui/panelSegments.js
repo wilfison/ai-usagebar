@@ -33,10 +33,11 @@ export function badgeSignature(config) {
 
 // One badge + label per panel vendor, inside the indicator's button.
 export class PanelSegments {
-    // `vendorGicon(id)` is the vendor's logo as a GIcon.
-    constructor(controller, vendorGicon, extensionPath) {
+    // `vendorMark(id)` is the vendor's logo as `{gicon, color}`, the colour
+    // null for the text colour.
+    constructor(controller, vendorMark, extensionPath) {
         this._controller = controller;
-        this._vendorGicon = vendorGicon;
+        this._vendorMark = vendorMark;
         this._path = extensionPath;
         this._segments = new Map();     // vendorId -> {box, label, badge, mascot, mood}
         this._signature = '';
@@ -82,8 +83,10 @@ export class PanelSegments {
     // The vendor's logo, or its short code with logos off or for a vendor
     // without a mark of its own.
     _badge(id, config) {
-        if (config.showVendorIcons && vendorIconName(id) !== GENERIC_ICON)
-            return badgeIcon({gicon: this._vendorGicon(id)});
+        if (config.showVendorIcons && vendorIconName(id) !== GENERIC_ICON) {
+            const {gicon, color} = this._vendorMark(id);
+            return badgeIcon({gicon, style: color ? `color: ${color};` : null});
+        }
         return new St.Label({
             style_class: 'aiusagebar-panel-tag',
             text: vendorTag(id, config),

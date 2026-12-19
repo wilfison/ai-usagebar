@@ -6,7 +6,9 @@ Monochrome SVGs for the panel badge, the popup's vendor headers and the
 preferences pages. Each file is named `<id>-symbolic.svg`, where `<id>` is the
 vendor id from `lib/vendors.js`, so the extension finds a mark by name with no
 lookup table. The `-symbolic` suffix makes GNOME Shell and GTK recolor it to the
-surrounding text color, on light and dark themes.
+surrounding text color, on light and dark themes. On the panel and in the popup
+a mark whose vendor has a `brandColor` in its `meta.js` is drawn in that color
+instead.
 
 A vendor without a mark (only the user-named custom provider) uses the
 generic `ai-symbolic.svg`. Marks can be turned off in preferences

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Logos in their brand color.** The Claude, DeepSeek and Mistral logos are
+  drawn in the brand's own color on the panel and in the popup. Logos that are
+  black or white by design keep the text color, and a provider status incident
+  still colors the logo of its card (upstream v1.61.0).
+
 ### Fixed
 
 - **No pace for a window that already reset.** A reading kept after its reset

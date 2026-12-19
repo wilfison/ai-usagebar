@@ -8,7 +8,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {warnOnFailure} from '../lib/log.js';
-import {vendorIconName, GENERIC_ICON} from '../lib/vendors.js';
+import {vendorIconName, vendorBrandColor, GENERIC_ICON} from '../lib/vendors.js';
 import {shownMood} from '../lib/shown-mood.js';
 import {footerRow} from '../lib/vendors/section-common.js';
 import {VendorCards} from './vendorCards.js';
@@ -40,14 +40,21 @@ class Indicator extends PanelMenu.Button {
         this._cancellable = new Gio.Cancellable();
         this._renderTimeoutId = null;
 
-        const vendorGicon = id => extensionIcon(extensionPath, controller.config.showVendorIcons ? vendorIconName(id) : GENERIC_ICON);
-        this._segments = new PanelSegments(controller, vendorGicon, extensionPath);
+        // With logos off the generic icon stands in, in the text colour.
+        const vendorMark = id => {
+            const logos = controller.config.showVendorIcons;
+            return {
+                gicon: extensionIcon(extensionPath, logos ? vendorIconName(id) : GENERIC_ICON),
+                color: logos ? vendorBrandColor(id) : null,
+            };
+        };
+        this._segments = new PanelSegments(controller, vendorMark, extensionPath);
         this.add_child(this._segments.actor);
 
         this._tooltip = new Tooltip();
 
         // The cards go in above the separator on every (re)build.
-        this._cards = new VendorCards(controller, this.menu, this._tooltip, vendorGicon, new EmptyState(extensionPath, openPreferences));
+        this._cards = new VendorCards(controller, this.menu, this._tooltip, vendorMark, new EmptyState(extensionPath, openPreferences));
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._actions = new ActionBar(this._tooltip, extensionPath, [
             {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},

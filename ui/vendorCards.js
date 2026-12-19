@@ -11,12 +11,12 @@ import {badgeSignature} from './panelSegments.js';
 // The popup's cards, one per enabled vendor, at the top of `menu`, or
 // the empty state with none.
 export class VendorCards {
-    // `vendorGicon(id)` is the vendor's logo as a GIcon.
-    constructor(controller, menu, tooltip, vendorGicon, emptyState) {
+    // `vendorMark(id)` is the vendor's logo as `{gicon, color}`.
+    constructor(controller, menu, tooltip, vendorMark, emptyState) {
         this._controller = controller;
         this._menu = menu;
         this._tooltip = tooltip;
-        this._vendorGicon = vendorGicon;
+        this._vendorMark = vendorMark;
         this._empty = emptyState.item;
         menu.addMenuItem(this._empty);
         this._cards = new Map();  // vendorId -> VendorCard
@@ -53,8 +53,10 @@ export class VendorCards {
         this._cards.clear();
 
         enabledVendors(config).forEach((id, idx) => {
+            const {gicon, color} = this._vendorMark(id);
             const card = new VendorCard({
-                gicon: this._vendorGicon(id),
+                gicon,
+                brandColor: color,
                 name: vendorLabel(id, config),
                 tooltip: this._tooltip,
                 refreshLabel: _('Refresh now'),
