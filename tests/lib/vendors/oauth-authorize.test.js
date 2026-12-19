@@ -65,12 +65,11 @@ describe('settleRefresh', () => {
         assertEqual(Object.isFrozen(r), false);
         assertDeepEqual(writes(cache), []);
     });
-    it('a schema failure records its message', () => {
+    it('a schema failure is its own error, not a lost login', () => {
         const cache = memCache();
         const r = settle({ok: false, kind: 'schema', message: 'missing access_token'}, cache);
         assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message: 'missing access_token'}]]);
-        assertEqual(r.kind, 'error');
-        assertEqual('status' in r, false);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'failed', message: 'missing access_token'});
     });
 });
 
@@ -123,11 +122,12 @@ describe('authorizeOAuth', () => {
         assertEqual(r.message, 'no access token; run `claude` to log in');
         assertEqual(r.plan, 'Pro');
     });
-    it('a failed refresh stops the fetch with the extras', () => {
-        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'other', message: 'nope'}});
+    it('an unusable refresh answer stops the fetch with the extras, without a login hint', () => {
+        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'schema', message: 'nope'}});
         assertEqual(r.kind, 'error');
-        assertEqual(r.code, 'token-refresh-failed');
-        assertEqual(r.loginCommand, 'claude');
+        assertEqual(r.code, 'failed');
+        assertEqual(r.message, 'nope');
+        assertEqual('loginCommand' in r, false);
         assertEqual(r.plan, 'Pro');
     });
     it('a transport failure is loading, without extras', () => {

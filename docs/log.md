@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- A token refresh answered with a 2xx that cannot be used (`kind: 'schema'`) is a `failed` error with its own message instead of `token-refresh-failed` with a login hint: the answer says nothing about the refresh token. Shared by Anthropic, OpenAI and Kimi through `settleRefresh()`. Port of the missing part of upstream #789 (v1.60.0); a transport failure with no cache stays `loading()` here on purpose. Updated fetch pipeline.
 - A window whose reset is at or before now is `neutral` in `calc()`: no glyph, marker, pace alert or footnote, and the pace tokens read as with no reset (`{*_elapsed}` 0, `{*_pace}` empty, `{*_pace_pts}` "on track"). At 100% it stays `limit`, so "Limit reached" holds until a new reading. Before, a stale reading showed "100% elapsed" with a pace verdict for a window that was over. Port of upstream #791 (v1.60.0), which guards its TUI rows the same way. Updated pace.
 
 ## 2026-12-16
