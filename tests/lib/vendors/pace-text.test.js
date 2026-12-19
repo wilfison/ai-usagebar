@@ -87,6 +87,12 @@ describe('paceFields', () => {
         assertDeepEqual(paceFields(30, null, palette), {color: '#g', paceGlyph: ''});
     });
 
+    it('a reset already past → no glyph, marker, alert or footnote', () => {
+        const now = new Date(2026, 4, 23, 12, 0, 0);
+        const stale = calc({usagePct: 23, reset: new Date(now.getTime() - 10 * 60 * 1000), now, windowMs: 5 * 3600 * 1000});
+        assertDeepEqual(paceFields(23, stale, palette), {color: '#g', paceGlyph: '', paceAlert: '', paceFootnote: ''});
+    });
+
     it('ok → glyph, marker and footnote; a calm row has no tail colour', () => {
         const f = paceFields(30, pace('ok', {verdict: 'calm'}), palette);
         assertEqual(f.paceGlyph, '↓');

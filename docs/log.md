@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-19
+
+- A window whose reset is at or before now is `neutral` in `calc()`: no glyph, marker, pace alert or footnote, and the pace tokens read as with no reset (`{*_elapsed}` 0, `{*_pace}` empty, `{*_pace_pts}` "on track"). At 100% it stays `limit`, so "Limit reached" holds until a new reading. Before, a stale reading showed "100% elapsed" with a pace verdict for a window that was over. Port of upstream #791 (v1.60.0), which guards its TUI rows the same way. Updated pace.
+
 ## 2026-12-16
 
 - Upstream sync to v1.59.0, plus three fixes after it (unreleased): re-arm at 0% for thresholds of 7 or less (#769), a sliding reset followed inside the hysteresis band (dbffc91e) and custom provider readings bound to the request headers (#768), each in its own entry below. Already covered here: a 429 wait kept when the cached reading is rejected (#750), a Kimi token refresh answering 408, 429 or 5xx (#752), Kimi pace tokens (#754, ported 2026-12-12), `scale` for custom rows (#714), the DeepSeek currency (#741, a setting here), Codex pace in the tooltip, and the trend and priorities fixes (`uniqueKeys()` keys series by row). Left out: OpenKodo, Venice, the Anthropic API vendor, Synthetic refills and Antigravity (vendors this port lacks), Omarchy, KDE, legacy macOS, macOS and tray changes, the Rust dependency bumps, and the pacing overflow of 8fef55cb (JS numbers, and the tolerance is not a setting here). The status page components still exist; `status.openai.com` currently sends no `incidents`, so only its component status marks OpenAI. Last synced tag is now v1.59.0. Updated upstream sync.

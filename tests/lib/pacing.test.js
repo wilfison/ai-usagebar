@@ -50,8 +50,16 @@ describe('calc: neutral / clamp branches', () => {
         assertEqual(p.elapsedPct, 0);
     });
 
-    it('elapsedPct clamps to 100 when past reset', () => {
-        const p = calc({usagePct: 50, reset: at(-HOUR), now, windowMs: FIVE_H, tolerance: 5});
+    it('a reset already past returns neutral', () => {
+        assertDeepEqual(calc({usagePct: 23, reset: at(-10 * MINUTE), now, windowMs: FIVE_H, tolerance: 5}), NEUTRAL);
+    });
+
+    it('a reset at this instant returns neutral', () => {
+        assertDeepEqual(calc({usagePct: 23, reset: now, now, windowMs: FIVE_H, tolerance: 5}), NEUTRAL);
+    });
+
+    it('elapsedPct reaches 100 in the last second before the reset', () => {
+        const p = calc({usagePct: 50, reset: at(1), now, windowMs: FIVE_H, tolerance: 5});
         assertEqual(p.elapsedPct, 100);
     });
 });
@@ -96,17 +104,18 @@ describe('calc: pacing math', () => {
     });
 
     it('tolerance upper edge: exactly +5 pp → on track, +6 → ahead (elapsed=100)', () => {
-        // elapsed=100 makes pacingX100 == usagePct, so the band edge is exact.
-        const onEdge = calc({usagePct: 105, reset: at(-HOUR), now, windowMs: FIVE_H, tolerance: 5});
+        // elapsed=100 (the last second of the window) makes pacingX100 == usagePct,
+        // so the band edge is exact.
+        const onEdge = calc({usagePct: 105, reset: at(1), now, windowMs: FIVE_H, tolerance: 5});
         assertEqual(onEdge.ratioPace, Pace.ON_TRACK);
-        const justOver = calc({usagePct: 106, reset: at(-HOUR), now, windowMs: FIVE_H, tolerance: 5});
+        const justOver = calc({usagePct: 106, reset: at(1), now, windowMs: FIVE_H, tolerance: 5});
         assertEqual(justOver.ratioPace, Pace.AHEAD);
     });
 
     it('tolerance lower edge: exactly -5 pp → on track, -6 → under (elapsed=100)', () => {
-        const onEdge = calc({usagePct: 95, reset: at(-HOUR), now, windowMs: FIVE_H, tolerance: 5});
+        const onEdge = calc({usagePct: 95, reset: at(1), now, windowMs: FIVE_H, tolerance: 5});
         assertEqual(onEdge.ratioPace, Pace.ON_TRACK);
-        const justUnder = calc({usagePct: 94, reset: at(-HOUR), now, windowMs: FIVE_H, tolerance: 5});
+        const justUnder = calc({usagePct: 94, reset: at(1), now, windowMs: FIVE_H, tolerance: 5});
         assertEqual(justUnder.ratioPace, Pace.UNDER);
     });
 
@@ -177,8 +186,8 @@ describe('calc: state', () => {
         assertEqual(calc({usagePct: 0, reset: into(WEEK, MINUTE), now, windowMs: WEEK}).state, 'ok');
     });
 
-    it('a reset already in the past is not estimating', () => {
-        assertEqual(calc({usagePct: 7, reset: at(-MINUTE), now, windowMs: WEEK}).state, 'ok');
+    it('a reset already past keeps the limit, with no pace', () => {
+        assertDeepEqual(calc({usagePct: 100, reset: at(-MINUTE), now, windowMs: WEEK}), {...NEUTRAL, state: 'limit'});
     });
 });
 

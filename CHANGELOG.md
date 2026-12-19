@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **No pace for a window that already reset.** A reading kept after its reset
+  time, such as a stale card, showed "100% elapsed · 77pts under · on pace for
+  23%" and a pace arrow. A window whose reset has passed now shows no pace at
+  all (upstream v1.60.0).
+
 ## [1.17.1] - 2026-12-16
 
 ### Fixed

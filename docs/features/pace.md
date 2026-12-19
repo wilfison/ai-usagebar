@@ -25,8 +25,8 @@ sources:
 | State | When |
 | --- | --- |
 | `estimating` | First 1% of the window (clamped to 60 s to 1 h) while usage is above zero |
-| `limit` | Usage at 100% |
-| `neutral` | No reset instant |
+| `limit` | Usage at 100%, also after the reset has passed |
+| `neutral` | No reset instant, or one already past below 100% (a stale reading whose window is over) |
 | `ok` | Otherwise |
 
 Only `ok` shows a pace glyph (`↑` ahead, `→` on track, `↓` under); the marker is drawn for `ok` and `estimating`.
