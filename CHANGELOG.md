@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.18.0] - 2026-12-19
 
 ### Added
 
@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **No pace for a window that already reset.** A reading kept after its reset
   time, such as a stale card, showed "100% elapsed · 77pts under · on pace for
-  23%" and a pace arrow. A window whose reset has passed now shows no pace at
-  all (upstream v1.60.0).
+  23%" and a pace arrow. A window whose reset has passed now shows no pace; one
+  at its limit still says "Limit reached" until a new reading (upstream
+  v1.60.0).
 - **A broken answer to a token refresh no longer asks you to sign in again.**
   When the Claude, Codex or Kimi token endpoint answered with something
   unusable, the card said "Token refresh failed: run `claude` to sign in again".

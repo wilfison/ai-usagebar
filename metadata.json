@@ -3,8 +3,8 @@
   "description": "Monitor AI plan usage in the top panel: Claude, OpenAI Codex, Z.AI/GLM, OpenRouter, DeepSeek, Kimi, Ollama Cloud, Moonshot, MiniMax, Mistral, Grok (xAI), and a custom JSON provider - inspired by akitaonrails/ai-usagebar",
   "uuid": "ai-usagebar@wilfison",
   "url": "https://github.com/wilfison/ai-usagebar",
-  "version": 26,
-  "version-name": "1.17.1",
+  "version": 27,
+  "version-name": "1.18.0",
   "settings-schema": "org.gnome.shell.extensions.ai-usagebar",
   "gettext-domain": "ai-usagebar@wilfison",
   "shell-version": [
