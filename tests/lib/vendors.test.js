@@ -56,12 +56,6 @@ describe('vendorBrandColor', () => {
     it('a coloured mark', () => assertEqual(vendorBrandColor('anthropic'), '#d97757'));
     it('a black or white mark has none', () => assertEqual(vendorBrandColor('openai'), null));
     it('an unknown vendor has none', () => assertEqual(vendorBrandColor('nope'), null));
-    it('each is a lowercase #rrggbb, on a vendor with a mark of its own', () => {
-        for (const v of VENDORS.filter(x => 'brandColor' in x)) {
-            assertEqual(/^#[0-9a-f]{6}$/u.test(v.brandColor), true, v.id);
-            assertEqual(Boolean(v.genericIcon), false, v.id);
-        }
-    });
 });
 
 describe('vendorIconName', () => {

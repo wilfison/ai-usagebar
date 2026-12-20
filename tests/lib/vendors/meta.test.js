@@ -43,6 +43,12 @@ for (const meta of VENDORS) {
             assertEqual(typeof meta.label, 'string');
             assertEqual(typeof meta.detectable, 'boolean');
         });
+        it('tints only a mark of its own, with a lowercase #rrggbb', () => {
+            if (!('brandColor' in meta))
+                return;
+            assertEqual(/^#[0-9a-f]{6}$/u.test(meta.brandColor), true, meta.brandColor);
+            assertEqual(Boolean(meta.genericIcon), false);
+        });
         it('reads only schema keys, with their type', () => {
             for (const [key, type] of read) {
                 assertEqual(SCHEMA_KEYS.includes(key), true, key);
