@@ -5,14 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.19.0] - 2026-12-22
 
 ### Added
 
 - **Codex individual spending limit.** ChatGPT Business accounts with a
   spending cap of their own now see it in the popup, with the share used and
   when it resets, and on the panel when the plan has no 5h or weekly window.
-  The new `{oai_spend_pct}` and `{oai_spend_reset}` tokens show it in any
+  It raises the usage alert and draws a trend line like the other windows,
+  and the new `{oai_spend_pct}` and `{oai_spend_reset}` tokens show it in any
   format (upstream v1.62.0).
 
 ### Fixed
