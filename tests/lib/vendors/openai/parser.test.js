@@ -195,7 +195,31 @@ describe('parseUsage: individual spending limit', () => {
         assertEqual(parseUsage(spend({used_percent: 135}), null).spendLimit.utilizationPct, 100);
     });
 
-    it('a negative or non-numeric share is a shape change', () => {
+    it('beside a 5h or 7d window a bad share is dropped, and the windows stay', () => {
+        for (const bad of [-5, '', 'lots', true]) {
+            const s = parseUsage(JSON.stringify({
+                rate_limit: {primary_window: {used_percent: 12, limit_window_seconds: 18000}},
+                spend_control: {individual_limit: {used_percent: bad}},
+            }), null);
+            assertEqual(s.session.utilizationPct, 12);
+            assertEqual(s.spendLimit, null);
+        }
+    });
+
+    it('code review or a named limit is a reading too', () => {
+        const bad = {individual_limit: {used_percent: -5}};
+        const review = parseUsage(JSON.stringify({code_review_rate_limit: {primary_window: {used_percent: 30}}, spend_control: bad}), null);
+        assertEqual(review.codeReview.utilizationPct, 30);
+        assertEqual(review.spendLimit, null);
+        const named = parseUsage(JSON.stringify({
+            additional_rate_limits: [{limit_name: 'Spark', rate_limit: {primary_window: {used_percent: 40, limit_window_seconds: 18000}}}],
+            spend_control: bad,
+        }), null);
+        assertEqual(named.additionalLimits.length, 1);
+        assertEqual(named.spendLimit, null);
+    });
+
+    it('alone, a negative or non-numeric share is a shape change', () => {
         for (const bad of [-5, 'lots', true]) {
             let error = null;
             try {
