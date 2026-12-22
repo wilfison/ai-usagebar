@@ -98,6 +98,17 @@ describe('decide: threshold', () => {
         assertDeepEqual(sequence([row(97, R1), row(97, null)]), [1, 0]);
     });
 
+    it('a new window re-arms inside the hysteresis band, before a reading without reset', () => {
+        assertDeepEqual(sequence([row(98, R1), row(96, R2), row(100, null), row(100, null)]), [1, 0, 1, 0]);
+    });
+
+    it('two rows sharing a key are deduped apart', () => {
+        const twins = [row(98, R1, 'scoped:Opus', 'Opus'), row(92, R2, 'scoped:Opus', 'Opus')];
+        const first = run(twins);
+        assertEqual(first.fired.length, 1);
+        assertEqual(run(twins, first.state).fired.length, 0);
+    });
+
     it('each window is keyed separately', () => {
         const {fired, state} = run([row(97), row(99, R2, 'weekly', 'Weekly')]);
         assertEqual(fired.length, 2);

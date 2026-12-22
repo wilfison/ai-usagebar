@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **A quota alert fires again in a new window.** When a window reset while
+  usage sat just under the alert threshold, and the next reading crossed it
+  without a reset time, no alert was shown (upstream v1.62.0).
+
 ## [1.18.0] - 2026-12-19
 
 ### Added

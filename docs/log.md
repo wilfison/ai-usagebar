@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-22
+
+- A threshold alert re-arms as soon as its window resets, also inside the hysteresis band. Before, the key kept its record with the old reset, so when the next reading crossed the threshold without a reset, no alert fired. `decide()` drops the entry on a new window, and keys rows through `uniqueKeys()` (as the trend does), so two rows a vendor names alike no longer share one entry and re-arm each other. Port of upstream 9c3010f6 (v1.62.0). Updated notifications.
+
 ## 2026-12-19
 
 - `PORTED` in `tools/upstream-diff.sh` also follows `src/usage.rs`: it holds every vendor's snapshot type and rules derived from them (the extra usage percentage, amount parsing, Kimi's worst window), so a fix made only there would have been counted under "Elsewhere", as #791 was. Updated upstream sync.
