@@ -146,6 +146,32 @@ describe('buildSection (openai)', () => {
     });
 });
 
+describe('buildSection (openai): individual spending limit', () => {
+    const spendLimit = {utilizationPct: 24, resetsAt: new Date(NOW.getTime() + 60 * MIN), windowMs: null};
+
+    it('alone, it replaces the no-windows row, and an empty balance hides Credits', () => {
+        const s = {...base(), session: null, weekly: null, spendLimit, credits: {balance: '', hasCredits: true, unlimited: false}};
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
+        assertDeepEqual(m.rows.map(r => r.kind), ['window', 'footer']);
+        assertEqual(m.rows[0].title, 'Individual limit');
+        assertEqual(m.rows[0].pct, 24);
+        assertEqual(m.rows[0].reset, '1h 00m');
+        assertEqual(m.rows[0].paceGlyph, '');
+        assertEqual(m.rows[0].paceFootnote, undefined);
+    });
+
+    it('comes after the Codex windows', () => {
+        const m = buildSection({...base(), spendLimit}, META, renderCtx({now: NOW, theme}));
+        assertDeepEqual(m.rows.map(r => r.title ?? r.kind), ['Codex 5h', 'Codex weekly', 'Individual limit', 'footer']);
+    });
+
+    it('an unlimited balance still shows Credits', () => {
+        const s = {...base(), credits: {balance: '', hasCredits: true, unlimited: true}};
+        const m = buildSection(s, META, renderCtx({now: NOW, theme}));
+        assertEqual(m.rows.some(r => r.text === 'Credits'), true);
+    });
+});
+
 describe('buildSection (openai): injected translator', () => {
     const T = (s) => `«${s}»`;
 

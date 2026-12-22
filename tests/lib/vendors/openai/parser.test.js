@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    parseUsage, codec, fakeSnapshot, SESSION_MS, WEEKLY_MS, parseResetCredits, mergeResetCredits, creditCount,
+    parseUsage, codec, fakeSnapshot, SESSION_MS, WEEKLY_MS, parseResetCredits, mergeResetCredits, creditCount, SchemaError,
 } from '../../../../lib/vendors/openai/parser.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../../_assert.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
@@ -173,6 +173,47 @@ describe('parseUsage', () => {
     });
 });
 
+describe('parseUsage: individual spending limit', () => {
+    const spend = limit => JSON.stringify({plan_type: 'business', rate_limit: null, spend_control: {individual_limit: limit}});
+
+    it('reads a Business cap with no windows', () => {
+        const s = parseUsage(spend({unit: 'credit', used_percent: 24, remaining_percent: 76, reset_at: 1800000000}), null);
+        assertDeepEqual(s.spendLimit, {utilizationPct: 24, resetsAt: new Date(1800000000 * 1000), windowMs: null});
+        assertEqual(s.session, null);
+        assertEqual(s.weekly, null);
+    });
+
+    it('takes numeric strings and a reset relative to the reading', () => {
+        const before = Date.now();
+        const s = parseUsage(spend({used_percent: '24.4', reset_after_seconds: 3600}), null);
+        assertEqual(s.spendLimit.utilizationPct, 24);
+        const ms = s.spendLimit.resetsAt.getTime();
+        assertEqual(ms >= before + 3600_000 && ms <= Date.now() + 3600_000, true);
+    });
+
+    it('shows an overage as 100', () => {
+        assertEqual(parseUsage(spend({used_percent: 135}), null).spendLimit.utilizationPct, 100);
+    });
+
+    it('a negative or non-numeric share is a shape change', () => {
+        for (const bad of [-5, 'lots', true]) {
+            let error = null;
+            try {
+                parseUsage(spend({used_percent: bad}), null);
+            } catch (e) {
+                error = e;
+            }
+            assertEqual(error instanceof SchemaError, true);
+        }
+    });
+
+    it('no share, no limit', () => {
+        assertEqual(parseUsage(spend({used_percent: null, reset_at: 1800000000}), null).spendLimit, null);
+        assertEqual(parseUsage(spend(null), null).spendLimit, null);
+        assertEqual(parseUsage(REAL, null).spendLimit, null);
+    });
+});
+
 describe('cache round-trip', () => {
     it('restores windows, dates and credits; rejects a raw body', () => {
         const snap = parseUsage(JSON.stringify(Object.assign(JSON.parse(REAL),
@@ -205,6 +246,13 @@ describe('fakeSnapshot: per-kind percentages', () => {
         assertEqual(s.weekly.utilizationPct, 20);
         assertEqual(s.codeReview.utilizationPct, 90);
         assertEqual(peakUsage(s).percent, 90);
+    });
+
+    it('the spending limit takes its own kind, with no window length', () => {
+        const s = fakeSnapshot({base: 10, spend: 95});
+        assertEqual(s.spendLimit.utilizationPct, 95);
+        assertEqual(s.spendLimit.windowMs, null);
+        assertEqual(peakUsage(s).percent, 95);
     });
 });
 

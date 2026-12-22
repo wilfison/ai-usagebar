@@ -66,7 +66,7 @@ watch:
 # Launch a throwaway nested gnome-shell to test live. Dev overrides:
 # AI_USAGEBAR_FAKE_PCT=23 (synthetic snapshot at that percentage),
 # AI_USAGEBAR_FAKE_PCT_WEEKLY=95 (one window kind: SESSION, WEEKLY, MONTHLY,
-#   SONNET, SCOPED, MCP, CODE_REVIEW, CREDITS; unset kinds take FAKE_PCT, else 0),
+#   SONNET, SCOPED, MCP, CODE_REVIEW, CREDITS, SPEND; unset kinds take FAKE_PCT, else 0),
 # AI_USAGEBAR_FAKE_ELAPSED=62 (share of every fake window already passed),
 # AI_USAGEBAR_FAKE_TREND=1 (seed each fake window's trend line),
 # AI_USAGEBAR_FAKE_ERROR=zai,openai:stale or * (fail, or serve stale data),
@@ -81,7 +81,7 @@ run:
 # An isolated headless gnome-shell driven from the command line (eval, probe,
 # click, keys, prefs, shot): see tools/headless.sh for every subcommand.
 # make headless FAKE_PCT=40 FAKE_PCT_WEEKLY=95 FAKE_ELAPSED=60 FAKE_TREND=1 DARK=1 LANG_UNDER_TEST=pt_BR
-FAKE_PCT_KINDS := session weekly monthly sonnet scoped mcp code-review credits
+FAKE_PCT_KINDS := session weekly monthly sonnet scoped mcp code-review credits spend
 fake_pct_var = FAKE_PCT_$(subst -,_,$(shell echo $(1) | tr a-z A-Z))
 headless:
 	@./tools/headless.sh start $(if $(FAKE_PCT),--fake-pct $(FAKE_PCT)) \

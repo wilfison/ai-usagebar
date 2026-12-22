@@ -66,7 +66,7 @@ Also honoured by `make run`:[^fake]
 | Variable | Effect |
 | --- | --- |
 | `AI_USAGEBAR_FAKE_PCT` | Every adapter returns `fakeSnapshot(pcts, now, config)`, custom provider included |
-| `AI_USAGEBAR_FAKE_PCT_<KIND>` | One window kind, for every vendor that has it: `SESSION`, `WEEKLY`, `MONTHLY`, `SONNET`, `SCOPED`, `MCP`, `CODE_REVIEW`, `CREDITS`. Any of them turns synthetic usage on; an unset kind takes `AI_USAGEBAR_FAKE_PCT`, or 0 without it. `tools/headless.sh start --fake-pct-<kind> N` (`--fake-pct-code-review`) and `make headless FAKE_PCT_<KIND>=N` pass them |
+| `AI_USAGEBAR_FAKE_PCT_<KIND>` | One window kind, for every vendor that has it: `SESSION`, `WEEKLY`, `MONTHLY`, `SONNET`, `SCOPED`, `MCP`, `CODE_REVIEW`, `CREDITS`, `SPEND` (OpenAI's individual spending limit). Any of them turns synthetic usage on; an unset kind takes `AI_USAGEBAR_FAKE_PCT`, or 0 without it. `tools/headless.sh start --fake-pct-<kind> N` (`--fake-pct-code-review`) and `make headless FAKE_PCT_<KIND>=N` pass them |
 | `AI_USAGEBAR_FAKE_ELAPSED` | How much of every fake window has passed (0..100, default 0), so pace, the "on pace for" projection and the pace marker have something to show. Alone it fakes nothing |
 | `AI_USAGEBAR_FAKE_TREND` | `1`: each fake window's [usage trend](/features/usage-trend.md) starts from a seeded rising line ending at its percentage, instead of waiting for three fetches |
 | `AI_USAGEBAR_PREFS_PAGE` | A nav id (`popup`, `anthropic`...): the preferences open on that page |

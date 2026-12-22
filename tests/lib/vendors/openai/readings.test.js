@@ -145,6 +145,45 @@ describe('placeholders: session_/weekly_ pace aliases', () => {
     });
 });
 
+describe('readings: individual spending limit', () => {
+    const now = new Date('2026-06-05T00:00:00Z');
+    const resetAt = Math.floor(now.getTime() / 1000) + 3600;
+    const usage = extra => parseUsage(JSON.stringify({plan_type: 'business', spend_control: {individual_limit: {used_percent: 90, reset_at: resetAt}}, ...extra}), null);
+
+    it('counts in the peak and the severity', () => {
+        const s = usage({rate_limit: {primary_window: {used_percent: 12, limit_window_seconds: 18000}}});
+        assertEqual(peakUsage(s).percent, 90);
+        assertEqual(openaiAdapter.severity(s), Severity.CRITICAL);
+    });
+
+    it('fills its own tokens, and the session ones only with no window', () => {
+        const alone = placeholders(usage({}), renderCtx({now}));
+        assertEqual(alone.get('oai_spend_pct'), '90');
+        assertEqual(alone.get('oai_spend_reset'), '1h 00m');
+        assertEqual(substitute('{session_pct}% · {session_reset}', alone), '90% · 1h 00m');
+        assertEqual(alone.get('session_pace'), '');
+
+        const withSession = placeholders(usage({rate_limit: {primary_window: {used_percent: 12, limit_window_seconds: 18000}}}), renderCtx({now}));
+        assertEqual(withSession.get('session_pct'), '12');
+        assertEqual(withSession.get('oai_spend_pct'), '90');
+    });
+
+    it('its tokens are empty without a limit', () => {
+        const m = placeholders(parseUsage(REAL, null), renderCtx({now}));
+        assertEqual(m.get('oai_spend_pct'), '');
+        assertEqual(m.get('oai_spend_reset'), '');
+    });
+
+    it('is a notify row, so it alerts and draws a trend like a window', () => {
+        const rows = notifyRows(usage({}), renderCtx({now}));
+        assertEqual(rows.length, 1);
+        assertEqual(rows[0].key, 'spend');
+        assertEqual(rows[0].label, 'Individual limit');
+        assertEqual(rows[0].percent, 90);
+        assertEqual('windowMs' in rows[0], false);
+    });
+});
+
 describe('notifyRows / resetCredits', () => {
     const w = pct => ({utilizationPct: pct, resetsAt: null, windowMs: WEEKLY_MS});
 

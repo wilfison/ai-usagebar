@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Codex individual spending limit.** ChatGPT Business accounts with a
+  spending cap of their own now see it in the popup, with the share used and
+  when it resets, and on the panel when the plan has no 5h or weekly window.
+  The new `{oai_spend_pct}` and `{oai_spend_reset}` tokens show it in any
+  format (upstream v1.62.0).
+
 ### Fixed
 
+- **No empty credit balance.** A Business account that reports credits with
+  no balance no longer shows "balance:" with nothing after it (upstream
+  v1.62.0).
 - **A rate limit cut short still pauses the polling.** When a provider
   answered 429 and the connection dropped before the error body arrived, the
   failure was taken for a network error, so the extension kept polling instead

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-12 23:48-0300\n"
+"POT-Creation-Date: 2026-12-22 20:37-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -791,6 +791,11 @@ msgstr "Codex wöchentlich"
 #: lib/vendors/openai/windows.js
 msgid "Code review (weekly)"
 msgstr "Code-Review (wöchentlich)"
+
+#. Translators: a Codex Business user's own spending cap, set by the workspace.
+#: lib/vendors/openai/windows.js
+msgid "Individual limit"
+msgstr "Individuelles Limit"
 
 #. Translators: "OpenRouter" is a brand name, usually keep untranslated.
 #: lib/vendors/openrouter/meta.js

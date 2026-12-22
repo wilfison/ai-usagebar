@@ -9,7 +9,7 @@
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
 #         [--dark] [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
-#                         session weekly monthly sonnet scoped mcp code-review credits,
+#                         session weekly monthly sonnet scoped mcp code-review credits spend,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
 #                         --fake-elapsed: % of each fake window passed; --fake-trend:
 #                         seed each fake window's trend line; --dark: dark style;
@@ -53,7 +53,7 @@ DISPLAY_NAME="ai-usagebar-headless"
 HELPER="ai-usagebar-headless-helper@local"
 IND="Main.panel.statusArea['$UUID']"
 # Mirrors FAKE_PCT_KINDS in lib/debug.js, hyphenated.
-FAKE_PCT_KINDS="session weekly monthly sonnet scoped mcp code-review credits"
+FAKE_PCT_KINDS="session weekly monthly sonnet scoped mcp code-review credits spend"
 
 die() {
     echo "headless: $*" >&2
