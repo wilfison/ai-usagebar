@@ -17,6 +17,7 @@ per line) it also renders one card per frame into popup.webp, animated.
 replaces bg.png, the card's backdrop, with the wallpaper scaled and blurred.
 """
 import argparse
+import base64
 import os
 import re
 import shutil
@@ -56,6 +57,15 @@ def mood(pill):
     return 'happy'
 
 
+def brand_color(vendor):
+    """A vendor's `brandColor` from its meta.js, as the panel tints its logo."""
+    meta = (ROOT / 'lib' / 'vendors' / vendor / 'meta.js').read_text()
+    found = re.search(r"brandColor:\s*'(#[0-9a-fA-F]{6})'", meta)
+    if not found:
+        raise SystemExit(f'build.py: no brandColor in {vendor}/meta.js')
+    return found[1]
+
+
 def card(popup_path, clock, pill, pill_color):
     """The card around one popup shot, as an RGB image."""
     popup = Image.open(popup_path)
@@ -74,6 +84,9 @@ def card(popup_path, clock, pill, pill_color):
         'CLOCK_TIME': time if date.strip() else '',
         'PILL_TEXT': pill,
         'PILL_COLOR': pill_color,
+        'PILL_ICON_COLOR': brand_color('anthropic'),
+        # Inline: Chrome loads a mask image only under CORS, which file:// fails.
+        'PILL_ICON': 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'icons' / 'anthropic-symbolic.svg').read_bytes()).decode(),
         'MOOD': mood(pill),
     }.items():
         html = html.replace('{{' + token + '}}', value)

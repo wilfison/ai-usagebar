@@ -46,5 +46,6 @@ It overwrites `screenshots/popup.png` (the static card, also uploaded by hand as
 
 - The accent colour is the default orange: the headless shell runs no settings portal.
 - Social sites neither animate nor always accept WebP, hence the static PNG for the Open Graph cover.
+- The redrawn panel pill tints the Claude logo with the `brandColor` of `lib/vendors/anthropic/meta.js`, as the shell does, through a CSS mask on the SVG inlined as a `data:` URI: Chrome loads a mask image only under CORS, which a `file://` URL fails.
 - The card's copy, chips and background are static; edit `card.html` (and the vendor line) when vendors change.
 - `bg.png` is a wallpaper scaled to 1280 px wide and blurred: `python3 tools/screenshots/build.py --background WALLPAPER.jpg` replaces it.

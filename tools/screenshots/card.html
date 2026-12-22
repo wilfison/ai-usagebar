@@ -57,7 +57,12 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     color: {{PILL_COLOR}};
   }
-  .pill img { width: 17px; height: 17px; }
+  /* The logo in its brand colour, as the panel draws it: a mask, since an
+     <img> takes no colour. */
+  .pill i {
+    width: 17px; height: 17px; background: {{PILL_ICON_COLOR}};
+    -webkit-mask: url({{PILL_ICON}}) center / contain no-repeat;
+  }
 
   /* The popup, cut from the headless shot */
   .popup {
@@ -114,7 +119,7 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
   }
   /* Some icons fill with currentColor, which an <img> draws black. */
-  .chips img, .pill img { filter: brightness(0) invert(1); }
+  .chips img { filter: brightness(0) invert(1); }
   .chips img { width: 25px; height: 25px; opacity: .95; }
   .vendors p {
     margin-top: 14px; font-size: 15.5px; font-weight: 500; color: var(--muted);
@@ -129,7 +134,7 @@
     <div class="workspaces"><i></i><i></i><i></i><i></i></div>
     <div class="center">
       <div class="clock">{{CLOCK_DATE}}<span>{{CLOCK_TIME}}</span></div>
-      <div class="pill"><img src="{{ICONS}}/anthropic-symbolic.svg" alt="">{{PILL_TEXT}}</div>
+      <div class="pill"><i></i>{{PILL_TEXT}}</div>
     </div>
   </div>
 
