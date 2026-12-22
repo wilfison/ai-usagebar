@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import system from 'system';
 
 import {request, getSession, disposeSession, setUserAgent, _debug} from '../../lib/http.js';
-import {startServer} from '../_http-server.js';
+import {startServer, startRawServer} from '../_http-server.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
 
 function runSync(promiseOrThunk) {
@@ -275,6 +275,33 @@ describe('http.request: redirects', () => {
             assertEqual(_debug().pendingCancellables, 0);
         }
     ));
+});
+
+describe('http.request: a body cut short', () => {
+    const cutShort = status => `HTTP/1.1 ${status}\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{"err`;
+
+    function fetchFrom(raw) {
+        const {url, stop} = startRawServer(raw);
+        try {
+            return runSync(request({url, timeoutMs: 2000}));
+        } finally {
+            stop();
+        }
+    }
+
+    it('an error status is kept, with an empty body', () => {
+        const res = fetchFrom(cutShort('429 Too Many Requests'));
+        assertEqual(res.status, 429);
+        assertEqual(res.error, null);
+        assertEqual(res.bodyBytes.length, 0);
+        assertEqual(res.headers['content-type'], 'application/json');
+    });
+
+    it('a 2xx is a transport failure: its payload is needed', () => {
+        const res = fetchFrom(cutShort('200 OK'));
+        assertEqual(res.status, 0);
+        assertEqual(res.error.kind, 'transport');
+    });
 });
 
 describe('http.request: bad input and dispose', () => {

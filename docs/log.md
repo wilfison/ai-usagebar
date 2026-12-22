@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- A response of 3xx or more whose body fails mid-read keeps its status in `request()`, with an empty body, instead of a `transport` failure, so a 429 cut short still arms the backoff. A 2xx cut short stays `transport`. A cancel or timeout stays as before. This is the case the 2026-12-19 sync left out. `startRawServer()` in `tests/_http-server.js` sends raw bytes and closes, for answers `Soup.Server` will not send. Port of upstream 57aecbdc and 2d70b53b (v1.62.0). Updated HTTP layer.
 - A threshold alert re-arms as soon as its window resets, also inside the hysteresis band. Before, the key kept its record with the old reset, so when the next reading crossed the threshold without a reset, no alert fired. `decide()` drops the entry on a new window, and keys rows through `uniqueKeys()` (as the trend does), so two rows a vendor names alike no longer share one entry and re-arm each other. Port of upstream 9c3010f6 (v1.62.0). Updated notifications.
 
 ## 2026-12-19

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A rate limit cut short still pauses the polling.** When a provider
+  answered 429 and the connection dropped before the error body arrived, the
+  failure was taken for a network error, so the extension kept polling instead
+  of backing off (upstream v1.62.0).
 - **A quota alert fires again in a new window.** When a window reset while
   usage sat just under the alert threshold, and the next reading crossed it
   without a reset time, no alert was shown (upstream v1.62.0).

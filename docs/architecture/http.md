@@ -27,7 +27,7 @@ The path, query and fragment of a `Location` are kept as they were sent (the `EN
 
 # Timeout and cancelling
 
-Default timeout is 10 s, for the whole redirect chain. The caller's cancellable, the timeout and `disposeSession()` all set off one cancellable per request (`startGuard()`), so `request()` always settles: it resolves with an `error` (`timeout`, `cancelled`, `transport`) and never rejects. Only bad arguments (no url, headers that are not a plain object, a body of an unsupported type) throw, at once; an invalid URL resolves as `transport`.[^http] Pure helpers sit in `lib/http-util.js`. A caller already cancelled is answered at once, without opening a session.
+Default timeout is 10 s, for the whole redirect chain. The caller's cancellable, the timeout and `disposeSession()` all set off one cancellable per request (`startGuard()`), so `request()` always settles: it resolves with an `error` (`timeout`, `cancelled`, `transport`) and never rejects. Only bad arguments (no url, headers that are not a plain object, a body of an unsupported type) throw, at once; an invalid URL resolves as `transport`.[^http] An answer of 3xx or more whose body breaks off mid-read resolves with its status and an empty body, so a 429 still arms the backoff; a 2xx cut short is `transport`, as its payload is needed. Pure helpers sit in `lib/http-util.js`. A caller already cancelled is answered at once, without opening a session.
 
 # A request that outlives disable()
 

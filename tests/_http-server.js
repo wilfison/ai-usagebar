@@ -1,4 +1,5 @@
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import Soup from 'gi://Soup';
 
 function collectRequest(msg) {
@@ -77,4 +78,30 @@ export function startServer(handler) {
             server.disconnect();
         },
     });
+}
+
+// A server that answers every connection with the text `raw` and then
+// closes it, for answers Soup.Server will not send, like a body cut short.
+export function startRawServer(raw) {
+    const bytes = new TextEncoder().encode(raw);
+    const service = new Gio.SocketService();
+    const port = service.add_any_inet_port(null);
+    service.connect('incoming', (_svc, conn) => {
+        // Read the request first: closing over unread data would reset the
+        // connection before the client reads the answer.
+        conn.get_input_stream().read_bytes_async(65536, GLib.PRIORITY_DEFAULT, null, (stream, res) => {
+            stream.read_bytes_finish(res);
+            conn.get_output_stream().write_all(bytes, null);
+            conn.close(null);
+        });
+        return true;
+    });
+    service.start();
+    return {
+        url: `http://127.0.0.1:${port}`,
+        stop() {
+            service.stop();
+            service.close();
+        },
+    };
 }
