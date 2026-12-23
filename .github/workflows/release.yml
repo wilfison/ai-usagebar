@@ -125,15 +125,12 @@ jobs:
             echo "## Install"
             echo
             echo '```bash'
-            echo "cd /tmp"
-            echo "curl -fsSLO https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ai-usagebar@wilfison.shell-extension.zip"
-            echo "curl -fsSLO https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ai-usagebar@wilfison.shell-extension.zip.sha256"
-            echo "sha256sum -c ai-usagebar@wilfison.shell-extension.zip.sha256"
-            echo "gnome-extensions install --force ai-usagebar@wilfison.shell-extension.zip"
+            echo 'cd /tmp && \'
+            echo "  curl -fsSLO https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ai-usagebar@wilfison.shell-extension.zip && \\"
+            echo "  gnome-extensions install --force ai-usagebar@wilfison.shell-extension.zip"
             echo '```'
             echo
-            echo "Then **log out and back in** (Wayland requires a full relog to load a"
-            echo "new extension) and enable it:"
+            echo "Log out and back in, then turn it on:"
             echo
             echo '```bash'
             echo "gnome-extensions enable ai-usagebar@wilfison"

@@ -63,8 +63,9 @@ You need **GNOME Shell 47 to 51**. Releases are published only here on GitHub.
 **1.** Download and install the latest release:
 
 ```bash
-curl -fsSLO https://github.com/wilfison/ai-usagebar/releases/latest/download/ai-usagebar@wilfison.shell-extension.zip
-gnome-extensions install --force ai-usagebar@wilfison.shell-extension.zip
+cd /tmp && \
+  curl -fsSLO https://github.com/wilfison/ai-usagebar/releases/latest/download/ai-usagebar@wilfison.shell-extension.zip && \
+  gnome-extensions install --force ai-usagebar@wilfison.shell-extension.zip
 ```
 
 **2.** Log out and back in, then turn it on:
