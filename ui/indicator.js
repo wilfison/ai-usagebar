@@ -64,6 +64,7 @@ class Indicator extends PanelMenu.Button {
         this.menu.addMenuItem(this._actions.item);
         this._update = new UpdateItem(version, this._cancellable, updates);
         this.menu.addMenuItem(this._update.item);
+        this.menu.addMenuItem(this._update.whatsNewItem);
 
         this._cards.rebuild(config);
         this._segments.rebuild(config);
@@ -183,6 +184,7 @@ class Indicator extends PanelMenu.Button {
         this._cards.readPopupScheme();
         this.onRepaint();
         this._controller.rescanActivity().catch(warnOnFailure('session activity'));
+        this._update.refresh().catch(warnOnFailure('update item'));
         if (this._renderTimeoutId)
             return;
         this._renderTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {

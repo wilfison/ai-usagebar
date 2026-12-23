@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:15-0300\n"
+"POT-Creation-Date: 2026-12-22 22:25-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -264,7 +264,7 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: lib/update-install.js
+#: lib/update-install.js ui/updateItem.js
 msgid "What's new"
 msgstr ""
 
@@ -284,6 +284,22 @@ msgstr ""
 
 #: lib/update-install.js
 msgid "Could not install the update. Click to open the release page."
+msgstr ""
+
+#. Translators: a disabled popup item; %s is the version installed but not running yet.
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s: log out to finish"
+msgstr ""
+
+#: lib/update-install.js
+msgid "Updating…"
+msgstr ""
+
+#. Translators: a popup item that installs the newer release; %s is its version.
+#: lib/update-install.js
+#, javascript-format
+msgid "Update to %s"
 msgstr ""
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.

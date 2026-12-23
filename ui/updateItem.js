@@ -4,15 +4,15 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {request} from '../lib/http.js';
 import {isSuccess, bodyText} from '../lib/http-util.js';
 import {
-    RELEASES_API_URL, afterCheck, availableUpdate, isDue, markNotified, parseLatestTag, parseState,
-    updateNotification, updateTitle, updateToNotify,
+    RELEASES_API_URL, afterCheck, isDue, markNotified, parseLatestTag, parseState, updateNotification, updateToNotify,
 } from '../lib/update-check.js';
-import {updateOfferNotification, updateView} from '../lib/update-install.js';
+import {updateItemLabel, updateOfferNotification, updateView} from '../lib/update-install.js';
 import {readUpdateState, writeUpdateState} from '../lib/update-store.js';
 import {openReleasesPage} from './updateFlow.js';
 
-// The "Update available" menu item, hidden until GitHub names a newer release,
-// and the notification that tells of it once per version.
+// The popup's update items, hidden until GitHub names a newer release: one
+// that installs it (or only links it, or reminds to log out) and What's new.
+// Also the notification that tells of it once per version.
 export class UpdateItem {
     // `updates` is `{notifier, updater, devFetch, flow}`, all owned by the extension.
     constructor(version, cancellable, {notifier, updater, devFetch, flow}) {
@@ -27,9 +27,12 @@ export class UpdateItem {
         this._destroyed = false;
         this._enabled = false;
         this._state = null;     // read from disk once, then kept here
+        this._kind = 'none';
         this.item = new PopupMenu.PopupImageMenuItem('', 'software-update-available-symbolic');
-        this.item.visible = false;
-        this.item.connect('activate', openReleasesPage);
+        this.item.connect('activate', () => this._onActivate());
+        this.whatsNewItem = new PopupMenu.PopupImageMenuItem(_("What's new"), 'web-browser-symbolic');
+        this.whatsNewItem.connect('activate', openReleasesPage);
+        this._hide();
     }
 
     // Rides the poll tick: the on-disk deadline, not a timer, keeps it to one
@@ -39,12 +42,12 @@ export class UpdateItem {
         this._enabled = enabled;
         this._install = install;
         if (!enabled) {
-            this.item.visible = false;
+            this._hide();
             return;
         }
         // Turned back on while a check is in flight: show what is known already.
         if (this._state)
-            this._paint(this._state);
+            this.refresh().catch(e => console.warn(`ai-usagebar: update item: ${e}`));
         if (this._busy)
             return;
         this._busy = true;
@@ -52,13 +55,9 @@ export class UpdateItem {
             this._state ??= this._fake ? parseState('') : await readUpdateState();
             if (this._destroyed)
                 return;
-            this._paint(this._state);
-            if (isDue(this._state, Date.now())) {
+            if (isDue(this._state, Date.now()))
                 await this._checkNow();
-                if (this._destroyed)
-                    return;
-                this._paint(this._state);
-            }
+            await this.refresh();
             await this._notify();
         } catch (e) {
             console.warn(`ai-usagebar: update check failed: ${e}`);
@@ -124,11 +123,42 @@ export class UpdateItem {
         return isSuccess(res.status) ? parseLatestTag(bodyText(res)) : null;
     }
 
-    _paint(state) {
-        const latest = this._enabled ? availableUpdate(state, this._version) : null;
-        if (latest)
-            this.item.label.text = updateTitle(latest, _);
-        this.item.visible = latest !== null;
+    // Rereads the version on disk and repaints: on every check, when the
+    // popup opens and when an install started here ends. Nothing is
+    // subscribed to: an install started from the notification shows on the
+    // next opening.
+    async refresh() {
+        if (!this._enabled || this._state === null)
+            return;
+        const view = await this._view();
+        if (this._destroyed || !this._enabled)
+            return;
+        this._kind = view.kind;
+        const label = updateItemLabel(view, this._updater.installing, _);
+        this.item.visible = label !== null;
+        this.whatsNewItem.visible = view.kind === 'offer' || view.kind === 'restart';
+        if (label === null)
+            return;
+        this.item.label.text = label.text;
+        this.item.setSensitive(label.sensitive);
+    }
+
+    _hide() {
+        this.item.visible = false;
+        this.whatsNewItem.visible = false;
+    }
+
+    _onActivate() {
+        if (this._kind === 'link') {
+            openReleasesPage();
+            return;
+        }
+        if (this._kind !== 'offer' || this._updater.installing)
+            return;
+        const warn = e => console.warn(`ai-usagebar: update item: ${e}`);
+        const done = this._flow.install();
+        this.refresh().catch(warn);
+        done.then(() => (this._destroyed ? null : this.refresh())).catch(warn);
     }
 
     destroy() {

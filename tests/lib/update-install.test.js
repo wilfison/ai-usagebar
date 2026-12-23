@@ -5,7 +5,7 @@ import system from 'system';
 import {
     UUID, ZIP_NAME, ZIP_URL, SHA256_URL, REDIRECT_HOSTS, MAX_ZIP_BYTES, MAX_SHA256_BYTES, ZIP_TIMEOUT_MS,
     parseSha256File, canSelfUpdate, zipMetadataEntry, checkZipMetadata, updateView,
-    updateOfferNotification, installedNotification, failedNotification,
+    updateOfferNotification, installedNotification, failedNotification, updateItemLabel,
 } from '../../lib/update-install.js';
 import {STATE_VERSION} from '../../lib/update-check.js';
 import {Urgency} from '../../lib/notify.js';
@@ -169,6 +169,19 @@ describe('notifications', () => {
         assertEqual(n.body, 'Could not install the update. Click to open the release page.');
         assertEqual(failedNotification(upper).title, 'UPDATE FAILED');
     });
+});
+
+describe('updateItemLabel', () => {
+    it('offer: Update to X, or Updating… while installing', () => {
+        assertDeepEqual(updateItemLabel({kind: 'offer', version: '1.20.0'}, false), {text: 'Update to 1.20.0', sensitive: true});
+        assertDeepEqual(updateItemLabel({kind: 'offer', version: '1.20.0'}, true), {text: 'Updating…', sensitive: false});
+    });
+    it('restart: the log-out reminder, insensitive', () =>
+        assertDeepEqual(updateItemLabel({kind: 'restart', version: '1.20.0'}, false),
+            {text: 'Updated to 1.20.0: log out to finish', sensitive: false}));
+    it('link: the plain item', () =>
+        assertDeepEqual(updateItemLabel({kind: 'link', version: '1.20.0'}, false), {text: 'Update available: 1.20.0', sensitive: true}));
+    it('none: nothing', () => assertEqual(updateItemLabel({kind: 'none', version: null}, false), null));
 });
 
 system.exit(summary());

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:15-0300\n"
+"POT-Creation-Date: 2026-12-22 22:25-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -267,7 +267,7 @@ msgstr "Uma versão nova está pronta para instalar."
 msgid "Update"
 msgstr "Atualizar"
 
-#: lib/update-install.js
+#: lib/update-install.js ui/updateItem.js
 msgid "What's new"
 msgstr "Novidades"
 
@@ -290,6 +290,22 @@ msgid "Could not install the update. Click to open the release page."
 msgstr ""
 "Não foi possível instalar a atualização. Clique para abrir a página da "
 "versão."
+
+#. Translators: a disabled popup item; %s is the version installed but not running yet.
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s: log out to finish"
+msgstr "Atualizado para %s: saia da sessão para concluir"
+
+#: lib/update-install.js
+msgid "Updating…"
+msgstr "Atualizando…"
+
+#. Translators: a popup item that installs the newer release; %s is its version.
+#: lib/update-install.js
+#, javascript-format
+msgid "Update to %s"
+msgstr "Atualizar para %s"
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
 #: lib/vendors/anthropic/meta.js

@@ -5,7 +5,7 @@ description: The poll tick asks GitHub releases/latest once a day (an hour after
 tags: [distribution, http]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-22T17:30:00Z
+  at: 2026-12-22T18:00:00Z
 sources:
   - id: check
     title: lib/update-check.js
@@ -34,7 +34,7 @@ sources:
 
 `lib/update-check.js` is pure; `lib/update-store.js` does the IO.[^check] `UpdateItem.check({enabled, install})` in `ui/updateItem.js` runs at enable, on every poll tick and when `update-check-enabled` or `update-install-enabled` changes; it queries `https://api.github.com/repos/wilfison/ai-usagebar/releases/latest` only when the deadline stored in `<cacheRoot>/update_check` has passed (read from disk on the first tick, then kept in memory):[^store] 24 h after a success, 1 h after a non-2xx answer, an unparseable tag or a transport failure (network down, timeout), which the [HTTP layer](/architecture/http.md) reports as status 0 instead of throwing. Only an exception inside the check writes no deadline, so the next poll tick tries again. A deadline more than 24 h ahead (clock moved back) counts as due.
 
-A tag newer than `version-name` in `metadata.json` shows a menu item below the action buttons (`ui/updateItem.js`) that opens the fixed `RELEASES_PAGE_URL`. The setting `update-check-enabled` turns off the request, the link and the notification. Besides the [provider status](/features/provider-status.md) pages, this is the only request the extension makes outside the vendors, together with the download of the release zip and its `.sha256`, made only after a click on Update (below); see [overview](/overview.md) for distribution.
+A tag newer than `version-name` in `metadata.json` shows menu items below the action buttons (`ui/updateItem.js`), picked by `updateView()` and labelled by `updateItemLabel()`:[^install] with installing allowed, *Update to X* (insensitive *Updating…* while an install runs, from here or from the notification) and *What's new*; once installed, the insensitive *Updated to X: log out to finish* until the next login, unless an even newer release is out, which brings *Update to Y* back; after a failure, *Update to X* again. Without it, the single *Update available: X*, which opens the fixed `RELEASES_PAGE_URL`. The items reread the version on disk on every check, when the popup opens and when an install they started ends. The setting `update-check-enabled` turns off the request, the link and the notification. Besides the [provider status](/features/provider-status.md) pages, this is the only request the extension makes outside the vendors, together with the download of the release zip and its `.sha256`, made only after a click on Update (below); see [overview](/overview.md) for distribution.
 
 # Notification
 
