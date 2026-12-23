@@ -10,39 +10,29 @@ on:
         required: true
         default: ""
 
+# The installed extension downloads and installs these assets on a click, so
+# the job that can write the release never runs npm or third-party code, and
+# every action is pinned by commit SHA.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Install Gnome Dependencies
         run: |
           sudo apt-get update
-          # libjson-glib + libgnome-autoar are the only non-standard runtime libs
-          # the gnome-extensions packer needs; the binary itself is extracted from
-          # the .deb below to avoid pulling in the full gnome-shell dependency tree.
-          sudo apt-get install -y \
-            gjs libglib2.0-bin gettext gir1.2-soup-3.0 \
-            libjson-glib-1.0-0 libgnome-autoar-0-0
+          sudo apt-get install -y gjs libglib2.0-bin gettext gir1.2-soup-3.0
 
-      - name: Extract gnome-extensions packer
-        run: |
-          # gnome-extensions pack is a self-contained local tool; grab just its
-          # binary from the gnome-shell .deb instead of installing the package.
-          tmp="$(mktemp -d)"
-          ( cd "$tmp" && apt-get download gnome-shell )
-          dpkg-deb -x "$tmp"/gnome-shell_*.deb "$tmp/extract"
-          sudo install -m755 "$tmp/extract/usr/bin/gnome-extensions" /usr/local/bin/gnome-extensions
-          gnome-extensions version
-
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
@@ -82,6 +72,38 @@ jobs:
             echo "::error::tag v$want does not match metadata.json version-name $meta"
             exit 1
           fi
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Gnome Dependencies
+        run: |
+          sudo apt-get update
+          # libjson-glib + libgnome-autoar are the only non-standard runtime libs
+          # the gnome-extensions packer needs; the binary itself is extracted from
+          # the .deb below to avoid pulling in the full gnome-shell dependency tree.
+          sudo apt-get install -y \
+            gjs libglib2.0-bin gettext gir1.2-soup-3.0 \
+            libjson-glib-1.0-0 libgnome-autoar-0-0
+
+      - name: Extract gnome-extensions packer
+        run: |
+          # gnome-extensions pack is a self-contained local tool; grab just its
+          # binary from the gnome-shell .deb instead of installing the package.
+          tmp="$(mktemp -d)"
+          ( cd "$tmp" && apt-get download gnome-shell )
+          dpkg-deb -x "$tmp"/gnome-shell_*.deb "$tmp/extract"
+          sudo install -m755 "$tmp/extract/usr/bin/gnome-extensions" /usr/local/bin/gnome-extensions
+          gnome-extensions version
 
       - name: Pack extension
         run: make pack
@@ -125,7 +147,7 @@ jobs:
             echo "## Install"
             echo
             echo '```bash'
-            echo 'cd /tmp && \'
+            echo "cd /tmp && \\"
             echo "  curl -fsSLO https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ai-usagebar@wilfison.shell-extension.zip && \\"
             echo "  gnome-extensions install --force ai-usagebar@wilfison.shell-extension.zip"
             echo '```'
@@ -152,14 +174,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.ref || github.ref_name }}
         run: |
-          ASSETS="ai-usagebar@wilfison.shell-extension.zip ai-usagebar@wilfison.shell-extension.zip.sha256"
-          # Idempotent: a workflow_dispatch re-run against an existing tag
-          # overwrites assets and notes instead of failing.
+          ZIP=ai-usagebar@wilfison.shell-extension.zip
+          # Published assets are immutable: a re-run may refresh the notes and
+          # upload a missing asset, never replace one.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" $ASSETS --clobber
+            have="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+            if printf '%s\n' "$have" | grep -Fxq "$ZIP" && printf '%s\n' "$have" | grep -Fxq "$ZIP.sha256"; then
+              gh release edit "$TAG" --notes-file body.md
+              echo "::error::release $TAG already has both assets; notes updated, assets left untouched"
+              exit 1
+            fi
+            for a in "$ZIP" "$ZIP.sha256"; do
+              printf '%s\n' "$have" | grep -Fxq "$a" || gh release upload "$TAG" "$a"
+            done
             gh release edit "$TAG" --notes-file body.md
           else
-            gh release create "$TAG" $ASSETS \
+            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
               --title "$TAG" \
               --notes-file body.md \
               --latest
