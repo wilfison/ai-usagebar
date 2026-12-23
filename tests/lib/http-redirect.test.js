@@ -98,4 +98,42 @@ describe('redirectOf', () => {
     });
 });
 
+describe('redirectOf with redirectHosts', () => {
+    const get = {url: 'https://github.com/o/r/releases/latest/download/a.zip', method: 'GET', bodyBytes: null, hops: 0};
+    const hosts = ['objects.example.com'];
+    const via = (location, from = get, list = hosts) => redirectOf({status: 302, headers: {location}}, from, list)?.url ?? null;
+
+    it('same origin is followed with and without the list', () => {
+        assertEqual(via('/o/r/releases/download/v1/a.zip'), 'https://github.com/o/r/releases/download/v1/a.zip');
+        assertEqual(via('/o/r/releases/download/v1/a.zip', get, []), 'https://github.com/o/r/releases/download/v1/a.zip');
+    });
+
+    it('another https origin is followed only when listed', () => {
+        assertEqual(via('https://objects.example.com/x?sig=1'), 'https://objects.example.com/x?sig=1');
+        assertEqual(via('https://objects.example.com/x', get, []), null);
+        for (const location of [
+            'https://evil.example/x', 'https://objects.example.com.evil.example/x', 'https://sub.objects.example.com/x',
+            'https://objects.example.com:8443/x', 'https://user@objects.example.com/x',
+        ])
+            assertEqual(via(location), null, location);
+    });
+
+    it('http to a listed host is not followed', () => {
+        assertEqual(via('http://objects.example.com/x'), null);
+    });
+
+    it('the Location host is compared in lower case', () => {
+        assertEqual(via('https://OBJECTS.Example.COM/x')?.toLowerCase(), 'https://objects.example.com/x');
+    });
+
+    it('same origin, another origin, same origin all count toward the hop limit', () => {
+        const a = redirectOf({status: 302, headers: {location: '/o/r/releases/download/v1/a.zip'}}, get, hosts);
+        const b = redirectOf({status: 302, headers: {location: 'https://objects.example.com/x'}}, a, hosts);
+        const c = redirectOf({status: 302, headers: {location: '/y'}}, b, hosts);
+        assertDeepEqual([a.hops, b.hops, c.hops], [1, 2, 3]);
+        assertEqual(c.url, 'https://objects.example.com/y');
+        assertEqual(redirectOf({status: 302, headers: {location: 'https://objects.example.com/x'}}, {...get, hops: 10}, hosts), null);
+    });
+});
+
 system.exit(summary());
