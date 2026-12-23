@@ -5,7 +5,7 @@ description: enable() builds the Controller and the Indicator view and adds the 
 tags: [gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-22T16:30:00Z
+  at: 2026-12-22T17:30:00Z
 sources:
   - id: ext
     title: extension.js
@@ -25,6 +25,12 @@ sources:
   - id: installer
     title: lib/update-installer.js
     resource: lib/update-installer.js
+  - id: install
+    title: lib/update-install.js
+    resource: lib/update-install.js
+  - id: flow
+    title: ui/updateFlow.js
+    resource: ui/updateFlow.js
 ---
 
 # Overview
@@ -34,14 +40,14 @@ sources:
 - the [Controller](/architecture/controller.md) (`lib/controller.js`), built once with the settings and the shell parts it is given (timers, HTTP, cache, context scan, notifier): the config, the poll, every result and the state beside it;
 - the `Indicator` (`ui/indicator.js`), the view: built in `_place()` with the controller, the panel box, an `openPreferences` callback, the extension path and `version-name`, then added to the panel at the configured box and index;
 - the `Notifier` and the Soup session of the [HTTP layer](/architecture/http.md);
-- the `Updater` (`lib/update-installer.js`) of the [update check](/features/update-check.md), with a Cancellable of its own: the indicator's dies on every panel move, and a click on a notification outlives the indicator. At enable it removes its leftover temp directories of a crash;[^installer]
+- the `Updater` (`lib/update-installer.js`) of the [update check](/features/update-check.md), with a Cancellable of its own: the indicator's dies on every panel move, and a click on a notification outlives the indicator. At enable it removes its leftover temp directories of a crash; what it may do is decided by the pure `lib/update-install.js`.[^installer][^install] Beside it, `UpdateFlow` (`ui/updateFlow.js`) holds what a click on a notification button does; `disable()` destroys it, so an install that ends later tells nothing;[^flow]
 - the `toggle-menu` keybinding (`Super+U`), bound on the extension so it survives rebuilds;
 - the `WakeWatch` (`lib/wake-watch.js`), which calls the controller's `wake()` when the machine is back (see below);
 - the `changed::panel-box` / `changed::panel-index` handlers. A panel item cannot change area in place, so a new position destroys and rebuilds the Indicator, once per main-loop turn even when both keys change. Only widgets go: the controller and its results stay, so the new view paints at once and nothing is fetched. `_place()` reads the position from the settings itself, as the controller applies the same change from an idle of its own.
 
 The controller gets a `SecretStore` (`lib/secret-store.js`) and releases it on destroy. `start()`, after the first `_place()`, moves plain-text secrets into the keyring and reads them (see [secrets and the keyring](/architecture/secrets.md)), runs the [auto-enable](/features/auto-enable.md) pass on settings that see them, then the first poll; a vendor auto-enable turns on joins the poll set through the settings change.
 
-`disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the WakeWatch, the Indicator, the Controller and the Notifier, in that order, cancels the Updater's Cancellable and disposes the Soup session.
+`disable()` removes the keybinding, disconnects both signals, drops a pending rebuild, destroys the WakeWatch, the Indicator, the Controller, the UpdateFlow and the Notifier, in that order, cancels the Updater's Cancellable and disposes the Soup session.
 
 # Waking up
 

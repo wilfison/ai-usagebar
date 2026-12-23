@@ -26,7 +26,7 @@ const RERENDER_INTERVAL_S = 60;
 export const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     // `box` is the panel box it is placed in.
-    // `updates` is `{notifier, updater, devFetch}`, owned by the extension.
+    // `updates` is `{notifier, updater, devFetch, flow}`, owned by the extension.
     _init(controller, box, openPreferences, extensionPath, version, updates) {
         const config = controller.config;
         // Centered like the clock's menu when beside it; _place() rebuilds on a box change.

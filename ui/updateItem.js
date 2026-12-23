@@ -1,41 +1,25 @@
-import Gio from 'gi://Gio';
-
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {request} from '../lib/http.js';
 import {isSuccess, bodyText} from '../lib/http-util.js';
 import {
-    RELEASES_API_URL, RELEASES_PAGE_URL, afterCheck, availableUpdate, isDue, markNotified, parseLatestTag, parseState,
+    RELEASES_API_URL, afterCheck, availableUpdate, isDue, markNotified, parseLatestTag, parseState,
     updateNotification, updateTitle, updateToNotify,
 } from '../lib/update-check.js';
+import {updateOfferNotification, updateView} from '../lib/update-install.js';
 import {readUpdateState, writeUpdateState} from '../lib/update-store.js';
-
-// Not a method: a delivered notification outlives the item.
-function openReleasesPage() {
-    try {
-        Gio.AppInfo.launch_default_for_uri(RELEASES_PAGE_URL, global.create_app_launch_context(0, -1));
-    } catch (e) {
-        console.warn(`ai-usagebar: could not open the releases page: ${e}`);
-    }
-}
-
-// The shell leaves the message list and the overview open on a click.
-function onNotificationClicked() {
-    Main.overview.hide();
-    Main.panel.closeCalendar();
-    openReleasesPage();
-}
+import {openReleasesPage} from './updateFlow.js';
 
 // The "Update available" menu item, hidden until GitHub names a newer release,
 // and the notification that tells of it once per version.
 export class UpdateItem {
-    // `updates` is `{notifier, updater, devFetch}`, all owned by the extension.
-    constructor(version, cancellable, {notifier, updater, devFetch}) {
+    // `updates` is `{notifier, updater, devFetch, flow}`, all owned by the extension.
+    constructor(version, cancellable, {notifier, updater, devFetch, flow}) {
         this._version = version;
         this._notifier = notifier;
         this._updater = updater;
+        this._flow = flow;
         // AI_USAGEBAR_FAKE_UPDATE: answered without a request, the real state left alone.
         this._fake = devFetch?.fakeUpdate ?? null;
         this._cancellable = cancellable;
@@ -97,16 +81,34 @@ export class UpdateItem {
         }
     }
 
-    // The check may have been turned off while the request was in flight.
+    // What the popup and the notification offer, once the Updater knows
+    // whether this copy can install itself.
+    async _view() {
+        await this._updater.ready();
+        return updateView({
+            state: this._state,
+            running: this._version,
+            disk: await this._updater.diskVersion(),
+            installable: this._install && this._updater.canInstall(),
+        });
+    }
+
+    // The check may have been turned off while the request was in flight. A
+    // version already installed and waiting for a log-out is not announced.
     async _notify() {
         const version = this._enabled ? updateToNotify(this._state, this._version) : null;
         if (version === null)
             return;
+        const view = await this._view();
+        if (this._destroyed || (view.kind !== 'offer' && view.kind !== 'link'))
+            return;
         const state = markNotified(this._state, version);
-        await this._notifier.deliver([updateNotification(version, _)], {
+        const {actions: labels, ...offer} = updateOfferNotification(view.version, _);
+        await this._notifier.deliver([view.kind === 'offer' ? offer : updateNotification(version, _)], {
             save: () => (this._fake ? Promise.resolve() : writeUpdateState(state)),
             sound: 'AI Usage Bar',
-            onActivate: onNotificationClicked,
+            onActivate: () => this._flow.showReleases(),
+            actions: view.kind === 'offer' ? this._flow.offerActions(labels) : [],
             once: `update:${version}`,
         });
         this._state = state;

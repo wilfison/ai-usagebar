@@ -20,6 +20,7 @@ import {autoEnable} from './ui/autoEnable.js';
 import {DevFetch} from './ui/devFetch.js';
 import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
+import {UpdateFlow} from './ui/updateFlow.js';
 
 const TOGGLE_MENU_KEY = 'toggle-menu';
 
@@ -49,6 +50,8 @@ export default class AiUsagebarExtension extends Extension {
         this._devFetch = new DevFetch();
         this._updater = new Updater({extensionDir: this.path, cancellable: this._updateCancellable, devFetch: this._devFetch});
         this._updater.removeStale();
+        this._updateFlow = new UpdateFlow({updater: this._updater, notifier: this._notifier,
+            version: this.metadata['version-name']});
         this._placeId = null;
         this._settings.connectObject(
             'changed::panel-box', () => this._queuePlace(),
@@ -107,7 +110,7 @@ export default class AiUsagebarExtension extends Extension {
         const {box, index} = readConfig(this._settings).panel;
         this._indicator?.destroy();
         this._indicator = new Indicator(this._controller, box, () => this._leaveToPreferences(), this.path,
-            this.metadata['version-name'], {notifier: this._notifier, updater: this._updater, devFetch: this._devFetch});
+            this.metadata['version-name'], {notifier: this._notifier, updater: this._updater, devFetch: this._devFetch, flow: this._updateFlow});
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
     }
 
@@ -130,6 +133,8 @@ export default class AiUsagebarExtension extends Extension {
         this._indicator = null;
         this._controller.destroy();
         this._controller = null;
+        this._updateFlow.destroy();
+        this._updateFlow = null;
         this._notifier.destroy();
         this._notifier = null;
         // Ends a download; a gnome-extensions install already running finishes.

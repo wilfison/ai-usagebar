@@ -5,7 +5,7 @@ description: The poll tick asks GitHub releases/latest once a day (an hour after
 tags: [distribution, http]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-22T16:30:00Z
+  at: 2026-12-22T17:30:00Z
 sources:
   - id: check
     title: lib/update-check.js
@@ -25,6 +25,9 @@ sources:
   - id: io
     title: lib/update-io.js
     resource: lib/update-io.js
+  - id: flow
+    title: ui/updateFlow.js
+    resource: ui/updateFlow.js
 ---
 
 # Overview
@@ -35,7 +38,13 @@ A tag newer than `version-name` in `metadata.json` shows a menu item below the a
 
 # Notification
 
-The same check raises one desktop notification per version, through the shared `Notifier.deliver()` ([notifications](/features/notifications.md)); clicking it opens `RELEASES_PAGE_URL`, as the menu item does, and closes the overview and the message list.[^item]
+The same check raises one desktop notification per version, through the shared `Notifier.deliver()` ([notifications](/features/notifications.md)); clicking it opens `RELEASES_PAGE_URL`, as the menu item does, and closes the overview and the message list.[^item] Before deciding, the item awaits `Updater.ready()`, so the first notification after enable already knows whether this copy can install itself, and asks `updateView()` what to show:[^install]
+
+- `offer` (installing allowed): *A new version is ready to install.* with two buttons, **Update** and **What's new**, in that order.
+- `link` (`update-install-enabled` off, a linked checkout, a system copy): the plain notification, *Click to open the release page.*, no buttons.
+- `restart` or `none` (the newer version is already on disk, waiting for a log-out): nothing.
+
+The callbacks belong to `UpdateFlow` (`ui/updateFlow.js`), built by the extension, not to the popup item, since a notification outlives the indicator.[^flow] What's new opens the page and closes the overview and the message list itself: a button destroys the notification without emitting `activated`. Update runs `Updater.install()`; success is told as *Updated to X* / *Log out and back in to finish.* (`once`: `updated:X`, X read back from disk), a failure as *Update failed*, whose click opens the release page. A download that `disable()` cancelled, or an install that ends after it, tells nothing.
 
 - `updateToNotify()` compares the available version with `notified` in the state file, so a poll, a login, a panel move or a screen unlock does not repeat it, and only a version newer than the notified one fires again. A state file without the field (written by an older release) reads as nothing notified; `STATE_VERSION` stays 1.
 - It is decided on every check, not only after a request: an update already known from the state file notifies without waiting for the next daily query.
