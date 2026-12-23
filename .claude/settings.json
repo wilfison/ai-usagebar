@@ -11,17 +11,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "notify-send -e -a 'Ai Usage Bar' -n \"$(pwd)/icons/ai-symbolic.svg\" -i \"$(pwd)/icons/ai-symbolic.svg\" 'Claude Code' 'Claude has finished responding' 2>/dev/null || true",
-            "timeout": 5
-          }
-        ]
-      }
     ]
   }
 }
