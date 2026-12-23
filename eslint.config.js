@@ -75,6 +75,8 @@ const GI_BOUND_LIB = [
     'lib/oauth/kimi.js',
     'lib/oauth/openai.js',
     'lib/secret-store.js',
+    'lib/update-installer.js',
+    'lib/update-io.js',
     'lib/update-store.js',
 ];
 

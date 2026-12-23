@@ -14,6 +14,7 @@ import {scanSessions} from './lib/context/scan.js';
 import {Controller} from './lib/controller.js';
 import {disposeSession, request, setUserAgent} from './lib/http.js';
 import {SecretStore} from './lib/secret-store.js';
+import {Updater} from './lib/update-installer.js';
 import {WakeWatch} from './lib/wake-watch.js';
 import {autoEnable} from './ui/autoEnable.js';
 import {DevFetch} from './ui/devFetch.js';
@@ -43,6 +44,10 @@ export default class AiUsagebarExtension extends Extension {
         this._settings = this.getSettings();
         setUserAgent(`ai-usagebar/${this.metadata['version-name']}`);
         this._notifier = new Notifier(this.path);
+        // Its own cancellable: the indicator's dies on every panel move.
+        this._updateCancellable = new Gio.Cancellable();
+        this._updater = new Updater({extensionDir: this.path, cancellable: this._updateCancellable});
+        this._updater.removeStale();
         this._placeId = null;
         this._settings.connectObject(
             'changed::panel-box', () => this._queuePlace(),
@@ -126,6 +131,10 @@ export default class AiUsagebarExtension extends Extension {
         this._controller = null;
         this._notifier.destroy();
         this._notifier = null;
+        // Ends a download; a gnome-extensions install already running finishes.
+        this._updateCancellable.cancel();
+        this._updateCancellable = null;
+        this._updater = null;
         disposeSession();
         this._settings = null;
     }

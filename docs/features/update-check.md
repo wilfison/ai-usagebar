@@ -1,11 +1,11 @@
 ---
 type: Behavior
 title: Update check
-description: The poll tick asks GitHub releases/latest once a day (an hour after a failure) and shows a popup link, plus one notification per version, when a newer tag exists.
+description: The poll tick asks GitHub releases/latest once a day (an hour after a failure) and, when a newer tag exists, shows a popup item and one notification per version, which can install the latest release on a click.
 tags: [distribution, http]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T21:55:25Z
+  at: 2026-12-22T16:30:00Z
 sources:
   - id: check
     title: lib/update-check.js
@@ -16,13 +16,22 @@ sources:
   - id: item
     title: ui/updateItem.js
     resource: ui/updateItem.js
+  - id: install
+    title: lib/update-install.js
+    resource: lib/update-install.js
+  - id: installer
+    title: lib/update-installer.js
+    resource: lib/update-installer.js
+  - id: io
+    title: lib/update-io.js
+    resource: lib/update-io.js
 ---
 
 # Overview
 
-`lib/update-check.js` is pure; `lib/update-store.js` does the IO.[^check] `UpdateItem.check(enabled)` in `ui/updateItem.js` runs at enable, on every poll tick and when `update-check-enabled` changes; it queries `https://api.github.com/repos/wilfison/ai-usagebar/releases/latest` only when the deadline stored in `<cacheRoot>/update_check` has passed (read from disk on the first tick, then kept in memory):[^store] 24 h after a success, 1 h after a non-2xx answer, an unparseable tag or a transport failure (network down, timeout), which the [HTTP layer](/architecture/http.md) reports as status 0 instead of throwing. Only an exception inside the check writes no deadline, so the next poll tick tries again. A deadline more than 24 h ahead (clock moved back) counts as due.
+`lib/update-check.js` is pure; `lib/update-store.js` does the IO.[^check] `UpdateItem.check({enabled, install})` in `ui/updateItem.js` runs at enable, on every poll tick and when `update-check-enabled` or `update-install-enabled` changes; it queries `https://api.github.com/repos/wilfison/ai-usagebar/releases/latest` only when the deadline stored in `<cacheRoot>/update_check` has passed (read from disk on the first tick, then kept in memory):[^store] 24 h after a success, 1 h after a non-2xx answer, an unparseable tag or a transport failure (network down, timeout), which the [HTTP layer](/architecture/http.md) reports as status 0 instead of throwing. Only an exception inside the check writes no deadline, so the next poll tick tries again. A deadline more than 24 h ahead (clock moved back) counts as due.
 
-A tag newer than `version-name` in `metadata.json` shows a menu item below the action buttons (`ui/updateItem.js`) that opens the fixed `RELEASES_PAGE_URL`. The setting `update-check-enabled` turns off the request, the link and the notification. Besides the [provider status](/features/provider-status.md) pages, this is the only request the extension makes outside the vendors; see [overview](/overview.md) for distribution.
+A tag newer than `version-name` in `metadata.json` shows a menu item below the action buttons (`ui/updateItem.js`) that opens the fixed `RELEASES_PAGE_URL`. The setting `update-check-enabled` turns off the request, the link and the notification. Besides the [provider status](/features/provider-status.md) pages, this is the only request the extension makes outside the vendors, together with the download of the release zip and its `.sha256`, made only after a click on Update (below); see [overview](/overview.md) for distribution.
 
 # Notification
 
@@ -33,3 +42,17 @@ The same check raises one desktop notification per version, through the shared `
 - A panel move in the middle of saving `notified` leaves two items that both find the version unannounced; the `once` key passed to `deliver()` lets only the first show it.
 - `notify-enabled` does not affect it: that switch is about usage.
 - Locking the screen disables the extension, which removes its delivered notifications. One not seen by then is not sent again; the popup link stays.
+
+# Install
+
+`update-install-enabled` (on by default, needs the check on) lets the extension install the latest release itself. The rules are pure, in `lib/update-install.js`;[^install] the `Updater` in `lib/update-installer.js` does the work,[^installer] with its Gio and subprocess edges in `lib/update-io.js`.[^io]
+
+- **Only a copy it owns.** `canSelfUpdate()` wants the extension directory to be exactly `<user data dir>/gnome-shell/extensions/ai-usagebar@wilfison` and not a symlink. A system copy or a linked checkout keeps the plain link: `install --force` deletes the target first, which would wipe a checkout. The symlink check runs once in `ready()` and again right before installing.
+- **Always the latest.** The zip comes from `releases/latest/download/`, never from the tag a notification named, so a release published since is the one installed.
+- **Checked before it runs.** The `.sha256` (at most 4 KB) and the zip (at most 20 MB, 120 s) are fetched with `redirectHosts` and `maxBytes` ([HTTP layer](/architecture/http.md)). The zip's SHA256 must match the published one, and its root `metadata.json`, read from the zip's central directory and inflated with `Gio.ZlibDecompressor` (`RAW`), must carry our uuid and a version newer than the running one.
+- **Installed by the shell's tool.** The zip goes into a fresh `GLib.Dir.make_tmp()` directory, then `gnome-extensions` (found in `PATH`) runs as `install --force <zip>`, with an explicit argv and no shell; the temp directory is deleted whatever happens, and the version on disk must then be the one checked in the zip.
+- **One at a time.** `install()` always resolves, to `{ok: true, version}` or `{ok: false, reason}`, a short category (`symlink`, `http`, `too_large`, `checksum`, `zip`, `uuid`, `version`, `no_binary`, `subprocess`, `verify`, `cancelled`, `error`) logged with the HTTP status, never a URL or a header. The promise in progress is module state, shared by every caller and instance, so a click after a screen lock joins the install still running.
+- **disable()** cancels a download in progress (`cancelled`); a `gnome-extensions install` already started is left to finish.
+- **Only after a log-out.** The shell does not reload the code of a running extension, so the new version runs from the next login; until then the version on disk is newer than the running one.
+
+The trust model: the `.sha256` comes from the same release as the zip, so it catches a broken or cut download but authenticates nothing. Whoever can replace the zip can replace the hash. The [release](/development/release.md) workflow is therefore the root of trust: its publishing job runs no `npm`, its actions are pinned by SHA and published assets cannot be replaced. Release signing is not done.
