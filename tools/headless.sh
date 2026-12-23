@@ -7,12 +7,14 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--dark] [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
+#         [--fake-update VERSION[:fail]] [--dark] [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits spend,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
 #                         --fake-elapsed: % of each fake window passed; --fake-trend:
-#                         seed each fake window's trend line; --dark: dark style;
+#                         seed each fake window's trend line; --fake-update: answer
+#                         the update check with VERSION and fake its install;
+#                         --dark: dark style;
 #                         --env: one more variable in the shell's environment;
 #                         --keyring: an unlocked gnome-keyring login collection;
 #                         without it there is no default collection: no keyring)
@@ -25,7 +27,13 @@
 #   popup open|close      open or close the indicator's popup
 #   refresh [ID]          fetch one vendor now (default: every polled one), as
 #                         "Refresh all" does, so notifications can fire
-#   notifications         the delivered notifications, "title | body" per line
+#   notifications         the delivered notifications, "title | body" per line,
+#                         then " | [Action, ...]" when it has buttons
+#   notification-action TITLE LABEL
+#                         press the button LABEL of the notification whose title
+#                         starts with TITLE
+#   update-check          turn update-check-enabled on (start turns it off) and
+#                         run the update check now, without waiting for the poll
 #   reload                disable and enable the extension, waiting for both and
 #                         keeping its dconf (stop + start rebuilds the state dir)
 #   probe                 the indicator's state as JSON
@@ -189,6 +197,7 @@ start() {
         --fake-error) envs+=("AI_USAGEBAR_FAKE_ERROR=$2"); shift 2 ;;
         --fake-delay) envs+=("AI_USAGEBAR_FAKE_DELAY_MS=$2"); shift 2 ;;
         --fake-incident) envs+=("AI_USAGEBAR_FAKE_INCIDENT=$2"); shift 2 ;;
+        --fake-update) envs+=("AI_USAGEBAR_FAKE_UPDATE=$2"); shift 2 ;;
         --env)
             [[ "$2" == [A-Za-z_]*=* ]] || die "--env needs NAME=VALUE"
             envs+=("$2"); shift 2 ;;
@@ -345,7 +354,26 @@ refresh)
         ids.join(" ")'
     ;;
 notifications)
-    js 'Main.messageTray.getSources().flatMap(s => s.notifications.map(n => `${n.title} | ${n.body}`)).join("\n")'
+    js 'Main.messageTray.getSources().flatMap(s => s.notifications.map(n =>
+        `${n.title} | ${n.body}${n.actions.length ? ` | [${n.actions.map(a => a.label).join(", ")}]` : ""}`)).join("\n")'
+    ;;
+notification-action)
+    [ $# -eq 2 ] || die "usage: $0 notification-action TITLE LABEL"
+    # JSON-quoted, so any title or label reaches the shell as a plain string.
+    args="$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1:]))' "$1" "$2")"
+    reply="$(js 'const [title, label] = '"$args"';
+        const n = Main.messageTray.getSources().flatMap(s => s.notifications).find(x => x.title.startsWith(title));
+        const action = n?.actions.find(a => a.label === label);
+        if (action)
+            action.activate();
+        !n ? "no notification titled " + title : !action ? "no action " + label + " on " + n.title : "activated"')"
+    [ "$reply" = activated ] || die "$reply"
+    echo "$reply"
+    ;;
+update-check)
+    "$0" set update-check-enabled true
+    js "$IND.onUpdateDue()" >/dev/null
+    echo "update check started"
     ;;
 reload)
     # Both calls only write settings the shell reads later: enabled again before

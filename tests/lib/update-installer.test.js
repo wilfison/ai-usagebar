@@ -206,4 +206,26 @@ describe('Updater.install', () => {
     });
 });
 
+describe('Updater with AI_USAGEBAR_FAKE_UPDATE', () => {
+    const fakeDev = result => ({fakeUpdate: {version: '99.0.0', fail: !result.ok}, fakeInstall: async () => result});
+    const make = (result, calls) => new Updater({
+        extensionDir: '/home/u/Projects/ai-usagebar', cancellable: new Gio.Cancellable(), devFetch: fakeDev(result),
+        http: async () => calls.push('http'), io: {...updateIo, isSymlink: async () => true, run: async () => calls.push('run')},
+    });
+    it('a checkout can install, nothing is downloaded or run, the disk then reads the version', () => {
+        const calls = [];
+        const updater = make({ok: true, version: '99.0.0'}, calls);
+        assertEqual(updater.canInstall(), false, 'before ready()');
+        assertDeepEqual(install(updater), {ok: true, version: '99.0.0'});
+        assertEqual(updater.canInstall(), true);
+        assertEqual(runSync(() => updater.diskVersion()), '99.0.0');
+        assertDeepEqual(calls, []);
+    });
+    it(':fail resolves as the subprocess failing', () => {
+        const calls = [];
+        assertDeepEqual(install(make({ok: false, reason: 'subprocess'}, calls)), {ok: false, reason: 'subprocess'});
+        assertDeepEqual(calls, []);
+    });
+});
+
 system.exit(summary());

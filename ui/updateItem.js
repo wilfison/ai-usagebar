@@ -7,7 +7,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {request} from '../lib/http.js';
 import {isSuccess, bodyText} from '../lib/http-util.js';
 import {
-    RELEASES_API_URL, RELEASES_PAGE_URL, afterCheck, availableUpdate, isDue, markNotified, parseLatestTag,
+    RELEASES_API_URL, RELEASES_PAGE_URL, afterCheck, availableUpdate, isDue, markNotified, parseLatestTag, parseState,
     updateNotification, updateTitle, updateToNotify,
 } from '../lib/update-check.js';
 import {readUpdateState, writeUpdateState} from '../lib/update-store.js';
@@ -31,9 +31,13 @@ function onNotificationClicked() {
 // The "Update available" menu item, hidden until GitHub names a newer release,
 // and the notification that tells of it once per version.
 export class UpdateItem {
-    constructor(version, cancellable, notifier) {
+    // `updates` is `{notifier, updater, devFetch}`, all owned by the extension.
+    constructor(version, cancellable, {notifier, updater, devFetch}) {
         this._version = version;
         this._notifier = notifier;
+        this._updater = updater;
+        // AI_USAGEBAR_FAKE_UPDATE: answered without a request, the real state left alone.
+        this._fake = devFetch?.fakeUpdate ?? null;
         this._cancellable = cancellable;
         this._busy = false;
         this._destroyed = false;
@@ -61,7 +65,7 @@ export class UpdateItem {
             return;
         this._busy = true;
         try {
-            this._state ??= await readUpdateState();
+            this._state ??= this._fake ? parseState('') : await readUpdateState();
             if (this._destroyed)
                 return;
             this._paint(this._state);
@@ -80,10 +84,12 @@ export class UpdateItem {
     }
 
     async _checkNow() {
-        const latest = await this._fetchLatest();
+        const latest = this._fake ? this._fake.version : await this._fetchLatest();
         if (this._destroyed)
             return;
         this._state = afterCheck(this._state, latest, Date.now());
+        if (this._fake)
+            return;
         try {
             await writeUpdateState(this._state);
         } catch (e) {
@@ -98,7 +104,7 @@ export class UpdateItem {
             return;
         const state = markNotified(this._state, version);
         await this._notifier.deliver([updateNotification(version, _)], {
-            save: () => writeUpdateState(state),
+            save: () => (this._fake ? Promise.resolve() : writeUpdateState(state)),
             sound: 'AI Usage Bar',
             onActivate: onNotificationClicked,
             once: `update:${version}`,

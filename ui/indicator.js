@@ -26,7 +26,8 @@ const RERENDER_INTERVAL_S = 60;
 export const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     // `box` is the panel box it is placed in.
-    _init(controller, box, openPreferences, extensionPath, version, notifier) {
+    // `updates` is `{notifier, updater, devFetch}`, owned by the extension.
+    _init(controller, box, openPreferences, extensionPath, version, updates) {
         const config = controller.config;
         // Centered like the clock's menu when beside it; _place() rebuilds on a box change.
         super._init(box === 'center' ? 0.5 : 0.0, 'ai-usagebar');
@@ -61,7 +62,7 @@ class Indicator extends PanelMenu.Button {
             {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: openPreferences},
         ]);
         this.menu.addMenuItem(this._actions.item);
-        this._update = new UpdateItem(version, this._cancellable, notifier);
+        this._update = new UpdateItem(version, this._cancellable, updates);
         this.menu.addMenuItem(this._update.item);
 
         this._cards.rebuild(config);

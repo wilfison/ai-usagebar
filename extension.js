@@ -46,7 +46,8 @@ export default class AiUsagebarExtension extends Extension {
         this._notifier = new Notifier(this.path);
         // Its own cancellable: the indicator's dies on every panel move.
         this._updateCancellable = new Gio.Cancellable();
-        this._updater = new Updater({extensionDir: this.path, cancellable: this._updateCancellable});
+        this._devFetch = new DevFetch();
+        this._updater = new Updater({extensionDir: this.path, cancellable: this._updateCancellable, devFetch: this._devFetch});
         this._updater.removeStale();
         this._placeId = null;
         this._settings.connectObject(
@@ -60,7 +61,7 @@ export default class AiUsagebarExtension extends Extension {
             http: request,
             getenv: name => GLib.getenv(name),
             signal: new Gio.Cancellable(),
-            devFetch: new DevFetch(),
+            devFetch: this._devFetch,
             makeCache: id => new Cache(id),
             scanSessions,
             scanActivity,
@@ -106,7 +107,7 @@ export default class AiUsagebarExtension extends Extension {
         const {box, index} = readConfig(this._settings).panel;
         this._indicator?.destroy();
         this._indicator = new Indicator(this._controller, box, () => this._leaveToPreferences(), this.path,
-            this.metadata['version-name'], this._notifier);
+            this.metadata['version-name'], {notifier: this._notifier, updater: this._updater, devFetch: this._devFetch});
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
     }
 
@@ -135,6 +136,7 @@ export default class AiUsagebarExtension extends Extension {
         this._updateCancellable.cancel();
         this._updateCancellable = null;
         this._updater = null;
+        this._devFetch = null;
         disposeSession();
         this._settings = null;
     }
