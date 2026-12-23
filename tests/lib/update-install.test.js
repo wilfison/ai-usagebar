@@ -63,7 +63,7 @@ describe('parseSha256File', () => {
 
 describe('canSelfUpdate', () => {
     const can = (extensionDir, userExtensionsDir = HOME, isSymlink = false) =>
-        canSelfUpdate({extensionDir, userExtensionsDir, isSymlink});
+        canSelfUpdate({extensionDir, userExtensionsDir, isSymlink, isCheckout: false});
     it('the user extensions dir', () => assertEqual(can(`${HOME}/${UUID}`), true));
     it('a trailing slash on either', () => {
         assertEqual(can(`${HOME}/${UUID}/`), true);
@@ -73,7 +73,11 @@ describe('canSelfUpdate', () => {
         assertEqual(can(`/data/x/gnome-shell/extensions/${UUID}`, '/data/x/gnome-shell/extensions'), true));
     it('a symlink', () => assertEqual(can(`${HOME}/${UUID}`, HOME, true), false));
     it('an unknown symlink state', () =>
-        assertEqual(canSelfUpdate({extensionDir: `${HOME}/${UUID}`, userExtensionsDir: HOME}), false));
+        assertEqual(canSelfUpdate({extensionDir: `${HOME}/${UUID}`, userExtensionsDir: HOME, isCheckout: false}), false));
+    it('a git checkout cloned in place, or an unknown one', () => {
+        for (const isCheckout of [true, undefined])
+            assertEqual(canSelfUpdate({extensionDir: `${HOME}/${UUID}`, userExtensionsDir: HOME, isSymlink: false, isCheckout}), false);
+    });
     it('a system install', () => assertEqual(can(`/usr/share/gnome-shell/extensions/${UUID}`), false));
     it('a checkout elsewhere', () => assertEqual(can('/home/u/Projects/ai-usagebar'), false));
     it('another uuid in the right dir', () => assertEqual(can(`${HOME}/other@x`), false));

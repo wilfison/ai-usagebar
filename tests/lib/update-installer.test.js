@@ -35,7 +35,7 @@ const ok = body => ({status: 200, headers: {}, bodyBytes: typeof body === 'strin
 
 // The real sha256 and inflate: both are plain computations on the bytes, and
 // the inflate is what reads the deflate fixture.
-function setup({symlink = false, sha = null, zip = ZIP, http = null, io = {}} = {}) {
+function setup({symlink = false, git = false, sha = null, zip = ZIP, http = null, io = {}} = {}) {
     const calls = {http: [], run: [], written: [], removed: [], tmp: 0};
     let disk = meta(RUNNING);
     const shaText = sha ?? `${updateIo.sha256(zip)}  ${ZIP_NAME}\n`;
@@ -43,6 +43,7 @@ function setup({symlink = false, sha = null, zip = ZIP, http = null, io = {}} = 
     const fakeIo = {
         userExtensionsDir: () => USER,
         isSymlink: async () => (typeof symlink === 'function' ? symlink() : symlink),
+        exists: async path => path === `${DIR}/.git` && git,
         readText: async () => disk,
         sha256: updateIo.sha256,
         inflateRaw: updateIo.inflateRaw,
@@ -77,6 +78,13 @@ describe('Updater.ready and canInstall', () => {
         assertEqual(updater.canInstall(), false, 'before ready()');
         runSync(() => updater.ready());
         assertEqual(updater.canInstall(), true);
+    });
+    it('a git checkout cloned in place', () => {
+        const {updater, calls} = setup({git: true});
+        runSync(() => updater.ready());
+        assertEqual(updater.canInstall(), false);
+        assertDeepEqual(install(updater), {ok: false, reason: 'symlink'});
+        assertEqual(calls.http.length, 0);
     });
     it('a symlink or a failed check', () => {
         for (const symlink of [true, null]) {

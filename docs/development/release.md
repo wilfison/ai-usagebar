@@ -5,7 +5,7 @@ description: A release bumps two version fields, adds a CHANGELOG entry, commits
 tags: [distribution]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-22T14:00:00Z
+  at: 2026-12-22T18:30:00Z
 sources:
   - id: skill
     title: release skill
@@ -31,4 +31,4 @@ The tag push triggers `.github/workflows/release.yml`.[^workflow] It fails if th
 
 - **Two jobs.** `check` has `contents: read`: it runs `npm ci`, ESLint and the other CI gates, and the tag check. `release` (`needs: check`) has `contents: write` and runs no `npm`, `npx` or `setup-node`: it checks out, installs the system packages, extracts `gnome-extensions`, runs `make pack`, writes the `.sha256` and publishes the GitHub release, whose body is the matching CHANGELOG section followed by install steps, checksums and a diff link.
 - **Pinned actions.** Every `uses:` names a full commit SHA, with the tag in a comment (`actions/checkout@<sha> # v7.0.1`). Dependabot (`github-actions`, monthly) proposes the bumps. Checkouts set `persist-credentials: false`.
-- **Immutable assets.** There is no `--clobber`. A `workflow_dispatch` re-run against a tag whose release already has the zip and the `.sha256` updates the notes, leaves the files alone and fails with `::error::`. A release missing one of them gets only the missing one.
+- **Immutable assets.** There is no `--clobber`. A `workflow_dispatch` re-run against a tag whose release already has the zip and the `.sha256` updates the notes, leaves the files alone and fails with `::error::`. The two go up only together: a rebuilt zip is not byte-identical (entry times), so a release holding just one of them fails the run, and that one is deleted by hand before re-running. A release with neither gets both.

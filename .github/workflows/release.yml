@@ -175,19 +175,26 @@ jobs:
           TAG: ${{ inputs.ref || github.ref_name }}
         run: |
           ZIP=ai-usagebar@wilfison.shell-extension.zip
-          # Published assets are immutable: a re-run may refresh the notes and
-          # upload a missing asset, never replace one.
+          # Published assets are immutable: a re-run may refresh the notes,
+          # never replace an asset. The zip and its .sha256 only go up
+          # together: a rebuilt zip is not byte-identical (entry times), so
+          # one of them alone would publish a hash that does not match.
           if gh release view "$TAG" >/dev/null 2>&1; then
             have="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
-            if printf '%s\n' "$have" | grep -Fxq "$ZIP" && printf '%s\n' "$have" | grep -Fxq "$ZIP.sha256"; then
-              gh release edit "$TAG" --notes-file body.md
+            n=0
+            for a in "$ZIP" "$ZIP.sha256"; do
+              if printf '%s\n' "$have" | grep -Fxq "$a"; then n=$((n + 1)); fi
+            done
+            if [ "$n" -eq 1 ]; then
+              echo "::error::release $TAG has only one of the zip and its .sha256; delete it by hand and re-run"
+              exit 1
+            fi
+            gh release edit "$TAG" --notes-file body.md
+            if [ "$n" -eq 2 ]; then
               echo "::error::release $TAG already has both assets; notes updated, assets left untouched"
               exit 1
             fi
-            for a in "$ZIP" "$ZIP.sha256"; do
-              printf '%s\n' "$have" | grep -Fxq "$a" || gh release upload "$TAG" "$a"
-            done
-            gh release edit "$TAG" --notes-file body.md
+            gh release upload "$TAG" "$ZIP" "$ZIP.sha256"
           else
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
               --title "$TAG" \

@@ -5,7 +5,7 @@ description: The poll tick asks GitHub releases/latest once a day (an hour after
 tags: [distribution, http]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-22T18:00:00Z
+  at: 2026-12-22T18:30:00Z
 sources:
   - id: check
     title: lib/update-check.js
@@ -56,7 +56,7 @@ The callbacks belong to `UpdateFlow` (`ui/updateFlow.js`), built by the extensio
 
 `update-install-enabled` (on by default, needs the check on) lets the extension install the latest release itself. The rules are pure, in `lib/update-install.js`;[^install] the `Updater` in `lib/update-installer.js` does the work,[^installer] with its Gio and subprocess edges in `lib/update-io.js`.[^io]
 
-- **Only a copy it owns.** `canSelfUpdate()` wants the extension directory to be exactly `<user data dir>/gnome-shell/extensions/ai-usagebar@wilfison` and not a symlink. A system copy or a linked checkout keeps the plain link: `install --force` deletes the target first, which would wipe a checkout. The symlink check runs once in `ready()` and again right before installing.
+- **Only a copy it owns.** `canSelfUpdate()` wants the extension directory to be exactly `<user data dir>/gnome-shell/extensions/ai-usagebar@wilfison` and neither a symlink nor a git checkout cloned in place (a `.git` inside, or one that cannot be ruled out). A system copy or a checkout keeps the plain link: `install --force` deletes the target first, which would wipe a checkout. The check runs once in `ready()` and again right before installing; a refusal is the `symlink` category.
 - **Always the latest.** The zip comes from `releases/latest/download/`, never from the tag a notification named, so a release published since is the one installed.
 - **Checked before it runs.** The `.sha256` (at most 4 KB) and the zip (at most 20 MB, 120 s) are fetched with `redirectHosts` and `maxBytes` ([HTTP layer](/architecture/http.md)). The zip's SHA256 must match the published one, and its root `metadata.json`, read from the zip's central directory and inflated with `Gio.ZlibDecompressor` (`RAW`), must carry our uuid and a version newer than the running one.
 - **Installed by the shell's tool.** The zip goes into a fresh `GLib.Dir.make_tmp()` directory, then `gnome-extensions` (found in `PATH`) runs as `install --force <zip>`, with an explicit argv and no shell; the temp directory is deleted whatever happens, and the version on disk must then be the one checked in the zip.
