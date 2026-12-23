@@ -47,8 +47,9 @@ export class UpdateItem {
     // Rides the poll tick: the on-disk deadline, not a timer, keeps it to one
     // request a day across indicator rebuilds and logins. The disk is read on
     // the first tick only.
-    async check(enabled) {
+    async check({enabled, install}) {
         this._enabled = enabled;
+        this._install = install;
         if (!enabled) {
             this.item.visible = false;
             return;

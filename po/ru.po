@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:14-0300\n"
+"POT-Creation-Date: 2026-12-22 22:15-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -1111,6 +1111,18 @@ msgid ""
 msgstr ""
 "Раз в день спрашивать у GitHub, вышел ли более новый выпуск, и уведомлять о "
 "нём"
+
+#: prefs/behavior.js
+msgid "Install updates from the notification"
+msgstr "Устанавливать обновления из уведомления"
+
+#: prefs/behavior.js
+msgid ""
+"Add an Update button that downloads and installs the latest release from "
+"GitHub"
+msgstr ""
+"Добавить кнопку «Обновить», которая скачивает и устанавливает последний "
+"выпуск с GitHub"
 
 #: prefs/behavior.js
 msgid "Service status"

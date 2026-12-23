@@ -113,7 +113,7 @@ class Indicator extends PanelMenu.Button {
 
     // Fire-and-forget on each poll tick: a rejection is only logged.
     onUpdateDue() {
-        this._update.check(this._controller.config.updateCheck.enabled).catch(warnOnFailure('update check'));
+        this._update.check(this._controller.config.updateCheck).catch(warnOnFailure('update check'));
     }
 
     // --- The view itself ---

@@ -5,7 +5,7 @@ description: enable() builds the Controller and the Indicator view and adds the 
 tags: [gnome-shell]
 generated:
   by: claude/fable-5-2
-  at: 2026-12-13T18:31:26Z
+  at: 2026-12-22T15:30:00Z
 sources:
   - id: ext
     title: extension.js
@@ -53,6 +53,6 @@ The discipline is split in two. The Controller's `destroy()` removes the poll ti
 
 # Settings effects
 
-The controller collects keys changed in one main-loop turn (a reset, a prefs page writing two keys) and applies them once from an idle; the pure `settingsEffects(keys)` in `lib/settings-effect.js` asks for each effect at most once: `interval` (re-arm the poll timer, for `refresh-interval`), `updateCheck` (for `update-check-enabled`) or `sync`: re-resolve the poll set, fetch only vendors that newly joined it or whose descriptor lists a changed key in `refetchOn` (see [vendor adapters](/architecture/vendor-adapters.md)) or that have a status page when [provider status](/features/provider-status.md) is turned on, and repaint every section. `primary-vendor` is handled before it: it forces `active-vendor`, whose own change then lands here. Settings themselves are covered in [configuration](/architecture/config.md).
+The controller collects keys changed in one main-loop turn (a reset, a prefs page writing two keys) and applies them once from an idle; the pure `settingsEffects(keys)` in `lib/settings-effect.js` asks for each effect at most once: `interval` (re-arm the poll timer, for `refresh-interval`), `updateCheck` (for `update-check-enabled` and `update-install-enabled`) or `sync`: re-resolve the poll set, fetch only vendors that newly joined it or whose descriptor lists a changed key in `refetchOn` (see [vendor adapters](/architecture/vendor-adapters.md)) or that have a status page when [provider status](/features/provider-status.md) is turned on, and repaint every section. `primary-vendor` is handled before it: it forces `active-vendor`, whose own change then lands here. Settings themselves are covered in [configuration](/architecture/config.md).
 [^wake]: [lib/wake-watch.js](../../lib/wake-watch.js)
 [^poller]: [lib/vendor-poller.js](../../lib/vendor-poller.js)

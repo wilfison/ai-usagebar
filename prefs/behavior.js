@@ -73,6 +73,10 @@ function updateGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Updates')});
     group.add(switchRow(settings, 'update-check-enabled', _('Check for updates'),
         _('Once a day, ask GitHub whether a newer release exists, and notify you when it does')));
+    const installSwitch = switchRow(settings, 'update-install-enabled', _('Install updates from the notification'),
+        _('Add an Update button that downloads and installs the latest release from GitHub'));
+    settings.bind('update-check-enabled', installSwitch, 'sensitive', Gio.SettingsBindFlags.GET);
+    group.add(installSwitch);
     return group;
 }
 

@@ -10,6 +10,8 @@ describe('settingsEffects (one key)', () => {
         assertDeepEqual(settingsEffects(['refresh-interval']), {...NONE, interval: true}));
     it('the update check only re-checks', () =>
         assertDeepEqual(settingsEffects(['update-check-enabled']), {...NONE, updateCheck: true}));
+    it('the install switch takes the same path as the update check', () =>
+        assertDeepEqual(settingsEffects(['update-install-enabled']), {...NONE, updateCheck: true}));
     for (const key of ['color-high', 'tooltip-format', 'show-pace-marker', 'active-vendor', 'panel-vendors', 'bar-format', 'zai-enabled', 'custom-name']) {
         it(`${key} syncs and repaints`, () =>
             assertDeepEqual(settingsEffects([key]), {...NONE, sync: true}));

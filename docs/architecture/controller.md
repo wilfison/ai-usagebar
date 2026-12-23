@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-13T18:21:23Z
+  at: 2026-12-22T15:30:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -102,7 +102,7 @@ The controller talks to one view at a time (`attach` / `detach`). A result that 
 | `onVendorChanged(id)` | a result, a trend step or a context scan landed | repaints that segment and that card |
 | `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
 | `onRepaint()` | settings applied | repaints every segment and card |
-| `onUpdateDue()` | a poll tick, or `update-check-enabled` changed | runs `UpdateItem.check()` |
+| `onUpdateDue()` | a poll tick, or `update-check-enabled` or `update-install-enabled` changed | runs `UpdateItem.check()` |
 
 The view paints the cards only while the popup is open: a card is not seen in a closed popup and opening it repaints them all, so a callback that lands meanwhile repaints the segments alone.
 

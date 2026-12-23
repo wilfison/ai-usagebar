@@ -190,6 +190,12 @@
       <description>When enabled, the extension asks the GitHub API once a day for the latest release and, when it is newer than the installed version, shows a link in the popup and notifies once per version. No request is made while this is off.</description>
     </key>
 
+    <key name="update-install-enabled" type="b">
+      <default>true</default>
+      <summary>Install updates from the notification</summary>
+      <description>When enabled, and the extension is installed in the user extensions directory, the new release notification and the popup offer an Update button that downloads the latest release from GitHub, checks its SHA256 and installs it with gnome-extensions. The new version runs after logging out and back in. Nothing is downloaded without a click. Needs the update check on.</description>
+    </key>
+
     <key name="provider-status" type="b">
       <default>true</default>
       <summary>Show provider status</summary>
