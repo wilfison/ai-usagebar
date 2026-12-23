@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 20:37-0300\n"
+"POT-Creation-Date: 2026-12-22 22:14-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -257,6 +257,39 @@ msgstr "Доступно обновление: %s"
 #: lib/update-check.js
 msgid "Click to open the release page."
 msgstr "Нажмите, чтобы открыть страницу выпуска."
+
+#. Translators: the body of the "Update available" notification when it can install.
+#: lib/update-install.js
+msgid "A new version is ready to install."
+msgstr "Новая версия готова к установке."
+
+#. Translators: buttons of the "Update available" notification.
+#: lib/update-install.js
+msgid "Update"
+msgstr "Обновить"
+
+#: lib/update-install.js
+msgid "What's new"
+msgstr "Что нового"
+
+#. Translators: %s is the version number just installed (e.g. "1.20.0").
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s"
+msgstr "Обновлено до %s"
+
+#: lib/update-install.js
+msgid "Log out and back in to finish."
+msgstr "Чтобы завершить, выйдите из сеанса и войдите снова."
+
+#: lib/update-install.js
+msgid "Update failed"
+msgstr "Не удалось обновить"
+
+#: lib/update-install.js
+msgid "Could not install the update. Click to open the release page."
+msgstr ""
+"Не удалось установить обновление. Нажмите, чтобы открыть страницу выпуска."
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
 #: lib/vendors/anthropic/meta.js
