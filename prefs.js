@@ -12,6 +12,7 @@ import {specPage} from './prefs/spec-page.js';
 import {buildAboutPage} from './prefs/about.js';
 import {buildPanelPage} from './prefs/panel.js';
 import {buildPopupPage} from './prefs/popup.js';
+import {buildWidgetPage} from './prefs/widget.js';
 import {buildDisplayPage} from './prefs/display.js';
 import {buildBehaviorPage} from './prefs/behavior.js';
 import {buildCustomPage} from './prefs/custom.js';
@@ -28,6 +29,7 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         const builders = {
             panel: () => buildPanelPage(settings, cleanups),
             popup: () => buildPopupPage(settings, cleanups),
+            widget: () => buildWidgetPage(settings, cleanups),
             display: () => buildDisplayPage(settings, cleanups),
             behavior: () => buildBehaviorPage(settings, cleanups, secrets),
             about: () => buildAboutPage(this.path, this.metadata),

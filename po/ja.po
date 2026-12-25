@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:25-0300\n"
+"POT-Creation-Date: 2026-12-25 15:35-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -22,6 +22,11 @@ msgstr "データなし: 「すべて更新」を使用してください"
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
 msgstr "読み込み中…"
+
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -164,6 +169,10 @@ msgstr "パネル"
 #: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "ポップアップ"
+
+#: lib/prefs-nav.js prefs/widget.js
+msgid "Desktop widget"
+msgstr "デスクトップウィジェット"
 
 #: lib/prefs-nav.js prefs/display.js
 msgid "Display"
@@ -591,11 +600,6 @@ msgid "Keyring is locked. Unlock it to read the API key."
 msgstr ""
 "キーリングがロックされています。API キーを読み取るにはロックを解除してくださ"
 "い。"
-
-#: lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
 
 #: lib/vendors/grok/meta.js
 msgid "Team ID (organization keys only)"
@@ -1445,9 +1449,103 @@ msgstr "無効にする"
 msgid "Disabled"
 msgstr "無効"
 
+#: prefs/widget.js
+msgid "Position"
+msgstr "位置"
+
+#: prefs/widget.js
+msgid "Corner"
+msgstr "隅"
+
+#: prefs/widget.js
+msgid "Top left"
+msgstr "左上"
+
+#: prefs/widget.js
+msgid "Top right"
+msgstr "右上"
+
+#: prefs/widget.js
+msgid "Bottom left"
+msgstr "左下"
+
+#: prefs/widget.js
+msgid "Bottom right"
+msgstr "右下"
+
+#: prefs/widget.js
+msgid "Monitor"
+msgstr "モニター"
+
+#: prefs/widget.js
+msgid "0 is the primary monitor"
+msgstr "0 はメインモニターです"
+
+#: prefs/widget.js
+msgid "Horizontal margin"
+msgstr "左右の余白"
+
+#: prefs/widget.js
+msgid "In pixels, from the edge of the screen"
+msgstr "画面の端からのピクセル数"
+
+#: prefs/widget.js
+msgid "Vertical margin"
+msgstr "上下の余白"
+
+#: prefs/widget.js
+msgid "Show desktop widget"
+msgstr "デスクトップウィジェットを表示"
+
+#: prefs/widget.js
+msgid ""
+"A card on the desktop, behind the windows. It is always visible there, also "
+"in screenshots and when you share the screen, and every enabled vendor is "
+"refreshed at each interval."
+msgstr ""
+"デスクトップ上、ウィンドウの背後に表示されるカードです。スクリーンショットや"
+"画面共有時も含めて常に表示され、有効なすべてのプロバイダーが間隔ごとに更新さ"
+"れます。"
+
+#: prefs/widget.js
+msgid "Layout"
+msgstr "レイアウト"
+
+#: prefs/widget.js
+msgid "Tabs show one vendor at a time, a list shows them all"
+msgstr "タブは 1 つずつ、リストはすべてのプロバイダーを表示します"
+
+#: prefs/widget.js
+msgid "Tabs"
+msgstr "タブ"
+
+#: prefs/widget.js
+msgid "List"
+msgstr "リスト"
+
+#: prefs/widget.js
+msgid "Show details"
+msgstr "詳細を表示"
+
+#: prefs/widget.js
+msgid ""
+"Also the plan, credits, balance, sessions and usage trend. A vendor without "
+"usage windows always shows its balance."
+msgstr ""
+"プラン、クレジット、残高、セッション、使用量の推移も表示します。使用量ウィン"
+"ドウのないプロバイダーは常に残高を表示します。"
+
 #: prefs/widgets.js
 msgid "Reset to default"
 msgstr "既定値に戻す"
+
+#: ui/desktopWidget.js ui/vendorCards.js
+msgid "Refresh now"
+msgstr "今すぐ更新"
+
+#: ui/desktopWidget.js ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "設定"
 
 #: ui/emptyState.js
 msgid "No vendors enabled"
@@ -1457,14 +1555,6 @@ msgstr "有効なプロバイダーがありません"
 msgid "Turn on the ones you use in the preferences."
 msgstr "使用するものを設定で有効にしてください。"
 
-#: ui/emptyState.js ui/indicator.js
-msgid "Preferences"
-msgstr "設定"
-
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "すべて更新"
-
-#: ui/vendorCards.js
-msgid "Refresh now"
-msgstr "今すぐ更新"

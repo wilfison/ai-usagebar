@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 15:35-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -172,6 +172,10 @@ msgstr ""
 
 #: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
+msgstr ""
+
+#: lib/prefs-nav.js prefs/widget.js
+msgid "Desktop widget"
 msgstr ""
 
 #: lib/prefs-nav.js prefs/display.js
@@ -1375,6 +1379,87 @@ msgstr ""
 
 #: prefs/shortcut-row.js
 msgid "Disabled"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Position"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Corner"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Top left"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Top right"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Bottom left"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Bottom right"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Monitor"
+msgstr ""
+
+#: prefs/widget.js
+msgid "0 is the primary monitor"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Horizontal margin"
+msgstr ""
+
+#: prefs/widget.js
+msgid "In pixels, from the edge of the screen"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Vertical margin"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Show desktop widget"
+msgstr ""
+
+#: prefs/widget.js
+msgid ""
+"A card on the desktop, behind the windows. It is always visible there, also "
+"in screenshots and when you share the screen, and every enabled vendor is "
+"refreshed at each interval."
+msgstr ""
+
+#: prefs/widget.js
+msgid "Layout"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Tabs show one vendor at a time, a list shows them all"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Tabs"
+msgstr ""
+
+#: prefs/widget.js
+msgid "List"
+msgstr ""
+
+#: prefs/widget.js
+msgid "Show details"
+msgstr ""
+
+#: prefs/widget.js
+msgid ""
+"Also the plan, credits, balance, sessions and usage trend. A vendor without "
+"usage windows always shows its balance."
 msgstr ""
 
 #: prefs/widgets.js

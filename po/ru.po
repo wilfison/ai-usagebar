@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:25-0300\n"
+"POT-Creation-Date: 2026-12-25 15:35-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -23,6 +23,11 @@ msgstr "Нет данных: нажмите «Обновить все»"
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
 msgstr "Загрузка…"
+
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -167,6 +172,10 @@ msgstr "Панель"
 #: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "Всплывающее окно"
+
+#: lib/prefs-nav.js prefs/widget.js
+msgid "Desktop widget"
+msgstr "Виджет рабочего стола"
 
 #: lib/prefs-nav.js prefs/display.js
 msgid "Display"
@@ -601,11 +610,6 @@ msgstr "Не удалось обновить токен: выполните %s, 
 msgid "Keyring is locked. Unlock it to read the API key."
 msgstr ""
 "Связка ключей заблокирована. Разблокируйте её, чтобы прочитать API-ключ."
-
-#: lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
 
 #: lib/vendors/grok/meta.js
 msgid "Team ID (organization keys only)"
@@ -1472,9 +1476,103 @@ msgstr "Отключить"
 msgid "Disabled"
 msgstr "Отключено"
 
+#: prefs/widget.js
+msgid "Position"
+msgstr "Положение"
+
+#: prefs/widget.js
+msgid "Corner"
+msgstr "Угол"
+
+#: prefs/widget.js
+msgid "Top left"
+msgstr "Вверху слева"
+
+#: prefs/widget.js
+msgid "Top right"
+msgstr "Вверху справа"
+
+#: prefs/widget.js
+msgid "Bottom left"
+msgstr "Внизу слева"
+
+#: prefs/widget.js
+msgid "Bottom right"
+msgstr "Внизу справа"
+
+#: prefs/widget.js
+msgid "Monitor"
+msgstr "Монитор"
+
+#: prefs/widget.js
+msgid "0 is the primary monitor"
+msgstr "0 означает основной монитор"
+
+#: prefs/widget.js
+msgid "Horizontal margin"
+msgstr "Горизонтальный отступ"
+
+#: prefs/widget.js
+msgid "In pixels, from the edge of the screen"
+msgstr "В пикселях, от края экрана"
+
+#: prefs/widget.js
+msgid "Vertical margin"
+msgstr "Вертикальный отступ"
+
+#: prefs/widget.js
+msgid "Show desktop widget"
+msgstr "Показывать виджет рабочего стола"
+
+#: prefs/widget.js
+msgid ""
+"A card on the desktop, behind the windows. It is always visible there, also "
+"in screenshots and when you share the screen, and every enabled vendor is "
+"refreshed at each interval."
+msgstr ""
+"Карточка на рабочем столе, позади окон. Она видна там всегда, в том числе на "
+"снимках экрана и при его демонстрации, а каждый включённый провайдер "
+"обновляется с каждым интервалом."
+
+#: prefs/widget.js
+msgid "Layout"
+msgstr "Вид"
+
+#: prefs/widget.js
+msgid "Tabs show one vendor at a time, a list shows them all"
+msgstr "Вкладки показывают по одному провайдеру, список показывает всех"
+
+#: prefs/widget.js
+msgid "Tabs"
+msgstr "Вкладки"
+
+#: prefs/widget.js
+msgid "List"
+msgstr "Список"
+
+#: prefs/widget.js
+msgid "Show details"
+msgstr "Показывать подробности"
+
+#: prefs/widget.js
+msgid ""
+"Also the plan, credits, balance, sessions and usage trend. A vendor without "
+"usage windows always shows its balance."
+msgstr ""
+"Также тариф, кредиты, баланс, сеансы и динамика использования. Провайдер без "
+"окон использования всегда показывает баланс."
+
 #: prefs/widgets.js
 msgid "Reset to default"
 msgstr "Сбросить к значению по умолчанию"
+
+#: ui/desktopWidget.js ui/vendorCards.js
+msgid "Refresh now"
+msgstr "Обновить сейчас"
+
+#: ui/desktopWidget.js ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "Параметры"
 
 #: ui/emptyState.js
 msgid "No vendors enabled"
@@ -1484,14 +1582,6 @@ msgstr "Нет включённых провайдеров"
 msgid "Turn on the ones you use in the preferences."
 msgstr "Включите нужные в параметрах."
 
-#: ui/emptyState.js ui/indicator.js
-msgid "Preferences"
-msgstr "Параметры"
-
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "Обновить все"
-
-#: ui/vendorCards.js
-msgid "Refresh now"
-msgstr "Обновить сейчас"

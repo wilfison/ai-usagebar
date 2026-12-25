@@ -4,8 +4,8 @@ title: Preferences window
 description: prefs.js runs in its own process with pure imports only and replaces the stock tabs with a sidebar split view.
 tags: [gnome-shell]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-22T15:30:00Z
+  by: claude/opus-5-6
+  at: 2026-12-25T18:35:00Z
 sources:
   - id: prefs
     title: prefs.js
@@ -24,10 +24,10 @@ sources:
 
 # Pages
 
-Pages live in `prefs/`, one per file (`panel.js`, `popup.js`, `display.js`, `behavior.js`, `about.js`, `custom.js`), built from one kind of row per file: the plain GSettings rows in `prefs/widgets.js`, `secret-rows.js`, `json-editor.js`, `color-row.js` and `shortcut-row.js`. Built-in vendor pages are data: each vendor's descriptor (`lib/vendors/<id>/meta.js`) carries its groups as `prefs(_)`, built from the row helpers in `lib/prefs-rows.js`, and `vendorPageSpec` in `lib/prefs-pages.js`[^pages] hands them to `specPage()` (`prefs/spec-page.js`); the custom provider has none and keeps its hand-built page; an entry with a `validate(text, _)` becomes an apply-button row saved only when that finds no problem. Secret fields (password rows, the custom extra headers editor) are not bound to GSettings: they go through one `SecretFields` per window (`prefs/secret-fields.js`), which keeps them in the keyring (see [secrets and the keyring](/architecture/secrets.md)). `make pack` ships `prefs/` through `--extra-source`, so a new top-level directory needs one too. A row that only matters under another switch is bound insensitive to it with `Gio.SettingsBindFlags.GET`: on the Behavior page, "Warn about unused weekly quota" follows `notify-enabled`, and "Install updates from the notification" (`update-install-enabled`) follows `update-check-enabled`.
+Pages live in `prefs/`, one per file (`panel.js`, `popup.js`, `widget.js`, `display.js`, `behavior.js`, `about.js`, `custom.js`), built from one kind of row per file: the plain GSettings rows in `prefs/widgets.js`, `secret-rows.js`, `json-editor.js`, `color-row.js` and `shortcut-row.js`. Built-in vendor pages are data: each vendor's descriptor (`lib/vendors/<id>/meta.js`) carries its groups as `prefs(_)`, built from the row helpers in `lib/prefs-rows.js`, and `vendorPageSpec` in `lib/prefs-pages.js`[^pages] hands them to `specPage()` (`prefs/spec-page.js`); the custom provider has none and keeps its hand-built page; an entry with a `validate(text, _)` becomes an apply-button row saved only when that finds no problem. Secret fields (password rows, the custom extra headers editor) are not bound to GSettings: they go through one `SecretFields` per window (`prefs/secret-fields.js`), which keeps them in the keyring (see [secrets and the keyring](/architecture/secrets.md)). `make pack` ships `prefs/` through `--extra-source`, so a new top-level directory needs one too. A row that only matters under another switch is bound insensitive to it with `Gio.SettingsBindFlags.GET`: on the Behavior page, "Warn about unused weekly quota" follows `notify-enabled`, and "Install updates from the notification" (`update-install-enabled`) follows `update-check-enabled`; on the Desktop widget page every other row follows `desktop-widget`.
 
 # Sidebar
 
-`prefsNav(_)` in `lib/prefs-nav.js`[^nav] lists General (Panel, Popup, Display, Behavior, About) and Vendors (one item per `VENDOR_IDS`). `fillPreferencesWindow` builds one `Adw.PreferencesPage` per item (a builder, else its spec) and throws on an id with neither. They go into a `Gtk.Stack` beside a `navigation-sidebar` list inside an `Adw.NavigationSplitView`, which collapses below 560sp.
+`prefsNav(_)` in `lib/prefs-nav.js`[^nav] lists General (Panel, Popup, Desktop widget, Display, Behavior, About) and Vendors (one item per `VENDOR_IDS`). `fillPreferencesWindow` builds one `Adw.PreferencesPage` per item (a builder, else its spec) and throws on an id with neither. They go into a `Gtk.Stack` beside a `navigation-sidebar` list inside an `Adw.NavigationSplitView`, which collapses below 560sp.
 
 The shell's `Adw.PreferencesWindow` has no sidebar, so the split view replaces its content with `window.set_content()`, called **last**, after `window.add()` of an empty page: the shell rejects a window whose `visible_page` is null.

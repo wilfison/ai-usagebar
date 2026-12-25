@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:25-0300\n"
+"POT-Creation-Date: 2026-12-25 15:35-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -22,6 +22,11 @@ msgstr "Keine Daten: \"Alle aktualisieren\" verwenden"
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
 msgstr "Wird geladen…"
+
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format
@@ -165,6 +170,10 @@ msgstr "Panel"
 #: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "Popup"
+
+#: lib/prefs-nav.js prefs/widget.js
+msgid "Desktop widget"
+msgstr "Desktop-Widget"
 
 #: lib/prefs-nav.js prefs/display.js
 msgid "Display"
@@ -603,11 +612,6 @@ msgid "Keyring is locked. Unlock it to read the API key."
 msgstr ""
 "Der Schlüsselbund ist gesperrt. Entsperren Sie ihn, um den API-Schlüssel zu "
 "lesen."
-
-#: lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
 
 #: lib/vendors/grok/meta.js
 msgid "Team ID (organization keys only)"
@@ -1466,9 +1470,103 @@ msgstr "Deaktivieren"
 msgid "Disabled"
 msgstr "Deaktiviert"
 
+#: prefs/widget.js
+msgid "Position"
+msgstr "Position"
+
+#: prefs/widget.js
+msgid "Corner"
+msgstr "Ecke"
+
+#: prefs/widget.js
+msgid "Top left"
+msgstr "Oben links"
+
+#: prefs/widget.js
+msgid "Top right"
+msgstr "Oben rechts"
+
+#: prefs/widget.js
+msgid "Bottom left"
+msgstr "Unten links"
+
+#: prefs/widget.js
+msgid "Bottom right"
+msgstr "Unten rechts"
+
+#: prefs/widget.js
+msgid "Monitor"
+msgstr "Monitor"
+
+#: prefs/widget.js
+msgid "0 is the primary monitor"
+msgstr "0 ist der Hauptmonitor"
+
+#: prefs/widget.js
+msgid "Horizontal margin"
+msgstr "Horizontaler Abstand"
+
+#: prefs/widget.js
+msgid "In pixels, from the edge of the screen"
+msgstr "In Pixeln, vom Bildschirmrand"
+
+#: prefs/widget.js
+msgid "Vertical margin"
+msgstr "Vertikaler Abstand"
+
+#: prefs/widget.js
+msgid "Show desktop widget"
+msgstr "Desktop-Widget anzeigen"
+
+#: prefs/widget.js
+msgid ""
+"A card on the desktop, behind the windows. It is always visible there, also "
+"in screenshots and when you share the screen, and every enabled vendor is "
+"refreshed at each interval."
+msgstr ""
+"Eine Karte auf dem Desktop, hinter den Fenstern. Sie ist dort immer "
+"sichtbar, auch auf Screenshots und beim Teilen des Bildschirms, und jeder "
+"aktivierte Anbieter wird in jedem Intervall aktualisiert."
+
+#: prefs/widget.js
+msgid "Layout"
+msgstr "Anordnung"
+
+#: prefs/widget.js
+msgid "Tabs show one vendor at a time, a list shows them all"
+msgstr "Tabs zeigen einen Anbieter nach dem anderen, eine Liste zeigt alle"
+
+#: prefs/widget.js
+msgid "Tabs"
+msgstr "Tabs"
+
+#: prefs/widget.js
+msgid "List"
+msgstr "Liste"
+
+#: prefs/widget.js
+msgid "Show details"
+msgstr "Details anzeigen"
+
+#: prefs/widget.js
+msgid ""
+"Also the plan, credits, balance, sessions and usage trend. A vendor without "
+"usage windows always shows its balance."
+msgstr ""
+"Auch Tarif, Guthaben, Kontostand, Sitzungen und Nutzungsverlauf. Ein "
+"Anbieter ohne Nutzungsfenster zeigt seinen Kontostand immer."
+
 #: prefs/widgets.js
 msgid "Reset to default"
 msgstr "Auf Standard zurücksetzen"
+
+#: ui/desktopWidget.js ui/vendorCards.js
+msgid "Refresh now"
+msgstr "Jetzt aktualisieren"
+
+#: ui/desktopWidget.js ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "Einstellungen"
 
 #: ui/emptyState.js
 msgid "No vendors enabled"
@@ -1478,17 +1576,9 @@ msgstr "Keine Anbieter aktiviert"
 msgid "Turn on the ones you use in the preferences."
 msgstr "Aktivieren Sie die verwendeten in den Einstellungen."
 
-#: ui/emptyState.js ui/indicator.js
-msgid "Preferences"
-msgstr "Einstellungen"
-
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "Alle aktualisieren"
-
-#: ui/vendorCards.js
-msgid "Refresh now"
-msgstr "Jetzt aktualisieren"
 
 #~ msgid "Breakdown"
 #~ msgstr "Aufschlüsselung"
