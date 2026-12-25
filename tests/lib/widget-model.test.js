@@ -3,7 +3,7 @@ import system from 'system';
 import {readConfig} from '../../lib/config.js';
 import {defaultTheme} from '../../lib/theme.js';
 import {ADAPTERS} from '../../lib/vendors/registry.js';
-import {cornerPosition, listScrollHeight, widgetMonitorIndex, widgetRows, widgetTab} from '../../lib/widget-model.js';
+import {cornerPosition, listScrollHeight, widgetMonitorIndex, widgetMessage, widgetRows, widgetTab} from '../../lib/widget-model.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {testSettings} from '../_harness.js';
 
@@ -117,6 +117,19 @@ describe('widgetRows: every vendor, without details', () => {
     }
     it('covers both kinds of vendor', () =>
         assertEqual(withWindows > 0 && withWindows < Object.keys(ADAPTERS).length, true));
+});
+
+describe('widgetMessage', () => {
+    const error = {kind: 'text', text: 'user@example.com', brief: 'HTTP 500'};
+    it('an HTTP error shows its body only with details', () => {
+        assertEqual(widgetMessage(error, {details: true}), error);
+        assertEqual(widgetMessage(error, {details: false}).text, 'HTTP 500');
+        assertEqual(error.text, 'user@example.com');
+    });
+    it('any other message is as it was', () => {
+        const loading = {kind: 'text', text: 'Loading…'};
+        assertEqual(widgetMessage(loading, {details: false}), loading);
+    });
 });
 
 describe('widgetTab', () => {

@@ -187,6 +187,34 @@
     opacity: 0.7;
 }
 
+.aiusagebar-widget .aiusagebar-action-button {
+    padding: 4px;
+}
+
+.aiusagebar-widget-body {
+    spacing: 12px;
+}
+
+.aiusagebar-widget-tabs {
+    spacing: 4px;
+}
+
+.aiusagebar-widget-tab {
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.9em;
+}
+
+.aiusagebar-widget-tab:hover,
+.aiusagebar-widget-tab:focus {
+    background-color: rgba(127, 127, 127, 0.2);
+}
+
+.aiusagebar-widget-tab:checked {
+    background-color: rgba(127, 127, 127, 0.35);
+    font-weight: bold;
+}
+
 /* Blur my Shell (bms-*): it fills the submenu box, which would frame the card,
    and the shell's inactive text is too faint over a blurred background. */
 .aiusagebar-popup.popup-menu-content .popup-sub-menu > StBoxLayout {

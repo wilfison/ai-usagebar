@@ -179,6 +179,9 @@ PROBE='(() => {
         views: i._controller._views.size,
         widget: w && widgetState(w, geometry),
     };
+    function buttonsOf(actor) {
+        return actor.get_children().flatMap(a => a.has_style_class_name?.("aiusagebar-action-button") ? [a] : buttonsOf(a));
+    }
     function widgetState(widget, geometry) {
         const {container} = widget._place;
         return {
@@ -188,6 +191,10 @@ PROBE='(() => {
             index: global.window_group.get_children().indexOf(container),
             siblings: global.window_group.get_children().map(a => a === container ? "widget" : a.meta_window?.get_title() ?? a.constructor.name),
             variant: widget._scheme.isDark ? "dark" : "light",
+            tab: widget._tab,
+            tabs: Object.fromEntries([...widget._tabs?.buttons ?? []].map(([id, b]) => [id, geometry(b)])),
+            buttons: buttonsOf(widget._card).map(b => ({name: b.accessible_name, geometry: geometry(b), reactive: b.reactive})),
+            sections: [...widget._sections].map(([id, s]) => ({id, plan: s.plan.text, rows: s.rows.map(r => r.kind), text: s.rows.map(r => r.text ?? r.status ?? r.title ?? r.label)})),
         };
     }
 })()'

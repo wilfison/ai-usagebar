@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-25 15:20-0300\n"
+"POT-Creation-Date: 2026-12-25 15:27-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,6 +24,11 @@ msgstr ""
 
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
+msgstr ""
+
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
 msgstr ""
 
 #: lib/context/parser.js prefs/custom.js
@@ -583,11 +588,6 @@ msgstr ""
 
 #: lib/vendors/error-text.js
 msgid "Keyring is locked. Unlock it to read the API key."
-msgstr ""
-
-#: lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
 msgstr ""
 
 #: lib/vendors/grok/meta.js
@@ -1381,6 +1381,14 @@ msgstr ""
 msgid "Reset to default"
 msgstr ""
 
+#: ui/desktopWidget.js ui/vendorCards.js
+msgid "Refresh now"
+msgstr ""
+
+#: ui/desktopWidget.js ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr ""
+
 #: ui/emptyState.js
 msgid "No vendors enabled"
 msgstr ""
@@ -1389,14 +1397,6 @@ msgstr ""
 msgid "Turn on the ones you use in the preferences."
 msgstr ""
 
-#: ui/emptyState.js ui/indicator.js
-msgid "Preferences"
-msgstr ""
-
 #: ui/indicator.js
 msgid "Refresh all"
-msgstr ""
-
-#: ui/vendorCards.js
-msgid "Refresh now"
 msgstr ""

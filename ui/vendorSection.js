@@ -2,7 +2,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {fillBody, fillMessage, markIncident, planText, tintIcon} from './cardBody.js';
 import {column, label} from './cardRows.js';
-import {iconButton} from './tooltip.js';
+import {iconButton, setButtonBusy} from './tooltip.js';
 
 // One provider in the popup: an expandable header (logo, name, plan, refresh)
 // over a rounded body repainted on every render. It owns no prose: every
@@ -45,12 +45,7 @@ export class VendorCard {
 
     // The header button is held while this vendor's fetch is in flight.
     setBusy(busy) {
-        this._refresh.reactive = !busy;
-        this._refresh.can_focus = !busy;
-        if (busy)
-            this._refresh.add_style_class_name('aiusagebar-dim');
-        else
-            this._refresh.remove_style_class_name('aiusagebar-dim');
+        setButtonBusy(this._refresh, busy);
     }
 
     setPlan(plan) {

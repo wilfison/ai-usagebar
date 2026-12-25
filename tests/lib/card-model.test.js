@@ -55,6 +55,13 @@ describe('cardModel', () => {
         assertEqual(cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).plan, undefined);
     });
 
+    it('only an HTTP error has a brief, its status without the body', () => {
+        const http = cardModel({ok: false, kind: 'error', code: 'http', status: 502, message: 'body'}, opts());
+        assertEqual(http.message.text, 'text:body');
+        assertEqual(http.message.brief, 'HTTP 502');
+        assertEqual('brief' in cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).message, false);
+    });
+
     it('a result builds the section with its fetch instant and sessions', () => {
         const adapter = stubAdapter();
         const fetchedAt = new Date(NOW.getTime() - 1000);
