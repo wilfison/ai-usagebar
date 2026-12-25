@@ -5,7 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.20.0] - 2026-12-25
+
+### Added
+
+- **Update from the extension itself.** The new version notification has an
+  **Update** button that downloads the latest release from GitHub, checks its
+  SHA256 and installs it, and a **What's new** button that opens the release
+  page. The popup keeps both. Log out and back in to run the new version; the
+  popup reminds you until then. *Install updates from the notification* in
+  *Behavior* turns it off. Copies installed from a git checkout or by the
+  system keep the plain link.
 
 ### Fixed
 
