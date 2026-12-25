@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:25-0300\n"
+"POT-Creation-Date: 2026-12-25 15:41-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -14,6 +14,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
+#: lib/card-model.js
+msgid "Refresh failed: see the popup"
+msgstr "Falha ao atualizar: veja o popup"
 
 #: lib/card-model.js
 msgid "No data: use \"Refresh all\""
@@ -165,6 +174,10 @@ msgstr "Painel"
 #: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "Popup"
+
+#: lib/prefs-nav.js prefs/widget.js
+msgid "Desktop widget"
+msgstr "Widget da área de trabalho"
 
 #: lib/prefs-nav.js prefs/display.js
 msgid "Display"
@@ -597,11 +610,6 @@ msgstr "Falha ao renovar o token: execute %s para entrar novamente."
 #: lib/vendors/error-text.js
 msgid "Keyring is locked. Unlock it to read the API key."
 msgstr "O chaveiro está bloqueado. Desbloqueie-o para ler a chave de API."
-
-#: lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
 
 #: lib/vendors/grok/meta.js
 msgid "Team ID (organization keys only)"
@@ -1456,9 +1464,103 @@ msgstr "Desativar"
 msgid "Disabled"
 msgstr "Desativado"
 
+#: prefs/widget.js
+msgid "Position"
+msgstr "Posição"
+
+#: prefs/widget.js
+msgid "Corner"
+msgstr "Canto"
+
+#: prefs/widget.js
+msgid "Top left"
+msgstr "Superior esquerdo"
+
+#: prefs/widget.js
+msgid "Top right"
+msgstr "Superior direito"
+
+#: prefs/widget.js
+msgid "Bottom left"
+msgstr "Inferior esquerdo"
+
+#: prefs/widget.js
+msgid "Bottom right"
+msgstr "Inferior direito"
+
+#: prefs/widget.js
+msgid "Monitor"
+msgstr "Monitor"
+
+#: prefs/widget.js
+msgid "0 is the primary monitor"
+msgstr "0 é o monitor principal"
+
+#: prefs/widget.js
+msgid "Horizontal margin"
+msgstr "Margem horizontal"
+
+#: prefs/widget.js
+msgid "In pixels, from the edge of the screen"
+msgstr "Em pixels, a partir da borda da tela"
+
+#: prefs/widget.js
+msgid "Vertical margin"
+msgstr "Margem vertical"
+
+#: prefs/widget.js
+msgid "Show desktop widget"
+msgstr "Mostrar widget na área de trabalho"
+
+#: prefs/widget.js
+msgid ""
+"A card on the desktop, behind the windows. It is always visible there, also "
+"in screenshots and when you share the screen, and every enabled vendor is "
+"refreshed at each interval."
+msgstr ""
+"Um cartão na área de trabalho, atrás das janelas. Fica sempre visível ali, "
+"também em capturas de tela e ao compartilhar a tela, e todo fornecedor "
+"ativado é atualizado a cada intervalo."
+
+#: prefs/widget.js
+msgid "Layout"
+msgstr "Layout"
+
+#: prefs/widget.js
+msgid "Tabs show one vendor at a time, a list shows them all"
+msgstr "Abas mostram um fornecedor por vez, a lista mostra todos"
+
+#: prefs/widget.js
+msgid "Tabs"
+msgstr "Abas"
+
+#: prefs/widget.js
+msgid "List"
+msgstr "Lista"
+
+#: prefs/widget.js
+msgid "Show details"
+msgstr "Mostrar detalhes"
+
+#: prefs/widget.js
+msgid ""
+"Also the plan, credits, balance, sessions and usage trend. A vendor without "
+"usage windows always shows its balance."
+msgstr ""
+"Também o plano, os créditos, o saldo, as sessões e a tendência de uso. Um "
+"fornecedor sem janelas de uso sempre mostra o saldo."
+
 #: prefs/widgets.js
 msgid "Reset to default"
 msgstr "Redefinir para o padrão"
+
+#: ui/desktopWidget.js ui/vendorCards.js
+msgid "Refresh now"
+msgstr "Atualizar agora"
+
+#: ui/desktopWidget.js ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "Preferências"
 
 #: ui/emptyState.js
 msgid "No vendors enabled"
@@ -1468,17 +1570,9 @@ msgstr "Nenhum fornecedor ativado"
 msgid "Turn on the ones you use in the preferences."
 msgstr "Ative nas preferências os que você usa."
 
-#: ui/emptyState.js ui/indicator.js
-msgid "Preferences"
-msgstr "Preferências"
-
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "Atualizar tudo"
-
-#: ui/vendorCards.js
-msgid "Refresh now"
-msgstr "Atualizar agora"
 
 #~ msgid "Breakdown"
 #~ msgstr "Detalhamento"

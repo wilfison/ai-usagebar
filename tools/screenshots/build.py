@@ -5,7 +5,7 @@
            --pill "90% · 1h 53m" --pill-color "#e01b24" --out screenshots
 
 popup.png is card.html rendered by headless Chrome around the popup shot;
-preferences.png is the window shot with rounded corners and a drop shadow on
+preferences.png and widget.png are the shots with rounded corners and a drop shadow on
 transparency, reduced to 256 colors. Needs Pillow and google-chrome (or
 chromium, or $CHROME).
 
@@ -33,7 +33,7 @@ ROOT = HERE.parent.parent
 CARD_SIZE = (1280, 640)
 # The bar plus the gap above the popup, and the margin kept below it.
 POPUP_TOP, POPUP_BOTTOM = 48, 24
-WINDOW_RADIUS = 14
+WINDOW_RADIUS, WIDGET_RADIUS = 14, 16
 SHADOW_PAD, SHADOW_BLUR, SHADOW_ALPHA = 21, 8, 110
 BG_WIDTH, BG_BLUR = 1280, 5
 # Hold the first frame, step through the rest, rest on the last.
@@ -106,16 +106,16 @@ def card(popup_path, clock, pill, pill_color):
     return im
 
 
-def window(args, out):
-    win = Image.open(args.prefs).convert('RGBA')
+def window(shot, radius, out):
+    win = Image.open(shot).convert('RGBA')
     mask = Image.new('L', win.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, win.width - 1, win.height - 1), WINDOW_RADIUS, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, win.width - 1, win.height - 1), radius, fill=255)
     win.putalpha(mask)
     size = (win.width + 2 * SHADOW_PAD, win.height + 2 * SHADOW_PAD)
     ox, oy = SHADOW_PAD, SHADOW_PAD - 1
     shadow = Image.new('L', size, 0)
     ImageDraw.Draw(shadow).rounded_rectangle(
-        (ox, oy + 2, ox + win.width - 1, oy + win.height + 1), WINDOW_RADIUS, fill=SHADOW_ALPHA)
+        (ox, oy + 2, ox + win.width - 1, oy + win.height + 1), radius, fill=SHADOW_ALPHA)
     im = Image.new('RGBA', size, (0, 0, 0, 0))
     im.putalpha(shadow.filter(ImageFilter.GaussianBlur(SHADOW_BLUR)))
     im.alpha_composite(win, (ox, oy))
@@ -146,6 +146,7 @@ def main():
     p.add_argument('--background', help='a wallpaper to rebuild bg.png from, then exit')
     p.add_argument('--popup')
     p.add_argument('--prefs')
+    p.add_argument('--widget', help='a shot of the desktop widget, for widget.png')
     p.add_argument('--clock', help='the panel clock, e.g. "Nov 25 11:07"')
     p.add_argument('--pill', help='the panel label, e.g. "90%% · 1h 53m"')
     p.add_argument('--pill-color', default='#2ec27e')
@@ -160,8 +161,11 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     card(args.popup, args.clock, args.pill, args.pill_color).save(out / 'popup.png', optimize=True)
-    window(args, out / 'preferences.png')
+    window(args.prefs, WINDOW_RADIUS, out / 'preferences.png')
     names = ['popup.png', 'preferences.png']
+    if args.widget:
+        window(args.widget, WIDGET_RADIUS, out / 'widget.png')
+        names.append('widget.png')
     if args.frames:
         animation(args, out / 'popup.webp')
         names.append('popup.webp')

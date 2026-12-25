@@ -3,25 +3,24 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {warnOnFailure} from '../lib/log.js';
 import {enabledVendors} from '../lib/config-resolve.js';
 import {vendorLabel} from '../lib/vendors.js';
-import {rgbToHex} from '../lib/color.js';
-import {luminance, legibleOnDark} from '../lib/theme.js';
+import {textColorOn} from './cardBody.js';
 import {VendorCard} from './vendorSection.js';
 import {badgeSignature} from './panelSegments.js';
 
 // The popup's cards, one per enabled vendor, at the top of `menu`, or
 // the empty state with none.
 export class VendorCards {
-    // `vendorMark(id)` is the vendor's logo as `{gicon, color}`.
-    constructor(controller, menu, tooltip, vendorMark, emptyState) {
+    // `vendorMark(id)` is the vendor's logo as `{gicon, color}`; `scheme` the ShellScheme.
+    constructor(controller, menu, {tooltip, scheme, vendorMark, emptyState}) {
         this._controller = controller;
         this._menu = menu;
         this._tooltip = tooltip;
+        this._scheme = scheme;
         this._vendorMark = vendorMark;
         this._empty = emptyState.item;
         menu.addMenuItem(this._empty);
         this._cards = new Map();  // vendorId -> VendorCard
         this._signature = '';
-        this._darkPopup = true;
     }
 
     ids() {
@@ -87,7 +86,7 @@ export class VendorCards {
         const card = this._cards.get(id);
         if (!card)
             return;
-        const textColor = color => this._textColor(color);
+        const textColor = textColorOn(this._scheme.isDark);
         const view = this._controller.cardView(id);
         card.setIncident(view.incident, textColor(view.incidentColor));
         if (view.model) {
@@ -97,18 +96,6 @@ export class VendorCards {
                 card.setPlan(view.plan);
             card.setMessage(view.message, textColor);
         }
-    }
-
-    // Palette colours are tuned for bars; as text on a dark popup they are
-    // brightened until readable. A light popup keeps them as they are.
-    _textColor(color) {
-        return color && this._darkPopup ? legibleOnDark(color) : color;
-    }
-
-    // The shell theme is dark when its menu foreground is light.
-    readPopupScheme() {
-        const fg = this._menu.box.get_theme_node().get_foreground_color();
-        this._darkPopup = luminance(rgbToHex(fg.red / 255, fg.green / 255, fg.blue / 255)) > 0.5;
     }
 
     // Forgets the cards; their actors go with the menu.

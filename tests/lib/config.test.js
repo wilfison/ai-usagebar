@@ -186,6 +186,20 @@ describe('readConfig: custom provider', () => {
     });
 });
 
+describe('readConfig: desktop widget', () => {
+    it('is off by default, as tabs in the top right corner of the primary monitor', () =>
+        assertDeepEqual(readConfig(makeSettings()).desktopWidget, {
+            enabled: false, layout: 'tabs', showDetails: false, corner: 'top-right', monitor: 0, marginX: 24, marginY: 24,
+        }));
+    it('reads every key', () =>
+        assertDeepEqual(readConfig(makeSettings({
+            'desktop-widget': true, 'widget-layout': 'list', 'widget-show-details': true, 'widget-corner': 'bottom-left',
+            'widget-monitor': 2, 'widget-margin-x': 5, 'widget-margin-y': 7,
+        })).desktopWidget, {
+            enabled: true, layout: 'list', showDetails: true, corner: 'bottom-left', monitor: 2, marginX: 5, marginY: 7,
+        }));
+});
+
 describe('readConfig: context monitor', () => {
     it('off by default, nothing configured', () => {
         const c = readConfig(makeSettings()).context;

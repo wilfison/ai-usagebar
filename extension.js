@@ -18,6 +18,7 @@ import {SecretStore} from './lib/secret-store.js';
 import {Updater} from './lib/update-installer.js';
 import {WakeWatch} from './lib/wake-watch.js';
 import {autoEnable} from './ui/autoEnable.js';
+import {DesktopWidget} from './ui/desktopWidget.js';
 import {DevFetch} from './ui/devFetch.js';
 import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
@@ -84,19 +85,24 @@ export default class AiUsagebarExtension extends Extension {
             ngettext,
         });
         this._place();
+        this._watchWidget();
         this._controller.start();
         removeLegacyMirror();
+        this._watchWake();
+
+        // Bound here, not on the indicator, so it survives _place() rebuilds.
+        Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+            () => this._indicator?.menu.toggle());
+    }
+
+    _watchWake() {
         this._wakeWatch = new WakeWatch({
             monitor: Gio.NetworkMonitor.get_default(),
             bus: systemBus(),
             timers: TIMERS,
             onWake: () => this._controller?.wake(),
         });
-
-        // Bound here, not on the indicator, so it survives _place() rebuilds.
-        Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
-            () => this._indicator?.menu.toggle());
     }
 
     // Both keys can change in one turn (a reset): one rebuild for the pair.
@@ -120,6 +126,22 @@ export default class AiUsagebarExtension extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
     }
 
+    // The desktop widget follows the controller's config, not the setting: when
+    // onRepaint comes, the vendors that joined the poll set for it are seeded,
+    // so its first paint has something to show.
+    _watchWidget() {
+        this._widget = null;
+        const sync = () => {
+            const {enabled} = this._controller.config.desktopWidget;
+            if (enabled === (this._widget !== null))
+                return;
+            this._widget?.destroy();
+            this._widget = enabled ? new DesktopWidget(this._controller, () => this.openPreferences(), this.path) : null;
+        };
+        this._controller.attach({onRepaint: sync});
+        sync();
+    }
+
     // The popup's buttons are plain ones, which do not close it as a menu item does.
     _leaveToPreferences() {
         this._indicator.menu.itemActivated();
@@ -137,6 +159,8 @@ export default class AiUsagebarExtension extends Extension {
         this._wakeWatch = null;
         this._indicator.destroy();
         this._indicator = null;
+        this._widget?.destroy();
+        this._widget = null;
         this._controller.destroy();
         this._controller = null;
         this._updateFlow.destroy();

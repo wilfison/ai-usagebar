@@ -1,7 +1,10 @@
 import system from 'system';
+import GLib from 'gi://GLib';
 
-import {defaultTheme, withOverrides, hexBlend, luminance, legibleOnDark} from '../../lib/theme.js';
+import {rgbToHex} from '../../lib/color.js';
+import {defaultTheme, withOverrides, hexBlend, luminance, legibleOnDark, legibleOnLight} from '../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
+import {readText} from '../_harness.js';
 
 describe('defaultTheme', () => {
     it('exposes exactly the 9 expected keys', () => {
@@ -167,6 +170,50 @@ describe('legibleOnDark', () => {
         assertEqual(legibleOnDark('red'), 'red');
         assertEqual(legibleOnDark(null), null);
     });
+});
+
+describe('legibleOnLight', () => {
+    const t = defaultTheme();
+
+    it('darkens what is too bright, keeping its hue', () => {
+        for (const key of ['green', 'yellow', 'orange'])
+            assertEqual(luminance(legibleOnLight(t[key])) <= 0.22, true, key);
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(legibleOnLight(t.green).slice(i, i + 2), 16));
+        assertEqual(g > r && g > b, true);
+    });
+    it('leaves the red, which already reads well', () => assertEqual(legibleOnLight(t.red), t.red));
+    it('passes through what is not a #rrggbb colour', () => {
+        assertEqual(legibleOnLight('red'), 'red');
+        assertEqual(legibleOnLight(null), null);
+    });
+});
+
+// The card's own colours, read from the stylesheet and laid over the two
+// extreme wallpapers.
+describe('the desktop widget is legible over any wallpaper', () => {
+    const css = readText(GLib.build_filenamev([GLib.get_current_dir(), 'stylesheet.css']));
+    const rgba = (variant, prop) => {
+        const rule = new RegExp(`\\.aiusagebar-widget-${variant} \\{([^}]*)\\}`, 'u').exec(css)[1];
+        return new RegExp(`(?:^|\\s)${prop}: rgba\\(([^)]*)\\)`, 'u').exec(rule)[1].split(',').map(Number);
+    };
+    const over = ([r, g, b, a], back) => [r, g, b].map((v, i) => v * a + back[i] * (1 - a));
+    const lum = rgb => luminance(rgbToHex(...rgb.map(v => v / 255)));
+    const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    const theme = defaultTheme();
+    const dim = Number(/\.aiusagebar-widget \.aiusagebar-dim \{\s*opacity: ([\d.]+)/u.exec(css)[1]);
+
+    for (const [variant, legible] of [['dark', legibleOnDark], ['light', legibleOnLight]]) {
+        for (const wallpaper of [0, 255]) {
+            const card = over(rgba(variant, 'background-color'), [wallpaper, wallpaper, wallpaper]);
+            const text = over(rgba(variant, 'color'), card);
+            it(`${variant} over ${wallpaper}: text, dimmed text and severity colours`, () => {
+                assertEqual(ratio(lum(text), lum(card)) >= 4.5, true, 'text');
+                assertEqual(ratio(lum(over([...text, dim], card)), lum(card)) >= 4.5, true, 'dimmed text');
+                for (const key of ['green', 'yellow', 'orange', 'red'])
+                    assertEqual(ratio(luminance(legible(theme[key])), lum(card)) >= 3, true, key);
+            });
+        }
+    }
 });
 
 system.exit(summary());

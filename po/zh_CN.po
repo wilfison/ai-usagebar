@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 22:25-0300\n"
+"POT-Creation-Date: 2026-12-25 15:41-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -14,6 +14,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
+#: lib/card-model.js
+msgid "Refresh failed: see the popup"
+msgstr "刷新失败：请查看弹出窗口"
 
 #: lib/card-model.js
 msgid "No data: use \"Refresh all\""
@@ -164,6 +173,10 @@ msgstr "面板"
 #: lib/prefs-nav.js prefs/popup.js
 msgid "Popup"
 msgstr "弹出窗口"
+
+#: lib/prefs-nav.js prefs/widget.js
+msgid "Desktop widget"
+msgstr "桌面小组件"
 
 #: lib/prefs-nav.js prefs/display.js
 msgid "Display"
@@ -579,11 +592,6 @@ msgstr "令牌刷新失败：请运行 %s 重新登录。"
 #: lib/vendors/error-text.js
 msgid "Keyring is locked. Unlock it to read the API key."
 msgstr "密钥环已锁定。请解锁以读取 API 密钥。"
-
-#: lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
 
 #: lib/vendors/grok/meta.js
 msgid "Team ID (organization keys only)"
@@ -1402,9 +1410,101 @@ msgstr "禁用"
 msgid "Disabled"
 msgstr "已禁用"
 
+#: prefs/widget.js
+msgid "Position"
+msgstr "位置"
+
+#: prefs/widget.js
+msgid "Corner"
+msgstr "角落"
+
+#: prefs/widget.js
+msgid "Top left"
+msgstr "左上"
+
+#: prefs/widget.js
+msgid "Top right"
+msgstr "右上"
+
+#: prefs/widget.js
+msgid "Bottom left"
+msgstr "左下"
+
+#: prefs/widget.js
+msgid "Bottom right"
+msgstr "右下"
+
+#: prefs/widget.js
+msgid "Monitor"
+msgstr "显示器"
+
+#: prefs/widget.js
+msgid "0 is the primary monitor"
+msgstr "0 表示主显示器"
+
+#: prefs/widget.js
+msgid "Horizontal margin"
+msgstr "水平边距"
+
+#: prefs/widget.js
+msgid "In pixels, from the edge of the screen"
+msgstr "距屏幕边缘的像素数"
+
+#: prefs/widget.js
+msgid "Vertical margin"
+msgstr "垂直边距"
+
+#: prefs/widget.js
+msgid "Show desktop widget"
+msgstr "显示桌面小组件"
+
+#: prefs/widget.js
+msgid ""
+"A card on the desktop, behind the windows. It is always visible there, also "
+"in screenshots and when you share the screen, and every enabled vendor is "
+"refreshed at each interval."
+msgstr ""
+"桌面上的卡片，位于窗口后方。它在桌面上始终可见，截图和共享屏幕时也不例外，并"
+"且每个间隔都会刷新所有已启用的服务商。"
+
+#: prefs/widget.js
+msgid "Layout"
+msgstr "布局"
+
+#: prefs/widget.js
+msgid "Tabs show one vendor at a time, a list shows them all"
+msgstr "标签页一次显示一个服务商，列表显示全部"
+
+#: prefs/widget.js
+msgid "Tabs"
+msgstr "标签页"
+
+#: prefs/widget.js
+msgid "List"
+msgstr "列表"
+
+#: prefs/widget.js
+msgid "Show details"
+msgstr "显示详细信息"
+
+#: prefs/widget.js
+msgid ""
+"Also the plan, credits, balance, sessions and usage trend. A vendor without "
+"usage windows always shows its balance."
+msgstr ""
+"还显示套餐、额度、余额、会话和用量趋势。没有用量窗口的服务商始终显示余额。"
+
 #: prefs/widgets.js
 msgid "Reset to default"
 msgstr "恢复默认值"
+
+#: ui/desktopWidget.js ui/vendorCards.js
+msgid "Refresh now"
+msgstr "立即刷新"
+
+#: ui/desktopWidget.js ui/emptyState.js ui/indicator.js
+msgid "Preferences"
+msgstr "首选项"
 
 #: ui/emptyState.js
 msgid "No vendors enabled"
@@ -1414,14 +1514,6 @@ msgstr "未启用任何服务商"
 msgid "Turn on the ones you use in the preferences."
 msgstr "请在首选项中启用您使用的服务商。"
 
-#: ui/emptyState.js ui/indicator.js
-msgid "Preferences"
-msgstr "首选项"
-
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "全部刷新"
-
-#: ui/vendorCards.js
-msgid "Refresh now"
-msgstr "立即刷新"

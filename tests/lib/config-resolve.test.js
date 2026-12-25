@@ -29,6 +29,7 @@ function snapshot(overrides = {}) {
         primaryVendor: overrides.primaryVendor ?? 'anthropic',
         activeVendor: overrides.activeVendor ?? '',
         panelVendors: overrides.panelVendors ?? [],
+        desktopWidget: {enabled: overrides.widget ?? false},
         vendors: {
             anthropic: {enabled: enabled.anthropic},
             openai: {enabled: enabled.openai},
@@ -211,6 +212,18 @@ describe('panelVendors / isPinnedMode / pollVendors', () => {
     it('a pinned active vendor is polled once', () => {
         const s = snapshot({panelVendors: ['openai', 'zai'], activeVendor: 'zai'});
         assertDeepEqual(pollVendors(s), ['openai', 'zai']);
+    });
+    it('the desktop widget adds every other enabled vendor, in VENDOR_IDS order', () => {
+        const single = {activeVendor: 'zai'};
+        assertDeepEqual(pollVendors(snapshot(single)), ['zai']);
+        assertDeepEqual(pollVendors(snapshot({...single, widget: true})), ['zai', 'anthropic', 'openai', 'openrouter']);
+        const pinned = {panelVendors: ['openai', 'zai'], activeVendor: 'openrouter'};
+        assertDeepEqual(pollVendors(snapshot(pinned)), ['openai', 'zai', 'openrouter']);
+        assertDeepEqual(pollVendors(snapshot({...pinned, widget: true})), ['openai', 'zai', 'openrouter', 'anthropic']);
+    });
+    it('the desktop widget leaves the segments alone', () => {
+        const s = snapshot({panelVendors: ['openai'], widget: true});
+        assertDeepEqual(panelVendors(s), ['openai']);
     });
 });
 

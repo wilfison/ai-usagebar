@@ -76,6 +76,16 @@ export class Tooltip {
     }
 }
 
+// A refresh button is dimmed and inert while its fetch is in flight.
+export function setButtonBusy(button, busy) {
+    button.reactive = !busy;
+    button.can_focus = !busy;
+    if (busy)
+        button.add_style_class_name('aiusagebar-dim');
+    else
+        button.remove_style_class_name('aiusagebar-dim');
+}
+
 // An icon-only button: `label` is its accessible name and, unless `tooltipText`
 // overrides it, its tooltip.
 export function iconButton(tooltip, {iconName, label, onClick, tooltipText = label}) {

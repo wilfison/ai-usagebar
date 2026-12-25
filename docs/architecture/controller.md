@@ -4,8 +4,8 @@ title: Controller
 description: The pure owner of the config, the poll, every vendor's result, trend, incident and context scan, built once in enable() so a panel move rebuilds only the view.
 tags: [gnome-shell, polling, pure-modules]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-22T15:30:00Z
+  by: claude/opus-5-6
+  at: 2026-12-25T18:48:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -89,24 +89,24 @@ The module has no `gi://` import. Everything that touches the shell comes in thr
 - that an option turned off clears its state;
 - scroll and click selection;
 - context scans only for an adapter with `contextSessions`, and activity reads only for one whose `activityDir` names a directory;
-- a second view seeing the results without a fetch;
+- a second view seeing the results without a fetch, and two views hearing the same reports;
 - that `destroy()` leaves no source or handler behind.
 
 # The view contract
 
-The controller talks to one view at a time (`attach` / `detach`). A result that lands with no view attached only updates the state. It calls each method only if the view has it:[^controller]
+The controller talks to every attached view (`attach` / `detach`), in the order they joined. A result that lands with none attached only updates the state. It calls each method only if the view has it, and a view may attach or detach another from inside a report: the one that joined is not called for it, nor is the one that left. A view that throws is not isolated from the next:[^controller]
 
 | Call | When | What the Indicator does |
 | --- | --- | --- |
 | `onBusy(id, busy)` | a fetch starts or ends | spins the card's refresh button |
 | `onVendorChanged(id)` | a result, a trend step or a context scan landed | repaints that segment and that card |
 | `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
-| `onRepaint()` | settings applied | repaints every segment and card |
+| `onRepaint()` | settings applied, or a key that only redraws the desktop widget changed | repaints every segment and card |
 | `onUpdateDue()` | a poll tick, or `update-check-enabled` or `update-install-enabled` changed | runs `UpdateItem.check()` |
 
 The view paints the cards only while the popup is open: a card is not seen in a closed popup and opening it repaints them all, so a callback that lands meanwhile repaints the segments alone.
 
-The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, and `cardView(id)`, the `cardModel()` of a card (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
+The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, `isBusy(id)` (whether a fetch is in flight, for a view that joined midway through it), and `cardView(id, {sessions})`, the `cardModel()` of a card, without the Claude Code sessions when `sessions` is false (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
 - the refresh buttons call `refresh(id, {all: true})` and `refreshAll()`;
 - `wake()`, called by the extension's `WakeWatch` after a suspend or once the network is back, fetches the vendors `VendorPoller.late()` names (see [extension lifecycle](/architecture/lifecycle.md));
 - a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null;

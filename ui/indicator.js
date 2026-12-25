@@ -8,7 +8,6 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {warnOnFailure} from '../lib/log.js';
-import {vendorIconName, vendorBrandColor, GENERIC_ICON} from '../lib/vendors.js';
 import {shownMood} from '../lib/shown-mood.js';
 import {footerRow} from '../lib/vendors/section-common.js';
 import {VendorCards} from './vendorCards.js';
@@ -16,8 +15,9 @@ import {ActionBar} from './actionBar.js';
 import {EmptyState} from './emptyState.js';
 import {Tooltip} from './tooltip.js';
 import {PanelSegments} from './panelSegments.js';
-import {extensionIcon} from './extensionIcon.js';
+import {ShellScheme} from './shellScheme.js';
 import {UpdateItem} from './updateItem.js';
+import {vendorMarks} from './vendorMark.js';
 
 const RERENDER_INTERVAL_S = 60;
 
@@ -41,21 +41,17 @@ class Indicator extends PanelMenu.Button {
         this._cancellable = new Gio.Cancellable();
         this._renderTimeoutId = null;
 
-        // With logos off the generic icon stands in, in the text colour.
-        const vendorMark = id => {
-            const logos = controller.config.showVendorIcons;
-            return {
-                gicon: extensionIcon(extensionPath, logos ? vendorIconName(id) : GENERIC_ICON),
-                color: logos ? vendorBrandColor(id) : null,
-            };
-        };
+        const vendorMark = vendorMarks(controller, extensionPath);
         this._segments = new PanelSegments(controller, vendorMark, extensionPath);
         this.add_child(this._segments.actor);
 
         this._tooltip = new Tooltip();
+        this._scheme = new ShellScheme();
 
         // The cards go in above the separator on every (re)build.
-        this._cards = new VendorCards(controller, this.menu, this._tooltip, vendorMark, new EmptyState(extensionPath, openPreferences));
+        this._cards = new VendorCards(controller, this.menu, {
+            tooltip: this._tooltip, scheme: this._scheme, vendorMark, emptyState: new EmptyState(extensionPath, openPreferences),
+        });
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._actions = new ActionBar(this._tooltip, extensionPath, [
             {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},
@@ -181,7 +177,6 @@ class Indicator extends PanelMenu.Button {
     _onPopupOpen() {
         this._focusClickedSegment();
         this._cards.expandOnly(this._controller.activeId);
-        this._cards.readPopupScheme();
         this.onRepaint();
         this._controller.rescanActivity().catch(warnOnFailure('session activity'));
         this._update.refresh().catch(warnOnFailure('update item'));
@@ -211,6 +206,7 @@ class Indicator extends PanelMenu.Button {
         this.menu.close({animate: false});
         this._cancellable.cancel();
         this._tooltip.destroy();
+        this._scheme.destroy();
         this._update.destroy();
         this._segments.destroy();
         this._cards.clear();

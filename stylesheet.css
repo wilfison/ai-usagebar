@@ -164,6 +164,73 @@
     spacing: 12px;
 }
 
+/* The desktop widget sits over any wallpaper: the opacities keep its text at
+   4.5:1 or more over white and over black (docs/features/desktop-widget.md). */
+.aiusagebar-widget {
+    width: 312px;
+    padding: 14px 4px 16px 16px;
+    border-radius: 16px;
+    spacing: 12px;
+}
+
+/* The rest of the right padding: the list layout's scroll bar goes in it. */
+.aiusagebar-widget > .aiusagebar-row,
+.aiusagebar-widget > .aiusagebar-widget-strip,
+.aiusagebar-widget > .aiusagebar-widget-body {
+    margin-right: 12px;
+}
+
+.aiusagebar-widget-list {
+    padding-right: 12px;
+}
+
+.aiusagebar-widget-dark {
+    background-color: rgba(30, 30, 34, 0.86);
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.aiusagebar-widget-light {
+    background-color: rgba(250, 250, 251, 0.92);
+    color: rgba(0, 0, 0, 0.85);
+}
+
+.aiusagebar-widget .aiusagebar-dim {
+    opacity: 0.7;
+}
+
+.aiusagebar-widget .aiusagebar-action-button {
+    padding: 4px;
+}
+
+.aiusagebar-widget-body {
+    spacing: 12px;
+}
+
+.aiusagebar-widget-separator {
+    height: 1px;
+    background-color: rgba(127, 127, 127, 0.35);
+}
+
+.aiusagebar-widget-tabs {
+    spacing: 4px;
+}
+
+.aiusagebar-widget-tab {
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.9em;
+}
+
+.aiusagebar-widget-tab:hover,
+.aiusagebar-widget-tab:focus {
+    background-color: rgba(127, 127, 127, 0.2);
+}
+
+.aiusagebar-widget-tab:checked {
+    background-color: rgba(127, 127, 127, 0.35);
+    font-weight: bold;
+}
+
 /* Blur my Shell (bms-*): it fills the submenu box, which would frame the card,
    and the shell's inactive text is too faint over a blurred background. */
 .aiusagebar-popup.popup-menu-content .popup-sub-menu > StBoxLayout {
@@ -184,4 +251,16 @@
 .bms-popup-surface-light .bms-popup-blurred .aiusagebar-card,
 .bms-popup-surface-light .bms-popup-blurred .aiusagebar-footer {
     color: rgba(0, 0, 0, 0.75);
+}
+
+/* The desktop widget is a blur target of its own, with their background. */
+.bms-popup-background-transparent .aiusagebar-widget.bms-popup-blurred,
+.bms-popup-background-dark .aiusagebar-widget.bms-popup-blurred,
+.bms-popup-surface-dark .aiusagebar-widget.bms-popup-blurred {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.bms-popup-background-light .aiusagebar-widget.bms-popup-blurred,
+.bms-popup-surface-light .aiusagebar-widget.bms-popup-blurred {
+    color: rgba(0, 0, 0, 0.85);
 }

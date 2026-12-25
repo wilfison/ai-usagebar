@@ -260,6 +260,38 @@ describe('Controller: settings', () => {
     });
 });
 
+describe('Controller: desktop widget', () => {
+    const toggle = ({settings, timers}, on) => {
+        settings.set_boolean('desktop-widget', on);
+        timers.fire('idle');
+        settle();
+    };
+
+    it('turned on, it fetches only the vendors that joined; off, nothing', () => {
+        const t = setup({'zai-enabled': true});
+        t.c.start();
+        settle();
+        assertDeepEqual(t.fetched, ['anthropic']);
+        toggle(t, true);
+        assertDeepEqual(t.c.pollIds, ['anthropic', 'openai', 'zai']);
+        assertDeepEqual(t.fetched, ['anthropic', 'openai', 'zai']);
+        toggle(t, false);
+        assertDeepEqual(t.c.pollIds, ['anthropic']);
+        assertEqual(t.fetched.length, 3);
+        t.c.destroy();
+    });
+
+    it('a vendor polled only for the widget notifies while it is on', () => {
+        const t = setup();
+        toggle(t, true);
+        assertDeepEqual(t.notified, ['openai']);
+        toggle(t, false);
+        runSync(t.c.refresh('openai'));
+        assertDeepEqual(t.notified, ['openai']);
+        t.c.destroy();
+    });
+});
+
 describe('Controller: active vendor', () => {
     it('a scroll cycles the enabled vendors and writes the choice', () => {
         const {c, settings} = setup();
@@ -400,6 +432,66 @@ describe('Controller: views', () => {
         c.detach(view);
         runSync(c.refresh('anthropic'));
         assertEqual(next.events.some(e => e[0] === 'changed'), true, 'detaching another view keeps this one');
+        c.destroy();
+    });
+
+    it('every attached view hears each report, in the order they joined', () => {
+        const {c, view} = setup();
+        const order = [];
+        const [second, bare] = [recorder(), {}];
+        view.onRepaint = () => order.push('first');
+        second.onRepaint = () => order.push('second');
+        c.attach(bare);
+        c.attach(second);
+        runSync(c.refresh('anthropic'));
+        assertDeepEqual(second.events, view.events);
+        c._applySettings(['show-pace-marker']);
+        assertDeepEqual(order, ['first', 'second']);
+        c.detach(view);
+        c._applySettings(['show-pace-marker']);
+        assertDeepEqual(order, ['first', 'second', 'second']);
+        c.destroy();
+    });
+
+    it('a view attached or detached by another mid-report is not called', () => {
+        const {c} = setup();
+        const [joined, left] = [recorder(), recorder()];
+        c.attach({onRepaint: () => {
+            c.attach(joined);
+            c.detach(left);
+        }});
+        c.attach(left);
+        c._applySettings(['widget-corner']);
+        assertDeepEqual(joined.events, []);
+        assertDeepEqual(left.events, []);
+        c._applySettings(['widget-corner']);
+        assertDeepEqual(joined.events, [['repaint']]);
+        c.destroy();
+    });
+
+    it('isBusy answers while a fetch is in flight, for a view that missed its start', () => {
+        const {c, view} = setup();
+        assertEqual(c.isBusy('anthropic'), false);
+        const done = c.refresh('anthropic');
+        assertEqual(c.isBusy('anthropic'), true);
+        assertEqual(c.isBusy('openai'), false);
+        let atEnd = null;
+        view.onBusy = (id, busy) => (atEnd = [busy, c.isBusy(id)]);
+        runSync(done);
+        assertDeepEqual(atEnd, [false, false]);
+        assertEqual(c.isBusy('anthropic'), false);
+        c.destroy();
+    });
+
+    it('a key that only redraws the desktop widget repaints, with no sync and no fetch', () => {
+        const {c, settings, timers, fetched, view} = setup();
+        settings.set_string('widget-layout', 'list');
+        settings.set_string('widget-corner', 'top-left');
+        timers.fire('idle');
+        settle();
+        assertEqual(c.config.desktopWidget.layout, 'list');
+        assertDeepEqual(view.events, [['repaint']]);
+        assertDeepEqual(fetched, []);
         c.destroy();
     });
 

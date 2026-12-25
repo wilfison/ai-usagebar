@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Desktop widget.** An optional card on the desktop, behind the windows, with
+  the usage of every enabled provider, as tabs or as a list. The new
+  *Desktop widget* page of the settings turns it on and picks the corner, the
+  margins and the monitor. It follows the shell theme and is blurred by Blur my
+  Shell. Since it is always visible, the plan, the Claude Code sessions and
+  the text of errors show only with *Show details*. While it is on, every
+  enabled provider is refreshed on the timer (upstream v1.56.0 and v1.58.0).
+
 ## [1.20.0] - 2026-12-25
 
 ### Added

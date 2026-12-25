@@ -7,14 +7,17 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--fake-update VERSION[:fail]] [--dark] [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
+#         [--fake-update VERSION[:fail]] [--dark] [--monitor WxH]... [--widget] [--extension UUID]... [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits spend,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
 #                         --fake-elapsed: % of each fake window passed; --fake-trend:
 #                         seed each fake window's trend line; --fake-update: answer
 #                         the update check with VERSION and fake its install;
-#                         --dark: dark style;
+#                         --dark: dark style; --widget: the desktop widget on;
+#                         --monitor: one more virtual monitor, right of the last;
+#                         --extension: one more installed extension enabled, a copy of it
+#                         when it is the user's (blur-my-shell@aunetx, ding@rastersoft.com);
 #                         --env: one more variable in the shell's environment;
 #                         --keyring: an unlocked gnome-keyring login collection;
 #                         without it there is no default collection: no keyring)
@@ -36,13 +39,14 @@
 #                         run the update check now, without waiting for the poll
 #   reload                disable and enable the extension, waiting for both and
 #                         keeping its dconf (stop + start rebuilds the state dir)
-#   probe                 the indicator's state as JSON
+#   probe                 the indicator's and the desktop widget's state as JSON
 #   click X Y | tap X Y | scroll X Y up|down | move X Y
 #   keys KEY...           press and release in order, e.g. keys Super_L u
 #   prefs [--page ID]     (re)open the preferences window, fresh translations,
 #                         on page ID (panel, popup, anthropic...)
 #   shot NAME [X Y W H]   screenshot into tmp/screenshots/NAME.png
 #   shot-popup NAME       screenshot of the open popup, cropped to its border
+#   shot-widget NAME      screenshot of the desktop widget's card
 #   shot-window NAME      screenshot of the first window (the preferences), frame only
 #   log [PATTERN]         the shell log, or its lines matching PATTERN
 #   keyring status|get KEY|set KEY VALUE|clear KEY|lock
@@ -60,6 +64,9 @@ HOME_DIR="$STATE/home"
 DISPLAY_NAME="ai-usagebar-headless"
 HELPER="ai-usagebar-headless-helper@local"
 IND="Main.panel.statusArea['$UUID']"
+EXT="Main.extensionManager.lookup('$UUID').stateObj"
+# The application windows: an icon extension covers the desktop with one of its own.
+WINDOWS="global.get_window_actors().filter(a => a.meta_window.get_window_type() !== imports.gi.Meta.WindowType.DESKTOP)"
 # Mirrors FAKE_PCT_KINDS in lib/debug.js, hyphenated.
 FAKE_PCT_KINDS="session weekly monthly sonnet scoped mcp code-review credits spend"
 
@@ -157,6 +164,7 @@ PROBE='(() => {
     const i = '"$IND"';
     if (!i)
         return {loaded: false};
+    const w = '"$EXT"'._widget;
     const geometry = actor => {
         const [x, y] = actor.get_transformed_position();
         const [width, height] = actor.get_transformed_size();
@@ -171,13 +179,35 @@ PROBE='(() => {
         button: geometry(i),
         segments: [...i._segments.entries()].map(([id, {box, label}]) => ({id, text: label.text, style: label.get_style(), geometry: geometry(box)})),
         results: Object.fromEntries(i._controller._vendors._poller.entries().map(([id, r]) => [id, r.ok ? (r.stale ? "stale" : "ok") : r.kind])),
+        views: i._controller._views.size,
+        widget: w && widgetState(w, geometry),
     };
+    function buttonsOf(actor) {
+        return actor.get_children().flatMap(a => a.has_style_class_name?.("aiusagebar-action-button") ? [a] : buttonsOf(a));
+    }
+    function widgetState(widget, geometry) {
+        const {container} = widget._place;
+        return {
+            container: geometry(container),
+            card: geometry(widget._card),
+            children: container.get_children().map(a => ({name: a.name ?? a.style_class, geometry: geometry(a)})),
+            index: global.window_group.get_children().indexOf(container),
+            siblings: global.window_group.get_children().map(a => a === container ? "widget" : a.meta_window?.get_title() ?? a.constructor.name),
+            variant: widget._scheme.isDark ? "dark" : "light",
+            tab: widget._tab,
+            workArea: (r => [r.x, r.y, r.width, r.height])(Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex)),
+            scroll: widget._scroll && (a => ({geometry: geometry(widget._scroll.actor), value: a.value, page: a.page_size, upper: a.upper}))(widget._scroll.actor.vadjustment),
+            tabs: Object.fromEntries([...widget._tabs?.buttons ?? []].map(([id, b]) => [id, geometry(b)])),
+            buttons: buttonsOf(widget._card).map(b => ({name: b.accessible_name, geometry: geometry(b), reactive: b.reactive})),
+            sections: [...widget._sections].map(([id, s]) => ({id, plan: s.plan.text, rows: s.rows.map(r => r.kind), text: s.rows.map(r => r.text ?? r.status ?? r.title ?? r.label)})),
+        };
+    }
 })()'
 
 start() {
-    local lang="" dark="" refresh="" keyring="" kind
+    local lang="" dark="" widget="" refresh="" keyring="" kind
     # The shell's extra environment, in the order given.
-    local -a envs=()
+    local -a envs=() extensions=() monitors=(--virtual-monitor 1920x1080)
     while [ $# -gt 0 ]; do
         case "$1" in
         --lang) lang="$2"; shift 2 ;;
@@ -185,6 +215,13 @@ start() {
         --fake-elapsed) envs+=("AI_USAGEBAR_FAKE_ELAPSED=$2"); shift 2 ;;
         --fake-trend) envs+=("AI_USAGEBAR_FAKE_TREND=1"); shift ;;
         --dark) dark=1; shift ;;
+        --widget) widget=1; shift ;;
+        --monitor)
+            [[ "$2" =~ ^[0-9]+x[0-9]+$ ]] || die "--monitor needs WxH"
+            monitors+=(--virtual-monitor "$2"); shift 2 ;;
+        --extension)
+            [[ "$2" =~ ^[A-Za-z0-9._@-]+$ ]] || die "not an extension uuid: $2"
+            extensions+=("$2"); shift 2 ;;
         --keyring) keyring=1; shift ;;
         --refresh-interval) refresh="$2"; shift 2 ;;
         --fake-pct-*)
@@ -227,6 +264,22 @@ export default class {
 EOF
     glib-compile-schemas "$ROOT/schemas"
 
+    local uuid enabled="'$HELPER', '$UUID'"
+    for uuid in ${extensions[@]+"${extensions[@]}"}; do
+        # Copied, never linked: this shell must not write into the real install.
+        if [ -d "$HOME/.local/share/gnome-shell/extensions/$uuid" ]; then
+            cp -rL "$HOME/.local/share/gnome-shell/extensions/$uuid" "$HOME_DIR/.local/share/gnome-shell/extensions/"
+        elif [ ! -d "/usr/share/gnome-shell/extensions/$uuid" ]; then
+            die "extension not installed: $uuid"
+        fi
+        enabled+=", '$uuid'"
+    done
+    if [[ " ${extensions[*]-} " == *" ding@rastersoft.com "* ]]; then
+        # DING opens no window without a desktop folder.
+        mkdir -p "$HOME_DIR/Desktop"
+        echo "ai-usagebar headless" >"$HOME_DIR/Desktop/note.txt"
+    fi
+
     local locale="en_US.UTF-8" languages="${lang:-en_US}" carrier=""
     if [ -n "$lang" ]; then
         # Not grep -q: an early exit would SIGPIPE locale(1) and fail the pipeline.
@@ -251,15 +304,16 @@ EOF
 # Inside dbus-run-session: seed the isolated dconf, then exec the shell.
 echo "\$DBUS_SESSION_BUS_ADDRESS" >"$STATE/bus"
 gsettings set org.gnome.shell disable-user-extensions false
-gsettings set org.gnome.shell enabled-extensions "['$HELPER', '$UUID']"
+gsettings set org.gnome.shell enabled-extensions "[$enabled]"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA update-check-enabled false
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA notify-enabled false
 ${dark:+gsettings set org.gnome.desktop.interface color-scheme prefer-dark}
+${widget:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA desktop-widget true}
 ${refresh:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA refresh-interval $refresh}
 # A non-empty password: with an empty one no login collection is made.
 ${keyring:+printf headless | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1}
-exec gnome-shell --headless --virtual-monitor 1920x1080 --wayland-display $DISPLAY_NAME --no-x11
+exec gnome-shell --headless ${monitors[*]} --wayland-display $DISPLAY_NAME --no-x11
 EOF
     chmod +x "$STATE/session.sh"
 
@@ -438,12 +492,12 @@ prefs)
         if gcall org.gnome.Shell.Extensions /org/gnome/Shell/Extensions org.gnome.Shell.Extensions.OpenExtensionPrefs \
             "$UUID" '' '@a{sv} {}' >/dev/null 2>&1; then
             for _ in $(seq 30); do
-                [ "$(js 'global.get_window_actors().length')" = 0 ] || break
+                [ "$(js "$WINDOWS.length")" = 0 ] || break
                 sleep 0.1
             done
             # The first paint.
             sleep 0.5
-            js 'global.get_window_actors().map(a => { const r = a.meta_window.get_frame_rect(); return {title: a.meta_window.get_title(), geometry: [r.x, r.y, r.width, r.height]}; })'
+            js "$WINDOWS"'.map(a => { const r = a.meta_window.get_frame_rect(); return {title: a.meta_window.get_title(), geometry: [r.x, r.y, r.width, r.height]}; })'
             exit 0
         fi
         sleep 1
@@ -467,8 +521,16 @@ shot-popup)
         const [w, h] = b.get_transformed_size();
         [x, y, w, h].map(Math.round).join(" ")'
     ;;
+shot-widget)
+    shot_rect "${1:?usage: $0 shot-widget NAME}" 'const w = '"$EXT"'._widget;
+        if (!w)
+            throw new Error("the desktop widget is off");
+        const [x, y] = w._card.get_transformed_position();
+        const [width, height] = w._card.get_transformed_size();
+        [x, y, width, height].map(Math.round).join(" ")'
+    ;;
 shot-window)
-    shot_rect "${1:?usage: $0 shot-window NAME}" 'const a = global.get_window_actors()[0];
+    shot_rect "${1:?usage: $0 shot-window NAME}" 'const a = '"$WINDOWS"'[0];
         if (!a)
             throw new Error("no window open");
         const r = a.meta_window.get_frame_rect();

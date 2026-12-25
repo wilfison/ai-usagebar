@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {cardModel} from '../../lib/card-model.js';
+import {cardModel, drawnRows} from '../../lib/card-model.js';
 import {emptyTrend, recordTrend} from '../../lib/trend.js';
 import {IncidentSeverity} from '../../lib/incident.js';
 import {incidentColor} from '../../lib/incident-view.js';
@@ -32,6 +32,17 @@ function stubAdapter() {
 
 const opts = (extra = {}) => ({adapter: stubAdapter(), now: NOW, theme, ...extra});
 
+describe('drawnRows', () => {
+    const window = {kind: 'window'};
+    const footer = {kind: 'footer', text: 'Updated 14:02'};
+    it('the footer only dates an old reading or a failed refresh', () => {
+        assertDeepEqual(drawnRows([window, footer]), [window]);
+        assertDeepEqual(drawnRows([window, footer], true), [window, footer]);
+        const failed = [window, {kind: 'http-error'}, footer];
+        assertDeepEqual(drawnRows(failed), failed);
+    });
+});
+
 describe('cardModel', () => {
     it('no result yet asks for a refresh', () => {
         const view = cardModel(undefined, opts());
@@ -53,6 +64,21 @@ describe('cardModel', () => {
         assertEqual(view.message.icon, 'dialog-warning-symbolic');
         assertEqual(view.message.kind, 'text');
         assertEqual(cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).plan, undefined);
+    });
+
+    it('an error text of free form has a brief: the status, or that it failed', () => {
+        const http = cardModel({ok: false, kind: 'error', code: 'http', status: 502, message: 'body'}, opts());
+        assertEqual(http.message.text, 'text:body');
+        assertEqual(http.message.brief, 'HTTP 502');
+        const failed = cardModel({ok: false, kind: 'error', code: 'failed', message: 'no login at /home/me/.x'}, opts());
+        assertEqual(failed.message.brief, 'Refresh failed: see the popup');
+        assertEqual('brief' in cardModel({ok: false, kind: 'error', code: 'keyring-locked'}, opts()).message, false);
+    });
+
+    it('says when the reading is an old one', () => {
+        assertEqual(cardModel(ok({stale: true}), opts()).stale, true);
+        assertEqual(cardModel(ok(), opts()).stale, false);
+        assertEqual(cardModel(undefined, opts()).stale, false);
     });
 
     it('a result builds the section with its fetch instant and sessions', () => {

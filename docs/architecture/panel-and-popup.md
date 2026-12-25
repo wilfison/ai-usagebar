@@ -4,8 +4,8 @@ title: Panel and popup
 description: How results render as panel segments and popup sections, and how single and pinned mode decide what is polled and what a click or scroll does.
 tags: [gnome-shell, polling]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-22T18:00:00Z
+  by: claude/opus-5-6
+  at: 2026-12-25T18:48:00Z
 sources:
   - id: segments
     title: lib/panel-segments.js
@@ -19,6 +19,12 @@ sources:
   - id: controller
     title: lib/controller.js
     resource: lib/controller.js
+  - id: card-body
+    title: ui/cardBody.js
+    resource: ui/cardBody.js
+  - id: scheme
+    title: ui/shellScheme.js
+    resource: ui/shellScheme.js
   - id: stylesheet
     title: stylesheet.css
     resource: stylesheet.css
@@ -37,16 +43,20 @@ sources:
 - **Panel segment**: `PanelSegments.rebuild()` in `ui/panelSegments.js` draws the vendor's logo, tinted with its `brandColor` when the descriptor has one (`vendorBrandColor()` in `lib/vendors.js`: Claude, DeepSeek and Mistral; a mark that is black or white by design keeps the text colour), or its short code, or the [mascot](/features/mascot.md) with `panel-mascot` on; `segmentModel()`[^segments] gives the `{text, tone, severity}` beside it: `panelLabel(barFormat, adapter.placeholders(snapshot))` coloured by `adapter.severity(snapshot)`, with a trailing `⏸` when stale; `⚠` on error; `Loading…` (or `…` beside other segments) while loading.
 - **Popup section**: an accordion, one expandable `VendorCard` (`ui/vendorSection.js`) per enabled vendor, kept by `VendorCards` (`ui/vendorCards.js`), with the active vendor's expanded. Its header carries the logo (in the brand colour too, except during a provider status incident, whose colour takes the logo and the name), the name, the plan and a refresh button for that vendor alone; its body is a rounded card repainted on every render from `cardModel()`,[^card-model] which picks the message (no data, loading, an error) or builds `adapter.buildSection(...)` and adds the tooltip-format rows, the usage trend and the provider status incident; the widget only applies it, so that choice is tested without the shell. The rows follow the upstream Linux Mint tray: a window row is its title with the pace alert on the right, the bar, "N% used" against the reset, then the elapsed line. Bars use the severity palette as is; the same colours as text are brightened by `legibleOnDark()` (`lib/theme.js`) when the shell theme is dark, because the palette red is too dark to read as small type there.
 
+What a card shares with the desktop widget sits outside the popup's own classes: `ui/cardBody.js` fills a body from the rows (blocks of loose lines), which `drawnRows()` in `lib/card-model.js` picks first: the footer only after a failed refresh, marks a header under an incident and drops a plan that repeats the name; `ui/vendorMark.js` answers a vendor's logo and brand colour; `ui/shellScheme.js` tells a dark shell theme from a light one by the foreground of the quick settings menu (the clock's as a fallback), and hears the theme change.[^card-body][^scheme]
+
 The footer under the sections shows the most recent successful fetch among them, with the [mascot](/features/mascot.md) before it, then "Refresh all" and the preferences button. With no vendor enabled, `ui/emptyState.js` takes the place of the sections, with a preferences button of its own. Either preferences button closes the popup as it opens the window. Below the footer, `UpdateItem` (`ui/updateItem.js`) adds two items while a newer release is known: the first installs it (*Update to X*), turns into an insensitive *Updating…* while the `Updater` works, then into the insensitive reminder *Updated to X: log out to finish*; *What's new* opens the release page. When installing is not allowed it is the single *Update available: X* link of before. It rereads the version on disk on every check, when the popup opens and when an install it started ends, so the reminder survives a panel move or a screen lock; nothing is subscribed to ([update check](/features/update-check.md)). A section's own "Updated" time is the tooltip of its refresh button, and is also printed inside the card after a failed refresh, when that section is older than the footer says.
 
 # Blur my Shell
 
-[Blur my Shell](https://github.com/aunetx/blur-my-shell) blurs the popup on its own, as any shell menu, so nothing here opts in. `stylesheet.css` only undoes two side effects:[^stylesheet]
+[Blur my Shell](https://github.com/aunetx/blur-my-shell) blurs the popup on its own, as any shell menu, so the popup does not opt in. `stylesheet.css` only undoes two side effects:[^stylesheet]
 
 - It fills the box inside every `.popup-sub-menu`, which would draw a second frame around the card. That box is kept transparent.
 - The card and the footer sit in non-reactive menu items, so they take the shell's inactive text colour, too faint over a blurred background. They get a stronger one while the popup is blurred (`bms-popup-blurred`), light or dark after the style class Blur my Shell sets on the `uiGroup`. The one case left out is its transparent background with the shell theme preserved, where the class does not tell light from dark.
 
-Its integration classes[^bms] are not used: `bms-popup-blur-target` on the cards would leave the rest of the popup without a background, `bms-popup-blur-skip` would turn the blur off, and `bms-redraw-blur-instant` made no difference when measured with version 78. While a card expands or collapses, the blur is one frame behind the popup; that is on its side.
+The desktop widget is not a menu, so it does opt in: its card carries `bms-popup-blur-target`, which does nothing without the extension. Blur my Shell then draws the blur in an actor of its own beside the card, as a child of the same parent, and makes the card's background transparent. That is why the card sits in a plain container instead of straight in `window_group`, where that actor ended up inside the card and broke its layout. Its text colour follows the same `uiGroup` classes. With "Override background" off there, the card keeps its own background, over the blur. `ShellScheme` also listens to the `uiGroup` classes, since Blur my Shell recolours the menus through them.[^scheme]
+
+In the popup its integration classes[^bms] are not used: `bms-popup-blur-target` on the cards would leave the rest of the popup without a background, `bms-popup-blur-skip` would turn the blur off, and `bms-redraw-blur-instant` made no difference when measured with version 78. While a card expands or collapses, the blur is one frame behind the popup; that is on its side.
 
 # Single vs pinned mode
 
@@ -62,9 +72,11 @@ The click is resolved after the menu opens, in `open-state-changed` (a no-op in 
 
 # Polling
 
-The timer polls `pollVendors(config)` = the segments plus the active vendor, in parallel, at the refresh interval (300 s, which is both the default and the schema minimum, because the endpoints rate-limit below that).[^readme] Other enabled vendors render from the results the `VendorPoller` ([fetch pipeline](/architecture/fetch-pipeline.md)) holds, filled lazily on scroll-cycle, their own refresh button or "Refresh all". A fresh result notifies only while its vendor is still polled (or a refresh button asked for it), so a vendor scrolled away mid-fetch stays quiet ([notifications](/features/notifications.md)).
+The timer polls `pollVendors(config)` = the segments plus the active vendor, in parallel, at the refresh interval (300 s, which is both the default and the schema minimum, because the endpoints rate-limit below that).[^readme] With the desktop widget on (`desktop-widget`), `pollVendors()` adds every other enabled vendor, including the ones [auto-enable](/features/auto-enable.md) turned on by itself, since the widget shows them all. Otherwise the other enabled vendors render from the results the `VendorPoller` ([fetch pipeline](/architecture/fetch-pipeline.md)) holds, filled lazily on scroll-cycle, their own refresh button or "Refresh all". A fresh result notifies only while its vendor is still polled (or a refresh button asked for it), so a vendor scrolled away mid-fetch stays quiet ([notifications](/features/notifications.md)).
 
 While the popup is open, a 60 s timer repaints every segment and every built section so countdowns tick without hitting the network.
 
+[^card-body]: [ui/cardBody.js](../../ui/cardBody.js)
+[^scheme]: [ui/shellScheme.js](../../ui/shellScheme.js)
 [^stylesheet]: [stylesheet.css](../../stylesheet.css)
 [^bms]: [Blur my Shell, integrating with other extensions](https://github.com/aunetx/blur-my-shell/blob/master/docs/extension-integration.md)

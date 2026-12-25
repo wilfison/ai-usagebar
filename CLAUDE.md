@@ -49,6 +49,7 @@ JS change need `stop` + `start`. `reload` keep old code.
 | GSettings, `readConfig()` | [config](docs/architecture/config.md) |
 | API keys, keyring | [secrets](docs/architecture/secrets.md) |
 | `prefs.js`, `prefs/` | [prefs](docs/architecture/prefs.md) |
+| `ui/desktopWidget.js`, `ui/widget*.js`, `lib/widget-model.js` | [desktop widget](docs/features/desktop-widget.md) |
 | Pace, trend, notifications, other features | [features](docs/features/index.md) |
 | Tests | [testing](docs/development/testing.md) |
 | `tools/headless.sh`, `AI_USAGEBAR_*` fake data | [headless](docs/development/headless.md) |
