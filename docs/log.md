@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-25
+
+- The self-update refuses a release whose `shell-version` lacks the running shell's major (`Config.PACKAGE_VERSION`), as `shell`: `gnome-extensions install --force` checks no compatibility and deletes the working copy first, so such a release would leave no extension that loads after the log-out. The user gets "Update failed", whose click opens the release page. Found in code review. Updated update check.
 ## 2026-12-22
 
 - Code review fixes on the self-update. A git checkout cloned straight into the extensions dir (a `.git` inside, or a failed check) is not installable, like a symlinked one: `install --force` would delete it. The release workflow uploads the zip and its `.sha256` only together and fails on a release holding just one, since a rebuilt zip would not match the published hash. Updated update check and release.

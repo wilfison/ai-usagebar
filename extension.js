@@ -4,6 +4,7 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Cache, removeLegacyMirror} from './lib/cache.js';
@@ -48,7 +49,12 @@ export default class AiUsagebarExtension extends Extension {
         // Its own cancellable: the indicator's dies on every panel move.
         this._updateCancellable = new Gio.Cancellable();
         this._devFetch = new DevFetch();
-        this._updater = new Updater({extensionDir: this.path, cancellable: this._updateCancellable, devFetch: this._devFetch});
+        this._updater = new Updater({
+            extensionDir: this.path,
+            cancellable: this._updateCancellable,
+            shellMajor: Config.PACKAGE_VERSION.split('.')[0],
+            devFetch: this._devFetch,
+        });
         this._updater.removeStale();
         this._updateFlow = new UpdateFlow({updater: this._updater, notifier: this._notifier,
             version: this.metadata['version-name']});

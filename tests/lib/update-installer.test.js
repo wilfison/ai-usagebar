@@ -63,7 +63,9 @@ function setup({symlink = false, git = false, sha = null, zip = ZIP, http = null
         calls.http.push(opts);
         return http ? http(opts, answers) : answers[opts.url];
     };
-    const make = () => new Updater({extensionDir: DIR, cancellable: new Gio.Cancellable(), http: fakeHttp, io: fakeIo});
+    const make = (shellMajor = '51') => new Updater({
+        extensionDir: DIR, cancellable: new Gio.Cancellable(), shellMajor, http: fakeHttp, io: fakeIo,
+    });
     return {updater: make(), make, calls, setDisk: v => (disk = v)};
 }
 
@@ -147,6 +149,11 @@ describe('Updater.install refusals', () => {
         const other = setup({zip: fixture('no-metadata.zip')});
         assertDeepEqual(install(other.updater), {ok: false, reason: 'zip'});
         assertEqual(other.calls.run.length, 0);
+    });
+    it('a release without the running shell in shell-version: no subprocess', () => {
+        const {make, calls} = setup();
+        assertDeepEqual(install(make('47')), {ok: false, reason: 'shell'});
+        assertEqual(calls.written.length + calls.run.length, 0);
     });
     it('no gnome-extensions: no_binary, temp dir removed', () => {
         const {updater, calls} = setup({io: {findProgram: () => null}});

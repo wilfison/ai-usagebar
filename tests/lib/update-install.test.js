@@ -119,8 +119,22 @@ describe('zipMetadataEntry', () => {
 });
 
 describe('checkZipMetadata', () => {
-    const meta = obj => JSON.stringify(obj);
-    it('ours and newer', () => assertEqual(checkZipMetadata(meta({uuid: UUID, 'version-name': '1.20.0'}), '1.19.0'), null));
+    const meta = obj => JSON.stringify({'shell-version': ['50', '51'], ...obj});
+    const check = (obj, running, shell = '51') => checkZipMetadata(meta(obj), running, shell);
+    it('ours and newer', () => assertEqual(checkZipMetadata(meta({uuid: UUID, 'version-name': '1.20.0'}), '1.19.0', '51'), null));
+    it('a shell-version that lists the running shell, by its major', () => {
+        assertEqual(check({uuid: UUID, 'version-name': '1.20.0'}, '1.19.0', '50'), null);
+        assertEqual(check({uuid: UUID, 'version-name': '1.20.0', 'shell-version': ['3.38', '51.1']}, '1.19.0'), null);
+    });
+    it('a shell-version without the running shell', () => {
+        assertEqual(check({uuid: UUID, 'version-name': '1.20.0'}, '1.19.0', '47'), 'shell');
+        assertEqual(check({uuid: UUID, 'version-name': '1.20.0', 'shell-version': ['510']}, '1.19.0'), 'shell');
+    });
+    it('a missing or malformed shell-version, or no running shell', () => {
+        for (const shells of [undefined, '51', [51], []])
+            assertEqual(check({uuid: UUID, 'version-name': '1.20.0', 'shell-version': shells}, '1.19.0'), 'shell', String(shells));
+        assertEqual(check({uuid: UUID, 'version-name': '1.20.0'}, '1.19.0', null), 'shell');
+    });
     it('another uuid', () => assertEqual(checkZipMetadata(meta({uuid: 'x@y', 'version-name': '1.20.0'}), '1.19.0'), 'uuid'));
     it('same or older version', () => {
         assertEqual(checkZipMetadata(meta({uuid: UUID, 'version-name': '1.19.0'}), '1.19.0'), 'version');

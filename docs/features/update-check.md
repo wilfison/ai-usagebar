@@ -5,7 +5,7 @@ description: The poll tick asks GitHub releases/latest once a day (an hour after
 tags: [distribution, http]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-22T18:30:00Z
+  at: 2026-12-25T12:00:00Z
 sources:
   - id: check
     title: lib/update-check.js
@@ -58,9 +58,9 @@ The callbacks belong to `UpdateFlow` (`ui/updateFlow.js`), built by the extensio
 
 - **Only a copy it owns.** `canSelfUpdate()` wants the extension directory to be exactly `<user data dir>/gnome-shell/extensions/ai-usagebar@wilfison` and neither a symlink nor a git checkout cloned in place (a `.git` inside, or one that cannot be ruled out). A system copy or a checkout keeps the plain link: `install --force` deletes the target first, which would wipe a checkout. The check runs once in `ready()` and again right before installing; a refusal is the `symlink` category.
 - **Always the latest.** The zip comes from `releases/latest/download/`, never from the tag a notification named, so a release published since is the one installed.
-- **Checked before it runs.** The `.sha256` (at most 4 KB) and the zip (at most 20 MB, 120 s) are fetched with `redirectHosts` and `maxBytes` ([HTTP layer](/architecture/http.md)). The zip's SHA256 must match the published one, and its root `metadata.json`, read from the zip's central directory and inflated with `Gio.ZlibDecompressor` (`RAW`), must carry our uuid and a version newer than the running one.
+- **Checked before it runs.** The `.sha256` (at most 4 KB) and the zip (at most 20 MB, 120 s) are fetched with `redirectHosts` and `maxBytes` ([HTTP layer](/architecture/http.md)). The zip's SHA256 must match the published one, and its root `metadata.json`, read from the zip's central directory and inflated with `Gio.ZlibDecompressor` (`RAW`), must carry our uuid, a version newer than the running one and, in `shell-version`, the major of the running shell (`Config.PACKAGE_VERSION`, passed in by the extension). `install --force` checks none of this and deletes the working copy first, so a release that dropped this shell would leave nothing that loads after the log-out; it is refused as `shell` instead, and the failure notification leads to the release page.
 - **Installed by the shell's tool.** The zip goes into a fresh `GLib.Dir.make_tmp()` directory, then `gnome-extensions` (found in `PATH`) runs as `install --force <zip>`, with an explicit argv and no shell; the temp directory is deleted whatever happens, and the version on disk must then be the one checked in the zip.
-- **One at a time.** `install()` always resolves, to `{ok: true, version}` or `{ok: false, reason}`, a short category (`symlink`, `http`, `too_large`, `checksum`, `zip`, `uuid`, `version`, `no_binary`, `subprocess`, `verify`, `cancelled`, `error`) logged with the HTTP status, never a URL or a header. The promise in progress is module state, shared by every caller and instance, so a click after a screen lock joins the install still running.
+- **One at a time.** `install()` always resolves, to `{ok: true, version}` or `{ok: false, reason}`, a short category (`symlink`, `http`, `too_large`, `checksum`, `zip`, `uuid`, `version`, `shell`, `no_binary`, `subprocess`, `verify`, `cancelled`, `error`) logged with the HTTP status, never a URL or a header. The promise in progress is module state, shared by every caller and instance, so a click after a screen lock joins the install still running.
 - **disable()** cancels a download in progress (`cancelled`); a `gnome-extensions install` already started is left to finish.
 - **Only after a log-out.** The shell does not reload the code of a running extension, so the new version runs from the next login; until then the version on disk is newer than the running one.
 
