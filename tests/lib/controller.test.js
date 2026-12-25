@@ -403,6 +403,63 @@ describe('Controller: views', () => {
         c.destroy();
     });
 
+    it('every attached view hears each report, in the order they joined', () => {
+        const {c, view} = setup();
+        const order = [];
+        const [second, bare] = [recorder(), {}];
+        view.onRepaint = () => order.push('first');
+        second.onRepaint = () => order.push('second');
+        c.attach(bare);
+        c.attach(second);
+        runSync(c.refresh('anthropic'));
+        assertDeepEqual(second.events, view.events);
+        c._applySettings(['show-pace-marker']);
+        assertDeepEqual(order, ['first', 'second']);
+        c.detach(view);
+        c._applySettings(['show-pace-marker']);
+        assertDeepEqual(order, ['first', 'second', 'second']);
+        c.destroy();
+    });
+
+    it('a view attached or detached by another mid-report is not called', () => {
+        const {c} = setup();
+        const [joined, left] = [recorder(), recorder()];
+        c.attach({onRepaint: () => {
+            c.attach(joined);
+            c.detach(left);
+        }});
+        c.attach(left);
+        c._applySettings(['widget-corner']);
+        assertDeepEqual(joined.events, []);
+        assertDeepEqual(left.events, []);
+        c._applySettings(['widget-corner']);
+        assertDeepEqual(joined.events, [['repaint']]);
+        c.destroy();
+    });
+
+    it('isBusy answers while a fetch is in flight, for a view that missed its start', () => {
+        const {c, view} = setup();
+        assertEqual(c.isBusy('anthropic'), false);
+        const done = c.refresh('anthropic');
+        assertEqual(c.isBusy('anthropic'), true);
+        assertEqual(c.isBusy('openai'), false);
+        let atEnd = null;
+        view.onBusy = (id, busy) => (atEnd = [busy, c.isBusy(id)]);
+        runSync(done);
+        assertDeepEqual(atEnd, [false, false]);
+        assertEqual(c.isBusy('anthropic'), false);
+        c.destroy();
+    });
+
+    it('a key that only redraws the desktop widget repaints, with no sync and no fetch', () => {
+        const {c, fetched, view} = setup();
+        c._applySettings(['widget-layout', 'widget-corner']);
+        settle();
+        assertDeepEqual(view.events, [['repaint']]);
+        assertDeepEqual(fetched, []);
+        c.destroy();
+    });
+
     it('destroy releases every source and handler, and cancels', () => {
         const secretStore = memSecretStore();
         let released = false;
