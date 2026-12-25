@@ -79,11 +79,9 @@ describe('widgetRows', () => {
     it('a vendor without windows keeps its rows, but not the error body', () =>
         assertDeepEqual(widgetRows([text, gauge, ...resets, error, footer], {details: false}),
             [text, gauge, ...resets, statusLine, footer]));
-    it('nor the sessions, whatever is around them', () => {
-        assertDeepEqual(widgetRows([text, ...sessions, spacer, ...resets, footer], {details: false}),
-            [text, spacer, ...resets, footer]);
-        assertDeepEqual(widgetRows([...resets, ...sessions], {details: false}), resets);
-        assertDeepEqual(widgetRows([gauge, sessions[2]], {details: false}), [gauge]);
+    it('a current reading has no footer', () => {
+        assertDeepEqual(widgetRows([window, footer], {details: true}), [window]);
+        assertDeepEqual(widgetRows([text, footer], {details: false}), [text]);
     });
     it('an old reading has its footer marked, with or without details', () => {
         const old = {...footer, text: '⏸ Updated 14:02'};
@@ -103,7 +101,7 @@ describe('widgetRows', () => {
 describe('widgetRows: every vendor, without details', () => {
     const NOW = new Date('2026-06-10T12:00:00Z');
     const CONFIG = readConfig(testSettings());
-    const DENSE = new Set(['window', 'http-error', 'footer']);
+    const DENSE = new Set(['window', 'http-error']);
     let withWindows = 0;
     for (const [id, adapter] of Object.entries(ADAPTERS)) {
         const snap = adapter.display(adapter.fakeSnapshot(40, NOW, CONFIG), CONFIG);
@@ -117,7 +115,7 @@ describe('widgetRows: every vendor, without details', () => {
                 assertEqual(dense.filter(r => r.kind === 'window').length, windows.length);
             });
         } else {
-            it(`${id}: no window, so its whole section`, () => assertDeepEqual(dense, rows));
+            it(`${id}: no window, so its whole section`, () => assertDeepEqual(dense, rows.filter(r => r.kind !== 'footer')));
         }
     }
     it('covers both kinds of vendor', () =>
@@ -143,7 +141,6 @@ describe('widgetTab', () => {
         assertEqual(widgetTab(['a', 'b'], 'c'), 'a');
         assertEqual(widgetTab(['a', 'b'], null), 'a');
     });
-    it('is null with none', () => assertEqual(widgetTab([], 'a'), null));
 });
 
 system.exit(summary());

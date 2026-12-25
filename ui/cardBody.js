@@ -14,18 +14,15 @@ function addBlock(body) {
     return block;
 }
 
-// Replaces the children of `body` with the rows of a section model. The footer
-// is drawn after a failed refresh, or when the caller asks (`showFooter`).
-export function fillBody(body, rows, {showFooter = false, ...opts}) {
+// Replaces the children of `body` with the rows of a section model.
+export function fillBody(body, rows, opts) {
     body.destroy_all_children();
-    // After a failed refresh the card is older than the popup footer says.
-    const footer = showFooter || rows.some(r => r.kind === 'http-error');
 
     let block = null;
     for (const r of rows) {
         if (BLOCK_BREAKS.has(r.kind))
             block = null;
-        const widget = r.kind === 'footer' && !footer ? null : buildRow(r, opts);
+        const widget = buildRow(r, opts);
         if (!widget)
             continue;
         if (LOOSE_KINDS.has(r.kind)) {
@@ -64,7 +61,7 @@ export function tintIcon(icon, color) {
 }
 
 // Palette colours are tuned for bars; as text on a dark background they are
-// brightened until readable. A light one keeps them as they are.
-export function textColorOn(dark) {
-    return color => (color && dark ? legibleOnDark(color) : color);
+// brightened until readable. A light one keeps them, unless `onLight` maps them.
+export function textColorOn(dark, onLight = color => color) {
+    return dark ? legibleOnDark : onLight;
 }

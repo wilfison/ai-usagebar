@@ -1,6 +1,7 @@
 import system from 'system';
 import GLib from 'gi://GLib';
 
+import {rgbToHex} from '../../lib/color.js';
 import {defaultTheme, withOverrides, hexBlend, luminance, legibleOnDark, legibleOnLight} from '../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
 import {readText} from '../_harness.js';
@@ -196,7 +197,7 @@ describe('the desktop widget is legible over any wallpaper', () => {
         return new RegExp(`(?:^|\\s)${prop}: rgba\\(([^)]*)\\)`, 'u').exec(rule)[1].split(',').map(Number);
     };
     const over = ([r, g, b, a], back) => [r, g, b].map((v, i) => v * a + back[i] * (1 - a));
-    const lum = rgb => luminance(`#${rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`);
+    const lum = rgb => luminance(rgbToHex(...rgb.map(v => v / 255)));
     const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     const theme = defaultTheme();
     const dim = Number(/\.aiusagebar-widget \.aiusagebar-dim \{\s*opacity: ([\d.]+)/u.exec(css)[1]);

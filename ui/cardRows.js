@@ -41,7 +41,7 @@ export function column(props) {
     return box;
 }
 
-function row() {
+export function row() {
     return new St.BoxLayout({style_class: 'aiusagebar-row', x_expand: true});
 }
 

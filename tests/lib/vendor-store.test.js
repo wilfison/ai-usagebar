@@ -82,6 +82,16 @@ describe('VendorStore', () => {
         store.destroy();
     });
 
+    it('a card is drawn without the Claude Code sessions when asked', () => {
+        const {store} = setup({'context-enabled': true});
+        runSync(store.refresh(ID));
+        const labels = opts => store.cardView(ID, {}, opts).model.rows.map(r => r.label ?? r.text);
+        const hidden = labels({sessions: false});
+        assertEqual(labels().length > hidden.length, true);
+        assertEqual(hidden.some(l => /sessions/iu.test(l ?? '')), false);
+        store.destroy();
+    });
+
     it('a changed key outdates the vendors it concerns alone', () => {
         const {store, state, config} = setup();
         const ids = ['anthropic', 'deepseek', 'zai'];

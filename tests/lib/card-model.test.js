@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {cardModel} from '../../lib/card-model.js';
+import {cardModel, drawnRows} from '../../lib/card-model.js';
 import {emptyTrend, recordTrend} from '../../lib/trend.js';
 import {IncidentSeverity} from '../../lib/incident.js';
 import {incidentColor} from '../../lib/incident-view.js';
@@ -31,6 +31,17 @@ function stubAdapter() {
 }
 
 const opts = (extra = {}) => ({adapter: stubAdapter(), now: NOW, theme, ...extra});
+
+describe('drawnRows', () => {
+    const window = {kind: 'window'};
+    const footer = {kind: 'footer', text: 'Updated 14:02'};
+    it('the footer only dates an old reading or a failed refresh', () => {
+        assertDeepEqual(drawnRows([window, footer]), [window]);
+        assertDeepEqual(drawnRows([window, footer], true), [window, footer]);
+        const failed = [window, {kind: 'http-error'}, footer];
+        assertDeepEqual(drawnRows(failed), failed);
+    });
+});
 
 describe('cardModel', () => {
     it('no result yet asks for a refresh', () => {

@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:00:00Z
+  at: 2026-12-25T18:48:00Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -106,7 +106,7 @@ The controller talks to every attached view (`attach` / `detach`), in the order 
 
 The view paints the cards only while the popup is open: a card is not seen in a closed popup and opening it repaints them all, so a callback that lands meanwhile repaints the segments alone.
 
-The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, `isBusy(id)` (whether a fetch is in flight, for a view that joined midway through it), and `cardView(id)`, the `cardModel()` of a card (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
+The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, `isBusy(id)` (whether a fetch is in flight, for a view that joined midway through it), and `cardView(id, {sessions})`, the `cardModel()` of a card, without the Claude Code sessions when `sessions` is false (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
 - the refresh buttons call `refresh(id, {all: true})` and `refreshAll()`;
 - `wake()`, called by the extension's `WakeWatch` after a suspend or once the network is back, fetches the vendors `VendorPoller.late()` names (see [extension lifecycle](/architecture/lifecycle.md));
 - a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null;

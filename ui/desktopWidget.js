@@ -71,9 +71,7 @@ export class DesktopWidget {
     // The countdowns move with no request. The sessions, drawn only with
     // details, are read from disk, as the popup does when it opens.
     _onTick() {
-        for (const id of this._sections.keys())
-            this._render(id);
-        this._place.queue();
+        this.onRepaint();
         if (this._controller.config.desktopWidget.showDetails)
             this._controller.rescanActivity().catch(warnOnFailure('session activity'));
     }
@@ -179,8 +177,9 @@ export class DesktopWidget {
 
     _render(id) {
         const {config} = this._controller;
-        this._sections.get(id)?.render(this._controller.cardView(id), {
-            details: config.desktopWidget.showDetails,
+        const details = config.desktopWidget.showDetails;
+        this._sections.get(id)?.render(this._controller.cardView(id, {sessions: details}), {
+            details,
             showPace: config.showPaceMarker,
             dark: this._scheme.isDark,
         });

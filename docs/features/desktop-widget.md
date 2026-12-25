@@ -5,7 +5,7 @@ description: An optional card on the desktop with the usage of every enabled ven
 tags: [gnome-shell, polling]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:43:00Z
+  at: 2026-12-25T18:48:00Z
 sources:
   - id: widget
     title: ui/desktopWidget.js
@@ -46,7 +46,7 @@ The first header holds **Refresh now**, which fetches every enabled vendor and i
 
 # Show details
 
-`widgetRows()` picks the rows of the popup's card by their kind.[^model]
+`widgetRows()` picks the rows of the popup's card by their kind.[^model] The sessions never get that far: `cardView(id, {sessions: false})` builds the card without them.
 
 | | Without details (default) | With details |
 | --- | --- | --- |

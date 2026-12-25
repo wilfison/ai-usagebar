@@ -1,5 +1,6 @@
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {drawnRows} from '../lib/card-model.js';
 import {fillBody, fillMessage, markIncident, planText, tintIcon} from './cardBody.js';
 import {column, label} from './cardRows.js';
 import {iconButton, setButtonBusy} from './tooltip.js';
@@ -61,6 +62,6 @@ export class VendorCard {
     setModel(model, opts) {
         this.setPlan(model.title);
         this._updated = model.rows.find(r => r.kind === 'footer')?.text ?? '';
-        fillBody(this._body, model.rows, opts);
+        fillBody(this._body, drawnRows(model.rows), opts);
     }
 }
