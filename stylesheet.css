@@ -164,6 +164,29 @@
     spacing: 12px;
 }
 
+/* The desktop widget sits over any wallpaper: the opacities keep its text at
+   4.5:1 or more over white and over black (docs/features/desktop-widget.md). */
+.aiusagebar-widget {
+    width: 300px;
+    padding: 14px 16px 16px;
+    border-radius: 16px;
+    spacing: 12px;
+}
+
+.aiusagebar-widget-dark {
+    background-color: rgba(30, 30, 34, 0.86);
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.aiusagebar-widget-light {
+    background-color: rgba(250, 250, 251, 0.92);
+    color: rgba(0, 0, 0, 0.85);
+}
+
+.aiusagebar-widget .aiusagebar-dim {
+    opacity: 0.7;
+}
+
 /* Blur my Shell (bms-*): it fills the submenu box, which would frame the card,
    and the shell's inactive text is too faint over a blurred background. */
 .aiusagebar-popup.popup-menu-content .popup-sub-menu > StBoxLayout {
