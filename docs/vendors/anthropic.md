@@ -10,6 +10,9 @@ sources:
   - id: main
     title: lib/vendors/anthropic/main.js
     resource: lib/vendors/anthropic/main.js
+  - id: oauth
+    title: lib/oauth/anthropic.js
+    resource: lib/oauth/anthropic.js
   - id: section
     title: lib/vendors/anthropic/section.js
     resource: lib/vendors/anthropic/section.js
@@ -29,7 +32,7 @@ sources:
 
 # Overview
 
-Reads `~/.claude/.credentials.json` (OAuth) and calls `https://api.anthropic.com/api/oauth/usage?cedar_ember=1`; a token expiring within 300 s is refreshed against `https://platform.claude.com/v1/oauth/token` through the shared refresh in `lib/oauth/` and written back to the same file.[^main] A token endpoint that rejects the refresh token with a 4xx other than 408 and 429 (400 "Refresh token expired") does not stop the fetch: its error is cleared and the usage request goes out with the current access token, so the result is the live reading or that request's own error rather than the cached weekly figure. A 408, 429 or 5xx still stops before usage, as a plain HTTP error: the login may be fine, so the card does not ask to sign in again.[^main]
+Reads `~/.claude/.credentials.json` (OAuth) and calls `https://api.anthropic.com/api/oauth/usage?cedar_ember=1`; a token expiring within 300 s is refreshed against `https://platform.claude.com/v1/oauth/token` through the shared refresh in `lib/oauth/` and written back to the same file.[^main] The write-back merges into the file: fields the extension does not know, at the top level (`mcpOAuth`) or inside `claudeAiOauth` (`accountUuid`), are kept, and an empty `subscriptionType` or `rateLimitTier` is not added. `refreshTokenExpiresAt` follows its token: it is set from `refresh_token_expires_in` when the answer has it, and dropped when the refresh token rotated without one.[^oauth] A token endpoint that rejects the refresh token with a 4xx other than 408 and 429 (400 "Refresh token expired") does not stop the fetch: its error is cleared and the usage request goes out with the current access token, so the result is the live reading or that request's own error rather than the cached weekly figure. A 408, 429 or 5xx still stops before usage, as a plain HTTP error: the login may be fine, so the card does not ask to sign in again.[^main]
 
 Shows session and weekly usage (no session row on a verified Ultra plan), model-scoped caps, extra usage, cloud session credits, usage credits, banked resets and plan.[^parser][^section] The money blocks are parsed in `credits.js`[^credits] and formatted in `present.js`.[^present] Optionally the [context monitor](/features/context-monitor.md) adds the Claude Code sessions.[^sessions] While `status.claude.com` flags Claude Code or the Claude API, the card carries the [provider status](/features/provider-status.md) mark.
 

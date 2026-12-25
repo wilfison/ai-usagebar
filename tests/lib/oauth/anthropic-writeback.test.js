@@ -40,6 +40,49 @@ describe('writeBack', () => {
         assertEqual(round.claudeAiOauth.expiresAt, 999);
     }));
 
+    it('preserves unknown fields inside claudeAiOauth and adds no empty plan fields', withTempDir(({path}) => {
+        writeText(path, JSON.stringify({
+            claudeAiOauth: {
+                accessToken: 'OLD', refreshToken: 'OLD-RT', expiresAt: 0,
+                accountUuid: 'acc', scopes: ['user:inference'],
+            },
+        }));
+
+        const {oauth} = runSync(readCreds(path));
+        const result = runSync(writeBack(path, {
+            ...oauth, accessToken: 'NEW', refreshToken: 'NEW-RT', expiresAtMs: 1234,
+        }));
+        assertEqual(result.ok, true);
+
+        assertDeepEqual(JSON.parse(readText(path)).claudeAiOauth, {
+            accessToken: 'NEW', refreshToken: 'NEW-RT', expiresAt: 1234,
+            accountUuid: 'acc', scopes: ['user:inference'],
+        });
+    }));
+
+    it('refreshTokenExpiresAt follows the refresh token it belongs to', withTempDir(({path}) => {
+        const expiryAfter = fields => {
+            writeText(path, JSON.stringify({claudeAiOauth: {
+                accessToken: 'OLD', refreshToken: 'OLD-RT', expiresAt: 0, refreshTokenExpiresAt: 111,
+            }}));
+            runSync(writeBack(path, {...baseOauth, ...fields}));
+            return JSON.parse(readText(path)).claudeAiOauth.refreshTokenExpiresAt;
+        };
+        assertEqual(expiryAfter({refreshToken: 'OLD-RT'}), 111);
+        assertEqual(expiryAfter({refreshToken: 'NEW-RT'}), undefined);
+        assertEqual(expiryAfter({refreshToken: 'NEW-RT', refreshExpiresAtMs: 222}), 222);
+        assertEqual(expiryAfter({refreshToken: 'OLD-RT', refreshExpiresAtMs: 222}), 222);
+    }));
+
+    it('non-object claudeAiOauth is replaced', withTempDir(({path}) => {
+        writeText(path, JSON.stringify({claudeAiOauth: ['x'], mcpOAuth: {x: 1}}));
+        runSync(writeBack(path, {...baseOauth, subscriptionType: '', rateLimitTier: ''}));
+        assertDeepEqual(JSON.parse(readText(path)), {
+            claudeAiOauth: {accessToken: 'NEW', refreshToken: 'NEW-RT', expiresAt: 1735000000000},
+            mcpOAuth: {x: 1},
+        });
+    }));
+
     it('missing file is OK: creates with just claudeAiOauth', withTempDir(({path}) => {
         // path is in a fresh tmpdir; no file there.
         const result = runSync(writeBack(path, baseOauth));
@@ -66,14 +109,14 @@ describe('writeBack', () => {
         assertDeepEqual(Object.keys(round), ['claudeAiOauth']);
     }));
 
-    it('scopes round-trip: non-null persists, null omits the key', withTempDir(({path}) => {
-        runSync(writeBack(path, {...baseOauth, scopes: ['user:inference']}));
-        let round = JSON.parse(readText(path));
-        assertDeepEqual(round.claudeAiOauth.scopes, ['user:inference']);
-
-        runSync(writeBack(path, {...baseOauth, scopes: null}));
-        round = JSON.parse(readText(path));
-        assertEqual('scopes' in round.claudeAiOauth, false);
+    it('scopes round-trip: null adds no key, non-null persists, null then keeps it', withTempDir(({path}) => {
+        const writeScopes = scopes => {
+            runSync(writeBack(path, {...baseOauth, scopes}));
+            return JSON.parse(readText(path)).claudeAiOauth;
+        };
+        assertEqual('scopes' in writeScopes(null), false);
+        assertDeepEqual(writeScopes(['user:inference']).scopes, ['user:inference']);
+        assertDeepEqual(writeScopes(null).scopes, ['user:inference']);
     }));
 
     it('atomic: no leftover tempfile on success', withTempDir(({dir, path}) => {
