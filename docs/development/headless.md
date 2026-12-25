@@ -5,7 +5,7 @@ description: tools/headless.sh runs an isolated headless gnome-shell with its ow
 tags: [testing, gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:34:00Z
+  at: 2026-12-25T18:38:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -27,7 +27,7 @@ A gnome-shell with its own HOME, dconf, cache and D-Bus session, a virtual 1920x
 
 ```bash
 tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --fake-error zai,openai:stale, --fake-delay 3000, --fake-incident partial_outage
-                                           # --fake-elapsed 62, --fake-trend, --dark, --widget (the desktop widget on),
+                                           # --fake-elapsed 62, --fake-trend, --dark, --widget (the desktop widget on), --monitor 1280x720 (one more, right of the last),
                                            # --extension blur-my-shell@aunetx (repeatable; one more extension),
                                            # --refresh-interval 86400,
                                            # --fake-update 99.0.0[:fail] (a fake release and install),

@@ -7,7 +7,7 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--fake-update VERSION[:fail]] [--dark] [--widget] [--extension UUID]... [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
+#         [--fake-update VERSION[:fail]] [--dark] [--monitor WxH]... [--widget] [--extension UUID]... [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits spend,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
@@ -15,6 +15,7 @@
 #                         seed each fake window's trend line; --fake-update: answer
 #                         the update check with VERSION and fake its install;
 #                         --dark: dark style; --widget: the desktop widget on;
+#                         --monitor: one more virtual monitor, right of the last;
 #                         --extension: one more installed extension enabled, a copy of it
 #                         when it is the user's (blur-my-shell@aunetx, ding@rastersoft.com);
 #                         --env: one more variable in the shell's environment;
@@ -206,7 +207,7 @@ PROBE='(() => {
 start() {
     local lang="" dark="" widget="" refresh="" keyring="" kind
     # The shell's extra environment, in the order given.
-    local -a envs=() extensions=()
+    local -a envs=() extensions=() monitors=(--virtual-monitor 1920x1080)
     while [ $# -gt 0 ]; do
         case "$1" in
         --lang) lang="$2"; shift 2 ;;
@@ -215,6 +216,9 @@ start() {
         --fake-trend) envs+=("AI_USAGEBAR_FAKE_TREND=1"); shift ;;
         --dark) dark=1; shift ;;
         --widget) widget=1; shift ;;
+        --monitor)
+            [[ "$2" =~ ^[0-9]+x[0-9]+$ ]] || die "--monitor needs WxH"
+            monitors+=(--virtual-monitor "$2"); shift 2 ;;
         --extension)
             [[ "$2" =~ ^[A-Za-z0-9._@-]+$ ]] || die "not an extension uuid: $2"
             extensions+=("$2"); shift 2 ;;
@@ -309,7 +313,7 @@ ${widget:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA desktop-widget true}
 ${refresh:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA refresh-interval $refresh}
 # A non-empty password: with an empty one no login collection is made.
 ${keyring:+printf headless | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1}
-exec gnome-shell --headless --virtual-monitor 1920x1080 --wayland-display $DISPLAY_NAME --no-x11
+exec gnome-shell --headless ${monitors[*]} --wayland-display $DISPLAY_NAME --no-x11
 EOF
     chmod +x "$STATE/session.sh"
 

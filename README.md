@@ -19,6 +19,7 @@
 - 📊 Shows your usage as a small label in the top bar, like `42% · 3h12m`.
 - 🚦 Turns green, orange or red as you get close to the limit.
 - 🖱️ Click it for the full picture; scroll over it to switch providers.
+- 🖥️ Keeps an optional card on the desktop, always in sight.
 - 📌 Pin several providers to watch them side by side.
 - 🔔 Notifies you before you hit the limit, and before a weekly quota goes to waste.
 - 🪣 Turns a prepaid balance into a bar, once you say how much you put in.
@@ -94,6 +95,23 @@ Open the settings with the ⚙️ button at the bottom of the popup (or run
 
 ![The preferences window with its sidebar](https://raw.githubusercontent.com/wilfison/ai-usagebar/main/screenshots/preferences.png)
 
+## 🖥️ Desktop widget
+
+<img align="right" width="300" alt="The desktop widget: a card with tabs for each provider and its usage bars" src="https://raw.githubusercontent.com/wilfison/ai-usagebar/main/screenshots/widget.png">
+
+A card on the desktop, behind your windows, with every provider you switched
+on. Turn it on under *Desktop widget* in the settings, where you also pick:
+
+- **Layout**: tabs, one provider at a time, or a list with all of them.
+- **Show details**: also the plan, credits, sessions and usage trend.
+- **Position**: the corner, the margins and the monitor.
+
+It follows the light or dark shell theme, and
+[Blur my Shell](https://github.com/aunetx/blur-my-shell) blurs it when installed.
+While it is on, every enabled provider is refreshed on the timer and can notify you.
+
+<br clear="right">
+
 ## 💡 Good to know
 
 | | |
@@ -127,6 +145,10 @@ see and how it should read.
 - **No telemetry, no analytics.** The only other requests are a daily update check
   to GitHub and the Claude / OpenAI status pages. Both can be turned off. The
   release zip is downloaded only when you click **Update**.
+- The desktop widget, off by default, is always on screen, also in screenshots and
+  when you share it. Unless you turn on **Show details**, it leaves out your plan,
+  your Claude Code sessions and the text of errors. A provider with no usage limit
+  still shows its balance.
 - Only the numbers shown in the popup are cached, in `~/.cache/ai-usagebar/`.
   Keys are never copied or logged.
 - Keys you paste in the settings are kept in your **keyring** (GNOME Keyring),
@@ -152,8 +174,8 @@ see and how it should read.
 Under *Panel* → *Vendors on the panel*, switch on the ones to pin. Each gets its
 own logo and label; clicking one opens the popup on it. While any is pinned,
 scrolling does nothing. A segment shows `…` while loading and `⚠` on an error.
-Only providers on the panel are refreshed on a timer; the others refresh when
-you open them or press "Refresh all". In the center of the panel, a short format
+Only providers on the panel are refreshed on a timer (all of them with the
+desktop widget on); the others refresh when you open them or press "Refresh all". In the center of the panel, a short format
 such as `{session_pct}%` keeps the clock in place.
 
 </details>

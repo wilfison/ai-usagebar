@@ -2,8 +2,8 @@
 #
 # Regenerates screenshots/ from the headless shell (tools/headless.sh) with
 # fake data, then build.py: popup.png (the static card, also the Open Graph
-# cover), popup.webp (the card animated as usage rises, for the README) and
-# preferences.png.
+# cover), popup.webp (the card animated as usage rises, for the README),
+# preferences.png and widget.png (the desktop widget).
 #
 #   tools/screenshots/capture.sh     (or: make screenshots SESSION=90 WEEKLY=75)
 #
@@ -69,7 +69,13 @@ done
 sleep 0.5
 "$H" shot-window readme-prefs >/dev/null
 
+"$H" set desktop-widget true
+# Its other vendors are fetched as it appears.
+sleep 1.5
+"$H" shot-widget readme-widget >/dev/null
+
 python3 "$ROOT/tools/screenshots/build.py" \
     --popup "$SHOTS/readme-popup.png" --prefs "$SHOTS/readme-prefs.png" \
+    --widget "$SHOTS/readme-widget.png" \
     --clock "$clock" --pill "$pill" --pill-color "$color" --frames "$FRAMES_DIR"
-rm -rf "$SHOTS/readme-popup.png" "$SHOTS/readme-prefs.png" "$FRAMES_DIR"
+rm -rf "$SHOTS/readme-popup.png" "$SHOTS/readme-prefs.png" "$SHOTS/readme-widget.png" "$FRAMES_DIR"
