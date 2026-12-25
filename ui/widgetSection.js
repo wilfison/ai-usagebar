@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {widgetMessage, widgetRows} from '../lib/widget-model.js';
-import {fillBody, fillMessage, markIncident, planText} from './cardBody.js';
+import {fillBody, fillMessage, markIncident, planText, textColorOn} from './cardBody.js';
 import {column, label} from './cardRows.js';
 
 // One provider on the desktop widget: a header (logo, name, plan and, on the
@@ -12,6 +12,7 @@ export class WidgetSection {
     constructor(buttons = []) {
         this._name = '';
         this._brandColor = null;
+        this._drawn = null;
         this.rows = [];     // what the body draws, for tools/headless.sh probe
 
         this._icon = new St.Icon({style_class: 'popup-menu-icon', y_align: Clutter.ActorAlign.CENTER});
@@ -31,13 +32,20 @@ export class WidgetSection {
     }
 
     // `view` is the controller's cardView().
-    render(view, {details, showPace, textColor}) {
+    render(view, {details, showPace, dark}) {
+        const textColor = textColorOn(dark);
         const {model, message, incident, incidentColor} = view;
         markIncident({nameLabel: this._label, icon: this._icon},
             {name: this._name, brandColor: this._brandColor, incident, color: textColor(incidentColor)});
         // It may name an account (OpenRouter's is the key's label).
         this.plan.text = details ? planText(model ? model.title : view.plan, this._name) : '';
         this.rows = model ? widgetRows(model.rows, {details}) : [widgetMessage(message, {details})];
+        // Most countdowns stay the same from one minute to the next, and
+        // building the rows of every provider takes about a frame.
+        const drawn = JSON.stringify([this.rows, showPace, dark]);
+        if (drawn === this._drawn)
+            return;
+        this._drawn = drawn;
         if (model)
             fillBody(this.body, this.rows, {showPace, textColor});
         else

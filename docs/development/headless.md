@@ -5,7 +5,7 @@ description: tools/headless.sh runs an isolated headless gnome-shell with its ow
 tags: [testing, gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:28:00Z
+  at: 2026-12-25T18:32:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -55,7 +55,7 @@ tools/headless.sh log 'JS ERROR|ai-usagebar'; tools/headless.sh stop
 - JS changes need `stop` + `start`: the shell loads them once. `reload` reruns `enable()` (auto-enable, the first poll) on the same JS and settings. It returns once the extension is enabled again, and fails when disabling or enabling takes over 10 s. By hand, do not call `disableExtension()` and `enableExtension()` in one `eval`: both only write settings the shell reads later, so nothing is rebuilt.[^headless]
 - In zsh a `$VAR` holding several words is not split: write `set KEY VALUE` per call instead of a shared prefix variable.
 - `prefs` and `shot-window` skip windows of type `DESKTOP`, such as the one an icon extension covers the screen with. The session starts dark without `--dark` (the shell's own default), so ask for light with `gsettings set org.gnome.desktop.interface color-scheme prefer-light`.
-- `probe` finds the widget through the extension object, not the indicator: `widget` is null while it is off, else the geometry of its container and card, the container's children, what `window_group` holds from bottom to top, the theme variant, the tab picked, each tab's and button's rectangle, and per provider drawn its plan and the kinds and texts of its rows.
+- `probe` finds the widget through the extension object, not the indicator: `widget` is null while it is off, else the geometry of its container and card, the container's children, what `window_group` holds from bottom to top, the theme variant, the tab picked, each tab's and button's rectangle, and per provider drawn its plan and the kinds and texts of its rows; also the monitor's work area and, in the list layout, the scroll area's rectangle, value, page and upper limit.
 - `prefs` closes the popup first, so `shot-window` is not covered.
 - `--lang LL` works without `LL.UTF-8` installed: the first other UTF-8 locale of `locale -a` becomes `LANG` and `LANGUAGE` is `LL:<that locale>`. The second entry is needed because GLib translates an extension's strings only when gnome-shell's own catalog has the active language, and a language without its language pack has none. Dates and numbers then follow the carrier locale, so only the strings are checked.[^headless]
 - Read button and segment geometry from `probe` before clicking; a click outside the button hits the clock.

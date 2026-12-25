@@ -24,6 +24,7 @@ export class WidgetTabs {
             this.buttons.set(id, tab);
         }
         this.actor = new St.ScrollView({
+            style_class: 'aiusagebar-widget-strip',
             x_expand: true,
             hscrollbar_policy: St.PolicyType.EXTERNAL,
             vscrollbar_policy: St.PolicyType.NEVER,

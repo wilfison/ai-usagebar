@@ -167,10 +167,21 @@
 /* The desktop widget sits over any wallpaper: the opacities keep its text at
    4.5:1 or more over white and over black (docs/features/desktop-widget.md). */
 .aiusagebar-widget {
-    width: 300px;
-    padding: 14px 16px 16px;
+    width: 312px;
+    padding: 14px 4px 16px 16px;
     border-radius: 16px;
     spacing: 12px;
+}
+
+/* The rest of the right padding: the list layout's scroll bar goes in it. */
+.aiusagebar-widget > .aiusagebar-row,
+.aiusagebar-widget > .aiusagebar-widget-strip,
+.aiusagebar-widget > .aiusagebar-widget-body {
+    margin-right: 12px;
+}
+
+.aiusagebar-widget-list {
+    padding-right: 12px;
 }
 
 .aiusagebar-widget-dark {
@@ -193,6 +204,11 @@
 
 .aiusagebar-widget-body {
     spacing: 12px;
+}
+
+.aiusagebar-widget-separator {
+    height: 1px;
+    background-color: rgba(127, 127, 127, 0.35);
 }
 
 .aiusagebar-widget-tabs {

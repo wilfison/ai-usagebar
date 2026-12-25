@@ -6,13 +6,13 @@ import {enabledVendors} from '../lib/config-resolve.js';
 import {warnOnFailure} from '../lib/log.js';
 import {vendorLabel} from '../lib/vendors.js';
 import {widgetTab} from '../lib/widget-model.js';
-import {textColorOn} from './cardBody.js';
 import {column} from './cardRows.js';
 import {emptyTexts} from './emptyState.js';
 import {badgeSignature} from './panelSegments.js';
 import {ShellScheme} from './shellScheme.js';
 import {iconButton, setButtonBusy, Tooltip} from './tooltip.js';
 import {vendorMarks} from './vendorMark.js';
+import {WidgetList} from './widgetList.js';
 import {WidgetPlace} from './widgetPlace.js';
 import {WidgetSection} from './widgetSection.js';
 import {WidgetTabs} from './widgetTabs.js';
@@ -32,13 +32,15 @@ export class DesktopWidget {
         this._scheme = new ShellScheme(() => this.onRepaint());
         this._tab = null;               // the tab picked, kept apart from `active-vendor`
         this._tabs = null;
+        this._list = null;
         this._refresh = null;
         this._sections = new Map();     // vendorId -> WidgetSection
         this._signature = null;
         // Reactive, so a click on it does not reach the desktop below.
         this._card = column({style_class: 'aiusagebar-widget', reactive: true});
         this._paint();
-        this._place = new WidgetPlace(this._card, () => controller.config.desktopWidget);
+        this._place = new WidgetPlace(this._card, () => controller.config.desktopWidget,
+            (...area) => this._list?.fit(this._card, ...area));
         controller.attach(this);
         this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {
             this._onTick();
@@ -54,6 +56,7 @@ export class DesktopWidget {
 
     onVendorChanged(id) {
         this._render(id);
+        this._place.queue();
     }
 
     onRepaint() {
@@ -68,6 +71,7 @@ export class DesktopWidget {
     _onTick() {
         for (const id of this._sections.keys())
             this._render(id);
+        this._place.queue();
         if (this._controller.config.desktopWidget.showDetails)
             this._controller.rescanActivity().catch(warnOnFailure('session activity'));
     }
@@ -77,7 +81,7 @@ export class DesktopWidget {
         this._card.set_style_class_name(`aiusagebar-widget aiusagebar-widget-${this._scheme.isDark ? 'dark' : 'light'}`);
         const ids = enabledVendors(config);
         // What the actors are made of; anything else is only drawn again.
-        const signature = `${ids.join(',')}|${badgeSignature(config)}`;
+        const signature = `${config.desktopWidget.layout}|${ids.join(',')}|${badgeSignature(config)}`;
         if (signature !== this._signature) {
             this._signature = signature;
             this._rebuild(ids);
@@ -91,6 +95,7 @@ export class DesktopWidget {
         this._card.destroy_all_children();
         this._sections.clear();
         this._tabs = null;
+        this._list = null;
         this._refresh = null;
         if (ids.length === 0) {
             this._buildEmpty();
@@ -101,7 +106,23 @@ export class DesktopWidget {
             label: _('Refresh now'),
             onClick: () => this._controller.refreshAll().catch(warnOnFailure('refresh all')),
         });
-        const section = new WidgetSection([this._refresh, this._preferencesButton()]);
+        const buttons = [this._refresh, this._preferencesButton()];
+        if (this._controller.config.desktopWidget.layout === 'list')
+            this._buildList(ids, buttons);
+        else
+            this._buildTabs(ids, buttons);
+    }
+
+    _buildList(ids, buttons) {
+        ids.forEach((id, i) => this._bind(id, new WidgetSection(i === 0 ? buttons : [])));
+        const sections = [...this._sections.values()];
+        this._list = new WidgetList(sections);
+        this._card.add_child(sections[0].header);
+        this._card.add_child(this._list.actor);
+    }
+
+    _buildTabs(ids, buttons) {
+        const section = new WidgetSection(buttons);
         this._card.add_child(section.header);
         if (ids.length > 1) {
             this._tabs = new WidgetTabs(ids.map(id => ({id, name: vendorLabel(id, this._controller.config)})),
@@ -117,7 +138,7 @@ export class DesktopWidget {
         const section = new WidgetSection([this._preferencesButton()]);
         section.setVendor(title, this._vendorMark(null));
         section.render({message: {kind: 'text', text: hint, tone: 'dim'}, incident: null, incidentColor: null},
-            {details: false, textColor: color => color});
+            {details: false, dark: this._scheme.isDark});
         this._card.add_child(section.header);
         this._card.add_child(section.body);
     }
@@ -140,6 +161,10 @@ export class DesktopWidget {
         this._tab = id;
         this._tabs?.select(id);
         this._sections.clear();
+        this._bind(id, section);
+    }
+
+    _bind(id, section) {
         section.setVendor(vendorLabel(id, this._controller.config), this._vendorMark(id));
         this._sections.set(id, section);
     }
@@ -149,7 +174,7 @@ export class DesktopWidget {
         this._sections.get(id)?.render(this._controller.cardView(id), {
             details: config.desktopWidget.showDetails,
             showPace: config.showPaceMarker,
-            textColor: textColorOn(this._scheme.isDark),
+            dark: this._scheme.isDark,
         });
     }
 

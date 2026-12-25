@@ -13,10 +13,12 @@ import {cornerPosition, widgetMonitorIndex} from '../lib/widget-model.js';
 // adds its blurred actor beside a target, as a child of the same parent: in
 // `window_group` itself it ended up inside the card and broke its layout.
 export class WidgetPlace {
-    // `getPlacement()` answers `{corner, monitor, marginX, marginY}`.
-    constructor(card, getPlacement) {
+    // `getPlacement()` answers `{corner, monitor, marginX, marginY}`;
+    // `fit(areaHeight, marginY, scale)` lets the card limit its height first.
+    constructor(card, getPlacement, fit) {
         this._card = card;
         this._getPlacement = getPlacement;
+        this._fit = fit;
         this._idleId = null;
 
         // At its natural size, whatever a sibling asks of the container.
@@ -68,6 +70,7 @@ export class WidgetPlace {
         const {corner, monitor, marginX, marginY} = this._getPlacement();
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const area = layout.getWorkAreaForMonitor(widgetMonitorIndex(monitor, layout.primaryIndex, layout.monitors.length));
+        this._fit(area.height, marginY * scale, scale);
         const [, , width, height] = this._card.get_preferred_size();
         this.container.set_position(...cornerPosition(area, {width, height}, corner, marginX * scale, marginY * scale));
     }
