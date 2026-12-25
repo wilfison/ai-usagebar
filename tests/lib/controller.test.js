@@ -260,6 +260,38 @@ describe('Controller: settings', () => {
     });
 });
 
+describe('Controller: desktop widget', () => {
+    const toggle = ({settings, timers}, on) => {
+        settings.set_boolean('desktop-widget', on);
+        timers.fire('idle');
+        settle();
+    };
+
+    it('turned on, it fetches only the vendors that joined; off, nothing', () => {
+        const t = setup({'zai-enabled': true});
+        t.c.start();
+        settle();
+        assertDeepEqual(t.fetched, ['anthropic']);
+        toggle(t, true);
+        assertDeepEqual(t.c.pollIds, ['anthropic', 'openai', 'zai']);
+        assertDeepEqual(t.fetched, ['anthropic', 'openai', 'zai']);
+        toggle(t, false);
+        assertDeepEqual(t.c.pollIds, ['anthropic']);
+        assertEqual(t.fetched.length, 3);
+        t.c.destroy();
+    });
+
+    it('a vendor polled only for the widget notifies while it is on', () => {
+        const t = setup();
+        toggle(t, true);
+        assertDeepEqual(t.notified, ['openai']);
+        toggle(t, false);
+        runSync(t.c.refresh('openai'));
+        assertDeepEqual(t.notified, ['openai']);
+        t.c.destroy();
+    });
+});
+
 describe('Controller: active vendor', () => {
     it('a scroll cycles the enabled vendors and writes the choice', () => {
         const {c, settings} = setup();
@@ -452,9 +484,12 @@ describe('Controller: views', () => {
     });
 
     it('a key that only redraws the desktop widget repaints, with no sync and no fetch', () => {
-        const {c, fetched, view} = setup();
-        c._applySettings(['widget-layout', 'widget-corner']);
+        const {c, settings, timers, fetched, view} = setup();
+        settings.set_string('widget-layout', 'list');
+        settings.set_string('widget-corner', 'top-left');
+        timers.fire('idle');
         settle();
+        assertEqual(c.config.desktopWidget.layout, 'list');
         assertDeepEqual(view.events, [['repaint']]);
         assertDeepEqual(fetched, []);
         c.destroy();

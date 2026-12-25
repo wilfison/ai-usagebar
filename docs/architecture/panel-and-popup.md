@@ -4,8 +4,8 @@ title: Panel and popup
 description: How results render as panel segments and popup sections, and how single and pinned mode decide what is polled and what a click or scroll does.
 tags: [gnome-shell, polling]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-22T18:00:00Z
+  by: claude/opus-5-6
+  at: 2026-12-25T18:17:00Z
 sources:
   - id: segments
     title: lib/panel-segments.js
@@ -62,7 +62,7 @@ The click is resolved after the menu opens, in `open-state-changed` (a no-op in 
 
 # Polling
 
-The timer polls `pollVendors(config)` = the segments plus the active vendor, in parallel, at the refresh interval (300 s, which is both the default and the schema minimum, because the endpoints rate-limit below that).[^readme] Other enabled vendors render from the results the `VendorPoller` ([fetch pipeline](/architecture/fetch-pipeline.md)) holds, filled lazily on scroll-cycle, their own refresh button or "Refresh all". A fresh result notifies only while its vendor is still polled (or a refresh button asked for it), so a vendor scrolled away mid-fetch stays quiet ([notifications](/features/notifications.md)).
+The timer polls `pollVendors(config)` = the segments plus the active vendor, in parallel, at the refresh interval (300 s, which is both the default and the schema minimum, because the endpoints rate-limit below that).[^readme] With the desktop widget on (`desktop-widget`), `pollVendors()` adds every other enabled vendor, including the ones [auto-enable](/features/auto-enable.md) turned on by itself, since the widget shows them all. Otherwise the other enabled vendors render from the results the `VendorPoller` ([fetch pipeline](/architecture/fetch-pipeline.md)) holds, filled lazily on scroll-cycle, their own refresh button or "Refresh all". A fresh result notifies only while its vendor is still polled (or a refresh button asked for it), so a vendor scrolled away mid-fetch stays quiet ([notifications](/features/notifications.md)).
 
 While the popup is open, a 60 s timer repaints every segment and every built section so countdowns tick without hitting the network.
 

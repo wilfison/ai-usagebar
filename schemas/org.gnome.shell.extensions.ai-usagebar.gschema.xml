@@ -227,6 +227,61 @@
       <description>A JSON object of model name to context window size in tokens, e.g. {"claude-opus-5": 1000000}. Entries with an empty name or a non-positive size are ignored.</description>
     </key>
 
+    <key name="desktop-widget" type="b">
+      <default>false</default>
+      <summary>Show the desktop widget</summary>
+      <description>Draws a usage card on the desktop, above the wallpaper and below every window. While on, every enabled vendor is fetched at each refresh interval, not only the ones on the panel.</description>
+    </key>
+
+    <key name="widget-layout" type="s">
+      <choices>
+        <choice value="tabs"/>
+        <choice value="list"/>
+      </choices>
+      <default>'tabs'</default>
+      <summary>Desktop widget layout</summary>
+      <description>tabs shows one vendor at a time, picked from a strip of tabs; list stacks every enabled vendor and scrolls when they do not fit the monitor.</description>
+    </key>
+
+    <key name="widget-show-details" type="b">
+      <default>false</default>
+      <summary>Show details on the desktop widget</summary>
+      <description>Also draws the plan, credits, balances, sessions, usage trend and the body of an HTTP error. While off, only the usage windows are drawn; a vendor without any shows its balance either way.</description>
+    </key>
+
+    <key name="widget-corner" type="s">
+      <choices>
+        <choice value="top-left"/>
+        <choice value="top-right"/>
+        <choice value="bottom-left"/>
+        <choice value="bottom-right"/>
+      </choices>
+      <default>'top-right'</default>
+      <summary>Desktop widget corner</summary>
+      <description>Which corner of the monitor holds the desktop widget.</description>
+    </key>
+
+    <key name="widget-monitor" type="i">
+      <default>0</default>
+      <range min="0" max="16"/>
+      <summary>Desktop widget monitor</summary>
+      <description>0 is the primary monitor, 1 the first monitor, 2 the second and so on. A monitor that is not connected falls back to the primary one.</description>
+    </key>
+
+    <key name="widget-margin-x" type="i">
+      <default>24</default>
+      <range min="0" max="2000"/>
+      <summary>Desktop widget horizontal margin</summary>
+      <description>Pixels between the desktop widget and the left or right edge of the area free of panels.</description>
+    </key>
+
+    <key name="widget-margin-y" type="i">
+      <default>24</default>
+      <range min="0" max="2000"/>
+      <summary>Desktop widget vertical margin</summary>
+      <description>Pixels between the desktop widget and the top or bottom edge of the area free of panels.</description>
+    </key>
+
     <key name="anthropic-enabled" type="b">
       <default>true</default>
       <summary>Enable Anthropic</summary>

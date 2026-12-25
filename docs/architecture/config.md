@@ -4,8 +4,8 @@ title: Configuration
 description: GSettings is the single source of truth, snapshotted by readConfig() into a plain object; active-vendor and primary-vendor are distinct keys.
 tags: [pure-modules]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-22T15:30:00Z
+  by: claude/opus-5-6
+  at: 2026-12-25T18:17:00Z
 sources:
   - id: config
     title: lib/config.js
@@ -36,6 +36,21 @@ The pure resolution helpers live in `lib/config-resolve.js`: `normalizeActive`, 
 # Updates
 
 `readConfig().updateCheck` is `{enabled, install}`: `update-check-enabled` turns the daily [update check](/features/update-check.md) on, and `update-install-enabled` (default on) lets it offer an Update button that installs the latest release. `install` counts only while `enabled` is on. Both keys take the `updateCheck` effect of `settingsEffects()`, so either change re-runs `UpdateItem.check()` with the whole object.[^config]
+
+# Desktop widget
+
+`readConfig().desktopWidget` is `{enabled, layout, showDetails, corner, monitor, marginX, marginY}`:[^config]
+
+| Key | Default | Values |
+| --- | --- | --- |
+| `desktop-widget` | `false` | on draws the card and adds every enabled vendor to the poll set (`pollVendors()`) |
+| `widget-layout` | `tabs` | `tabs`, `list` |
+| `widget-show-details` | `false` | plan, balances, sessions, trend and error bodies too |
+| `widget-corner` | `top-right` | `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `widget-monitor` | `0` | 0 to 16; 0 is the primary monitor, n the n-th one |
+| `widget-margin-x`, `widget-margin-y` | `24` | 0 to 2000, in pixels |
+
+`desktop-widget` takes the `sync` effect of `settingsEffects()`; the others only `repaint` ([extension lifecycle](/architecture/lifecycle.md)).
 
 # API keys
 
