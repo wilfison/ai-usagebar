@@ -196,7 +196,7 @@ PROBE='(() => {
             variant: widget._scheme.isDark ? "dark" : "light",
             tab: widget._tab,
             workArea: (r => [r.x, r.y, r.width, r.height])(Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex)),
-            list: widget._list && (a => ({geometry: geometry(widget._list.actor), value: a.value, page: a.page_size, upper: a.upper}))(widget._list.actor.vadjustment),
+            scroll: widget._scroll && (a => ({geometry: geometry(widget._scroll.actor), value: a.value, page: a.page_size, upper: a.upper}))(widget._scroll.actor.vadjustment),
             tabs: Object.fromEntries([...widget._tabs?.buttons ?? []].map(([id, b]) => [id, geometry(b)])),
             buttons: buttonsOf(widget._card).map(b => ({name: b.accessible_name, geometry: geometry(b), reactive: b.reactive})),
             sections: [...widget._sections].map(([id, s]) => ({id, plan: s.plan.text, rows: s.rows.map(r => r.kind), text: s.rows.map(r => r.text ?? r.status ?? r.title ?? r.label)})),

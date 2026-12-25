@@ -85,6 +85,11 @@ describe('widgetRows', () => {
         assertDeepEqual(widgetRows([...resets, ...sessions], {details: false}), resets);
         assertDeepEqual(widgetRows([gauge, sessions[2]], {details: false}), [gauge]);
     });
+    it('an old reading has its footer marked, with or without details', () => {
+        const old = {...footer, text: '⏸ Updated 14:02'};
+        assertDeepEqual(widgetRows([window, footer], {details: false, stale: true}), [{...window, trend: null}, old]);
+        assertDeepEqual(widgetRows([window, gauge, footer], {details: true, stale: true}), [window, gauge, old]);
+    });
     it('leaves its input alone', () => {
         const rows = [window, ...sessions, error, footer];
         const before = JSON.stringify(rows);

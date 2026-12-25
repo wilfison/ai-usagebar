@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-25 15:35-0300\n"
+"POT-Creation-Date: 2026-12-25 15:41-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -16,6 +16,15 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: lib/card-model.js lib/vendors/error-text.js
+#, javascript-format
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
+#: lib/card-model.js
+msgid "Refresh failed: see the popup"
+msgstr "Не удалось обновить: см. всплывающее окно"
+
 #: lib/card-model.js
 msgid "No data: use \"Refresh all\""
 msgstr "Нет данных: нажмите «Обновить все»"
@@ -23,11 +32,6 @@ msgstr "Нет данных: нажмите «Обновить все»"
 #: lib/card-model.js lib/panel-segments.js
 msgid "Loading…"
 msgstr "Загрузка…"
-
-#: lib/card-model.js lib/vendors/error-text.js
-#, javascript-format
-msgid "HTTP %s"
-msgstr "HTTP %s"
 
 #: lib/context/parser.js prefs/custom.js
 #, javascript-format

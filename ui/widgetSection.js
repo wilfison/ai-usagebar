@@ -8,7 +8,7 @@ import {column, label} from './cardRows.js';
 
 // One provider on the desktop widget: a header (logo, name, plan and, on the
 // first one, the card's buttons) and a body repainted on every render. The
-// two are separate actors, as the list layout scrolls one and not the other.
+// two are separate actors, as the first header stays put while the rest scrolls.
 export class WidgetSection {
     constructor(buttons = []) {
         this._name = '';
@@ -35,12 +35,12 @@ export class WidgetSection {
     // `view` is the controller's cardView().
     render(view, {details, showPace, dark}) {
         const textColor = color => (color && dark ? legibleOnDark(color) : color && legibleOnLight(color));
-        const {model, message, incident, incidentColor} = view;
+        const {model, message, stale, incident, incidentColor} = view;
         markIncident({nameLabel: this._label, icon: this._icon},
             {name: this._name, brandColor: this._brandColor, incident, color: textColor(incidentColor)});
         // It may name an account (OpenRouter's is the key's label).
         this.plan.text = details ? planText(model ? model.title : view.plan, this._name) : '';
-        this.rows = model ? widgetRows(model.rows, {details}) : [widgetMessage(message, {details})];
+        this.rows = model ? widgetRows(model.rows, {details, stale}) : [widgetMessage(message, {details})];
         // Most countdowns stay the same from one minute to the next, and
         // building the rows of every provider takes about a frame.
         const drawn = JSON.stringify([this.rows, showPace, dark]);
@@ -48,7 +48,8 @@ export class WidgetSection {
             return;
         this._drawn = drawn;
         if (model)
-            fillBody(this.body, this.rows, {showPace, textColor});
+            // Offline the old reading comes with no error row: the footer dates it.
+            fillBody(this.body, this.rows, {showFooter: stale, showPace, textColor});
         else
             fillMessage(this.body, this.rows[0], textColor);
     }

@@ -12,8 +12,8 @@ import {badgeSignature} from './panelSegments.js';
 import {ShellScheme} from './shellScheme.js';
 import {iconButton, setButtonBusy, Tooltip} from './tooltip.js';
 import {vendorMarks} from './vendorMark.js';
-import {WidgetList} from './widgetList.js';
 import {WidgetPlace} from './widgetPlace.js';
+import {WidgetScroll} from './widgetScroll.js';
 import {WidgetSection} from './widgetSection.js';
 import {WidgetTabs} from './widgetTabs.js';
 
@@ -34,7 +34,7 @@ export class DesktopWidget {
         this._scheme = new ShellScheme(() => this.onRepaint());
         this._tab = null;               // the tab picked, kept apart from `active-vendor`
         this._tabs = null;
-        this._list = null;
+        this._scroll = null;
         this._refresh = null;
         this._sections = new Map();     // vendorId -> WidgetSection
         this._signature = null;
@@ -42,7 +42,7 @@ export class DesktopWidget {
         this._card = column({style_class: CARD_CLASS, reactive: true});
         this._paint();
         this._place = new WidgetPlace(this._card, () => controller.config.desktopWidget,
-            (...area) => this._list?.fit(this._card, ...area));
+            (...area) => this._scroll?.fit(this._card, ...area));
         controller.attach(this);
         this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {
             this._onTick();
@@ -100,7 +100,7 @@ export class DesktopWidget {
         this._card.destroy_all_children();
         this._sections.clear();
         this._tabs = null;
-        this._list = null;
+        this._scroll = null;
         this._refresh = null;
         if (ids.length === 0) {
             this._buildEmpty();
@@ -121,9 +121,9 @@ export class DesktopWidget {
     _buildList(ids, buttons) {
         ids.forEach((id, i) => this._bind(id, new WidgetSection(i === 0 ? buttons : [])));
         const sections = [...this._sections.values()];
-        this._list = new WidgetList(sections);
+        this._scroll = new WidgetScroll(sections);
         this._card.add_child(sections[0].header);
-        this._card.add_child(this._list.actor);
+        this._card.add_child(this._scroll.actor);
     }
 
     _buildTabs(ids, buttons) {
@@ -134,7 +134,8 @@ export class DesktopWidget {
                 id => this._select(id, section));
             this._card.add_child(this._tabs.actor);
         }
-        this._card.add_child(section.body);
+        this._scroll = new WidgetScroll([section]);
+        this._card.add_child(this._scroll.actor);
         this._show(widgetTab(ids, this._tab), section);
     }
 
@@ -159,6 +160,8 @@ export class DesktopWidget {
     _select(id, section) {
         this._show(id, section);
         this._render(id);
+        this._scroll.toTop();
+        this._place.queue();
     }
 
     // Moves the one section of the tabs layout to vendor `id`.

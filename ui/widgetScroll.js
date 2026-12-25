@@ -5,10 +5,10 @@ import {column} from './cardRows.js';
 
 const MIN_HEIGHT = 120;
 
-// The list layout of the desktop widget: every provider stacked under the
-// first one's header, which stays put, scrolling once the card would outgrow
-// the monitor's work area.
-export class WidgetList {
+// What the desktop widget draws under its first header, which stays put: one
+// provider in the tabs layout, all of them stacked in the list one. It scrolls
+// once the card would outgrow the monitor's work area.
+export class WidgetScroll {
     // `sections` are the WidgetSections, the first one's header drawn by the caller.
     constructor(sections) {
         this._height = -1;
@@ -27,6 +27,10 @@ export class WidgetList {
             overlay_scrollbars: true,
             child: list,
         });
+    }
+
+    toTop() {
+        this.actor.vadjustment.value = 0;
     }
 
     // Caps the scroll area so that `card` fits `areaHeight`. Set only when it

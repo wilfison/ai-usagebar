@@ -14,17 +14,18 @@ function addBlock(body) {
     return block;
 }
 
-// Replaces the children of `body` with the rows of a section model.
-export function fillBody(body, rows, opts) {
+// Replaces the children of `body` with the rows of a section model. The footer
+// is drawn after a failed refresh, or when the caller asks (`showFooter`).
+export function fillBody(body, rows, {showFooter = false, ...opts}) {
     body.destroy_all_children();
     // After a failed refresh the card is older than the popup footer says.
-    const failed = rows.some(r => r.kind === 'http-error');
+    const footer = showFooter || rows.some(r => r.kind === 'http-error');
 
     let block = null;
     for (const r of rows) {
         if (BLOCK_BREAKS.has(r.kind))
             block = null;
-        const widget = r.kind === 'footer' && !failed ? null : buildRow(r, opts);
+        const widget = r.kind === 'footer' && !footer ? null : buildRow(r, opts);
         if (!widget)
             continue;
         if (LOOSE_KINDS.has(r.kind)) {

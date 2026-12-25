@@ -5,7 +5,7 @@ description: An optional card on the desktop with the usage of every enabled ven
 tags: [gnome-shell, polling]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:38:00Z
+  at: 2026-12-25T18:43:00Z
 sources:
   - id: widget
     title: ui/desktopWidget.js
@@ -13,9 +13,9 @@ sources:
   - id: section
     title: ui/widgetSection.js
     resource: ui/widgetSection.js
-  - id: list
-    title: ui/widgetList.js
-    resource: ui/widgetList.js
+  - id: scroll
+    title: ui/widgetScroll.js
+    resource: ui/widgetScroll.js
   - id: place
     title: ui/widgetPlace.js
     resource: ui/widgetPlace.js
@@ -38,7 +38,9 @@ sources:
 Off by default (`desktop-widget`). On, a card sits on the desktop with every enabled vendor, in the order of the popup; there is no list of its own. It is a second view of the [controller](/architecture/controller.md), so it draws the same results as the popup and never asks for one itself.[^widget] The panel indicator is always there too.
 
 - `tabs` layout: one vendor at a time, behind a strip of tabs that scrolls under the wheel. The tab is the widget's own: it never moves `active-vendor`, nor what the popup shows. With a single vendor there are no tabs.
-- `list` layout: every vendor stacked. The first header stays put and the rest scrolls once the card would outgrow the work area.[^list]
+- `list` layout: every vendor stacked.
+
+In both, the first header (and the tabs) stay put and the rest scrolls once the card would outgrow the work area; another tab starts from the top.[^scroll]
 
 The first header holds **Refresh now**, which fetches every enabled vendor and is inert while any of them is being fetched, and the preferences button. Only the buttons, the tabs and the scroll react; the rest of the card swallows the click. Countdowns move once a minute with no request, and only the bodies whose rows changed are drawn again.[^section]
 
@@ -53,10 +55,13 @@ The first header holds **Refresh now**, which fetches every enabled vendor and i
 | Plan | Hidden | Beside the name |
 | Claude Code sessions | Hidden | Shown, their activity read again once a minute |
 | HTTP error | The status alone | The status and the response body |
+| Failure with a text of free form (`FAILED`) | "Refresh failed: see the popup" | The text |
+
+A vendor that could not be refreshed keeps its last reading, and its "Updated" line then shows, after a `⏸`. This is the only sign of it when the failure leaves no error row, as when offline.
 
 # Privacy
 
-The card is always on screen, so it is in every screenshot and shared screen. Without details it leaves out what can name an account, a project or a session: the plan (OpenRouter's is the key's label), the sessions and the body of an error. It does not hide the balance of a vendor that has no usage window, nor the name given to the custom provider.
+The card is always on screen, so it is in every screenshot and shared screen. Without details it leaves out what can name an account, a project or a session: the plan (OpenRouter's is the key's label), the sessions, the body of an HTTP error and any error text of free form, which may hold a path of the home directory. It does not hide the balance of a vendor that has no usage window, nor the name given to the custom provider.
 
 `metadata.json` declares no `session-modes`, so the shell disables the extension on the lock screen and the card goes with it.[^metadata] Adding `unlock-dialog` one day would put it there: review this first.
 
@@ -85,7 +90,7 @@ The bounds are 4.5 for text and 3 for the severity colours, which `legibleOnLigh
 
 # Differences from upstream
 
-A port of the behaviour of upstream's widget, not of its code, which draws the output of the Rust binary.[^upstream] Here it shows every enabled vendor instead of a list of its own, hides the plan and the error body without details, has a light variant, goes in a container because of Blur my Shell and restacks when a window is mapped. Its cached-reading label (#719) is the `⏸` of the panel and the "Updated" line after a failed refresh here.
+A port of the behaviour of upstream's widget, not of its code, which draws the output of the Rust binary.[^upstream] Here it shows every enabled vendor instead of a list of its own, hides the plan and the error body without details, has a light variant, goes in a container because of Blur my Shell and restacks when a window is mapped. Its cached-reading label (#719) is the `⏸` of the panel here, also put before the "Updated" line.
 
 # Not checked live
 
@@ -93,7 +98,7 @@ GNOME Shell 47 to 50, X11 sessions, fractional scaling and the lock screen: only
 
 [^widget]: [ui/desktopWidget.js](../../ui/desktopWidget.js)
 [^section]: [ui/widgetSection.js](../../ui/widgetSection.js)
-[^list]: [ui/widgetList.js](../../ui/widgetList.js)
+[^scroll]: [ui/widgetScroll.js](../../ui/widgetScroll.js)
 [^place]: [ui/widgetPlace.js](../../ui/widgetPlace.js)
 [^model]: [lib/widget-model.js](../../lib/widget-model.js)
 [^theme-test]: [tests/lib/theme.test.js](../../tests/lib/theme.test.js)
