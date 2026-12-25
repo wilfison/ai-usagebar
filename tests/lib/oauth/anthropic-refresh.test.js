@@ -27,7 +27,7 @@ describe('refresh', () => {
             error: null,
         });
         const res = runSync(refresh(http, 'old-rt'));
-        assertDeepEqual(res, {ok: true, accessToken: 'new-at', refreshToken: 'new-rt', expiresIn: 3600});
+        assertDeepEqual(res, {ok: true, accessToken: 'new-at', refreshToken: 'new-rt', expiresIn: 3600, refreshExpiresIn: null});
 
         assertEqual(http.calls.length, 1);
         const call = http.calls[0];
@@ -53,6 +53,15 @@ describe('refresh', () => {
         assertEqual(res.ok, true);
         assertEqual(res.refreshToken, null);
         assertEqual(res.expiresIn, 3600);
+    });
+
+    it('refresh_token_expires_in is read when it is a number, ignored otherwise', () => {
+        const lifetime = value => runSync(refresh(stub({
+            status: 200, headers: {}, error: null,
+            bodyBytes: utf8(JSON.stringify({access_token: 'x', expires_in: 1, refresh_token_expires_in: value})),
+        }), 'rt')).refreshExpiresIn;
+        assertEqual(lifetime(2592000), 2592000);
+        assertEqual(lifetime('soon'), null);
     });
 
     it('float expires_in truncates', () => {

@@ -86,6 +86,17 @@ describe('applyRefresh', () => {
         const r = applyRefresh(o, {accessToken: 'NEW', refreshToken: 'RT2', expiresIn: 60}, NOW_MS);
         assertEqual(r.rotated, true);
         assertEqual(o.refreshToken, 'RT2');
+        assertEqual(o.refreshExpiresAtMs, undefined);
+    });
+
+    it('a stated refresh token lifetime sets its expiry, zero does not', () => {
+        const expiry = refreshExpiresIn => {
+            const o = oauth();
+            applyRefresh(o, {accessToken: 'NEW', refreshToken: 'RT2', expiresIn: 60, refreshExpiresIn}, NOW_MS);
+            return o.refreshExpiresAtMs;
+        };
+        assertEqual(expiry(100), NOW_MS + 100_000);
+        assertEqual(expiry(0), undefined);
     });
 });
 

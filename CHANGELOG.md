@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **A token refresh keeps every field of the Claude login.** When the
+  extension refreshed the Claude token, it dropped the fields it does not know
+  from the login in `~/.claude/.credentials.json`, such as the account id.
+  They now stay in place (upstream v1.63.0).
+
 ## [1.19.0] - 2026-12-22
 
 ### Added
