@@ -252,3 +252,15 @@
 .bms-popup-surface-light .bms-popup-blurred .aiusagebar-footer {
     color: rgba(0, 0, 0, 0.75);
 }
+
+/* The desktop widget is a blur target of its own, with their background. */
+.bms-popup-background-transparent .aiusagebar-widget.bms-popup-blurred,
+.bms-popup-background-dark .aiusagebar-widget.bms-popup-blurred,
+.bms-popup-surface-dark .aiusagebar-widget.bms-popup-blurred {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.bms-popup-background-light .aiusagebar-widget.bms-popup-blurred,
+.bms-popup-surface-light .aiusagebar-widget.bms-popup-blurred {
+    color: rgba(0, 0, 0, 0.85);
+}

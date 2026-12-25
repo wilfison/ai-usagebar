@@ -18,6 +18,8 @@ import {WidgetSection} from './widgetSection.js';
 import {WidgetTabs} from './widgetTabs.js';
 
 const RERENDER_INTERVAL_S = 60;
+// The second class has Blur my Shell blur the card as it does a menu.
+const CARD_CLASS = 'aiusagebar-widget bms-popup-blur-target';
 
 // The usage card on the desktop: a second view of the extension's Controller
 // (lib/controller.js), beside the panel indicator and independent of it. It
@@ -37,7 +39,7 @@ export class DesktopWidget {
         this._sections = new Map();     // vendorId -> WidgetSection
         this._signature = null;
         // Reactive, so a click on it does not reach the desktop below.
-        this._card = column({style_class: 'aiusagebar-widget', reactive: true});
+        this._card = column({style_class: CARD_CLASS, reactive: true});
         this._paint();
         this._place = new WidgetPlace(this._card, () => controller.config.desktopWidget,
             (...area) => this._list?.fit(this._card, ...area));
@@ -78,7 +80,10 @@ export class DesktopWidget {
 
     _paint() {
         const {config} = this._controller;
-        this._card.set_style_class_name(`aiusagebar-widget aiusagebar-widget-${this._scheme.isDark ? 'dark' : 'light'}`);
+        // Not set as a whole: Blur my Shell adds classes of its own.
+        const [on, off] = this._scheme.isDark ? ['dark', 'light'] : ['light', 'dark'];
+        this._card.remove_style_class_name(`aiusagebar-widget-${off}`);
+        this._card.add_style_class_name(`aiusagebar-widget-${on}`);
         const ids = enabledVendors(config);
         // What the actors are made of; anything else is only drawn again.
         const signature = `${config.desktopWidget.layout}|${ids.join(',')}|${badgeSignature(config)}`;

@@ -5,7 +5,7 @@ description: tools/headless.sh runs an isolated headless gnome-shell with its ow
 tags: [testing, gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:32:00Z
+  at: 2026-12-25T18:34:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -28,6 +28,7 @@ A gnome-shell with its own HOME, dconf, cache and D-Bus session, a virtual 1920x
 ```bash
 tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --fake-error zai,openai:stale, --fake-delay 3000, --fake-incident partial_outage
                                            # --fake-elapsed 62, --fake-trend, --dark, --widget (the desktop widget on),
+                                           # --extension blur-my-shell@aunetx (repeatable; one more extension),
                                            # --refresh-interval 86400,
                                            # --fake-update 99.0.0[:fail] (a fake release and install),
                                            # --env DEEPSEEK_API_KEY=sk-test (repeatable)
@@ -54,6 +55,7 @@ tools/headless.sh log 'JS ERROR|ai-usagebar'; tools/headless.sh stop
 
 - JS changes need `stop` + `start`: the shell loads them once. `reload` reruns `enable()` (auto-enable, the first poll) on the same JS and settings. It returns once the extension is enabled again, and fails when disabling or enabling takes over 10 s. By hand, do not call `disableExtension()` and `enableExtension()` in one `eval`: both only write settings the shell reads later, so nothing is rebuilt.[^headless]
 - In zsh a `$VAR` holding several words is not split: write `set KEY VALUE` per call instead of a shared prefix variable.
+- `--extension UUID` enables another installed extension beside this one. One from the user's directory is copied into the isolated HOME, never linked, so the session cannot write into the real install; one from `/usr/share` is used as is. For `ding@rastersoft.com` a `Desktop` folder with a file is made, or it opens no window.
 - `prefs` and `shot-window` skip windows of type `DESKTOP`, such as the one an icon extension covers the screen with. The session starts dark without `--dark` (the shell's own default), so ask for light with `gsettings set org.gnome.desktop.interface color-scheme prefer-light`.
 - `probe` finds the widget through the extension object, not the indicator: `widget` is null while it is off, else the geometry of its container and card, the container's children, what `window_group` holds from bottom to top, the theme variant, the tab picked, each tab's and button's rectangle, and per provider drawn its plan and the kinds and texts of its rows; also the monitor's work area and, in the list layout, the scroll area's rectangle, value, page and upper limit.
 - `prefs` closes the popup first, so `shot-window` is not covered.

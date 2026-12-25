@@ -13,10 +13,13 @@ export class ShellScheme {
     // `onChange()` runs when the theme changed, after its styles are in place.
     constructor(onChange = () => {}) {
         this._dark = null;
-        St.ThemeContext.get_for_stage(global.stage).connectObject('changed', () => {
+        const reset = () => {
             this._dark = null;
             onChange();
-        }, this);
+        };
+        St.ThemeContext.get_for_stage(global.stage).connectObject('changed', reset, this);
+        // Blur my Shell recolours the menus through classes it sets here.
+        Main.layoutManager.uiGroup.connectObject('notify::style-class', reset, this);
     }
 
     // Dark when the menu's foreground is light.
@@ -36,5 +39,6 @@ export class ShellScheme {
 
     destroy() {
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
+        Main.layoutManager.uiGroup.disconnectObject(this);
     }
 }

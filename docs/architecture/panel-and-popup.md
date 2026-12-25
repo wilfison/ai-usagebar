@@ -5,7 +5,7 @@ description: How results render as panel segments and popup sections, and how si
 tags: [gnome-shell, polling]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:21:00Z
+  at: 2026-12-25T18:34:00Z
 sources:
   - id: segments
     title: lib/panel-segments.js
@@ -49,12 +49,14 @@ The footer under the sections shows the most recent successful fetch among them,
 
 # Blur my Shell
 
-[Blur my Shell](https://github.com/aunetx/blur-my-shell) blurs the popup on its own, as any shell menu, so nothing here opts in. `stylesheet.css` only undoes two side effects:[^stylesheet]
+[Blur my Shell](https://github.com/aunetx/blur-my-shell) blurs the popup on its own, as any shell menu, so the popup does not opt in. `stylesheet.css` only undoes two side effects:[^stylesheet]
 
 - It fills the box inside every `.popup-sub-menu`, which would draw a second frame around the card. That box is kept transparent.
 - The card and the footer sit in non-reactive menu items, so they take the shell's inactive text colour, too faint over a blurred background. They get a stronger one while the popup is blurred (`bms-popup-blurred`), light or dark after the style class Blur my Shell sets on the `uiGroup`. The one case left out is its transparent background with the shell theme preserved, where the class does not tell light from dark.
 
-Its integration classes[^bms] are not used: `bms-popup-blur-target` on the cards would leave the rest of the popup without a background, `bms-popup-blur-skip` would turn the blur off, and `bms-redraw-blur-instant` made no difference when measured with version 78. While a card expands or collapses, the blur is one frame behind the popup; that is on its side.
+The desktop widget is not a menu, so it does opt in: its card carries `bms-popup-blur-target`, which does nothing without the extension. Blur my Shell then draws the blur in an actor of its own beside the card, as a child of the same parent, and makes the card's background transparent. That is why the card sits in a plain container instead of straight in `window_group`, where that actor ended up inside the card and broke its layout. Its text colour follows the same `uiGroup` classes. With "Override background" off there, the card keeps its own background, over the blur. `ShellScheme` also listens to the `uiGroup` classes, since Blur my Shell recolours the menus through them.[^scheme]
+
+In the popup its integration classes[^bms] are not used: `bms-popup-blur-target` on the cards would leave the rest of the popup without a background, `bms-popup-blur-skip` would turn the blur off, and `bms-redraw-blur-instant` made no difference when measured with version 78. While a card expands or collapses, the blur is one frame behind the popup; that is on its side.
 
 # Single vs pinned mode
 

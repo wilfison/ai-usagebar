@@ -7,7 +7,7 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--fake-update VERSION[:fail]] [--dark] [--widget] [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
+#         [--fake-update VERSION[:fail]] [--dark] [--widget] [--extension UUID]... [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits spend,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
@@ -15,6 +15,8 @@
 #                         seed each fake window's trend line; --fake-update: answer
 #                         the update check with VERSION and fake its install;
 #                         --dark: dark style; --widget: the desktop widget on;
+#                         --extension: one more installed extension enabled, a copy of it
+#                         when it is the user's (blur-my-shell@aunetx, ding@rastersoft.com);
 #                         --env: one more variable in the shell's environment;
 #                         --keyring: an unlocked gnome-keyring login collection;
 #                         without it there is no default collection: no keyring)
@@ -204,7 +206,7 @@ PROBE='(() => {
 start() {
     local lang="" dark="" widget="" refresh="" keyring="" kind
     # The shell's extra environment, in the order given.
-    local -a envs=()
+    local -a envs=() extensions=()
     while [ $# -gt 0 ]; do
         case "$1" in
         --lang) lang="$2"; shift 2 ;;
@@ -213,6 +215,9 @@ start() {
         --fake-trend) envs+=("AI_USAGEBAR_FAKE_TREND=1"); shift ;;
         --dark) dark=1; shift ;;
         --widget) widget=1; shift ;;
+        --extension)
+            [[ "$2" =~ ^[A-Za-z0-9._@-]+$ ]] || die "not an extension uuid: $2"
+            extensions+=("$2"); shift 2 ;;
         --keyring) keyring=1; shift ;;
         --refresh-interval) refresh="$2"; shift 2 ;;
         --fake-pct-*)
@@ -255,6 +260,22 @@ export default class {
 EOF
     glib-compile-schemas "$ROOT/schemas"
 
+    local uuid enabled="'$HELPER', '$UUID'"
+    for uuid in ${extensions[@]+"${extensions[@]}"}; do
+        # Copied, never linked: this shell must not write into the real install.
+        if [ -d "$HOME/.local/share/gnome-shell/extensions/$uuid" ]; then
+            cp -rL "$HOME/.local/share/gnome-shell/extensions/$uuid" "$HOME_DIR/.local/share/gnome-shell/extensions/"
+        elif [ ! -d "/usr/share/gnome-shell/extensions/$uuid" ]; then
+            die "extension not installed: $uuid"
+        fi
+        enabled+=", '$uuid'"
+    done
+    if [[ " ${extensions[*]-} " == *" ding@rastersoft.com "* ]]; then
+        # DING opens no window without a desktop folder.
+        mkdir -p "$HOME_DIR/Desktop"
+        echo "ai-usagebar headless" >"$HOME_DIR/Desktop/note.txt"
+    fi
+
     local locale="en_US.UTF-8" languages="${lang:-en_US}" carrier=""
     if [ -n "$lang" ]; then
         # Not grep -q: an early exit would SIGPIPE locale(1) and fail the pipeline.
@@ -279,7 +300,7 @@ EOF
 # Inside dbus-run-session: seed the isolated dconf, then exec the shell.
 echo "\$DBUS_SESSION_BUS_ADDRESS" >"$STATE/bus"
 gsettings set org.gnome.shell disable-user-extensions false
-gsettings set org.gnome.shell enabled-extensions "['$HELPER', '$UUID']"
+gsettings set org.gnome.shell enabled-extensions "[$enabled]"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA update-check-enabled false
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA notify-enabled false

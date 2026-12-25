@@ -1,8 +1,9 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import {legibleOnDark, legibleOnLight} from '../lib/theme.js';
 import {widgetMessage, widgetRows} from '../lib/widget-model.js';
-import {fillBody, fillMessage, markIncident, planText, textColorOn} from './cardBody.js';
+import {fillBody, fillMessage, markIncident, planText} from './cardBody.js';
 import {column, label} from './cardRows.js';
 
 // One provider on the desktop widget: a header (logo, name, plan and, on the
@@ -33,7 +34,7 @@ export class WidgetSection {
 
     // `view` is the controller's cardView().
     render(view, {details, showPace, dark}) {
-        const textColor = textColorOn(dark);
+        const textColor = color => (color && dark ? legibleOnDark(color) : color && legibleOnLight(color));
         const {model, message, incident, incidentColor} = view;
         markIncident({nameLabel: this._label, icon: this._icon},
             {name: this._name, brandColor: this._brandColor, incident, color: textColor(incidentColor)});

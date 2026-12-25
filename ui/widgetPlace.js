@@ -36,6 +36,8 @@ export class WidgetPlace {
             'workareas-changed', () => this.queue(),
             'restacked', () => this._restack(),
             this);
+        // An icon extension's window lands on top with no `restacked` after it.
+        global.window_manager.connectObject('map', () => this.queue(), this);
     }
 
     // Just above the highest desktop window (an icon extension covers the
@@ -57,6 +59,7 @@ export class WidgetPlace {
     queue() {
         this._idleId ??= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._idleId = null;
+            this._restack();
             this._position();
             return GLib.SOURCE_REMOVE;
         });
@@ -83,6 +86,7 @@ export class WidgetPlace {
         this._card.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         global.display.disconnectObject(this);
+        global.window_manager.disconnectObject(this);
         this.container.destroy();
     }
 }
