@@ -49,9 +49,10 @@ export class Notifier {
     // Shows `notifications` ({title, body, urgency, mood}) after `save()` has stored
     // the caller's dedupe state, so a failed save throws and skips them instead
     // of repeating them on every poll. `sound` describes the sound played;
-    // `onActivate` runs when a notification is clicked. Two callers racing with
-    // the same `once` key (the view is rebuilt mid-save) show it one time.
-    async deliver(notifications, {save, sound, onActivate = null, once = null}) {
+    // `onActivate` runs when a notification is clicked, and each of `actions`
+    // ({label, onActivate}) is a button. Two callers racing with the same
+    // `once` key (the view is rebuilt mid-save) show it one time.
+    async deliver(notifications, {save, sound, onActivate = null, actions = [], once = null}) {
         if (this._destroyed)
             return;
         await save();
@@ -71,6 +72,9 @@ export class Notifier {
             });
             if (onActivate)
                 notification.connect('activated', () => onActivate());
+            // A button destroys the notification without 'activated'.
+            for (const action of actions)
+                notification.addAction(action.label, () => action.onActivate());
             source.addNotification(notification);
         }
         if (notifications.length > 0)

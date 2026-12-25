@@ -67,6 +67,7 @@ const GI_BOUND_LIB = [
     'lib/context/scan.js',
     'lib/gio-file.js',
     'lib/http-redirect.js',
+    'lib/http-stream.js',
     'lib/http.js',
     'lib/oauth/anthropic.js',
     'lib/oauth/creds-file.js',
@@ -74,6 +75,8 @@ const GI_BOUND_LIB = [
     'lib/oauth/kimi.js',
     'lib/oauth/openai.js',
     'lib/secret-store.js',
+    'lib/update-installer.js',
+    'lib/update-io.js',
     'lib/update-store.js',
 ];
 

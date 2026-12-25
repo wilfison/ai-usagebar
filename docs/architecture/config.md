@@ -5,7 +5,7 @@ description: GSettings is the single source of truth, snapshotted by readConfig(
 tags: [pure-modules]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-05T23:30:00Z
+  at: 2026-12-22T15:30:00Z
 sources:
   - id: config
     title: lib/config.js
@@ -32,6 +32,10 @@ All settings live in the gschema `org.gnome.shell.extensions.ai-usagebar`.[^sche
 - Changing `primary-vendor` forces `active := primary`.
 
 The pure resolution helpers live in `lib/config-resolve.js`: `normalizeActive`, `enabledVendors`, `cycleVendor`, `panelVendors`, `pollVendors`, `withPinned`, `resolveApiKey`. Their use is described in [panel and popup](/architecture/panel-and-popup.md).
+
+# Updates
+
+`readConfig().updateCheck` is `{enabled, install}`: `update-check-enabled` turns the daily [update check](/features/update-check.md) on, and `update-install-enabled` (default on) lets it offer an Update button that installs the latest release. `install` counts only while `enabled` is on. Both keys take the `updateCheck` effect of `settingsEffects()`, so either change re-runs `UpdateItem.check()` with the whole object.[^config]
 
 # API keys
 

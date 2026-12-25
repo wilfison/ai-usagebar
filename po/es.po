@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 20:37-0300\n"
+"POT-Creation-Date: 2026-12-22 22:25-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Spanish\n"
@@ -256,6 +256,56 @@ msgstr "Actualización disponible: %s"
 #: lib/update-check.js
 msgid "Click to open the release page."
 msgstr "Haz clic para abrir la página de la versión."
+
+#. Translators: the body of the "Update available" notification when it can install.
+#: lib/update-install.js
+msgid "A new version is ready to install."
+msgstr "Hay una versión nueva lista para instalar."
+
+#. Translators: buttons of the "Update available" notification.
+#: lib/update-install.js
+msgid "Update"
+msgstr "Actualizar"
+
+#: lib/update-install.js ui/updateItem.js
+msgid "What's new"
+msgstr "Novedades"
+
+#. Translators: %s is the version number just installed (e.g. "1.20.0").
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s"
+msgstr "Actualizado a %s"
+
+#: lib/update-install.js
+msgid "Log out and back in to finish."
+msgstr "Cierra la sesión y vuelve a entrar para terminar."
+
+#: lib/update-install.js
+msgid "Update failed"
+msgstr "La actualización falló"
+
+#: lib/update-install.js
+msgid "Could not install the update. Click to open the release page."
+msgstr ""
+"No se pudo instalar la actualización. Haz clic para abrir la página de la "
+"versión."
+
+#. Translators: a disabled popup item; %s is the version installed but not running yet.
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s: log out to finish"
+msgstr "Actualizado a %s: cierra la sesión para terminar"
+
+#: lib/update-install.js
+msgid "Updating…"
+msgstr "Actualizando…"
+
+#. Translators: a popup item that installs the newer release; %s is its version.
+#: lib/update-install.js
+#, javascript-format
+msgid "Update to %s"
+msgstr "Actualizar a %s"
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
 #: lib/vendors/anthropic/meta.js
@@ -1068,6 +1118,17 @@ msgid ""
 msgstr ""
 "Una vez al día, pregunta a GitHub si existe una versión más reciente y te "
 "avisa cuando la haya"
+
+#: prefs/behavior.js
+msgid "Install updates from the notification"
+msgstr "Instalar actualizaciones desde la notificación"
+
+#: prefs/behavior.js
+msgid ""
+"Add an Update button that downloads and installs the latest release from "
+"GitHub"
+msgstr ""
+"Añadir un botón Actualizar que descarga e instala la última versión de GitHub"
 
 #: prefs/behavior.js
 msgid "Service status"

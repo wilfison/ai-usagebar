@@ -5,7 +5,7 @@ description: tools/headless.sh runs an isolated headless gnome-shell with its ow
 tags: [testing, gnome-shell]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T18:50:00Z
+  at: 2026-12-22T17:00:00Z
 sources:
   - id: headless
     title: tools/headless.sh
@@ -28,6 +28,7 @@ A gnome-shell with its own HOME, dconf, cache and D-Bus session, a virtual 1920x
 ```bash
 tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --fake-error zai,openai:stale, --fake-delay 3000, --fake-incident partial_outage
                                            # --fake-elapsed 62, --fake-trend, --dark, --refresh-interval 86400,
+                                           # --fake-update 99.0.0[:fail] (a fake release and install),
                                            # --env DEEPSEEK_API_KEY=sk-test (repeatable)
                                            # --keyring: an unlocked gnome-keyring login collection
                                            #   (without it the session has no keyring);
@@ -35,7 +36,9 @@ tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --f
 tools/headless.sh set panel-vendors "['anthropic','openai']"   # get KEY; gsettings ARGS... for anything else
 tools/headless.sh popup open               # popup close; no coordinates needed
 tools/headless.sh refresh anthropic        # fetch now (all polled vendors without an ID), so notifications can fire
-tools/headless.sh notifications            # delivered notifications, "title | body"
+tools/headless.sh notifications            # delivered notifications, "title | body", then " | [Update, What's new]" with buttons
+tools/headless.sh notification-action 'Update available' Update   # press a button; the title is a prefix
+tools/headless.sh update-check             # turn the update check on (start turns it off) and run it now
 tools/headless.sh reload                   # disable + enable the extension, dconf kept (stop + start wipes it)
 tools/headless.sh probe                    # active vendor, poll set, segments, results (JSON)
 tools/headless.sh click 900 16; tools/headless.sh keys Super_L u
@@ -72,8 +75,9 @@ Also honoured by `make run`:[^fake]
 | `AI_USAGEBAR_PREFS_PAGE` | A nav id (`popup`, `anthropic`...): the preferences open on that page |
 | `AI_USAGEBAR_FAKE_ERROR` | `zai,openai:stale` (`*` for all): with FAKE_PCT, `id` is an error and `id:stale` a stale snapshot with an HTTP 503 `lastError`; without it, the real fetch runs against an HTTP 503 (and writes that cache) |
 | `AI_USAGEBAR_FAKE_DELAY_MS` | Every fetch waits first, to see loading states |
+| `AI_USAGEBAR_FAKE_UPDATE` | `99.0.0`, `99.0.0:ok` or `99.0.0:fail`: the [update check](/features/update-check.md) answers that version as the latest release with no request and writes no `<cacheRoot>/update_check`; the `Updater` counts as installable (also as a linked checkout) and its install downloads and runs nothing: it waits `AI_USAGEBAR_FAKE_DELAY_MS` (5 s when unset, cancelled by `disable()`), then succeeds and reads that version as the one on disk, or with `:fail` fails as `subprocess`. `tools/headless.sh start --fake-update V` passes it |
 | `AI_USAGEBAR_FAKE_INCIDENT` | A Statuspage severity (`partial_outage`, `major_outage`, `degraded_performance`, `under_maintenance`): every [provider status](/features/provider-status.md) lookup answers with a fake incident, no request made |
 
 Kimi's 5h window and the custom provider's paced metric read `SESSION`. `CREDITS` is the consumed share of a balance or pool: OpenRouter, DeepSeek, Ollama credits, Anthropic cloud credits and the custom provider's money metric. This lets one session test mixes such as a capped weekly with a quiet session, or a drained balance next to idle windows.[^vendor-fakes]
 
-The parsing is pure (`lib/debug.js`, the windows in `lib/vendors/fake.js`, the seeded line in `seedTrend()` of `lib/trend.js`); `DevFetch` in `ui/devFetch.js` reads the variables once per indicator and wraps every vendor fetch with them.[^devfetch]
+The parsing is pure (`lib/debug.js`, the windows in `lib/vendors/fake.js`, the seeded line in `seedTrend()` of `lib/trend.js`); `DevFetch` in `ui/devFetch.js` reads the variables once per enable and wraps every vendor fetch with them; the extension hands the same object to the `Updater` and the update item, so nothing else reads the environment.[^devfetch]

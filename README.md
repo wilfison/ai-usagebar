@@ -74,6 +74,9 @@ cd /tmp && \
 gnome-extensions enable ai-usagebar@wilfison
 ```
 
+Later versions install from the **Update** button of the new version
+notification or of the popup; log out and back in to run them.
+
 ## ⚙️ Setup
 
 Open the settings with the ⚙️ button at the bottom of the popup (or run
@@ -100,7 +103,7 @@ Open the settings with the ⚙️ button at the bottom of the popup (or run
 | ⏳ **Refresh** | Every 5 minutes at most (providers block faster checks). If a provider asks to slow down, it waits 5 minutes. |
 | 🔔 **Alerts** | One notification per window at 97% (you can change it). Another only after usage drops or resets. A weekly window that will reset with half its quota unused also warns you, once, the day before; both numbers can be changed in *Behavior*. |
 | ▲ **Outages** | When Claude or Codex has an incident, its name turns yellow, orange or red in the popup. |
-| 🆕 **Updates** | A notification tells you once when a new version is out, and a link stays in the popup. |
+| 🆕 **Updates** | A notification tells you once when a new version is out, with **Update** and **What's new** buttons; the popup keeps both. Update downloads the latest release from GitHub, checks its SHA256 and installs it; log out and back in to run it. Turn the button off in *Behavior*. |
 
 ## 🌍 Languages
 
@@ -122,7 +125,8 @@ see and how it should read.
 
 - Keys and logins are read on your computer and sent **only** to their own provider, over HTTPS.
 - **No telemetry, no analytics.** The only other requests are a daily update check
-  to GitHub and the Claude / OpenAI status pages. Both can be turned off.
+  to GitHub and the Claude / OpenAI status pages. Both can be turned off. The
+  release zip is downloaded only when you click **Update**.
 - Only the numbers shown in the popup are cached, in `~/.cache/ai-usagebar/`.
   Keys are never copied or logged.
 - Keys you paste in the settings are kept in your **keyring** (GNOME Keyring),

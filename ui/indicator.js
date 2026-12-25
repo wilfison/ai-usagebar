@@ -26,7 +26,8 @@ const RERENDER_INTERVAL_S = 60;
 export const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     // `box` is the panel box it is placed in.
-    _init(controller, box, openPreferences, extensionPath, version, notifier) {
+    // `updates` is `{notifier, updater, devFetch, flow}`, owned by the extension.
+    _init(controller, box, openPreferences, extensionPath, version, updates) {
         const config = controller.config;
         // Centered like the clock's menu when beside it; _place() rebuilds on a box change.
         super._init(box === 'center' ? 0.5 : 0.0, 'ai-usagebar');
@@ -61,8 +62,9 @@ class Indicator extends PanelMenu.Button {
             {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: openPreferences},
         ]);
         this.menu.addMenuItem(this._actions.item);
-        this._update = new UpdateItem(version, this._cancellable, notifier);
+        this._update = new UpdateItem(version, this._cancellable, updates);
         this.menu.addMenuItem(this._update.item);
+        this.menu.addMenuItem(this._update.whatsNewItem);
 
         this._cards.rebuild(config);
         this._segments.rebuild(config);
@@ -113,7 +115,7 @@ class Indicator extends PanelMenu.Button {
 
     // Fire-and-forget on each poll tick: a rejection is only logged.
     onUpdateDue() {
-        this._update.check(this._controller.config.updateCheck.enabled).catch(warnOnFailure('update check'));
+        this._update.check(this._controller.config.updateCheck).catch(warnOnFailure('update check'));
     }
 
     // --- The view itself ---
@@ -182,6 +184,7 @@ class Indicator extends PanelMenu.Button {
         this._cards.readPopupScheme();
         this.onRepaint();
         this._controller.rescanActivity().catch(warnOnFailure('session activity'));
+        this._update.refresh().catch(warnOnFailure('update item'));
         if (this._renderTimeoutId)
             return;
         this._renderTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {

@@ -388,4 +388,91 @@ describe('http.request: finishOnceSent', () => {
         assertThrows(() => request({url: 'http://127.0.0.1:1/', timeoutMs: 0, finishOnceSent: true})));
 });
 
+describe('http.request: redirectHosts', () => {
+    function throwsTypeError(opts, label) {
+        let err = null;
+        try {
+            request(opts);
+        } catch (e) {
+            err = e;
+        }
+        assertEqual(err instanceof TypeError, true, label);
+    }
+
+    const hosts = ['release-assets.example.com'];
+    it('refuses caller headers, another method or a body', () => {
+        throwsTypeError({url: 'http://127.0.0.1:1/', redirectHosts: hosts, headers: {Authorization: 'x'}}, 'headers');
+        throwsTypeError({url: 'http://127.0.0.1:1/', redirectHosts: hosts, method: 'POST'}, 'method');
+        throwsTypeError({url: 'http://127.0.0.1:1/', redirectHosts: hosts, body: 'x'}, 'body');
+        throwsTypeError({url: 'http://127.0.0.1:1/', redirectHosts: 'x'}, 'not a list');
+    });
+
+    // The cross-origin https hop is covered in http-redirect.test.js: the test
+    // server speaks http only.
+    it('a same-origin redirect is still followed', withServer(
+        req => req.path === '/a' ? {status: 302, headers: {Location: '/b'}} : {status: 200, body: 'b'},
+        url => {
+            const res = runSync(request({url: `${url}/a`, redirectHosts: hosts, timeoutMs: 1000}));
+            assertEqual(res.status, 200);
+            assertEqual(decode(res.bodyBytes), 'b');
+        }
+    ));
+});
+
+describe('http.request: maxBytes', () => {
+    it('is refused unless a positive integer', () => {
+        for (const maxBytes of [0, -1, 1.5, '10'])
+            assertThrows(() => request({url: 'http://127.0.0.1:1/', maxBytes}), String(maxBytes));
+    });
+
+    it('a Content-Length over the limit ends without reading the body', withServer(
+        () => ({status: 200, body: 'x'.repeat(5000)}),
+        url => {
+            const res = runSync(request({url, maxBytes: 1000, timeoutMs: 1000}));
+            assertEqual(res.error?.kind, 'too_large');
+            assertEqual(res.status, 200);
+            assertEqual(res.bodyBytes.length, 0);
+        }
+    ));
+
+    it('a chunked body stops once past the limit', () => {
+        const chunk = 'x'.repeat(800);
+        const raw = 'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n' +
+            `320\r\n${chunk}\r\n`.repeat(4) + '0\r\n\r\n';
+        const {url, stop} = startRawServer(raw);
+        try {
+            const res = runSync(request({url, maxBytes: 1000, timeoutMs: 2000}));
+            assertEqual(res.error?.kind, 'too_large');
+            assertEqual(res.bodyBytes.length, 0);
+            const under = runSync(request({url, maxBytes: 4000, timeoutMs: 2000}));
+            assertEqual(under.error, null);
+            assertEqual(under.bodyBytes.length, 3200);
+        } finally {
+            stop();
+        }
+    });
+
+    it('a body under the limit arrives whole, after a redirect', withServer(
+        req => req.path === '/a' ? {status: 302, headers: {Location: '/b'}} : {status: 200, body: 'y'.repeat(150_000)},
+        url => {
+            const res = runSync(request({url: `${url}/a`, maxBytes: 200_000, timeoutMs: 1000}));
+            assertEqual(res.error, null);
+            assertEqual(res.status, 200);
+            assertEqual(decode(res.bodyBytes), 'y'.repeat(150_000));
+            assertDeepEqual(_debug().pendingCancellables, 0);
+        }
+    ));
+
+    it('an error status cut short keeps its status', () => {
+        const {url, stop} = startRawServer('HTTP/1.1 429 Too Many Requests\r\nContent-Length: 1000\r\n\r\n{"err');
+        try {
+            const res = runSync(request({url, maxBytes: 4000, timeoutMs: 2000}));
+            assertEqual(res.status, 429);
+            assertEqual(res.error, null);
+        } finally {
+            stop();
+        }
+    });
+});
+
 system.exit(summary());

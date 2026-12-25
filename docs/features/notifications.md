@@ -5,7 +5,7 @@ description: lib/notify.js decide() fires each usage window once at the threshol
 tags: [pure-modules, cache]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-12T22:39:07Z
+  at: 2026-12-22T17:30:00Z
 sources:
   - id: notify
     title: lib/notify.js
@@ -50,4 +50,4 @@ Each notification shows the mascot of `icons/` in colour. Its mood comes from th
 
 # State
 
-The dedupe state is JSON (`version: 2`) in the vendor's `.notified` sidecar in the [cache](/architecture/cache.md), saved **before** delivery. Delivery is `deliver(notifications, {save, sound, onActivate, once})` in `ui/notifier.js`, the one path to the message tray: it awaits `save()`, shows each `{title, body, urgency, mood}` and plays one sound; a failed save throws and nothing is shown. A `once` key is shown at most one time while the extension is enabled. The [update check](/features/update-check.md) uses it too, with its own state and a click action. The notifier is owned by the extension rather than the indicator, so a panel move keeps delivered notifications; nothing is delivered once it is destroyed, even mid-write. A vendor notifies only while it is polled or when "Refresh all" fetched it ([panel and popup](/architecture/panel-and-popup.md)), only with `notify-enabled` on, and only for a fresh (not stale, not cached) result.
+The dedupe state is JSON (`version: 2`) in the vendor's `.notified` sidecar in the [cache](/architecture/cache.md), saved **before** delivery. Delivery is `deliver(notifications, {save, sound, onActivate, actions, once})` in `ui/notifier.js`, the one path to the message tray: it awaits `save()`, shows each `{title, body, urgency, mood}` and plays one sound; a failed save throws and nothing is shown. A `once` key is shown at most one time while the extension is enabled. The [update check](/features/update-check.md) uses it too, with its own state, a click action and `actions`, a list of `{label, onActivate}` added as buttons with `addAction()` (a button destroys the notification without `activated`); usage notifications have none. The notifier is owned by the extension rather than the indicator, so a panel move keeps delivered notifications; nothing is delivered once it is destroyed, even mid-write. A vendor notifies only while it is polled or when "Refresh all" fetched it ([panel and popup](/architecture/panel-and-popup.md)), only with `notify-enabled` on, and only for a fresh (not stale, not cached) result.

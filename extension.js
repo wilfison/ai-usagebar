@@ -4,6 +4,7 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Cache, removeLegacyMirror} from './lib/cache.js';
@@ -14,11 +15,13 @@ import {scanSessions} from './lib/context/scan.js';
 import {Controller} from './lib/controller.js';
 import {disposeSession, request, setUserAgent} from './lib/http.js';
 import {SecretStore} from './lib/secret-store.js';
+import {Updater} from './lib/update-installer.js';
 import {WakeWatch} from './lib/wake-watch.js';
 import {autoEnable} from './ui/autoEnable.js';
 import {DevFetch} from './ui/devFetch.js';
 import {Indicator} from './ui/indicator.js';
 import {Notifier} from './ui/notifier.js';
+import {UpdateFlow} from './ui/updateFlow.js';
 
 const TOGGLE_MENU_KEY = 'toggle-menu';
 
@@ -43,6 +46,18 @@ export default class AiUsagebarExtension extends Extension {
         this._settings = this.getSettings();
         setUserAgent(`ai-usagebar/${this.metadata['version-name']}`);
         this._notifier = new Notifier(this.path);
+        // Its own cancellable: the indicator's dies on every panel move.
+        this._updateCancellable = new Gio.Cancellable();
+        this._devFetch = new DevFetch();
+        this._updater = new Updater({
+            extensionDir: this.path,
+            cancellable: this._updateCancellable,
+            shellMajor: Config.PACKAGE_VERSION.split('.')[0],
+            devFetch: this._devFetch,
+        });
+        this._updater.removeStale();
+        this._updateFlow = new UpdateFlow({updater: this._updater, notifier: this._notifier,
+            version: this.metadata['version-name']});
         this._placeId = null;
         this._settings.connectObject(
             'changed::panel-box', () => this._queuePlace(),
@@ -55,7 +70,7 @@ export default class AiUsagebarExtension extends Extension {
             http: request,
             getenv: name => GLib.getenv(name),
             signal: new Gio.Cancellable(),
-            devFetch: new DevFetch(),
+            devFetch: this._devFetch,
             makeCache: id => new Cache(id),
             scanSessions,
             scanActivity,
@@ -101,7 +116,7 @@ export default class AiUsagebarExtension extends Extension {
         const {box, index} = readConfig(this._settings).panel;
         this._indicator?.destroy();
         this._indicator = new Indicator(this._controller, box, () => this._leaveToPreferences(), this.path,
-            this.metadata['version-name'], this._notifier);
+            this.metadata['version-name'], {notifier: this._notifier, updater: this._updater, devFetch: this._devFetch, flow: this._updateFlow});
         Main.panel.addToStatusArea(this.uuid, this._indicator, index, box);
     }
 
@@ -124,8 +139,15 @@ export default class AiUsagebarExtension extends Extension {
         this._indicator = null;
         this._controller.destroy();
         this._controller = null;
+        this._updateFlow.destroy();
+        this._updateFlow = null;
         this._notifier.destroy();
         this._notifier = null;
+        // Ends a download; a gnome-extensions install already running finishes.
+        this._updateCancellable.cancel();
+        this._updateCancellable = null;
+        this._updater = null;
+        this._devFetch = null;
         disposeSession();
         this._settings = null;
     }

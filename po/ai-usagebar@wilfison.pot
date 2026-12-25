@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-22 20:37-0300\n"
+"POT-Creation-Date: 2026-12-22 22:25-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -252,6 +252,54 @@ msgstr ""
 #. Translators: the body of the "Update available" notification.
 #: lib/update-check.js
 msgid "Click to open the release page."
+msgstr ""
+
+#. Translators: the body of the "Update available" notification when it can install.
+#: lib/update-install.js
+msgid "A new version is ready to install."
+msgstr ""
+
+#. Translators: buttons of the "Update available" notification.
+#: lib/update-install.js
+msgid "Update"
+msgstr ""
+
+#: lib/update-install.js ui/updateItem.js
+msgid "What's new"
+msgstr ""
+
+#. Translators: %s is the version number just installed (e.g. "1.20.0").
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s"
+msgstr ""
+
+#: lib/update-install.js
+msgid "Log out and back in to finish."
+msgstr ""
+
+#: lib/update-install.js
+msgid "Update failed"
+msgstr ""
+
+#: lib/update-install.js
+msgid "Could not install the update. Click to open the release page."
+msgstr ""
+
+#. Translators: a disabled popup item; %s is the version installed but not running yet.
+#: lib/update-install.js
+#, javascript-format
+msgid "Updated to %s: log out to finish"
+msgstr ""
+
+#: lib/update-install.js
+msgid "Updating…"
+msgstr ""
+
+#. Translators: a popup item that installs the newer release; %s is its version.
+#: lib/update-install.js
+#, javascript-format
+msgid "Update to %s"
 msgstr ""
 
 #. Translators: "Anthropic" is a brand name, usually keep untranslated.
@@ -1032,6 +1080,16 @@ msgstr ""
 msgid ""
 "Once a day, ask GitHub whether a newer release exists, and notify you when "
 "it does"
+msgstr ""
+
+#: prefs/behavior.js
+msgid "Install updates from the notification"
+msgstr ""
+
+#: prefs/behavior.js
+msgid ""
+"Add an Update button that downloads and installs the latest release from "
+"GitHub"
 msgstr ""
 
 #: prefs/behavior.js

@@ -5,7 +5,7 @@ description: A release bumps two version fields, adds a CHANGELOG entry, commits
 tags: [distribution]
 generated:
   by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  at: 2026-12-22T18:30:00Z
 sources:
   - id: skill
     title: release skill
@@ -27,4 +27,8 @@ The `.claude/skills/release/` skill drives this end to end;[^skill] the manual e
 
 # CI
 
-The tag push triggers `.github/workflows/release.yml`:[^workflow] it re-runs the CI gate, packs the zip and publishes the GitHub release (zip plus `.sha256`) whose body is the matching CHANGELOG section followed by install steps, checksums and a diff link. It fails if the tag does not match `version-name`. GitHub is the only distribution channel ([overview](/overview.md)); installed copies learn of it through the [update check](/features/update-check.md).
+The tag push triggers `.github/workflows/release.yml`.[^workflow] It fails if the tag does not match `version-name`. GitHub is the only distribution channel ([overview](/overview.md)); installed copies learn of it through the [update check](/features/update-check.md), and can install the zip from it on a click, so the workflow is the root of trust for every installed copy.
+
+- **Two jobs.** `check` has `contents: read`: it runs `npm ci`, ESLint and the other CI gates, and the tag check. `release` (`needs: check`) has `contents: write` and runs no `npm`, `npx` or `setup-node`: it checks out, installs the system packages, extracts `gnome-extensions`, runs `make pack`, writes the `.sha256` and publishes the GitHub release, whose body is the matching CHANGELOG section followed by install steps, checksums and a diff link.
+- **Pinned actions.** Every `uses:` names a full commit SHA, with the tag in a comment (`actions/checkout@<sha> # v7.0.1`). Dependabot (`github-actions`, monthly) proposes the bumps. Checkouts set `persist-credentials: false`.
+- **Immutable assets.** There is no `--clobber`. A `workflow_dispatch` re-run against a tag whose release already has the zip and the `.sha256` updates the notes, leaves the files alone and fails with `::error::`. The two go up only together: a rebuilt zip is not byte-identical (entry times), so a release holding just one of them fails the run, and that one is deleted by hand before re-running. A release with neither gets both.

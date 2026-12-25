@@ -2,6 +2,7 @@ import system from 'system';
 
 import {
     parseFakePct, parseFakePcts, fakePctEnv, formatFakePcts, FAKE_PCT_KINDS, parseFakeFlag, initialPageIndex, parseFakeErrorVendors, parseFakeDelayMs, FakeFailure, fakeResult, fakeHttpFailure, FAKE_ERROR_MESSAGE,
+    parseFakeUpdate,
 } from '../../lib/debug.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
@@ -162,6 +163,23 @@ describe('fakeHttpFailure', () => {
         assertEqual(r.status, 503);
         assertEqual(r.error, null);
         assertEqual(new TextDecoder().decode(r.bodyBytes), FAKE_ERROR_MESSAGE);
+    });
+});
+
+describe('parseFakeUpdate', () => {
+    it('a version, with :ok or :fail', () => {
+        assertDeepEqual(parseFakeUpdate('99.0.0'), {version: '99.0.0', fail: false});
+        assertDeepEqual(parseFakeUpdate(' 1.20 '), {version: '1.20', fail: false});
+        assertDeepEqual(parseFakeUpdate('99.0.0:ok'), {version: '99.0.0', fail: false});
+        assertDeepEqual(parseFakeUpdate('99.0.0:fail'), {version: '99.0.0', fail: true});
+    });
+    it('an invalid version or an unknown suffix', () => {
+        for (const raw of ['v99.0.0', '99.0.0-rc1', 'abc', '99.0.0:maybe', '99.0.0:', ':fail'])
+            assertEqual(parseFakeUpdate(raw), null, raw);
+    });
+    it('empty or unset', () => {
+        for (const raw of ['', '  ', null, undefined])
+            assertEqual(parseFakeUpdate(raw), null, String(raw));
     });
 });
 
