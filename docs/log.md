@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-30
+
+- Upstream sync to v1.64.0, from v1.63.0. Nothing ported. Already covered here: the straight-line pace projection (#828; `runOutDate()` and `projectedPct` in `lib/pacing.js` give the same instants on upstream's test cases, and the two differences in when it is shown stay as [pace](/features/pace.md) describes them), the reset of a custom metric with `resets_at` (#823) and no "Estimating…" on an exhausted quota during the warm-up (#834). Left out: the tray self-update rollback (#822), the Antigravity pacing, the macOS Keychain reads for a named Claude account (#830) and for `cursor-agent` (#826), the `account add --codex` guard (#824) and the tray popover stars (#831), all platforms, vendors or the multi-account CLI this port lacks. `tools/upstream-diff.sh` now follows `windows/popover/src/model.js`, where the pace thresholds `lib/pacing.js` mirrors live and where #834 was fixed. The provider status component names still exist on both status pages. Updated upstream sync.
+
 ## 2026-12-25
 
 - Desktop widget cleanup, nothing on screen changes. The sessions are left out by `cardView(id, {sessions: false})` instead of being recognised by their row kind, and `drawnRows()` in `lib/card-model.js` decides when the footer is drawn, for the popup and the widget, instead of `fillBody()`. `textColorOn()` serves both, and the stale mark is the one of `lib/format.js`.

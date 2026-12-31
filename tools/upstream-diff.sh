@@ -32,7 +32,7 @@ PORTED+=(
     src/context src/jwt.rs src/cache.rs src/history.rs
     src/balance.rs src/recommendation.rs src/detect.rs src/incident.rs
     src/error.rs src/outcome.rs src/report.rs src/vendor.rs src/usage.rs src/tui/panels.rs
-    gnome-extension
+    gnome-extension windows/popover/src/model.js
 )
 
 if [ ! -d "$REPO/.git" ]; then
