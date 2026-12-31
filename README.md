@@ -25,6 +25,15 @@
 - 🪣 Turns a prepaid balance into a bar, once you say how much you put in.
 - 🔒 No tracking: your keys only go to the provider they belong to.
 
+## 💙 Why this one
+
+- **Nothing else to install.** No companion app, command-line tool or background
+  service: the extension talks to the providers by itself.
+- **Updates in one click.** When a new version is out, press **Update**: it
+  downloads, checks and installs the release. Log out and back in, and you are on it.
+- **On the panel and on the desktop.** Keep a small label in the top bar, a card
+  with every provider on the desktop, or both.
+
 ## 😊 The mascot
 
 Its mouth is a usage bar, and its mood tells how close you are to the limit:
