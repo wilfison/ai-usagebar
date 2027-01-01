@@ -5,7 +5,7 @@ description: The poll tick asks GitHub releases/latest once a day (an hour after
 tags: [distribution, http]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T19:24:05Z
+  at: 2027-01-01T19:27:56Z
 sources:
   - id: check
     title: lib/update-check.js
@@ -64,4 +64,6 @@ The callbacks belong to `UpdateFlow` (`ui/updateFlow.js`), built by the extensio
 - **disable()** cancels a download in progress (`cancelled`); a `gnome-extensions install` already started is left to finish.
 - **Only after a log-out.** The shell does not reload the code of a running extension, so the new version runs from the next login; until then the version on disk is newer than the running one.
 
-The trust model: the `.sha256` comes from the same release as the zip, so it catches a broken or cut download but authenticates nothing. Whoever can replace the zip can replace the hash. The [release](/development/release.md) workflow is therefore the root of trust: its publishing job runs no `npm`, its actions are pinned by SHA and published assets cannot be replaced. Release signing is not done.
+The trust model: the `.sha256` comes from the same release as the zip, so it catches a broken or cut download but authenticates nothing. Whoever can replace the zip can replace the hash. The [release](/development/release.md) workflow is therefore the root of trust: its publishing job runs no `npm`, its actions are pinned by SHA and it never replaces a published asset.
+
+Releases are not signed, and the risk is accepted: whoever takes the GitHub account, or a token of it that can write, publishes a release with a higher version, and every installed copy runs it inside `gnome-shell` at the next click on **Update**, with access to the keyring and to the CLI logins. Immutable releases, rulesets and push protection on GitHub are partial barriers: the first two only stop a published release, its tag or `main` from being rewritten, and the last only known formats of secret from being pushed. None stops a new release. A signing key would live on the same machine as the `gh` token, at the cost of a manual step per release and a zip built outside CI. `SECURITY.md` says the same to users, and the button can be turned off (`update-install-enabled`).

@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T19:25:35Z
+  at: 2027-01-01T19:27:56Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -41,6 +41,14 @@ sources:
 A GSettings string is plain text in dconf, readable by any process of the user and printed by `dconf dump`. So the settings that hold a secret keep it in the user's keyring (the Secret Service, through libsecret) instead, and GSettings only names which ones are there (`keyring-secrets`).[^secrets] Without a keyring everything works as before, in plain text, and the preferences say so.
 
 The secrets are what each vendor descriptor lists in `META.secrets`: every inline `<id>-api-key`, `openrouter-management-key` and `custom-extra-headers`.[^secrets] Anthropic and OpenAI read the CLIs' own credential files and have none. `tests/lib/vendors/meta.test.js` checks each listed key against the schema.
+
+# Which place to prefer
+
+1. **The keyring**: encrypted on disk, and only read while the session is unlocked.
+2. **An environment variable**: out of dconf, but every app the shell opens inherits it and, set in `~/.config/environment.d/`, so do the systemd user services; that file is plain text too. For a key a tool already needs in the environment.
+3. **Plain text in dconf**: only what is left without a keyring. Any process of the user reads it, and it ends up in a `dconf dump` kept as a backup.
+
+This is what to recommend, not the order a key is looked up in, where the variable wins (below).
 
 # Reading
 
