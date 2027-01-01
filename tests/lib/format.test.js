@@ -319,6 +319,11 @@ describe('setNumberLocale', () => {
         assertEqual(localDateHm(late), '8 de jan., 20:36');
         assertEqual(formatMoney(7.5), '$7.50');
     });
+    // An `LC_TIME=C` beside Japanese numbers.
+    inLocale({locale: 'ja-JP', dateLocale: undefined, hour12: false}, 'an undefined date locale is the one of the process', () => {
+        const month = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric'}).format(late);
+        assertEqual(localDateHm(late).startsWith(month), true);
+    });
     it('no argument goes back to the fixed format', () => {
         assertEqual(localTimeHm(late), '20:36');
         assertEqual(formatMoney(7.5), '$7.50');
