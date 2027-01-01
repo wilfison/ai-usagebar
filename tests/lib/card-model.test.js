@@ -1,10 +1,10 @@
 import system from 'system';
 
-import {cardModel, drawnRows, popupRows} from '../../lib/card-model.js';
+import {cardModel, drawnRows, headerSummary, popupRows} from '../../lib/card-model.js';
 import {emptyTrend, recordTrend} from '../../lib/trend.js';
 import {IncidentSeverity} from '../../lib/incident.js';
 import {incidentColor} from '../../lib/incident-view.js';
-import {severityColor, Severity} from '../../lib/severity.js';
+import {severityColor, severityFor, Severity} from '../../lib/severity.js';
 import {defaultTheme} from '../../lib/theme.js';
 import {localTimeHm} from '../../lib/format.js';
 import {resetClock} from '../../lib/countdown.js';
@@ -26,6 +26,8 @@ function stubAdapter() {
             return {title: 'Pro', rows: [{kind: 'window', title: 'Weekly', pct: snapshot.pct}]};
         },
         placeholders: snapshot => ({pct: String(snapshot.pct)}),
+        peakUsage: ({pct}) => ({percent: pct ?? null, resetsAt: pct === undefined ? null : RESET}),
+        severity: ({pct}) => severityFor(pct ?? 0),
         notifyRows: snapshot => [{key: 'weekly', label: 'Weekly', percent: snapshot.pct, resetsAt: RESET}],
         errorText: (res, _) => `text:${_(res.message)}`,
         errorPlan: (res, _) => (res.plan ? `plan:${_(res.plan)}` : undefined),
@@ -178,6 +180,33 @@ describe('an old reading', () => {
             assertEqual(view(res).aged, false);
             assertEqual(view(res).notice, null);
         }
+    });
+});
+
+describe('headerSummary', () => {
+    const of = (res, extra = {}) => headerSummary(res, {...opts(), ...extra});
+    const at = (percent, resetsAt) => ({...stubAdapter(), peakUsage: () => ({percent, resetsAt})});
+    const red = severityColor(Severity.CRITICAL, theme);
+
+    it('the percentage nearest to its limit and its countdown', () => {
+        const adapter = at(95, new Date(NOW.getTime() + 70 * 60_000));
+        assertDeepEqual(of(ok(), {adapter: {...adapter, severity: () => Severity.CRITICAL}}), {text: '95% · 1h 10m', color: red});
+    });
+    it('no reset, no countdown', () => assertEqual(of(ok(), {adapter: at(0, null)}).text, '0%'));
+    it('an old reading is marked', () => assertEqual(of(ok(), {adapter: at(62, null), aged: true}).text, '62% ⏸'));
+    it('a balance alone has nothing to say but its age', () => {
+        assertEqual(of(ok(), {adapter: at(null, null)}).text, '');
+        assertEqual(of(ok(), {adapter: at(null, null), aged: true}).text, '⏸');
+    });
+    it('an error, a first fetch in flight, none yet', () => {
+        assertDeepEqual(of({ok: false, kind: 'error', message: 'x'}), {text: '⚠', color: red});
+        assertDeepEqual(of({ok: false, kind: 'loading'}), {text: '…', color: null});
+        assertDeepEqual(of(undefined), {text: '', color: null});
+    });
+    it('the card carries it, with its age', () => {
+        assertEqual(cardModel(ok(), opts()).summary.text.endsWith('⏸'), false);
+        assertEqual(cardModel(ok({stale: true}), opts()).summary.text.endsWith(' ⏸'), true);
+        assertEqual(cardModel(undefined, opts()).summary.text, '');
     });
 });
 

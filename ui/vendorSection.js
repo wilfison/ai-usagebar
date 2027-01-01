@@ -1,7 +1,9 @@
+import Pango from 'gi://Pango';
+
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {popupRows} from '../lib/card-model.js';
-import {fillBody, fillMessage, markIncident, planText, tintIcon} from './cardBody.js';
+import {fillBody, fillMessage, markIncident, planText, tint} from './cardBody.js';
 import {column, label} from './cardRows.js';
 import {iconButton, setButtonSpinning} from './tooltip.js';
 
@@ -20,19 +22,23 @@ export class VendorCard {
 
         this.item = new PopupMenu.PopupSubMenuMenuItem(name, true);
         this.item.icon.gicon = gicon;
-        tintIcon(this.item.icon, brandColor);
+        tint(this.item.icon, brandColor);
         this.item.label.add_style_class_name('aiusagebar-vendor-name');
 
         this._plan = label('', {styleClass: 'aiusagebar-dim aiusagebar-vendor-plan'});
         this.item.insert_child_above(this._plan, this.item.label);
+        this._summary = label('', {styleClass: 'aiusagebar-vendor-summary'});
+        this._summary.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         this._refresh = iconButton(tooltip, {
             iconName: REFRESH_ICON,
             label: refreshLabel,
             onClick: onRefresh,
             tooltipText: () => (this._updated ? `${refreshLabel}\n${this._updated}` : refreshLabel),
         });
-        // Last but one: the expander arrow stays at the end of the header.
-        this.item.insert_child_at_index(this._refresh, this.item.get_n_children() - 1);
+        // Before the last child: the expander arrow stays at the end of the header.
+        for (const actor of [this._summary, this._refresh])
+            this.item.insert_child_at_index(actor, this.item.get_n_children() - 1);
+        this.item.menu.connect('open-state-changed', () => this._syncSummary());
 
         this._body = column({x_expand: true, style_class: 'aiusagebar-card'});
         const holder = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
@@ -50,6 +56,18 @@ export class VendorCard {
     // flight. False once the popup closes, whatever the fetch does.
     setBusy(busy) {
         setButtonSpinning(this._refresh, REFRESH_ICON, busy);
+    }
+
+    // The usage at a glance, only while collapsed: the expanded card says it
+    // in full right below.
+    setSummary({text}, color) {
+        this._summary.text = text;
+        tint(this._summary, color);
+        this._syncSummary();
+    }
+
+    _syncSummary() {
+        this._summary.visible = this._summary.text !== '' && !this.item.menu.isOpen;
     }
 
     setPlan(plan) {

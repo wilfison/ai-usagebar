@@ -37,9 +37,9 @@ describe('openaiSeverity: absent windows', () => {
         assertEqual(peakUsage(s).percent, 95);
     });
 
-    it('reports 0 with no reset when no window is present', () => {
+    it('reports no percentage when no window is present', () => {
         const p = peakUsage(parseUsage('{}', null));
-        assertEqual(p.percent, 0);
+        assertEqual(p.percent, null);
         assertEqual(p.resetsAt, null);
     });
 });

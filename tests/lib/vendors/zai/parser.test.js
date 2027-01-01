@@ -191,9 +191,9 @@ describe('peakUsage', () => {
         assertEqual(p.percent, 95);
         assertEqual(p.resetsAt, s.weekly.resetsAt);
     });
-    it('all windows absent → 0 percent, null reset', () => {
+    it('all windows absent → no percentage, no reset', () => {
         const p = peakUsage(parseEnvelope(env([]), null));
-        assertEqual(p.percent, 0);
+        assertEqual(p.percent, null);
         assertEqual(p.resetsAt, null);
     });
 });

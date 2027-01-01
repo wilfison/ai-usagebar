@@ -26,6 +26,12 @@
     padding-left: 6px;
 }
 
+.aiusagebar-vendor-summary {
+    font-weight: bold;
+    font-size: 0.9em;
+    padding: 0 6px;
+}
+
 .popup-submenu-menu-item .aiusagebar-action-button {
     padding: 4px;
 }

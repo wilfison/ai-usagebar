@@ -52,12 +52,13 @@ export function planText(plan, name) {
 export function markIncident({nameLabel, icon}, {name, brandColor, incident, color}) {
     const tone = incident && color ? color : null;
     nameLabel.text = incident ? `${name} ▲` : name;
-    nameLabel.set_style(tone ? `color: ${tone};` : null);
-    tintIcon(icon, tone ?? brandColor);
+    tint(nameLabel, tone);
+    tint(icon, tone ?? brandColor);
 }
 
-export function tintIcon(icon, color) {
-    icon.set_style(color ? `color: ${color};` : null);
+// The colour of a text or a symbolic icon; null goes back to the theme's.
+export function tint(actor, color) {
+    actor.set_style(color ? `color: ${color};` : null);
 }
 
 // Palette colours are tuned for bars; as text they are brightened on a dark

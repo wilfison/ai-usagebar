@@ -91,6 +91,7 @@ export class VendorCards {
         const textColor = textColorOn(this._scheme.isDark);
         const view = this._controller.cardView(id);
         card.setIncident(view.incident, textColor(view.incidentColor));
+        card.setSummary(view.summary, textColor(view.summary.color));
         if (view.model) {
             card.setModel(view, {showPace: this._controller.config.showPaceMarker, textColor});
         } else {
