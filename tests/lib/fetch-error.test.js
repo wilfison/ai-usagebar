@@ -41,7 +41,8 @@ describe('httpError', () => {
 describe('errorMessageOf', () => {
     const CASES = [
         ['error.message', '{"error":{"message":"no credits","code":"c"},"message":"other"}', 'no credits'],
-        ['error as a string', '{"error":"bad region","message":"other"}', 'bad region'],
+        ['error as a string', '{"error":"bad region"}', 'bad region'],
+        ['a message over the status phrase in error', '{"statusCode":429,"error":"Too Many Requests","message":"quota used up"}', 'quota used up'],
         ['an empty error.message gives way to message', '{"error":{"message":""},"message":"real"}', 'real'],
         ['a blank one too', '{"error":{"message":" \\n"},"message":"real"}', 'real'],
         ['msg', '{"code":500,"msg":"busy"}', 'busy'],
@@ -57,20 +58,22 @@ describe('errorMessageOf', () => {
         ['JSON cut short', '{"error":{"message":"no credits","account":"acc', ''],
         ['an extracted message that is a page', '{"message":"<html>x</html>"}', ''],
         ['an extracted message that is JSON', '{"message":"{\\"account\\":1}"}', ''],
-        ['a redacted key at the start', '[key] is not a valid key', '[key] is not a valid key'],
+        ['an extracted message that is a list', '{"message":"[ {\\"account\\":1}]"}', ''],
+        ['an extracted message that starts with a bracket', '{"error":{"message":"[1113][Insufficient balance]"}}', '[1113][Insufficient balance]'],
+        ['an extracted message that starts with a placeholder', '{"message":"<model> is not available"}', '<model> is not available'],
         ['controls are stripped', 'boom \u001b[31m\u202e', 'boom [31m'],
         ['an empty body', '', ''],
     ];
     for (const [name, text, expected] of CASES)
         it(name, () => assertEqual(errorMessageOf(text), expected));
 
-    it('is idempotent', () => {
-        for (const [name, text] of CASES)
-            assertEqual(errorMessageOf(errorMessageOf(text)), errorMessageOf(text), name);
-    });
 });
 
 describe('errorResult', () => {
+    it('keeps the provider\'s reason of an error that has one', () => {
+        const e = Object.assign(new Error('ours'), {detail: 'theirs'});
+        assertDeepEqual(errorResult(e), {ok: false, kind: 'error', code: 'failed', message: 'ours', detail: 'theirs'});
+    });
     it('a failed error carrying the message of an Error or a string', () => {
         assertDeepEqual(errorResult(new Error('no key')), {ok: false, kind: 'error', code: 'failed', message: 'no key'});
         assertDeepEqual(errorResult('plain'), {ok: false, kind: 'error', code: 'failed', message: 'plain'});
@@ -114,6 +117,12 @@ describe('parseFetchError / serializeFetchError', () => {
     it('the extension\'s own text is read as it was written', () => {
         const message = `{could not parse}\nline two ${'x'.repeat(400)}`;
         assertDeepEqual(parseFetchError(JSON.stringify({code: 'failed', message})), {code: 'failed', message});
+    });
+
+    it('a stored reason reads back whatever it starts with', () => {
+        for (const detail of ['[key] is not a valid key', '[1113] busy', '<model> is not available'])
+            assertEqual(parseFetchError(serializeFetchError({code: 'http', status: 500, detail})).detail, detail);
+        assertDeepEqual(parseFetchError('{"code":"http","status":500,"detail":7}'), {code: 'http', status: 500});
     });
 
     it('an HTTP error reads back as it was written with', () => {

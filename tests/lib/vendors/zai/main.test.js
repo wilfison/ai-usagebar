@@ -3,7 +3,7 @@ import system from 'system';
 import {parseEnvelope, codec} from '../../../../lib/vendors/zai/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, QUOTA_URL} from '../../../../lib/vendors/zai/main.js';
-import {describe, it, assertEqual, summary} from '../../../_assert.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
 import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const LIVE = JSON.stringify({
@@ -108,11 +108,10 @@ describe('fetchSnapshot (zai): a failure that quotes the key', () => {
     it('neither the result nor .last_error carries the key', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(200, ECHO)), apiKey: KEY}));
         assertEqual(r.ok, false);
-        assertEqual(r.message.includes(KEY), false);
-        assertEqual(r.message.includes('[key]'), true);
+        assertEqual(r.message, 'zai: API reported failure (code 1000, success false)');
+        assertEqual(r.detail, 'bad key [key]');
         const onDisk = runSync(cache.readLastError());
-        assertEqual(onDisk.message.includes(KEY), false);
-        assertEqual(onDisk.message.includes('1000'), true);
+        assertDeepEqual(onDisk, {code: 'failed', message: r.message, detail: r.detail});
     }));
 
     it('nor do they when it comes with an HTTP error', withTemp(({cache}) => {

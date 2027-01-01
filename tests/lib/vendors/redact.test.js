@@ -63,6 +63,13 @@ describe('redactResult', () => {
         assertEqual(msg(`bad ${KEY}`), 'bad [key]');
     });
 
+    it('a query value that is part of the key does not split it', () => {
+        const key = 'sk-12-monthly-99';
+        const detail = text => redactResult({ok: false, kind: 'error', code: 'http', detail: text}, [key], ['-monthly', `id:${key}`]).detail;
+        assertEqual(detail(`bad key ${key}`), 'bad key [key]');
+        assertEqual(detail(`bad id:${key}`), 'bad [key]');
+    });
+
     it('a value is removed whole before the text is capped', () => {
         const detail = (text, secrets, exact) => redactResult({ok: false, kind: 'error', code: 'http', detail: text}, secrets, exact).detail;
         const pad = 'x'.repeat(289);
