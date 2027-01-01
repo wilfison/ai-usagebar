@@ -258,6 +258,29 @@ describe('panelLabel', () => {
         assertEqual(panelLabel('{or_balance}', new Map([['or_balance', '$5.00']]), {paceArrows: true}), '$5.00'));
     it('no second arrow when the format already has one', () =>
         assertEqual(panelLabel('{session_pct}% {session_pace}', values, {paceArrows: true}), '86% ↑'));
+    it('the critical mark sits between the arrow and the stale mark', () => {
+        assertEqual(panelLabel(FMT, values, {critical: true}), '86% · 1h 12m !');
+        assertEqual(panelLabel(FMT, values, {paceArrows: true, critical: true, stale: true}), '86% · 1h 12m ↑ ! ⏸');
+    });
+    it('a part with nothing to show is left out with its separator', () => {
+        for (const reset of ['-', ''])
+            assertEqual(panelLabel(FMT, {session_pct: '40', session_reset: reset}), '40%', JSON.stringify(reset));
+        assertEqual(panelLabel('{a} · {b} · {c}', {a: '1', b: '-', c: '3'}), '1 · 3');
+        assertEqual(panelLabel('{session_pct}% · {session_reset}', {session_pct: '40', session_reset: '2h 29m'}), '40% · 2h 29m');
+    });
+    it('a part with a value, a literal or an unknown token stays', () => {
+        assertEqual(panelLabel('{a} {b} · x', {a: '-', b: '2'}), '- 2 · x');
+        assertEqual(panelLabel('AI · {a}', {a: ''}), 'AI');
+        assertEqual(panelLabel('{nope} · {a}', {a: '1'}), '{nope} · 1');
+    });
+    it('a dash when no part has anything to show', () => {
+        const none = {session_pct: '', session_reset: ''};
+        assertEqual(panelLabel(FMT, none), '-');
+        assertEqual(panelLabel('', none, {stale: true}), '⏸', 'an empty format');
+        assertEqual(panelLabel(FMT, none, {critical: true, stale: true}), '- ! ⏸');
+    });
+    it('only the separator of the default format is known', () =>
+        assertEqual(panelLabel('{a} | {b}', {a: '1', b: '-'}), '1 | -'));
 });
 
 describe('pluralEn', () => {

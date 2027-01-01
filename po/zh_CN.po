@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:07-0300\n"
+"POT-Creation-Date: 2027-01-01 19:09-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -171,6 +171,11 @@ msgstr "%s:每周额度将在未用完时重置"
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "预计 %d%% 未使用,%s 后重置 (%s)"
+
+#. Translators: said by a screen reader after a usage figure close to its limit.
+#: lib/panel-segments.js
+msgid "critical"
+msgstr "严重"
 
 #. Translators: said by a screen reader after a usage figure that is not of the last refresh.
 #: lib/panel-segments.js

@@ -203,6 +203,7 @@ class Indicator extends PanelMenu.Button {
     _onPopupClose() {
         this._tooltip.hide();
         this._cards.syncBusy();
+        this._segments.paintAll();
     }
 
     // Runs on any destroy, from JS or from the shell tearing the panel down,

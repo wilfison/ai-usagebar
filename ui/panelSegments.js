@@ -129,9 +129,12 @@ export class PanelSegments {
             now: new Date(),
         }, _, ngettext);
         const color = model.tone === Tone.SEVERITY ? severityColor(model.severity, theme) : theme.fg;
+        // With the popup open the shell highlights the button, and only the
+        // button's own text colour is sure to be legible there.
+        const inherits = this._button.menu.isOpen;
         segment.label.text = model.text;
         segment.spoken = model.spoken;
-        segment.label.set_style(`color: ${color};`);
+        segment.label.set_style(inherits ? null : `color: ${color};`);
         if (segment.mascot)
             this._paintMascot(segment, shownMood(this._controller, [id]));
     }

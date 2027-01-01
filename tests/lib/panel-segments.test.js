@@ -1,6 +1,7 @@
 import system from 'system';
 
 import {segmentModel, panelName, nearestSegment, Tone} from '../../lib/panel-segments.js';
+import {getAdapter} from '../../lib/vendors/registry.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const adapter = {
@@ -20,6 +21,19 @@ describe('segmentModel', () => {
         assertEqual(segmentModel(ok(95), opts).severity, 'critical');
     });
     it('ok and stale: the stale mark', () => assertEqual(segmentModel(ok(42, {stale: true}), opts).text, '42% · 1h 12m ⏸'));
+    it('critical: a mark besides the colour, with any format', () => {
+        assertEqual(segmentModel(ok(90), opts).text, '90% · 1h 12m !');
+        assertEqual(segmentModel(ok(89), opts).text, '89% · 1h 12m');
+        assertEqual(segmentModel(ok(90), {...opts, barFormat: 'AI'}).text, 'AI !');
+        assertEqual(segmentModel(ok(90, {stale: true}), {...opts, paceArrows: true}).text, '90% · 1h 12m ↑ ! ⏸');
+    });
+    it('critical: a low balance too', () => {
+        const res = ok(0);
+        res.snapshot = {balance: 0.5, currency: 'USD', available: true};
+        const model = segmentModel(res, {...opts, adapter: getAdapter('moonshot'), barFormat: '{mns_balance} · {session_reset}'});
+        assertEqual(model.severity, 'critical');
+        assertEqual(model.text.endsWith(' !'), true);
+    });
     it('ok with pace arrows', () => assertEqual(segmentModel(ok(42), {...opts, paceArrows: true}).text, '42% · 1h 12m ↑'));
     it('loading alone spells it out, translated', () => {
         const m = segmentModel({ok: false, kind: 'loading'}, opts, s => `[${s}]`);
@@ -31,6 +45,7 @@ describe('segmentModel', () => {
         const tr = s => `[${s}]`;
         const spoken = res => segmentModel(res, {...opts, alone: false}, tr).spoken;
         assertEqual(spoken(ok(42, {stale: true})), '42% · 1h 12m, [old reading]');
+        assertEqual(spoken(ok(95)), '95% · 1h 12m, [critical]');
         assertEqual(spoken({ok: false, kind: 'error'}), '[Error]');
         assertEqual(spoken({ok: false, kind: 'loading'}), '[Loading…]');
         assertEqual(spoken(undefined), '[Loading…]');

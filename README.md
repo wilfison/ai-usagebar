@@ -192,7 +192,8 @@ see and how it should read.
 
 Under *Panel* → *Vendors on the panel*, switch on the ones to pin. Each gets its
 own logo and label; clicking one opens the popup on it. While any is pinned,
-scrolling does nothing. A segment shows `…` while loading and `⚠` on an error.
+scrolling does nothing. A segment shows `…` while loading, `⚠` on an error
+and ends in `!` close to a limit.
 Only providers on the panel are refreshed on a timer (all of them with the
 desktop widget on); the others refresh when you open them or press "Refresh all". In the center of the panel, a short format
 such as `{session_pct}%` keeps the clock in place.
