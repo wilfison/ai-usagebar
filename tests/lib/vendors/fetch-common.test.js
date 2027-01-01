@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, underBackoff, recordHttpError,
+import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, MAX_RETRY_AFTER_MS, underBackoff, recordHttpError,
     runFetch, CACHE_TTL_MS, HTTP_TIMEOUT_MS, vendorFetch, httpGet, bearerGet, optionalRequest,
 } from '../../../lib/vendors/fetch-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
@@ -90,8 +90,6 @@ describe('staleResult: ceiling and original error', () => {
 describe('429 backoff', () => {
     const NOW = new Date(1_800_000_000_000);
 
-    it('RETRY_AFTER_MS is five minutes', () => assertEqual(RETRY_AFTER_MS, 5 * 60 * 1000));
-
     it('underBackoff reports a future marker and ignores a past or absent one', () => {
         assertEqual(runSync(underBackoff(fakeCache({retryAfter: NOW.getTime() + 1000}), NOW)), NOW.getTime() + 1000);
         assertEqual(runSync(underBackoff(fakeCache({retryAfter: NOW.getTime() - 1}), NOW)), null);
@@ -129,6 +127,15 @@ describe('recordHttpError', () => {
         const other = memCache();
         runSync(recordHttpError(other, 503, 'down', 'm', {now}));
         assertEqual(other.log.some(e => e[0] === 'retryAfter'), false);
+    });
+
+    it('a Retry-After sets the pause, within the limits', () => {
+        const now = new Date(1_800_000_000_000);
+        for (const [retryAfter, ms] of [['900', 900_000], ['30', RETRY_AFTER_MS], ['86400', MAX_RETRY_AFTER_MS], ['soon', RETRY_AFTER_MS]]) {
+            const cache = memCache();
+            runSync(recordHttpError(cache, 429, '', 'm', {retryAfter, now}));
+            assertEqual(cache.log[0][1] - now.getTime(), ms, retryAfter);
+        }
     });
 
     it('a classified status is recorded and returned with its code', () => {

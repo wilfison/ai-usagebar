@@ -238,6 +238,20 @@ describe('fetchSnapshot', () => {
         assertEqual(r.lastError.retryInMs > 4 * 60 * 1000, true);
     }));
 
+    it('a 429 holds back the polls its Retry-After covers, and only those', withTemp(({cache, credsPath}) => {
+        const at = secs => new Date(1_800_000_000_000 + secs * 1000);
+        const poll = (secs, answer) => {
+            const http = httpStub(answer);
+            runSync(fetchSnapshot({cache, http, credsPath, now: at(secs)}));
+            return http.calls.length;
+        };
+        assertEqual(poll(0, res(429, '')), 1);
+        assertEqual(poll(200, res(429, '')), 0);
+        assertEqual(poll(300, {...res(429, ''), headers: {'retry-after': '1500'}}), 1, 'the next poll, with no header');
+        assertEqual(poll(1500, res(200, USAGE)), 0);
+        assertEqual(poll(1801, res(200, USAGE)), 1);
+    }));
+
     it('under backoff with no cache → rate-limited error, no request', withTemp(({cache, credsPath}) => {
         runSync(cache.writeRetryAfter(Date.now() + 60_000));
         const http = httpStub(res(200, USAGE));

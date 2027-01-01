@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {isSuccess, bodyText, validateHeaders, encodeBody, headersToObject, bytesToU8} from '../../lib/http-util.js';
+import {isSuccess, bodyText, retryAfterMs, validateHeaders, encodeBody, headersToObject, bytesToU8} from '../../lib/http-util.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
 import {res} from '../_harness.js';
 
@@ -13,6 +13,20 @@ describe('bodyText', () => {
     it('is empty when the body is absent', () => {
         assertEqual(bodyText({bodyBytes: null}), '');
         assertEqual(bodyText({}), '');
+    });
+});
+
+describe('retryAfterMs', () => {
+    const now = new Date('2026-10-21T07:28:00Z');
+    it('reads whole seconds and an HTTP date', () => {
+        assertEqual(retryAfterMs('120', now), 120_000);
+        assertEqual(retryAfterMs(' 0 ', now), 0);
+        assertEqual(retryAfterMs('Wed, 21 Oct 2026 07:38:00 GMT', now), 600_000);
+        assertEqual(retryAfterMs('Wed, 21 Oct 2026 07:18:00 GMT', now), 0, 'a past date');
+    });
+    it('is null for anything else', () => {
+        for (const bad of [undefined, null, '', '-5', '1.5', 'soon', '2026-10-21', 'not a date GMT'])
+            assertEqual(retryAfterMs(bad, now), null, String(bad));
     });
 });
 

@@ -3,6 +3,7 @@ import system from 'system';
 import {settleRefresh, authorizeOAuth} from '../../../lib/vendors/oauth-authorize.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync, memCache} from '../../_harness.js';
+import {RETRY_AFTER_MS} from '../../../lib/vendors/fetch-common.js';
 
 const writes = cache => cache.log.filter(e => e[0] !== 'fresh?');
 
@@ -48,8 +49,15 @@ describe('settleRefresh', () => {
         const now = new Date(1_800_000_000_000);
         const r = runSync(settleRefresh({ok: false, kind: 'http', status: 429, body: 'slow'}, cache,
             {loginCommand: 'claude', apply: () => null, retryScope: 'acct', now}));
-        assertDeepEqual(writes(cache)[0], ['retryAfter', now.getTime() + 5 * 60 * 1000, 'acct']);
+        assertDeepEqual(writes(cache)[0], ['retryAfter', now.getTime() + RETRY_AFTER_MS, 'acct']);
         assertEqual(r.code, 'http');
+    });
+    it('a 429 refusal never takes the long pause of a Retry-After', () => {
+        const cache = memCache();
+        const now = new Date(1_800_000_000_000);
+        runSync(settleRefresh({ok: false, kind: 'http', status: 429, body: '', retryAfter: '900'}, cache,
+            {loginCommand: 'claude', apply: () => null, now}));
+        assertDeepEqual(writes(cache)[0], ['retryAfter', now.getTime() + RETRY_AFTER_MS, null]);
     });
     for (const status of [408, 429, 500, 503]) {
         it(`a ${status} is an HTTP failure, not a lost login`, () => {
