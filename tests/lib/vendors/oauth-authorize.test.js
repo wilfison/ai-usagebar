@@ -64,9 +64,15 @@ describe('settleRefresh', () => {
         settle({ok: false, kind: 'http', status: 401, body: 'secret'}, cache);
         assertDeepEqual(writes(cache), [['lastError', {code: 'auth-rejected', status: 401}]]);
     });
-    it('a transport failure is silent loading', () => {
+    it('a transport failure is a network error that records nothing', () => {
         const cache = memCache();
         const r = settle({ok: false, kind: 'transport', message: 'x'}, cache);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'network', message: 'could not reach the server', detail: 'x'});
+        assertDeepEqual(writes(cache), []);
+    });
+    it('a cancelled refresh is silent loading', () => {
+        const cache = memCache();
+        const r = settle({ok: false, kind: 'cancelled', message: 'x'}, cache);
         assertDeepEqual(r, {ok: false, kind: 'loading'});
         assertEqual(Object.isFrozen(r), false);
         assertDeepEqual(writes(cache), []);
@@ -136,10 +142,9 @@ describe('authorizeOAuth', () => {
         assertEqual('loginCommand' in r, false);
         assertEqual(r.plan, 'Pro');
     });
-    it('a transport failure is loading, without extras', () => {
-        const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'transport'}});
-        assertEqual(r.kind, 'loading');
-        assertEqual(r.plan, undefined);
+    it('a transport failure carries the extras, a cancelled one does not', () => {
+        assertEqual(run({expiresAtSecs: NOW, rr: {ok: false, kind: 'transport'}}).r.plan, 'Pro');
+        assertEqual(run({expiresAtSecs: NOW, rr: {ok: false, kind: 'cancelled'}}).r.plan, undefined);
     });
     it('a retired refresh token stops the fetch by default', () => {
         const {r} = run({expiresAtSecs: NOW, rr: {ok: false, kind: 'http', status: 400, body: 'expired'}});

@@ -135,7 +135,7 @@ describe('fetchSnapshot', () => {
         assertEqual(r.message, 'token refresh failed (HTTP 503)');
     }, {expiresAt: 0}));
 
-    it('a retired refresh token leaves no error when usage cannot connect', withTemp(({cache, credsPath}) => {
+    it('a retired refresh token records no error when usage cannot connect', withTemp(({cache, credsPath}) => {
         runSync(cache.writePayload(cached(STALE_USAGE)));
         backdate(cache, 120);
         const http = httpStub([res(400, 'Refresh token expired'), resTransport()]);
@@ -144,7 +144,7 @@ describe('fetchSnapshot', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.weekly.utilizationPct, 77);
-        assertEqual(r.lastError, null);
+        assertEqual(r.lastError.code, 'network', 'not the refused refresh');
         assertEqual(runSync(cache.readLastError()), null);
     }, {expiresAt: 0}));
 
@@ -247,21 +247,22 @@ describe('fetchSnapshot', () => {
         assertEqual(r.code, 'rate-limited');
     }, {expiresAt: 0}));
 
-    it('transient failure with cache → silent stale (no last_error)', withTemp(({cache, credsPath}) => {
+    it('transient failure with cache → stale, naming it (no last_error)', withTemp(({cache, credsPath}) => {
         runSync(cache.writePayload(cached(USAGE)));
         backdate(cache, 120);
         const http = httpStub(resTransport());
         const r = runSync(fetchSnapshot({cache, http, credsPath}));
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
-        assertEqual(r.lastError, null, 'no .last_error written on the transient path');
+        assertEqual(r.lastError.code, 'network');
+        assertEqual(runSync(cache.readLastError()), null, 'no .last_error written on the transient path');
     }));
 
-    it('transient failure with no cache → loading', withTemp(({cache, credsPath}) => {
+    it('transient failure with no cache → network error', withTemp(({cache, credsPath}) => {
         const http = httpStub(resTransport());
         const r = runSync(fetchSnapshot({cache, http, credsPath}));
         assertEqual(r.ok, false);
-        assertEqual(r.kind, 'loading');
+        assertEqual(r.code, 'network');
     }));
 
     it('missing credentials → error, no fetch', withTemp(({cache}) => {

@@ -4,7 +4,7 @@ import {parseEnvelope, codec} from '../../../../lib/vendors/zai/parser.js';
 import {keyTarget} from '../../../../lib/vendors/parse-common.js';
 import {fetchSnapshot, QUOTA_URL} from '../../../../lib/vendors/zai/main.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
+import {runSync, httpStub, res, resTransport, backdate, withCacheHome, describeKeyBoundCache} from '../../../_harness.js';
 
 const LIVE = JSON.stringify({
     code: 200, msg: 'Operation successful',
@@ -81,13 +81,11 @@ describe('fetchSnapshot (zai)', () => {
         assertEqual(r.snapshot.session.utilizationPct, 42);
     }));
 
-    it('transient failure with no cache → kind:loading (never error)', withTemp(({cache}) => {
-        // Transport/timeout/cancel surfaces as res.error; with nothing cached the
-        // panel must show Loading…, not the ⚠ error state.
-        const http = httpStub({status: 0, headers: {}, bodyBytes: new Uint8Array(0), error: new Error('network down')});
+    it('transient failure with no cache → network error', withTemp(({cache}) => {
+        const http = httpStub(resTransport('network down'));
         const r = runSync(fetchSnapshot({cache, http, apiKey: 'k'}));
         assertEqual(r.ok, false);
-        assertEqual(r.kind, 'loading');
+        assertEqual(r.code, 'network');
     }));
 
     it('HTTP failure with no cache → kind:error with a message', withTemp(({cache}) => {

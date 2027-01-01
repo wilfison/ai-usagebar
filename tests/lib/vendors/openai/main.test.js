@@ -94,13 +94,13 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(r.lastError.status, 500);
     }));
 
-    it('transient failure with cache → silent stale', withTemp(({cache, credsPath}) => {
+    it('transient failure with cache → stale, naming it', withTemp(({cache, credsPath}) => {
         runSync(cache.writePayload(cached(CACHED)));
         backdate(cache, 120);
         const r = runSync(fetchSnapshot({cache, http: httpStub(resTransport()), credsPath}));
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
-        assertEqual(r.lastError, null);
+        assertEqual(r.lastError.code, 'network');
     }));
 
     it('a refresh without a new id_token persists expires_at so the next poll skips refresh', withTemp(({cache, dir}) => {
@@ -167,7 +167,7 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(r.message, 'token refresh failed (HTTP 503)');
     }));
 
-    it('a retired refresh token leaves no error when usage cannot connect', withTemp(({cache, dir}) => {
+    it('a retired refresh token records no error when usage cannot connect', withTemp(({cache, dir}) => {
         runSync(cache.writePayload(cached(CACHED)));
         backdate(cache, 120);
         const credsPath = expiredCreds(dir, 'auth.json');
@@ -177,7 +177,7 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.snapshot.session.utilizationPct, 50);
-        assertEqual(r.lastError, null);
+        assertEqual(r.lastError.code, 'network', 'not the refused refresh');
         assertEqual(runSync(cache.readLastError()), null);
         assertEqual(retryArmed(cache), false);
     }));

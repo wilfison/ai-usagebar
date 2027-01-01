@@ -5,7 +5,7 @@ import {withMutex, staleResult, MAX_STALE_MS, RETRY_AFTER_MS, underBackoff, reco
 } from '../../../lib/vendors/fetch-common.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync, res, resTransport, memCache} from '../../_harness.js';
-import {bodyText} from '../../../lib/http-util.js';
+import {bodyText, CANCELLED} from '../../../lib/http-util.js';
 
 function fakeCache({payload = null, lastError = null, ageMs = null, retryAfter = null} = {}) {
     return {
@@ -272,16 +272,38 @@ describe('runFetch: authorize', () => {
 });
 
 describe('runFetch: transport failure', () => {
-    it('is a silent loading fallback that records nothing', () => {
+    const NET = {code: 'network', message: 'could not reach the server', detail: 'connection refused'};
+    it('is a network error that records nothing', () => {
         const cache = memCache();
-        const r = run(cache, {request: () => Promise.resolve(resTransport())});
+        const r = run(cache, {request: () => Promise.resolve(resTransport()), errorExtras: {plan: 'Pro'}});
+        assertDeepEqual(r, {ok: false, kind: 'error', ...NET, plan: 'Pro'});
+        assertDeepEqual(writes(cache), []);
+    });
+    it('a timeout is one too', () => {
+        const timeout = {...resTransport(), error: {kind: 'timeout', message: 'request timed out after 10000ms'}};
+        const r = run(memCache(), {request: () => Promise.resolve(timeout)});
+        assertDeepEqual(r, {ok: false, kind: 'error', ...NET, detail: 'request timed out after 10000ms'});
+    });
+    it('a stale result carries it in place of the recorded error, and leaves that one alone', () => {
+        const cache = memCache({payload: 'P', lastError: {code: 'http', status: 500}});
+        const r = run(cache, {request: () => Promise.resolve(resTransport()), errorExtras: {plan: 'Pro'}});
+        assertEqual(r.stale, true);
+        assertDeepEqual(r.lastError, NET);
+        assertDeepEqual(writes(cache), []);
+    });
+    it('a stale result carries the one of authorize too', () => {
+        const r = run(memCache({payload: 'P'}), {authorize: () => Promise.resolve({ok: false, kind: 'error', ...NET})});
+        assertDeepEqual(r.lastError, NET);
+    });
+    it('a cancelled request is no failure', () => {
+        const cancelled = {...resTransport(), error: CANCELLED};
+        const r = run(memCache(), {request: () => Promise.resolve(cancelled)});
         assertDeepEqual(r, {ok: false, kind: 'loading'});
         assertEqual(Object.isFrozen(r), false, 'a result the caller may annotate');
-        assertDeepEqual(writes(cache), []);
     });
     it('any failed response of a list counts', () => {
         const r = run(memCache(), {request: () => Promise.resolve([res(200), resTransport()])});
-        assertEqual(r.kind, 'loading');
+        assertEqual(r.code, 'network');
     });
     it('an answer over the size limit is a recorded error, not loading', () => {
         const cache = memCache();

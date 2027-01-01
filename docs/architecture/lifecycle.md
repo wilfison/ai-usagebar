@@ -5,7 +5,7 @@ description: enable() builds the Controller and the Indicator view and adds the 
 tags: [gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:24:00Z
+  at: 2027-01-01T20:15:49Z
 sources:
   - id: ext
     title: extension.js
@@ -60,7 +60,7 @@ The controller gets a `SecretStore` (`lib/secret-store.js`) and releases it on d
 
 The poll timer is a GLib timeout, which does not count the time the machine sleeps, and a fetch that fails offline waits for the next tick. So after a suspend, or a spell without network, the panel kept an old reading for up to a whole `refresh-interval`. `WakeWatch` listens for two signals: `network-changed` of `Gio.NetworkMonitor` with the network available, and logind's `PrepareForSleep(false)` on the system bus (skipped while offline, as the network coming back follows; without a system bus only the network is watched).[^wake] A wake-up comes as a burst of them, so one call is made once they have been quiet for 5 s.
 
-`Controller.wake()` then fetches only the late vendors of the poll set, which `VendorPoller.late()` picks: one with no result or still loading (a fetch that failed offline with nothing cached ends there), one last tried a whole interval ago, and one showing a stale reading, at most once a minute.[^poller] A recent reading and a plain error (a rejected login, an HTTP status) wait for their tick, so a network that flaps does not multiply the requests. The poll timer is left alone. Not checked live: neither signal can be raised in the headless shell.
+`Controller.wake()` then fetches only the late vendors of the poll set, which `VendorPoller.late()` picks: one with no result, still loading or that could not be reached (a fetch that failed offline with nothing cached), one last tried a whole interval ago, and one showing a stale reading, at most once a minute.[^poller] A recent reading and a plain error (a rejected login, an HTTP status) wait for their tick, so a network that flaps does not multiply the requests. The poll timer is left alone. Not checked live: neither signal can be raised in the headless shell.
 
 # The release invariant
 
