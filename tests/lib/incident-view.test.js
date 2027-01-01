@@ -10,7 +10,7 @@ describe('incidentRow', () => {
 
     it('a warning text row in the severity colour, labelled by status', () => {
         const row = incidentRow({severity: 'partial_outage', title: 'Claude Code down', url: 'u'}, theme, s => `T:${s}`);
-        assertDeepEqual(row, {kind: 'text', icon: 'dialog-warning-symbolic', text: 'Claude Code down', color: theme.orange, subtitle: 'T:Partial outage'});
+        assertDeepEqual(row, {kind: 'text', icon: 'dialog-warning-symbolic', text: 'Claude Code down', color: theme.orange, subtitle: 'T:Partial outage', url: 'u'});
     });
 
     it('maps each severity to the status page colour', () => {

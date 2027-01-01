@@ -5,6 +5,7 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {warnOnFailure} from '../lib/log.js';
@@ -14,6 +15,7 @@ import {VendorCards} from './vendorCards.js';
 import {ActionBar} from './actionBar.js';
 import {EmptyState} from './emptyState.js';
 import {Tooltip} from './tooltip.js';
+import {openUrl} from './openUrl.js';
 import {PanelSegments} from './panelSegments.js';
 import {ShellScheme} from './shellScheme.js';
 import {UpdateItem} from './updateItem.js';
@@ -51,9 +53,17 @@ class Indicator extends PanelMenu.Button {
         });
         this._scheme.applyTo(this.menu.box, 'aiusagebar-scheme');
 
+        this._openUrl = openUrl;
         // The cards go in above the separator on every (re)build.
         this._cards = new VendorCards(controller, this.menu, {
-            tooltip: this._tooltip, scheme: this._scheme, vendorMark, emptyState: new EmptyState(extensionPath, openPreferences),
+            tooltip: this._tooltip, scheme: this._scheme, vendorMark,
+            openUrl: url => {
+                this._openUrl(url);
+                this.menu.close();
+                // The browser window would open behind it.
+                Main.overview.hide();
+            },
+            emptyState: new EmptyState(extensionPath, openPreferences),
         });
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._actions = new ActionBar(this._tooltip, extensionPath, {

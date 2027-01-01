@@ -20,8 +20,9 @@ function buttonsIn(actor) {
 export class VendorCard {
     // `refreshLabel` names the header button; `onRefresh` runs on its click,
     // `onExpand` each time the card opens.
+    // `dashboard` is the `{label, onClick}` of the button before it, or null.
     // `brandColor` tints the logo, or null leaves it the text colour.
-    constructor({gicon, brandColor = null, name, tooltip, refreshLabel, onRefresh, onExpand}) {
+    constructor({gicon, brandColor = null, name, tooltip, dashboard, refreshLabel, onRefresh, onExpand}) {
         this._name = name;
         this._brandColor = brandColor;
         this._updated = '';
@@ -43,7 +44,8 @@ export class VendorCard {
             tooltipText: () => (this._updated ? `${refreshLabel}\n${this._updated}` : refreshLabel),
         });
         // Before the last child: the expander arrow stays at the end of the header.
-        for (const actor of [this._summary, this._refresh])
+        const open = dashboard ? [iconButton(tooltip, {iconName: 'web-browser-symbolic', ...dashboard})] : [];
+        for (const actor of [this._summary, ...open, this._refresh])
             this.item.insert_child_at_index(actor, this.item.get_n_children() - 1);
         this.item.menu.connect('open-state-changed', (_menu, open) => {
             this._syncSummary();

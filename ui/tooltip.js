@@ -104,6 +104,14 @@ function buttonIcon(iconName) {
     return new St.Icon({icon_name: iconName, style_class: 'popup-menu-icon'});
 }
 
+// A row of a card that can be clicked as a whole.
+export function rowButton(line, {label, onClick}) {
+    const button = new St.Button({style_class: 'aiusagebar-action-button aiusagebar-row-button', child: line, can_focus: true, x_expand: true});
+    button.accessible_name = label;
+    button.connect('clicked', onClick);
+    return button;
+}
+
 // An icon-only button: `label` is its accessible name and, unless `tooltipText`
 // overrides it, its tooltip.
 export function iconButton(tooltip, {iconName, label, onClick, tooltipText = label}) {

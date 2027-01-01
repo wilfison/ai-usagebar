@@ -111,7 +111,8 @@ def main():
   - lib/vendors/{vid}/windows.js: the real windows (rows, notifications, peak, tokens)
   - tests/lib/vendors/{vid}/: port the upstream payloads (parser, main, section), and
     describeKeyBoundCache() in main.test.js
-  - lib/vendors/{vid}/meta.js: its other settings (config, prefs) next to their gschema keys
+  - lib/vendors/{vid}/meta.js: its other settings (config, prefs) next to their gschema keys, and
+    its usage page (dashboardUrl), if it has one
   - icons/{vid}-symbolic.svg + icons/README.md row, then drop genericIcon in its meta.js
   - docs/vendors/{vid}.md, its line in docs/vendors/index.md, docs/features/label-placeholders.md,
     README.md providers table, docs/log.md

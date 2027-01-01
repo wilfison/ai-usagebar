@@ -113,7 +113,7 @@ function buildGaugeRow(model, {textColor}) {
 
 // Wraps rather than widening the popup: text rows carry free-form strings
 // (reset titles, user formats) that the popup's max-width must hold.
-export function buildTextLine(model, {textColor, addAction = null}) {
+export function buildTextLine(model, {textColor, withAction = line => line}) {
     const dim = model.tone === 'dim';
     const line = row();
     if (model.icon)
@@ -123,17 +123,14 @@ export function buildTextLine(model, {textColor, addAction = null}) {
         styleClass: dim && !model.color ? 'aiusagebar-dim' : null,
         wrap: true,
     });
-    if (!model.subtitle) {
-        line.add_child(text);
-        addAction?.(line, model);
-        return line;
+    let content = text;
+    if (model.subtitle) {
+        content = column({x_expand: true});
+        content.add_child(text);
+        content.add_child(label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
     }
-    const col = column({x_expand: true});
-    col.add_child(text);
-    col.add_child(label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
-    line.add_child(col);
-    addAction?.(line, model);
-    return line;
+    line.add_child(content);
+    return withAction(line, model);
 }
 
 function buildGroupedRow(model) {
@@ -150,14 +147,13 @@ function buildGroupedRow(model) {
     return r;
 }
 
-function buildHttpError(model, {addAction = null}) {
+function buildHttpError(model, {withAction = line => line}) {
     const block = metric();
     const head = row();
     if (model.icon)
         head.add_child(makeIcon(model.icon));
     head.add_child(label(model.status, {wrap: true}));
-    addAction?.(head, model);
-    block.add_child(head);
+    block.add_child(withAction(head, model));
     for (const line of model.lines)
         block.add_child(label(line, {styleClass: 'aiusagebar-dim'}));
     return block;
@@ -175,8 +171,8 @@ const BUILDERS = {
 
 // The widget of one section row, or null for a kind that draws nothing.
 // `textColor` maps a palette colour to one legible as text on the popup;
-// `addAction(line, model)`, if any, puts on a text or error line what it can be
-// used for (`copyText`).
+// `withAction(line, model)`, if any, answers a text or error line with what it can
+// be used for (`copyText`, `url`).
 export function buildRow(model, opts) {
     return BUILDERS[model.kind]?.(model, opts) ?? null;
 }

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 18:50-0300\n"
+"POT-Creation-Date: 2027-01-01 18:55-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -1638,6 +1638,11 @@ msgstr "Alle aktualisieren"
 #: ui/indicator.js
 msgid "Refreshing…"
 msgstr "Wird aktualisiert…"
+
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Open %s dashboard"
+msgstr "Dashboard von %s öffnen"
 
 #~ msgid "Breakdown"
 #~ msgstr "Aufschlüsselung"
