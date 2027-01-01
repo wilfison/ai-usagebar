@@ -75,6 +75,12 @@ describe('httpErrorRow', () => {
         assertEqual(row.lines.length > 1, true);
     });
 
+    it('an empty message leaves the status alone, with no blank line', () => {
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: ''}}, theme);
+        assertEqual(row.status, 'HTTP 500');
+        assertDeepEqual(row.lines, []);
+    });
+
     it('injected translator localizes the status label', () => {
         const row = httpErrorRow({lastError: {code: 'http', status: 500, message: 'x'}}, theme, bracket);
         assertEqual(row.status, '[HTTP 500]');

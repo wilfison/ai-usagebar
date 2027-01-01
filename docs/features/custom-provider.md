@@ -4,8 +4,8 @@ title: Custom provider
 description: Turns any GET JSON endpoint into a vendor through a user mapping of RFC 6901 JSON Pointers, validated in prefs and at fetch time.
 tags: [vendors, errors]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-12T18:20:53Z
+  by: claude/opus-5-6
+  at: 2027-01-01T19:20:37Z
 sources:
   - id: parser
     title: lib/vendors/custom/parser.js
@@ -38,6 +38,7 @@ The user documentation of the mapping, with a worked example, is [custom provide
 - A used + limit metric keeps the raw `amount` (`used`, `limit`, `currency`) in the snapshot; the popup words it with a translated "%s of %s". Snapshot `CACHE_VERSION` is 5, bound to a fingerprint of the URL and of the key (the URL may carry a token, so it is never stored).
 - The snapshot records a fingerprint of the mapping it was read under (`mappingKey()`), and a cache read under another mapping is rejected, fresh or stale, so figures in old units, from old pointers or under old labels are never shown. The fingerprint stays out of the cache target: the account is the same, so an edited mapping must not lift a 429 backoff. It also records a fingerprint of the request headers (`requestKey()`: the auth header and scheme and the extra headers in name order, never the key), checked the same way, so a reading fetched with other headers is never shown either. `custom-mapping`, `custom-url`, `custom-auth-header`, `custom-auth-scheme` and `custom-extra-headers` are in the vendor's `refetchOn`, so an edit is fetched at once; extra headers kept in the keyring are fetched again at the next poll, like a changed key.[^mapping]
 - The API key and the extra headers are secrets: kept in the keyring when there is one. The key and any header value that looks like a token (12 characters or more, with a digit) are redacted from the cache and results; shorter or wordy values (`2`, `application/json`) are not, as redaction replaces every match (see [secrets and the keyring](/architecture/secrets.md)).
+- An HTTP error shows the status and the message the endpoint gave, at most 300 characters on one line, never the rest of its body ([fetch pipeline](/architecture/fetch-pipeline.md)).
 - A mapping or extra headers that fail validation when the config is read give an error with code `invalid-mapping`, with no stale fallback.
 - The URL must be `https://` unless `custom-allow-http` is on (meant for a local service; any host is then accepted).
 - In the preferences the URL, the auth header and the auth scheme are saved by their apply button, and the URL only when `urlProblem()` accepts it. Each saved value is fetched at once with the key attached (`refetchOn`), so a row bound to every keystroke would send the key to each host spelled on the way (`api.example.co` before `api.example.com`).

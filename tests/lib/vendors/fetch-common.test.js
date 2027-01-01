@@ -112,7 +112,12 @@ describe('recordHttpError', () => {
 
         const r500 = runSync(recordHttpError(cache, 500, 'down', 'usage request failed (HTTP 500)', {retryScope: 'S'}));
         assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, message: 'down'}]);
-        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500)'});
+        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500): down'});
+    });
+
+    it('an answer with no message leaves the vendor text alone', () => {
+        const r = runSync(recordHttpError(memCache(), 500, '<html>x</html>', 'usage request failed (HTTP 500)'));
+        assertEqual(r.message, 'usage request failed (HTTP 500)');
     });
 
     it('a 429 arms the backoff for the scope, then records the error; nothing else does', () => {
@@ -350,11 +355,11 @@ describe('runFetch: success', () => {
 });
 
 describe('runFetch: HTTP error', () => {
-    it('marks stale, records the body and names the status', () => {
+    it('marks stale, records the message and names the status', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(503, 'busy'))});
         assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 503, message: 'busy'}]]);
-        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503)'});
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503): busy'});
     });
     it('a 401 keeps only the status', () => {
         const cache = memCache();
@@ -366,15 +371,11 @@ describe('runFetch: HTTP error', () => {
         const r = run(memCache(), {request: () => Promise.resolve([res(200), res(404, 'a'), res(500, 'b')])});
         assertEqual(r.status, 404);
     });
-    it('httpErrorBody replaces what is recorded', () => {
+    it('keepErrorBody: false leaves nothing of the body, recorded or shown', () => {
         const cache = memCache();
-        run(cache, {request: () => Promise.resolve(res(500, 'raw')), httpErrorBody: () => 'generic'});
-        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: 'generic'}]);
-    });
-    it('keepErrorBody: false records the message, never the body', () => {
-        const cache = memCache();
-        run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
-        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: 'request failed (HTTP 500)'}]);
+        const r = run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
+        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: ''}]);
+        assertEqual(r.message, 'request failed (HTTP 500)');
     });
     it('classifyStatus names a status, in the result and the record', () => {
         const cache = memCache();

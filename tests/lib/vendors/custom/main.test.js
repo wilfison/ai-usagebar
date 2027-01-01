@@ -78,12 +78,12 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(stale.snapshot.plan, 'Seed');
     }));
 
-    it('an HTTP error body is sanitized and capped at 200 characters', withTemp(({cache}) => {
+    it('an HTTP error text is sanitized and capped at 300 characters', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(500, `boom \u001b[31m${'x'.repeat(400)}`)))));
         assertEqual(r.ok, false);
         const err = runSync(cache.readLastError());
         assertEqual(err.status, 500);
-        assertEqual(err.message.length <= 200, true);
+        assertEqual(err.message.length, 300);
         assertEqual(err.message.includes('\u001b'), false);
     }));
 

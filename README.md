@@ -158,8 +158,8 @@ see and how it should read.
   when you share it. Unless you turn on **Show details**, it leaves out your plan,
   your Claude Code sessions and the text of errors. A provider with no usage limit
   still shows its balance.
-- Only the numbers shown in the popup are cached, in `~/.cache/ai-usagebar/`.
-  Keys are never copied or logged.
+- Only the numbers shown in the popup and the message of the last error, without
+  your key, are cached, in `~/.cache/ai-usagebar/`. Keys are never copied or logged.
 - Keys you paste in the settings are kept in your **keyring** (GNOME Keyring),
   not in plain text, and keys saved by older versions move there on their own.
   Without a keyring they stay in plain text in dconf and the settings warn you;

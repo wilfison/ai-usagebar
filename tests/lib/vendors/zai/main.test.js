@@ -115,6 +115,12 @@ describe('fetchSnapshot (zai): a failure that quotes the key', () => {
         assertEqual(onDisk.message.includes('1000'), true);
     }));
 
+    it('nor do they when it comes with an HTTP error', withTemp(({cache}) => {
+        const r = runSync(fetchSnapshot({cache, http: httpStub(res(500, ECHO)), apiKey: KEY}));
+        assertEqual(r.message.endsWith('(HTTP 500): bad key [key]'), true, r.message);
+        assertEqual(runSync(cache.readLastError()).message, 'bad key [key]');
+    }));
+
     it('a stale fallback shows the redacted error too', withTemp(({cache}) => {
         runSync(cache.writePayload(cached(SEED, KEY)));
         backdate(cache, 120);
