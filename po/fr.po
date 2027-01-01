@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 15:27-0300\n"
+"POT-Creation-Date: 2027-01-01 16:24-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -1204,6 +1204,14 @@ msgstr ""
 
 #: prefs/custom.js
 msgid ""
+"The URL is stored as plain text in dconf. If the service accepts it, send "
+"the token in a header instead."
+msgstr ""
+"L’URL est enregistrée en clair dans dconf. Si le service l’accepte, envoyez "
+"plutôt le jeton dans un en-tête."
+
+#: prefs/custom.js
+msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
 "JSON Pointer. See the README for an example."
 msgstr ""
@@ -1217,6 +1225,14 @@ msgstr "Nom"
 #: prefs/custom.js
 msgid "Allow plain HTTP"
 msgstr "Autoriser le HTTP non chiffré"
+
+#: prefs/custom.js
+msgid ""
+"The key and the answer travel unencrypted. Only for a service on this "
+"computer or a network you trust."
+msgstr ""
+"La clé et la réponse circulent sans chiffrement. Uniquement pour un service "
+"sur cet ordinateur ou sur un réseau de confiance."
 
 #: prefs/custom.js
 msgid "Authentication"
@@ -1469,6 +1485,12 @@ msgstr "Le trousseau est verrouillé."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Aucun trousseau disponible : enregistré en clair dans dconf."
+
+#: prefs/secret-rows.js
+msgid "No keyring available: API keys are stored as plain text in dconf."
+msgstr ""
+"Aucun trousseau disponible : les clés d’API sont enregistrées en clair dans "
+"dconf."
 
 #: prefs/shortcut-row.js
 msgid "Set shortcut"

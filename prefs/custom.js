@@ -1,9 +1,10 @@
 import Adw from 'gi://Adw';
+import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {vformat} from '../lib/format.js';
-import {parseExtraHeaders, validateMapping, authHeaderOf, urlProblem, isHeaderName} from '../lib/vendors/custom/mapping.js';
+import {parseExtraHeaders, validateMapping, authHeaderOf, urlProblem, urlHasQuery, isHeaderName} from '../lib/vendors/custom/mapping.js';
 import {switchRow, entryRow, validatedEntryRow, onSetting} from './widgets.js';
 import {passwordRow} from './secret-rows.js';
 import {jsonEditor} from './json-editor.js';
@@ -20,18 +21,41 @@ function urlRow(settings, cleanups) {
     return row;
 }
 
-export function buildCustomPage(settings, cleanups, secrets) {
-    const page = new Adw.PreferencesPage();
+// Shown while the URL typed in `row` has a query, which may carry a token.
+function queryWarning(row) {
+    const label = new Gtk.Label({
+        label: _('The URL is stored as plain text in dconf. If the service accepts it, send the token in a header instead.'),
+        wrap: true,
+        xalign: 0,
+        margin_top: 6,
+        css_classes: ['warning', 'caption'],
+    });
+    const update = () => {
+        label.visible = urlHasQuery(row.text);
+    };
+    row.connect('changed', update);
+    update();
+    return label;
+}
 
+function providerGroup(settings, cleanups) {
     const group = new Adw.PreferencesGroup({
         title: _('Custom provider'),
         description: _('Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by JSON Pointer. See the README for an example.'),
     });
     group.add(switchRow(settings, 'custom-enabled', _('Enabled')));
     group.add(entryRow(settings, 'custom-name', _('Name')));
-    group.add(urlRow(settings, cleanups));
-    group.add(switchRow(settings, 'custom-allow-http', _('Allow plain HTTP')));
-    page.add(group);
+    const url = urlRow(settings, cleanups);
+    group.add(url);
+    group.add(switchRow(settings, 'custom-allow-http', _('Allow plain HTTP'),
+        _('The key and the answer travel unencrypted. Only for a service on this computer or a network you trust.')));
+    group.add(queryWarning(url));
+    return group;
+}
+
+export function buildCustomPage(settings, cleanups, secrets) {
+    const page = new Adw.PreferencesPage();
+    page.add(providerGroup(settings, cleanups));
 
     const auth = new Adw.PreferencesGroup({
         title: _('Authentication'),

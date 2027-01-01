@@ -5,7 +5,7 @@ description: Turns any GET JSON endpoint into a vendor through a user mapping of
 tags: [vendors, errors]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T19:22:20Z
+  at: 2027-01-01T19:25:35Z
 sources:
   - id: parser
     title: lib/vendors/custom/parser.js
@@ -41,5 +41,6 @@ The user documentation of the mapping, with a worked example, is [custom provide
 - The values of the URL's query are redacted from errors too, as a 404 often quotes the path it was asked for: every value of 8 characters or more, whatever its name, and a query with no `=`, both as sent and percent-decoded (`urlQuerySecrets()`). Only whole copies are replaced, since a value may be an ordinary word. Not covered: a value the endpoint quotes in part, and a token in the path of the URL, which nothing tells from an ordinary segment. A token is safer in a header.
 - An HTTP error shows the status and the message the endpoint gave, at most 300 characters on one line, never the rest of its body ([fetch pipeline](/architecture/fetch-pipeline.md)).
 - A mapping or extra headers that fail validation when the config is read give an error with code `invalid-mapping`, with no stale fallback.
-- The URL must be `https://` unless `custom-allow-http` is on (meant for a local service; any host is then accepted).
+- The URL must be `https://` unless `custom-allow-http` is on (meant for a local service; any host is then accepted, as one on the local network is a fair use). The switch says that the key and the answer then travel unencrypted.
+- While the URL has a query, the preferences say that it is stored as plain text and suggest a header (`urlHasQuery()`); it can still be saved.
 - In the preferences the URL, the auth header and the auth scheme are saved by their apply button, and the URL only when `urlProblem()` accepts it. Each saved value is fetched at once with the key attached (`refetchOn`), so a row bound to every keystroke would send the key to each host spelled on the way (`api.example.co` before `api.example.com`).

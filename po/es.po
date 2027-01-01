@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 15:27-0300\n"
+"POT-Creation-Date: 2027-01-01 16:24-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Spanish\n"
@@ -1196,6 +1196,14 @@ msgstr ""
 
 #: prefs/custom.js
 msgid ""
+"The URL is stored as plain text in dconf. If the service accepts it, send "
+"the token in a header instead."
+msgstr ""
+"La URL se guarda como texto sin cifrar en dconf. Si el servicio lo admite, "
+"envíe el token en un encabezado."
+
+#: prefs/custom.js
+msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
 "JSON Pointer. See the README for an example."
 msgstr ""
@@ -1209,6 +1217,14 @@ msgstr "Nombre"
 #: prefs/custom.js
 msgid "Allow plain HTTP"
 msgstr "Permitir HTTP sin cifrar"
+
+#: prefs/custom.js
+msgid ""
+"The key and the answer travel unencrypted. Only for a service on this "
+"computer or a network you trust."
+msgstr ""
+"La clave y la respuesta viajan sin cifrar. Solo para un servicio en este "
+"equipo o en una red de confianza."
 
 #: prefs/custom.js
 msgid "Authentication"
@@ -1460,6 +1476,12 @@ msgstr "El depósito de claves está bloqueado."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "No hay depósito de claves: se guarda como texto sin cifrar en dconf."
+
+#: prefs/secret-rows.js
+msgid "No keyring available: API keys are stored as plain text in dconf."
+msgstr ""
+"No hay depósito de claves: las claves de API se guardan como texto sin "
+"cifrar en dconf."
 
 #: prefs/shortcut-row.js
 msgid "Set shortcut"

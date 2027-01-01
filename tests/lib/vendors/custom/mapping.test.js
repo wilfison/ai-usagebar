@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    validateMapping, mappingKey, providerName, urlProblem, urlQuerySecrets, isHeaderName, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
+    validateMapping, mappingKey, providerName, urlProblem, urlQuerySecrets, urlHasQuery, isHeaderName, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
     DEFAULT_AUTH_HEADER,
 } from '../../../../lib/vendors/custom/mapping.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
@@ -103,6 +103,19 @@ describe('urlQuerySecrets', () => {
     ];
     for (const [name, url, expected] of CASES)
         it(name, () => assertDeepEqual(urlQuerySecrets(url), expected));
+});
+
+describe('urlHasQuery', () => {
+    for (const [url, expected] of [
+        ['https://h.example/u?a=b', true],
+        ['https://h.example/u?token', true],
+        ['https://h.example/u?', false],
+        ['https://h.example/u?#frag', false],
+        ['https://h.example/u#frag?x', false],
+        ['https://h.example/u', false],
+        ['', false],
+    ])
+        it(`${url || 'an empty URL'} -> ${expected}`, () => assertEqual(urlHasQuery(url), expected));
 });
 
 describe('parseExtraHeaders', () => {
