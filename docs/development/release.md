@@ -5,7 +5,7 @@ description: A release bumps two version fields, adds a CHANGELOG entry, commits
 tags: [distribution]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T19:26:40Z
+  at: 2027-01-01T19:27:06Z
 sources:
   - id: skill
     title: release skill
@@ -31,4 +31,13 @@ The tag push triggers `.github/workflows/release.yml`.[^workflow] It fails if th
 
 - **Two jobs.** `check` has `contents: read`: it runs `npm ci`, ESLint and the other CI gates, and the tag check. `release` (`needs: check`) has `contents: write` and runs no `npm`, `npx` or `setup-node`: it checks out, installs the system packages, extracts `gnome-extensions`, runs `make pack`, writes the `.sha256` and publishes the GitHub release, whose body is the matching CHANGELOG section followed by install steps, checksums and a diff link.
 - **Pinned actions.** Every `uses:` names a full commit SHA, with the tag in a comment (`actions/checkout@<sha> # v7.0.1`). Dependabot (`github-actions`, monthly) proposes the bumps. Checkouts set `persist-credentials: false`. `ci.yml` follows the same rule, with the same SHAs and `contents: read`.
-- **Immutable assets.** There is no `--clobber`. A `workflow_dispatch` re-run against a tag whose release already has the zip and the `.sha256` updates the notes, leaves the files alone and fails with `::error::`. The two go up only together: a rebuilt zip is not byte-identical (entry times), so a release holding just one of them fails the run, and that one is deleted by hand before re-running. A release with neither gets both.
+- **A published release does not change.** When the tag already has a release, whatever assets it holds, a `workflow_dispatch` re-run refreshes the notes and fails with `::error::`: nothing is uploaded, replaced or deleted. The way out of a release that went wrong is a new version.
+
+# A bad release
+
+A release that is broken, or that someone else published, is installed by every click on **Update** for as long as it is the latest one. In this order:
+
+1. Take it out of `latest` at once: `gh release edit v<previous> --latest`, or `gh release delete v<bad>`.
+2. If the cause was the account or a token, revoke the tokens and the sessions before publishing anything.
+3. Publish the fix under a **higher** version: the tag of a published release cannot be used again, even once the release is deleted, and the extension refuses a version older than the one it has.
+4. Whoever installed the bad one leaves it only through that new version; taking it out of `latest` does not reach them.

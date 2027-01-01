@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+- The release workflow no longer tries to change a published release. A re-run against a tag that has one refreshes the notes and fails, telling to publish a new version; it used to upload missing assets, or ask for one to be deleted by hand, which an immutable release does not allow. New "A bad release" playbook. Updated release.
 - The CI workflow is as strict as the release one: `contents: read`, actions pinned by commit SHA and no credentials left by the checkout. `npm audit fix` updated three transitive dev dependencies (`minimatch` and two it pulls in), for 0 advisories. Updated release.
 - The preferences say in text when a choice leaves a secret exposed: a banner over every page when there is no keyring (it was an icon with a tooltip on each key row, which stays), a subtitle on "Allow plain HTTP", and a note under the custom provider's URL while it has a query. Three strings, translated in the eight catalogs. Checked live with no keyring, an unlocked one and a locked one. Updated secrets, preferences and custom provider.
 - **Update** never puts an older version on disk. The zip was compared with the running version alone, which the disk is ahead of between an install and the log-out: with the latest release taken back in between, the button installed the one before. `checkZipMetadata()` also takes the version on disk and answers `version`. Updated update check.
