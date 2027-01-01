@@ -128,7 +128,7 @@ While it is on, every enabled provider is refreshed on the timer and can notify 
 
 | | |
 | --- | --- |
-| ⌨️ **Shortcut** | `Super+U` opens the popup. |
+| ⌨️ **Keyboard** | `Super+U` opens the popup, the arrows move between providers, `Enter` opens one and `F5` refreshes it. |
 | ⏸ **Offline** | If a refresh fails, the last numbers stay on screen with a `⏸` mark for up to 7 days. |
 | ⏳ **Refresh** | Every 5 minutes at most (providers block faster checks). If a provider asks to slow down, it waits about 5 minutes, or as long as the provider says, up to an hour. |
 | 🔔 **Alerts** | One notification per window at 97% (you can change it). Another only after usage drops or resets. A weekly window that will reset with half its quota unused also warns you, once, the day before; both numbers can be changed in *Behavior*. |

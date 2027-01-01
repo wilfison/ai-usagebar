@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
@@ -18,8 +19,8 @@ function buttonsIn(actor) {
 // over a rounded body repainted on every render. It owns no prose: every
 // string comes from the caller or the section model.
 export class VendorCard {
-    // `refreshLabel` names the header button; `onRefresh` runs on its click,
-    // `onExpand` each time the card opens.
+    // `refreshLabel` names the header button; `onRefresh` runs on its click
+    // or on F5 over the focused header, `onExpand` each time the card opens.
     // `dashboard` is the `{label, onClick}` of the button before it, or null.
     // `brandColor` tints the logo, or null leaves it the text colour.
     constructor({gicon, brandColor = null, name, tooltip, dashboard, refreshLabel, onRefresh, onExpand}) {
@@ -41,7 +42,15 @@ export class VendorCard {
             iconName: REFRESH_ICON,
             label: refreshLabel,
             onClick: onRefresh,
-            tooltipText: () => (this._updated ? `${refreshLabel}\n${this._updated}` : refreshLabel),
+            tooltipText: () => [`${refreshLabel} (F5)`, this._updated].filter(Boolean).join('\n'),
+        });
+        // The focus stops at the header as a whole, never at a button in it.
+        this.item.connect('key-press-event', (_item, event) => {
+            if (event.get_key_symbol() !== Clutter.KEY_F5)
+                return Clutter.EVENT_PROPAGATE;
+            if (this._refresh.reactive)
+                onRefresh();
+            return Clutter.EVENT_STOP;
         });
         // Before the last child: the expander arrow stays at the end of the header.
         const open = dashboard ? [iconButton(tooltip, {iconName: 'web-browser-symbolic', ...dashboard})] : [];

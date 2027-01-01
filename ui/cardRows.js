@@ -2,6 +2,9 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import {usedText} from '../lib/vendors/section-common.js';
 import {makeBar} from './bar.js';
 import {sparkline} from './sparkline.js';
 
@@ -67,7 +70,7 @@ function buildWindowRow(model, {showPace, textColor}) {
 
     const marker = showPace ? model.elapsedPct ?? null : null;
     const overColor = marker !== null ? model.paceColor ?? null : null;
-    m.add_child(makeBar(model.pct, model.color, marker, overColor));
+    m.add_child(makeBar(`${model.title}: ${model.usedText}`, model.pct, {color: model.color, elapsedPct: marker, overColor}));
 
     const detail = row();
     detail.add_child(label(model.usedText, {styleClass: 'aiusagebar-metric-value', color: textColor(model.color)}));
@@ -105,7 +108,7 @@ function buildGaugeRow(model, {textColor}) {
         color: textColor(model.color),
     }));
     if (typeof model.pct === 'number')
-        m.add_child(makeBar(model.pct, model.color));
+        m.add_child(makeBar(`${model.title}: ${usedText(model.pct, _)}`, model.pct, {color: model.color}));
     if (model.subLine)
         m.add_child(label(model.subLine, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
     return m;
@@ -137,7 +140,7 @@ function buildGroupedRow(model) {
     const r = column({x_expand: true, style_class: 'aiusagebar-grouped-row'});
     r.add_child(metricHead(model.label, model.valueText, null, 'aiusagebar-dim'));
 
-    const bar = makeBar(model.pct, model.color);
+    const bar = makeBar(`${model.label}: ${model.valueText}`, model.pct, {color: model.color});
     bar.add_style_class_name('aiusagebar-grouped-bar');
     bar.set_style(`background-color: ${model.trackColor};`);
     r.add_child(bar);

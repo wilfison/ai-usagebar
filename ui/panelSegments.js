@@ -5,8 +5,8 @@ import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/ext
 
 import {panelVendors} from '../lib/config-resolve.js';
 import {getAdapter} from '../lib/vendors/registry.js';
-import {vendorIconName, GENERIC_ICON, configuredNames} from '../lib/vendors.js';
-import {segmentModel, nearestSegment, Tone} from '../lib/panel-segments.js';
+import {vendorIconName, vendorLabel, GENERIC_ICON, configuredNames} from '../lib/vendors.js';
+import {segmentModel, panelName, nearestSegment, Tone} from '../lib/panel-segments.js';
 import {severityColor} from '../lib/severity.js';
 import {Mood} from '../lib/mood.js';
 import {shownMood} from '../lib/shown-mood.js';
@@ -34,13 +34,15 @@ export function badgeSignature(config) {
 
 // One badge + label per panel vendor, inside the indicator's button.
 export class PanelSegments {
+    // `button` is the panel button, named after what the segments show.
     // `vendorMark(id)` is the vendor's logo as `{gicon, color}`, the colour
     // null for the text colour.
-    constructor(controller, vendorMark, extensionPath) {
+    constructor(button, controller, vendorMark, extensionPath) {
+        this._button = button;
         this._controller = controller;
         this._vendorMark = vendorMark;
         this._path = extensionPath;
-        this._segments = new Map();     // vendorId -> {box, label, badge, mascot, mood}
+        this._segments = new Map();     // vendorId -> {box, label, badge, mascot, mood, name, spoken}
         this._signature = '';
         this.actor = new St.BoxLayout({style_class: 'panel-status-menu-box aiusagebar-segments'});
     }
@@ -75,7 +77,7 @@ export class PanelSegments {
             const label = new St.Label({text: '', y_align: Clutter.ActorAlign.CENTER, y_expand: true});
             box.add_child(label);
             this.actor.add_child(box);
-            this._segments.set(id, {box, label, badge, mascot, mood: null});
+            this._segments.set(id, {box, label, badge, mascot, mood: null, name: vendorLabel(id, config), spoken: ''});
         }
         // No vendor enabled: the mascot alone, so the button stays there to open the popup.
         if (this._segments.size === 0)
@@ -101,10 +103,20 @@ export class PanelSegments {
 
     paintAll() {
         for (const id of this._segments.keys())
-            this.paint(id);
+            this._paint(id);
+        this._nameButton();
     }
 
     paint(id) {
+        this._paint(id);
+        this._nameButton();
+    }
+
+    _nameButton() {
+        this._button.accessible_name = panelName([...this._segments.values()]);
+    }
+
+    _paint(id) {
         const segment = this._segments.get(id);
         if (!segment)
             return;
@@ -118,6 +130,7 @@ export class PanelSegments {
         }, _, ngettext);
         const color = model.tone === Tone.SEVERITY ? severityColor(model.severity, theme) : theme.fg;
         segment.label.text = model.text;
+        segment.spoken = model.spoken;
         segment.label.set_style(`color: ${color};`);
         if (segment.mascot)
             this._paintMascot(segment, shownMood(this._controller, [id]));

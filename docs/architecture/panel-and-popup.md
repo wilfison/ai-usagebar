@@ -59,6 +59,12 @@ The row builders are shared with the desktop widget, so a row only carries data:
 
 While a vendor is being fetched its refresh button is inert and shows the shell's `Spinner` in the place of the icon (`setButtonSpinning()` in `ui/tooltip.js`), the footer says "Refreshing…" instead of the time and "Refresh all" is inert too, until the last one ends. A playing spinner redraws on every frame, so it exists only in the open popup: `VendorCards.syncBusy()` reads `isBusy(id)` on each `onBusy()`, after each render (which covers a popup opened or a card rebuilt midway) and when the popup closes, which puts the icons back. The desktop widget's button is only dimmed.
 
+# Keyboard and screen readers
+
+The arrows and `Tab` stop at the header of each card, at the buttons among the rows of the open one (copy, the incident) and at the two footer buttons. The shell gives the focus to a header as a whole, so the buttons in it cannot have it: `F5` on a focused header runs the refresh of its vendor, with no effect while one is in flight, and the tooltip of that button names the key. The usage page has no key, only the mouse and touch.
+
+Each refresh button is named after its vendor ("Refresh Anthropic"). The panel button is named after what it shows, `AI Usage Bar: Anthropic 40% · 2h 29m, OpenAI Error`: `PanelSegments` sets it on every paint from the `spoken` of each segment, through `panelName()`,[^segments] which has words in the place of `⚠`, `…` and `⏸`. A bar (`ui/bar.js`) has the role `LEVEL_BAR` and its title and share as its name, "Session: 40% used".
+
 # Taller than the screen
 
 The shell limits the popup to the height of the work area and lets the open card scroll, but decides so only as the card opens, which is now often before its rows are there. `VendorCards.render()` decides again for the open card after each render, by the same rule.

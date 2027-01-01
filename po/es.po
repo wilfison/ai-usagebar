@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 18:55-0300\n"
+"POT-Creation-Date: 2027-01-01 19:07-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Spanish\n"
@@ -172,6 +172,15 @@ msgstr "%s: la cuota semanal se reiniciará sin usar"
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "%d%% sin usar previsto, se reinicia en %s (%s)"
+
+#. Translators: said by a screen reader after a usage figure that is not of the last refresh.
+#: lib/panel-segments.js
+msgid "old reading"
+msgstr "lectura antigua"
+
+#: lib/panel-segments.js
+msgid "Error"
+msgstr "Error"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -1607,7 +1616,7 @@ msgstr "Restablecer al valor predeterminado"
 msgid "Copy %s"
 msgstr "Copiar %s"
 
-#: ui/desktopWidget.js ui/vendorCards.js
+#: ui/desktopWidget.js
 msgid "Refresh now"
 msgstr "Actualizar ahora"
 
@@ -1635,6 +1644,12 @@ msgstr "Actualizando…"
 #, javascript-format
 msgid "Open %s dashboard"
 msgstr "Abrir el panel de %s"
+
+#. Translators: %s is a provider, e.g. Anthropic.
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Refresh %s"
+msgstr "Actualizar %s"
 
 #~ msgid "Breakdown"
 #~ msgstr "Desglose"

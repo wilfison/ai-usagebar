@@ -43,7 +43,7 @@ class Indicator extends PanelMenu.Button {
         this._cancellable = new Gio.Cancellable();
 
         const vendorMark = vendorMarks(controller, extensionPath);
-        this._segments = new PanelSegments(controller, vendorMark, extensionPath);
+        this._segments = new PanelSegments(this, controller, vendorMark, extensionPath);
         this.add_child(this._segments.actor);
 
         this._tooltip = new Tooltip();

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 18:55-0300\n"
+"POT-Creation-Date: 2027-01-01 19:07-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -171,6 +171,15 @@ msgstr "%s:每周额度将在未用完时重置"
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "预计 %d%% 未使用,%s 后重置 (%s)"
+
+#. Translators: said by a screen reader after a usage figure that is not of the last refresh.
+#: lib/panel-segments.js
+msgid "old reading"
+msgstr "旧数据"
+
+#: lib/panel-segments.js
+msgid "Error"
+msgstr "错误"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -1542,7 +1551,7 @@ msgstr "恢复默认值"
 msgid "Copy %s"
 msgstr "复制 %s"
 
-#: ui/desktopWidget.js ui/vendorCards.js
+#: ui/desktopWidget.js
 msgid "Refresh now"
 msgstr "立即刷新"
 
@@ -1570,3 +1579,9 @@ msgstr "正在刷新…"
 #, javascript-format
 msgid "Open %s dashboard"
 msgstr "打开 %s 仪表板"
+
+#. Translators: %s is a provider, e.g. Anthropic.
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Refresh %s"
+msgstr "刷新 %s"

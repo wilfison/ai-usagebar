@@ -70,7 +70,8 @@ export class VendorCards {
                     // Read on the click: the region may have changed.
                     onClick: () => this._openUrl(vendorDashboardUrl(id, this._controller.config)),
                 },
-                refreshLabel: _('Refresh now'),
+                // Translators: %s is a provider, e.g. Anthropic.
+                refreshLabel: vformat(_('Refresh %s'), name),
                 onRefresh: () => this._controller.refresh(id, {all: true}).catch(warnOnFailure('refresh')),
                 // Only for the person: a scroll passes through vendors, and
                 // fetches the one it rests on.
