@@ -70,6 +70,13 @@ describe('cardModel', () => {
         assertEqual(cardModel({ok: false, kind: 'error', message: 'boom'}, opts()).plan, undefined);
     });
 
+    it('an error that names a login command lets it be copied', () => {
+        const message = code => cardModel({ok: false, kind: 'error', code, loginCommand: 'codex login', message: 'x'}, opts()).message;
+        for (const code of ['no-access-token', 'token-refresh-failed', 'auth-rejected'])
+            assertEqual(message(code).copyText, 'codex login', code);
+        assertEqual('copyText' in cardModel({ok: false, kind: 'error', code: 'auth-rejected', message: 'x'}, opts()).message, false);
+    });
+
     it('an error text of free form has a brief: the status, or that it failed', () => {
         const http = cardModel({ok: false, kind: 'error', code: 'http', status: 502, message: 'body'}, opts());
         assertEqual(http.message.text, 'text:body');

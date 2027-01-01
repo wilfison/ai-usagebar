@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 18:33-0300\n"
+"POT-Creation-Date: 2027-01-01 18:50-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -1585,6 +1585,12 @@ msgstr ""
 #: prefs/widgets.js
 msgid "Reset to default"
 msgstr "既定値に戻す"
+
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: ui/copyButton.js
+#, javascript-format
+msgid "Copy %s"
+msgstr "%s をコピー"
 
 #: ui/desktopWidget.js ui/vendorCards.js
 msgid "Refresh now"

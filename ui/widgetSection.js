@@ -49,6 +49,6 @@ export class WidgetSection {
         if (model)
             fillBody(this.body, this.rows, {showPace, textColor});
         else
-            fillMessage(this.body, this.rows[0], textColor);
+            fillMessage(this.body, this.rows[0], {textColor});
     }
 }

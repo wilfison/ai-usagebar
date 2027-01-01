@@ -414,12 +414,13 @@ describe('runFetch: HTTP error', () => {
         assertEqual(r.code, 'billing-permission');
         assertDeepEqual(writes(cache)[0], ['lastError', {code: 'billing-permission', status: 403}]);
     });
-    it('a rejected credential is recorded with the login command of errorExtras', () => {
+    it('a rejected credential is recorded with its login command, which no other error gets', () => {
         const cache = memCache();
-        run(cache, {request: () => Promise.resolve(res(401, 'x')), errorExtras: {loginCommand: 'claude', plan: 'Max'}});
+        run(cache, {request: () => Promise.resolve(res(401, 'x')), loginCommand: 'claude'});
         assertDeepEqual(writes(cache)[0], ['lastError', {code: 'auth-rejected', status: 401, loginCommand: 'claude'}]);
         const other = memCache();
-        run(other, {request: () => Promise.resolve(res(500, 'x')), errorExtras: {loginCommand: 'claude'}});
+        const r = run(other, {request: () => Promise.resolve(res(500, 'x')), loginCommand: 'claude'});
+        assertEqual('loginCommand' in r, false);
         assertEqual('loginCommand' in writes(other)[0][1], false);
     });
     it('errorExtras ride on the error', () => {

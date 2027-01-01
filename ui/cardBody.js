@@ -36,9 +36,9 @@ export function fillBody(body, rows, opts) {
 }
 
 // The same with one text row (loading, no data, an error).
-export function fillMessage(body, textRow, textColor) {
+export function fillMessage(body, textRow, opts) {
     body.destroy_all_children();
-    body.add_child(buildTextLine(textRow, {textColor}));
+    body.add_child(buildTextLine(textRow, opts));
 }
 
 // The plan beside a vendor's name; one that only repeats the name is left out.

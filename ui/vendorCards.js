@@ -4,6 +4,7 @@ import {warnOnFailure} from '../lib/log.js';
 import {enabledVendors} from '../lib/config-resolve.js';
 import {vendorLabel} from '../lib/vendors.js';
 import {textColorOn} from './cardBody.js';
+import {copyButton} from './copyButton.js';
 import {VendorCard} from './vendorSection.js';
 import {badgeSignature} from './panelSegments.js';
 
@@ -97,16 +98,26 @@ export class VendorCards {
         const card = this._cards.get(id);
         if (!card)
             return;
-        const textColor = textColorOn(this._scheme.isDark);
+        const dark = this._scheme.isDark;
+        const textColor = textColorOn(dark);
+        const opts = {
+            showPace: this._controller.config.showPaceMarker,
+            dark,
+            textColor,
+            addAction: (line, {copyText}) => {
+                if (copyText)
+                    line.add_child(copyButton(this._tooltip, copyText));
+            },
+        };
         const view = this._controller.cardView(id);
         card.setIncident(view.incident, textColor(view.incidentColor));
         card.setSummary(view.summary, textColor(view.summary.color));
         if (view.model) {
-            card.setModel(view, {showPace: this._controller.config.showPaceMarker, textColor});
+            card.setModel(view, opts);
         } else {
             if (view.plan)
                 card.setPlan(view.plan);
-            card.setMessage(view.message, textColor);
+            card.setMessage(view.message, opts);
         }
         if (card.item.menu.isOpen)
             card.setScrollable(this._isOverflowing());

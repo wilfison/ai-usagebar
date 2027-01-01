@@ -113,7 +113,7 @@ function buildGaugeRow(model, {textColor}) {
 
 // Wraps rather than widening the popup: text rows carry free-form strings
 // (reset titles, user formats) that the popup's max-width must hold.
-export function buildTextLine(model, {textColor}) {
+export function buildTextLine(model, {textColor, addAction = null}) {
     const dim = model.tone === 'dim';
     const line = row();
     if (model.icon)
@@ -125,12 +125,14 @@ export function buildTextLine(model, {textColor}) {
     });
     if (!model.subtitle) {
         line.add_child(text);
+        addAction?.(line, model);
         return line;
     }
     const col = column({x_expand: true});
     col.add_child(text);
     col.add_child(label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
     line.add_child(col);
+    addAction?.(line, model);
     return line;
 }
 
@@ -148,12 +150,13 @@ function buildGroupedRow(model) {
     return r;
 }
 
-function buildHttpError(model) {
+function buildHttpError(model, {addAction = null}) {
     const block = metric();
     const head = row();
     if (model.icon)
         head.add_child(makeIcon(model.icon));
     head.add_child(label(model.status, {wrap: true}));
+    addAction?.(head, model);
     block.add_child(head);
     for (const line of model.lines)
         block.add_child(label(line, {styleClass: 'aiusagebar-dim'}));
@@ -171,7 +174,9 @@ const BUILDERS = {
 };
 
 // The widget of one section row, or null for a kind that draws nothing.
-// `textColor` maps a palette colour to one legible as text on the popup.
-export function buildRow(model, {showPace, textColor}) {
-    return BUILDERS[model.kind]?.(model, {showPace, textColor}) ?? null;
+// `textColor` maps a palette colour to one legible as text on the popup;
+// `addAction(line, model)`, if any, puts on a text or error line what it can be
+// used for (`copyText`).
+export function buildRow(model, opts) {
+    return BUILDERS[model.kind]?.(model, opts) ?? null;
 }

@@ -10,6 +10,10 @@ import {iconButton, setButtonSpinning} from './tooltip.js';
 
 const REFRESH_ICON = 'view-refresh-symbolic';
 
+function buttonsIn(actor) {
+    return actor.get_children().flatMap(child => (child instanceof St.Button ? [child] : buttonsIn(child)));
+}
+
 // One provider in the popup: an expandable header (logo, name, plan, refresh)
 // over a rounded body repainted on every render. It owns no prose: every
 // string comes from the caller or the section model.
@@ -21,6 +25,7 @@ export class VendorCard {
         this._name = name;
         this._brandColor = brandColor;
         this._updated = '';
+        this._drawn = null;
 
         this.item = new PopupMenu.PopupSubMenuMenuItem(name, true);
         this.item.icon.gicon = gicon;
@@ -93,8 +98,22 @@ export class VendorCard {
 
     // A one-line body (loading, no data, an error), from a text row. The plan
     // and the last update stay as they were.
-    setMessage(textRow, textColor) {
-        fillMessage(this._body, textRow, textColor);
+    setMessage(textRow, opts) {
+        this._draw(textRow, opts, () => fillMessage(this._body, textRow, opts));
+    }
+
+    // The same rows are left alone, so a button among them keeps its focus and
+    // its state; with new ones the focus moves to the button of the same name.
+    _draw(rows, opts, fill) {
+        const drawn = JSON.stringify([rows, opts.showPace, opts.dark]);
+        if (drawn === this._drawn)
+            return;
+        this._drawn = drawn;
+        const focused = global.stage.get_key_focus();
+        const name = focused && this._body.contains(focused) ? focused.accessible_name : null;
+        fill();
+        if (name)
+            buttonsIn(this._body).find(button => button.accessible_name === name)?.grab_key_focus();
     }
 
     // `view` is the controller's cardView(), with a model.
@@ -103,6 +122,7 @@ export class VendorCard {
         this.setPlan(model.title);
         // The notice dates an old reading in full, the footer has the time alone.
         this._updated = view.notice?.text ?? model.rows.find(r => r.kind === 'footer')?.text ?? '';
-        fillBody(this._body, popupRows(view), opts);
+        const rows = popupRows(view);
+        this._draw(rows, opts, () => fillBody(this._body, rows, opts));
     }
 }
