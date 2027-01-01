@@ -51,8 +51,8 @@ describe('redactingCache', () => {
 describe('redactResult', () => {
     it('scrubs the message and the stale lastError message', () => {
         assertEqual(redactResult({ok: false, kind: 'error', code: 'failed', message: `no ${KEY}`}, [KEY]).message, 'no [key]');
-        const stale = redactResult({ok: true, stale: true, lastError: {code: 'http', status: 500, message: KEY}}, [KEY]);
-        assertEqual(stale.lastError.message, '[key]');
+        const stale = redactResult({ok: true, stale: true, lastError: {code: 'http', status: 500, detail: KEY}}, [KEY]);
+        assertEqual(stale.lastError.detail, '[key]');
         assertEqual(redactResult({ok: false, kind: 'loading'}, [KEY]).kind, 'loading');
     });
 
@@ -63,11 +63,13 @@ describe('redactResult', () => {
         assertEqual(msg(`bad ${KEY}`), 'bad [key]');
     });
 
-    it('a copy the length cap cut short is removed too', () => {
-        const cut = (detail, secret) => redactResult({ok: false, kind: 'error', code: 'http', detail}, [], [secret]).detail;
-        assertEqual(cut(`${'x'.repeat(289)} abcdefghij`, 'abcdefghijklmnop'), `${'x'.repeat(289)} [key]`);
-        // The cap fell on the space of the value, which the message lost.
-        assertEqual(cut(`${'x'.repeat(287)} supersecret`, 'supersecret tokenvalue'), `${'x'.repeat(287)} [key]`);
+    it('a value is removed whole before the text is capped', () => {
+        const detail = (text, secrets, exact) => redactResult({ok: false, kind: 'error', code: 'http', detail: text}, secrets, exact).detail;
+        const pad = 'x'.repeat(289);
+        assertEqual(detail(`${pad} supersecret tokenvalue`, [], ['supersecret tokenvalue']), `${pad} [key]`);
+        assertEqual(detail(`${pad} ${KEY}`, [KEY], []), `${pad} [key]`);
+        assertEqual(detail('y'.repeat(400), [], []), 'y'.repeat(300));
+        assertEqual(detail(`${'y'.repeat(299)} z`, [], []), 'y'.repeat(299));
     });
 
     it('an exact value stays in the extension\'s own words', () => {

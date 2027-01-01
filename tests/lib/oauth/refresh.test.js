@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    postTokenRefresh, needsRefresh, decodeExpiresIn, parseErrorBody, REFRESH_BUFFER_SECS,
+    postTokenRefresh, needsRefresh, decodeExpiresIn, REFRESH_BUFFER_SECS,
 } from '../../../lib/oauth/refresh.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync, httpStub, res, resTransport} from '../../_harness.js';
@@ -21,17 +21,6 @@ describe('needsRefresh', () => {
 describe('decodeExpiresIn', () => {
     it('truncates a finite number, null otherwise', () => {
         assertDeepEqual([3600, 3600.9, '3600', null, NaN, Infinity].map(decodeExpiresIn), [3600, 3600, null, null, null, null]);
-    });
-});
-
-describe('parseErrorBody', () => {
-    it('reads error_description, error.message or error', () => {
-        assertEqual(parseErrorBody('{"error_description":"expired"}'), 'expired');
-        assertEqual(parseErrorBody('{"error":{"message":"bad"}}'), 'bad');
-        assertEqual(parseErrorBody('{"error":"invalid_grant"}'), 'invalid_grant');
-    });
-    it('null for anything else', () => {
-        assertDeepEqual(['nope', 'null', '{}', '[]'].map(parseErrorBody), [null, null, null, null]);
     });
 });
 
@@ -60,11 +49,9 @@ describe('postTokenRefresh', () => {
     it('a transport error is a transport failure', () => {
         assertDeepEqual(post(httpStub(resTransport('refused'))), {ok: false, kind: 'transport', message: 'refused'});
     });
-    it('a non-2xx keeps the parsed error, or the fallback', () => {
+    it('a non-2xx keeps the provider\'s reason, or nothing', () => {
         assertDeepEqual(post(httpStub(res(400, '{"error":"invalid_grant"}'))), {ok: false, kind: 'http', status: 400, body: 'invalid_grant'});
-        assertDeepEqual(post(httpStub(res(400, '<html>'))), {ok: false, kind: 'http', status: 400, body: 'Refresh failed'});
-        const r = post(httpStub(res(502, '')), {httpFallback: status => (status < 500 ? 'a' : 'b')});
-        assertEqual(r.body, 'b');
+        assertDeepEqual(post(httpStub(res(400, '<html>'))), {ok: false, kind: 'http', status: 400, body: ''});
     });
     it('schema failures name the label', () => {
         assertDeepEqual(post(httpStub(res(200, 'x'))).kind, 'schema');

@@ -2,7 +2,6 @@ import system from 'system';
 
 import {
     needsRefresh,
-    parseErrorBody,
     TOKEN_URL,
     CLIENT_ID,
     BETA_HEADER,
@@ -30,31 +29,6 @@ describe('needsRefresh', () => {
     it('boundary: now+300 is false, now+299 is true', () => {
         assertEqual(needsRefresh(now + 300, now), false);
         assertEqual(needsRefresh(now + 299, now), true);
-    });
-});
-
-describe('parseErrorBody', () => {
-    it('OAuth-style: error_description wins', () => {
-        const s = '{"error":"invalid_grant","error_description":"Refresh token expired"}';
-        assertEqual(parseErrorBody(s), 'Refresh token expired');
-    });
-
-    it('Anthropic-style: error.message', () => {
-        const s = '{"error":{"type":"authentication_error","message":"Token invalid"}}';
-        assertEqual(parseErrorBody(s), 'Token invalid');
-    });
-
-    it('bare string: error: "msg"', () => {
-        const s = '{"error":"Something went wrong"}';
-        assertEqual(parseErrorBody(s), 'Something went wrong');
-    });
-
-    it('unknown shape → null', () => {
-        assertEqual(parseErrorBody('{"unknown":"shape"}'), null);
-    });
-
-    it('invalid JSON → null', () => {
-        assertEqual(parseErrorBody('not json'), null);
     });
 });
 

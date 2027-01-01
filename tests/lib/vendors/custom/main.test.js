@@ -84,8 +84,8 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(r.ok, false);
         const err = runSync(cache.readLastError());
         assertEqual(err.status, 500);
-        assertEqual(err.message.length, 300);
-        assertEqual(err.message.includes('\u001b'), false);
+        assertEqual(err.detail.length, 300);
+        assertEqual(err.detail.includes('\u001b'), false);
     }));
 
     it('an extra header value echoed in an error body is redacted', withTemp(({cache}) => {
@@ -99,7 +99,7 @@ describe('fetchSnapshot (custom)', () => {
         const failWith = (cache, url, message) => {
             const http = httpStub(res(404, JSON.stringify({message})));
             const r = runSync(fetchSnapshot(deps(cache, http, {url, apiKey: 'sk-9876543210zyxw'})));
-            return [errorText(r), runSync(cache.readLastError()).message];
+            return [errorText(r), runSync(cache.readLastError()).detail];
         };
 
         it('is redacted from an answer that quotes the path, the rest kept', withTemp(({cache}) => {
@@ -122,7 +122,7 @@ describe('fetchSnapshot (custom)', () => {
     it('a 401 never keeps its body', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(401, 'token=do-not-leak')))));
         assertEqual(r.code, 'auth-rejected');
-        assertEqual(runSync(cache.readLastError()).message, undefined);
+        assertEqual(runSync(cache.readLastError()).detail, undefined);
     }));
 });
 

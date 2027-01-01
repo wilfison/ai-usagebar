@@ -34,7 +34,7 @@ function scopedWin(label, utilizationPct, mins) {
 const PACE_GLYPHS = ['↑', '→', '↓'];
 
 describe('buildSection: full snapshot', () => {
-    const meta = {stale: false, lastError: {code: 'http', status: 503, message: 'upstream down'}, fetchedAt: NOW};
+    const meta = {stale: false, lastError: {code: 'http', status: 503, detail: 'upstream down'}, fetchedAt: NOW};
     const model = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme}));
 
     it('carries the plan label', () => assertEqual(model.plan, 'Max 5x'));
@@ -177,7 +177,7 @@ describe('buildSection: scoped windows', () => {
 
 describe('buildSection: http-error icon/color split', () => {
     function errorRow(status, message) {
-        const m = {stale: true, lastError: {code: 'http', status, message}, fetchedAt: NOW};
+        const m = {stale: true, lastError: {code: 'http', status, detail: message}, fetchedAt: NOW};
         return buildSection(fullSnapshot(), m, renderCtx({now: NOW, theme})).rows.find(r => r.kind === 'http-error');
     }
 
@@ -260,7 +260,7 @@ describe('buildSection: injected translator', () => {
     // through `_()` (not hard-coded). The countdown is wrapped too, since the
     // builder threads the same translator into formatCountdown.
     const T = (s) => `«${s}»`;
-    const meta = {stale: true, lastError: {code: 'http', status: 503, message: 'down'}, fetchedAt: NOW};
+    const meta = {stale: true, lastError: {code: 'http', status: 503, detail: 'down'}, fetchedAt: NOW};
     const model = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme, _: T}));
 
     it('routes the header title (with the plan kept verbatim)', () =>

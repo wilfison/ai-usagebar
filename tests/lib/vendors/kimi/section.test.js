@@ -63,7 +63,7 @@ describe('buildSection (kimi)', () => {
     });
 
     it('appends an http-error row before the footer', () => {
-        const meta = {stale: true, lastError: {code: 'http', status: 401, message: 'Kimi authentication failed'}, fetchedAt: NOW};
+        const meta = {stale: true, lastError: {code: 'http', status: 401, detail: 'Kimi authentication failed'}, fetchedAt: NOW};
         const m = buildSection(fullSnapshot(), meta, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'http-error', 'footer']);
         assertEqual(m.rows[2].code, 'http');

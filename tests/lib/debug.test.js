@@ -144,7 +144,7 @@ describe('fakeResult', () => {
     });
     it('stale: the snapshot marked stale with an HTTP 503', () => {
         assertDeepEqual(fakeResult(FakeFailure.STALE, () => snap),
-            {ok: true, snapshot: snap, stale: true, lastError: {code: 'http', status: 503, message: FAKE_ERROR_MESSAGE}, cacheAgeMs: 0, fromNetwork: false});
+            {ok: true, snapshot: snap, stale: true, lastError: {code: 'http', status: 503, detail: FAKE_ERROR_MESSAGE}, cacheAgeMs: 0, fromNetwork: false});
     });
     it('error: an error result, and no snapshot is built', () => {
         let built = false;

@@ -73,7 +73,7 @@ describe('fetchSnapshot (kimi)', () => {
         assertEqual(r.snapshot.weekly.utilizationPct, 10);
         assertEqual(r.lastError.status, 401);
         // The persisted diagnostic never echoes the upstream body.
-        assertEqual(r.lastError.message, undefined);
+        assertEqual(r.lastError.detail, undefined);
     }));
 
     it('HTTP 401 with no cache → auth-rejected, body never echoed', withTemp(({cache}) => {

@@ -85,7 +85,7 @@ describe('Cache', () => {
 
     it('writeLastError / readLastError: a FetchError as JSON; writePayload clears .last_error', withTempCache((dir) => {
         const c = new Cache('test');
-        const error = {code: 'http', status: 429, message: 'rate limited'};
+        const error = {code: 'http', status: 429, detail: 'rate limited'};
         runSync(c.writeLastError(error));
         assertDeepEqual(runSync(c.readLastError()), error);
 
@@ -105,7 +105,7 @@ describe('Cache', () => {
         const errPath = GLib.build_filenamev([dir, 'ai-usagebar', 'test', '.last_error']);
         const put = text => Gio.File.new_for_path(errPath).replace_contents(new TextEncoder().encode(text), null, false, 0, null);
         put('503\nbody');
-        assertDeepEqual(runSync(c.readLastError()), {code: 'http', status: 503, message: 'body'});
+        assertDeepEqual(runSync(c.readLastError()), {code: 'http', status: 503, detail: 'body'});
         for (const text of ['{"code":"No pe"}', '[1]', 'null', 'junk']) {
             put(text);
             assertEqual(runSync(c.readLastError()), null, text);
@@ -139,7 +139,7 @@ describe('Cache', () => {
 
     it('writeLastError never arms the backoff: that is recordHttpError\'s rule', withTempCache(() => {
         const c = new Cache('test');
-        runSync(c.writeLastError({code: 'http', status: 429, message: 'slow down'}));
+        runSync(c.writeLastError({code: 'http', status: 429, detail: 'slow down'}));
         assertEqual(runSync(c.readRetryAfter()), null);
     }));
 
@@ -199,7 +199,7 @@ describe('Cache retry_after sidecar', () => {
         runSync(c.writePayload('{}'));
         assertEqual(runSync(c.readRetryAfter()), null);
         runSync(c.writeRetryAfter(Date.now() + 60_000));
-        runSync(c.writeLastError({code: 'http', status: 429, message: 'x'}));
+        runSync(c.writeLastError({code: 'http', status: 429, detail: 'x'}));
         runSync(c.clearLastError());
         assertEqual(runSync(c.readRetryAfter()), null);
         assertEqual(runSync(c.readLastError()), null);
@@ -211,7 +211,7 @@ describe('Cache writes never block the main loop', () => {
         const c = new Cache('async');
         for (const write of [
             () => c.writePayload('{}'),
-            () => c.writeLastError({code: 'http', status: 500, message: 'x'}),
+            () => c.writeLastError({code: 'http', status: 500, detail: 'x'}),
             () => c.writeRetryAfter(Date.now()),
             () => c.writeText('.notified', '{}'),
             () => c.clearLastError(),

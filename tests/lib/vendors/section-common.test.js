@@ -181,7 +181,7 @@ describe('renderCtx', () => {
         assertDeepEqual(ctx.theme, defaultTheme());
         assertEqual(ctx._('x'), 'x');
         assertEqual(ctx.ngettext('a', 'b', 1), 'a');
-        assertEqual(closingRows({lastError: {code: 'http', status: 500, message: 'x'}}, renderCtx()).length, 2);
+        assertEqual(closingRows({lastError: {code: 'http', status: 500, detail: 'x'}}, renderCtx()).length, 2);
     });
 });
 
@@ -191,7 +191,7 @@ describe('closingRows', () => {
         assertDeepEqual(closingRows(meta, {theme, _: bracket}), [footerRow(meta, bracket)]);
     });
     it('puts the HTTP error above the footer', () => {
-        const m = {...meta, lastError: {code: 'http', status: 503, message: 'down'}};
+        const m = {...meta, lastError: {code: 'http', status: 503, detail: 'down'}};
         assertDeepEqual(closingRows(m, {theme, _: bracket}), [httpErrorRow(m, theme, bracket), footerRow(m, bracket)]);
     });
 });

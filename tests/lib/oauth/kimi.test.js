@@ -1,12 +1,11 @@
 import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
 import system from 'system';
 
 import {
     CLIENT_ID, homeOf, isUsable, lockTarget, readLogin, readRegionMarker, refresh, saveRefresh,
 } from '../../../lib/oauth/kimi.js';
 import {describe, it, assertEqual, assertThrows, summary} from '../../_assert.js';
-import {runSync, httpStub, res, readText, withTempDir as withTempDirIn, writeText} from '../../_harness.js';
+import {runSync, httpStub, res, readText, modeOf, withTempDir as withTempDirIn, writeText} from '../../_harness.js';
 
 const NOW = 1_800_000_000;
 const ENDPOINT = 'https://auth.kimi.com/api/oauth/token';
@@ -98,8 +97,7 @@ describe('saveRefresh (kimi)', () => {
         assertEqual(JSON.stringify([file.access_token, file.refresh_token, file.expires_at, file.expires_in, file.scope, file.token_type]),
             JSON.stringify(['at2', 'rt2', NOW + 600, 600, 'wide', 'Bearer']));
         assertEqual(file.future.kept, true);
-        const mode = Gio.File.new_for_path(path).query_info('unix::mode', Gio.FileQueryInfoFlags.NONE, null).get_attribute_uint32('unix::mode');
-        assertEqual(mode & 0o777, 0o600);
+        assertEqual(modeOf(path), 0o600);
     }));
 
     it('without a new refresh token the old one stays', withTempDir(({path}) => {

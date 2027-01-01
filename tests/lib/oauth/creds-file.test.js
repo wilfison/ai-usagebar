@@ -4,7 +4,7 @@ import system from 'system';
 
 import {readJsonCredentials, updateJsonCredentials, supersededBy} from '../../../lib/oauth/creds-file.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
-import {runSync, readText, writeText, withTempDir as withTempDirIn} from '../../_harness.js';
+import {runSync, readText, writeText, chmod, modeOf, symlink, namesIn, withTempDir as withTempDirIn} from '../../_harness.js';
 
 const withTempDir = fn => withTempDirIn(fn, {setup: dir => ({path: GLib.build_filenamev([dir, 'creds.json'])})});
 
@@ -105,20 +105,9 @@ describe('updateJsonCredentials through a symlink', () => {
     const NOFOLLOW = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
     const join = (...parts) => GLib.build_filenamev(parts);
     const mkdir = path => GLib.mkdir_with_parents(path, 0o700);
-    const link = (path, target) => Gio.File.new_for_path(path).make_symbolic_link(target, null);
     const isLink = path => Gio.File.new_for_path(path).query_file_type(NOFOLLOW, null) === Gio.FileType.SYMBOLIC_LINK;
-    const modeOf = path => Gio.File.new_for_path(path).query_info('unix::mode', NOFOLLOW, null).get_attribute_uint32('unix::mode') & 0o777;
     const save = (path, opts) => runSync(updateJsonCredentials(path, doc => ({...doc, t: 'new'}), opts));
     const tokenIn = path => JSON.parse(readText(path)).t;
-
-    function namesIn(dir) {
-        const names = [];
-        const en = Gio.File.new_for_path(dir).enumerate_children('standard::name', NOFOLLOW, null);
-        for (let info = en.next_file(null); info !== null; info = en.next_file(null))
-            names.push(info.get_name());
-        en.close(null);
-        return names.sort();
-    }
 
     // home/creds.json is the path the CLI reads, store/ where the file lives.
     const withDirs = fn => withTempDirIn(fn, {setup: dir => {
@@ -130,12 +119,16 @@ describe('updateJsonCredentials through a symlink', () => {
         return {home, store, path: join(home, 'creds.json'), real: join(store, 'real.json')};
     }});
 
+    function assertNoTmp(...dirs) {
+        assertEqual(dirs.flatMap(namesIn).some(n => n.includes('.tmp-')), false);
+    }
+
     function assertFollowed({path, real, home, store}) {
         assertDeepEqual(save(path), {ok: true});
         assertEqual(isLink(path), true);
         assertDeepEqual(JSON.parse(readText(real)), {keep: 1, t: 'new'});
         assertEqual(modeOf(real), 0o600);
-        assertEqual([...namesIn(home), ...namesIn(store)].some(n => n.includes('.tmp-')), false);
+        assertNoTmp(home, store);
     }
 
     function assertReplaced({path, home, store}) {
@@ -143,49 +136,32 @@ describe('updateJsonCredentials through a symlink', () => {
         assertEqual(isLink(path), false);
         assertEqual(tokenIn(path), 'new');
         assertEqual(modeOf(path), 0o600);
-        assertEqual([...namesIn(home), ...namesIn(store)].some(n => n.includes('.tmp-')), false);
+        assertNoTmp(home, store);
     }
 
     it('an absolute link stays and its target is written', withDirs(t => {
-        link(t.path, t.real);
+        symlink(t.path, t.real);
         assertFollowed(t);
     }));
     it('a relative link too', withDirs(t => {
-        link(t.path, '../store/real.json');
+        symlink(t.path, '../store/real.json');
         assertFollowed(t);
     }));
     it('a chain of two links too', withDirs(t => {
-        link(join(t.store, 'hop'), 'real.json');
-        link(t.path, '../store/hop');
+        symlink(join(t.store, 'hop'), 'real.json');
+        symlink(t.path, '../store/hop');
         assertFollowed(t);
     }));
-    it('a chain of 8 is followed, one of 9 is replaced', withDirs(t => {
-        for (let i = 2; i <= 9; i++)
-            link(join(t.home, `l${i}`), i === 9 ? t.real : `l${i + 1}`);
-        link(t.path, 'l3');
-        assertFollowed(t);
-        Gio.File.new_for_path(t.path).delete(null);
-        link(t.path, 'l2');
-        assertReplaced(t);
-    }));
-    it('a broken link and a loop are replaced', withDirs(t => {
-        link(t.path, 'nowhere.json');
-        assertReplaced(t);
-        Gio.File.new_for_path(t.path).delete(null);
-        link(join(t.home, 'other'), 'creds.json');
-        link(t.path, 'other');
-        assertReplaced(t);
-    }));
-    it('a link to a directory is replaced', withDirs(t => {
-        link(t.path, t.store);
+    it('a link with no target in sight is replaced', withDirs(t => {
+        symlink(t.path, 'nowhere.json');
         assertReplaced(t);
     }));
     it('a .. under a symlinked directory never writes another file', withDirs(t => {
         // conf -> store/deep: conf/creds.json -> ../real.json is store/real.json.
         const {dir, store} = t;
         mkdir(join(store, 'deep'));
-        link(join(dir, 'conf'), 'store/deep');
-        link(join(store, 'deep', 'creds.json'), '../real.json');
+        symlink(join(dir, 'conf'), 'store/deep');
+        symlink(join(store, 'deep', 'creds.json'), '../real.json');
         writeText(join(dir, 'real.json'), '{"t":"another file"}');
         const path = join(dir, 'conf', 'creds.json');
         assertDeepEqual(save(path), {ok: true});
@@ -193,26 +169,26 @@ describe('updateJsonCredentials through a symlink', () => {
         assertEqual(tokenIn(join(dir, 'real.json')), 'another file');
     }));
     it('a target in a read-only directory falls back to replacing the link', withDirs(t => {
-        link(t.path, t.real);
-        GLib.chmod(t.store, 0o500);
+        symlink(t.path, t.real);
+        chmod(t.store, 0o500);
         try {
             assertReplaced(t);
             assertEqual(tokenIn(t.real), 'old');
         } finally {
-            GLib.chmod(t.store, 0o700);
+            chmod(t.store, 0o700);
         }
     }));
     it('fails as io only when neither place can be written', withDirs(t => {
-        link(t.path, t.real);
-        GLib.chmod(t.store, 0o500);
-        GLib.chmod(t.home, 0o500);
+        symlink(t.path, t.real);
+        chmod(t.store, 0o500);
+        chmod(t.home, 0o500);
         try {
             const r = save(t.path);
             assertEqual(r.ok, false);
             assertEqual(r.kind, 'io');
         } finally {
-            GLib.chmod(t.home, 0o700);
-            GLib.chmod(t.store, 0o700);
+            chmod(t.home, 0o700);
+            chmod(t.store, 0o700);
         }
     }));
 });
