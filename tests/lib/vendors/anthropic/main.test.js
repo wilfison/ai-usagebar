@@ -6,7 +6,7 @@ import {fetchSnapshot, USAGE_URL, USAGE_BETA_HEADER, USAGE_USER_AGENT} from '../
 import {readCreds, TOKEN_URL} from '../../../../lib/oauth/anthropic.js';
 import {accountTarget, claudeIdentity} from '../../../../lib/oauth/identity.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
-import {runSync, httpStub, res, resTransport, chmod, backdate, writeText, withCacheHome, retryArmed, describeKeyBoundCache} from '../../../_harness.js';
+import {runSync, httpStub, res, resTransport, chmod, backdate, readText, writeText, withCacheHome, retryArmed, describeKeyBoundCache} from '../../../_harness.js';
 
 const USAGE = JSON.stringify({
     five_hour: {utilization: 42, resets_at: '2026-05-23T17:30:00Z'},
@@ -74,6 +74,21 @@ describe('fetchSnapshot', () => {
         assertEqual(r.ok, true);
         // Rotated token was written back to disk.
         assertEqual(runSync(readCreds(credsPath)).oauth.accessToken, 'new-at');
+    }, {expiresAt: 0}));
+
+    it('a login made while the token refreshes is kept, and the usage is not asked with the old account', withTemp(({cache, credsPath}) => {
+        const newer = JSON.stringify({claudeAiOauth: {accessToken: 'at2', refreshToken: 'rt2', expiresAt: 9_999_999_999_000}, mcpOAuth: {s: 1}});
+        const calls = [];
+        const http = req => {
+            calls.push(req.url);
+            writeText(credsPath, newer);
+            return Promise.resolve(res(200, '{"access_token":"new-at","refresh_token":"new-rt","expires_in":3600}'));
+        };
+        const r = runSync(fetchSnapshot({cache, http, credsPath}));
+        assertEqual(calls.length, 1);
+        assertEqual(calls[0], TOKEN_URL);
+        assertEqual(r.kind, 'loading');
+        assertEqual(readText(credsPath), newer);
     }, {expiresAt: 0}));
 
     it('a retired refresh token still fetches the live usage', withTemp(({cache, credsPath}) => {

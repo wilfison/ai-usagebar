@@ -21,6 +21,12 @@ describe('settleRefresh', () => {
         assertEqual(applied.accessToken, 'n');
         assertDeepEqual(writes(cache), []);
     });
+    it('a newer login on disk stops the fetch without an error', () => {
+        const cache = memCache();
+        const r = settle({ok: true}, cache, () => Promise.resolve({rotated: true, saved: {ok: true, superseded: true}}));
+        assertDeepEqual(r, {ok: false, kind: 'loading'});
+        assertDeepEqual(writes(cache), []);
+    });
     it('an unsaved access token alone is best-effort', () => {
         assertEqual(settle({ok: true}, memCache(), () => Promise.resolve({rotated: false, saved: {ok: false, message: 'ro'}})), null);
     });

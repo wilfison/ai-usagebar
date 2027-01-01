@@ -92,21 +92,39 @@ describe('writeBack', () => {
         assertDeepEqual(Object.keys(raw), ['claudeAiOauth']);
     }));
 
-    it('garbage existing file is OK: overwritten with fresh object', withTempDir(({path}) => {
-        writeText(path, 'not json');
-        const result = runSync(writeBack(path, baseOauth));
-        assertEqual(result.ok, true);
-        const round = JSON.parse(readText(path));
-        assertEqual(round.claudeAiOauth.accessToken, 'NEW');
-        assertDeepEqual(Object.keys(round), ['claudeAiOauth']);
+    it('a file that cannot be parsed is not overwritten without the object read before', withTempDir(({path}) => {
+        for (const text of ['not json', '[1,2,3]']) {
+            writeText(path, text);
+            const result = runSync(writeBack(path, baseOauth));
+            assertEqual(result.ok, false);
+            assertEqual(result.kind, 'io');
+            assertEqual(readText(path), text);
+        }
     }));
 
-    it('array-shaped existing file is OK: overwritten with fresh object', withTempDir(({path}) => {
-        writeText(path, '[1,2,3]');
-        const result = runSync(writeBack(path, baseOauth));
+    it('a truncated file keeps the other fields of the object read before', withTempDir(({path}) => {
+        const raw = {claudeAiOauth: {accessToken: 'OLD', refreshToken: 'OLD-RT', expiresAt: 1, accountUuid: 'u'}, mcpOAuth: {server: {accessToken: 'mcp'}}};
+        writeText(path, JSON.stringify(raw).slice(0, 30));
+        const result = runSync(writeBack(path, baseOauth, {raw, spentRefreshToken: 'OLD-RT'}));
         assertEqual(result.ok, true);
         const round = JSON.parse(readText(path));
-        assertDeepEqual(Object.keys(round), ['claudeAiOauth']);
+        assertDeepEqual(round.mcpOAuth, raw.mcpOAuth);
+        assertEqual(round.claudeAiOauth.refreshToken, 'NEW-RT');
+        assertEqual(round.claudeAiOauth.accountUuid, 'u');
+    }));
+
+    it('a newer login on disk is left alone', withTempDir(({path}) => {
+        const text = JSON.stringify({claudeAiOauth: {accessToken: 'OTHER', refreshToken: 'OTHER-RT', expiresAt: 5}});
+        writeText(path, text);
+        const result = runSync(writeBack(path, baseOauth, {spentRefreshToken: 'OLD-RT'}));
+        assertDeepEqual(result, {ok: true, superseded: true});
+        assertEqual(readText(path), text);
+    }));
+
+    it('the spent refresh token still on disk is replaced', withTempDir(({path}) => {
+        writeText(path, JSON.stringify({claudeAiOauth: {accessToken: 'OLD', refreshToken: 'OLD-RT', expiresAt: 5}}));
+        assertDeepEqual(runSync(writeBack(path, baseOauth, {spentRefreshToken: 'OLD-RT'})), {ok: true});
+        assertEqual(JSON.parse(readText(path)).claudeAiOauth.refreshToken, 'NEW-RT');
     }));
 
     it('scopes round-trip: null adds no key, non-null persists, null then keeps it', withTempDir(({path}) => {
