@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+- Holding the popup shortcut (`Super+U`) no longer opens and closes the popup over and over: the keybinding ignores key repeat.
 - `getAdapter()` throws for an unknown vendor id. It answered the Anthropic adapter, which hid the mistake and would have read the Claude credentials in its place. Updated vendor adapters.
 - Scrolling over the panel fetches only the vendor it stops on. Each vendor passed on the way was fetched at once. A vendor that joins the poll set through `active-vendor` alone now waits until the scroll has rested for 400 ms; its card and segment still follow at once. `WakeWatch` and the controller share the new `Debounce` (`lib/debounce.js`). Checked live. Updated controller and lifecycle.
 - The panel countdown moves between polls. The 60 s repaint ran only while the popup was open, so with a long `refresh-interval` the panel showed the same time left until the next poll. The timer now lives as long as the indicator; the cards are still painted only in an open popup. Checked live with the popup closed. Updated panel and popup and lifecycle.

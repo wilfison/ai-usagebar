@@ -93,7 +93,7 @@ export default class AiUsagebarExtension extends Extension {
         this._watchWake();
 
         // Bound here, not on the indicator, so it survives _place() rebuilds.
-        Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.NONE,
+        Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
             () => this._indicator?.menu.toggle());
     }
