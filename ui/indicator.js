@@ -39,7 +39,6 @@ class Indicator extends PanelMenu.Button {
 
         this._controller = controller;
         this._cancellable = new Gio.Cancellable();
-        this._renderTimeoutId = null;
 
         const vendorMark = vendorMarks(controller, extensionPath);
         this._segments = new PanelSegments(controller, vendorMark, extensionPath);
@@ -65,12 +64,17 @@ class Indicator extends PanelMenu.Button {
         this._cards.rebuild(config);
         this._segments.rebuild(config);
 
-        // Live countdowns: re-render the cards only while open.
+        // The countdowns move between polls, which may be hours apart.
+        this._renderTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {
+            this.onRepaint();
+            return GLib.SOURCE_CONTINUE;
+        });
+
         this.menu.connectObject('open-state-changed', (_m, open) => {
             if (open)
                 this._onPopupOpen();
             else
-                this._onPopupClose();
+                this._tooltip.hide();
         }, this);
 
         controller.attach(this);
@@ -115,13 +119,6 @@ class Indicator extends PanelMenu.Button {
     }
 
     // --- The view itself ---
-
-    _stopRerender() {
-        if (this._renderTimeoutId) {
-            GLib.Source.remove(this._renderTimeoutId);
-            this._renderTimeoutId = null;
-        }
-    }
 
     // The cards are only seen in the open popup, and opening it repaints them
     // all, so a closed one is left as it is.
@@ -180,17 +177,6 @@ class Indicator extends PanelMenu.Button {
         this.onRepaint();
         this._controller.rescanActivity().catch(warnOnFailure('session activity'));
         this._update.refresh().catch(warnOnFailure('update item'));
-        if (this._renderTimeoutId)
-            return;
-        this._renderTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RERENDER_INTERVAL_S, () => {
-            this.onRepaint();
-            return GLib.SOURCE_CONTINUE;
-        });
-    }
-
-    _onPopupClose() {
-        this._stopRerender();
-        this._tooltip.hide();
     }
 
     // Runs on any destroy, from JS or from the shell tearing the panel down,
@@ -198,7 +184,7 @@ class Indicator extends PanelMenu.Button {
     _onDestroy() {
         this._controller.detach(this);
 
-        this._stopRerender();
+        GLib.Source.remove(this._renderTimeoutId);
         // Before the menu closes on its way out.
         this.menu.disconnectObject(this);
         // The shell's destroy() would animate the close, and an expanded card
