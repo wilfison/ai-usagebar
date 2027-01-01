@@ -36,8 +36,19 @@ describe('fetchSnapshot', () => {
         const http = httpStub(res(200, USAGE));
         const r = runSync(fetchSnapshot({cache, http, credsPath}));
         assertEqual(http.calls.length, 0, 'no HTTP call when cache is fresh');
+        assertEqual(r.fromNetwork, undefined);
         assertEqual(r.ok, true);
         assertEqual(r.stale, false);
+        assertEqual(r.snapshot.session.utilizationPct, 42);
+    }));
+
+    it('a cache written after the clock went back is fetched again', withTemp(({cache, credsPath}) => {
+        runSync(cache.writePayload(cached(STALE_USAGE)));
+        backdate(cache, -3 * 3600);
+        const http = httpStub(res(200, USAGE));
+        const r = runSync(fetchSnapshot({cache, http, credsPath}));
+        assertEqual(http.calls.length, 1);
+        assertEqual(r.fromNetwork, true);
         assertEqual(r.snapshot.session.utilizationPct, 42);
     }));
 

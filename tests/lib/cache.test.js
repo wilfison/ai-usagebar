@@ -2,9 +2,9 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import system from 'system';
 
-import {Cache, removeLegacyMirror, cacheRoot} from '../../lib/cache.js';
+import {Cache, removeLegacyMirror, cacheRoot, CLOCK_SLACK_MS} from '../../lib/cache.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {runSync, withCacheHome} from '../_harness.js';
+import {runSync, withCacheHome, backdate} from '../_harness.js';
 
 const withTempCache = fn => withCacheHome(null, ({dir}) => fn(dir));
 
@@ -59,6 +59,16 @@ describe('Cache', () => {
         assertEqual(runSync(c.freshPayload(ageNow)), null, 'freshPayload(age) at the boundary');
         if (runSync(c.freshPayload(ageNow + 5_000)) === null)
             throw new Error('freshPayload(age + 5_000) should return bytes');
+    }));
+
+    it('a payload written after the clock went back is not fresh, and its age reads 0', withTempCache(() => {
+        const c = new Cache('test');
+        runSync(c.writePayload('{}'));
+        backdate(c, -3 * 3600);
+        assertEqual(runSync(c.freshPayload(60_000)), null, 'three hours ahead');
+        assertEqual(runSync(c.payloadAgeMs()), 0);
+        backdate(c, -CLOCK_SLACK_MS / 2000);
+        assertEqual(runSync(c.freshPayload(60_000)) === null, false, 'within the slack');
     }));
 
     it('writeLastError / readLastError: a FetchError as JSON; writePayload clears .last_error', withTempCache((dir) => {

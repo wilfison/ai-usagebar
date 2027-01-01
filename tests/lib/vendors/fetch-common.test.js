@@ -92,6 +92,10 @@ describe('429 backoff', () => {
 
     it('RETRY_AFTER_MS is five minutes', () => assertEqual(RETRY_AFTER_MS, 5 * 60 * 1000));
 
+    it('underBackoff never holds longer than a backoff lasts', () => {
+        const far = NOW.getTime() + 3 * 3600 * 1000;
+        assertEqual(runSync(underBackoff(fakeCache({retryAfter: far}), NOW)), NOW.getTime() + RETRY_AFTER_MS);
+    });
     it('underBackoff reports a future marker and ignores a past or absent one', () => {
         assertEqual(runSync(underBackoff(fakeCache({retryAfter: NOW.getTime() + 1000}), NOW)), NOW.getTime() + 1000);
         assertEqual(runSync(underBackoff(fakeCache({retryAfter: NOW.getTime() - 1}), NOW)), null);
@@ -283,7 +287,7 @@ describe('runFetch: success', () => {
     it('parses, caches the projection and answers fresh', () => {
         const cache = memCache();
         const r = run(cache);
-        assertDeepEqual(r, {ok: true, snapshot: {from: 'net', body: 'live'}, stale: false, lastError: null, cacheAgeMs: 0});
+        assertDeepEqual(r, {ok: true, snapshot: {from: 'net', body: 'live'}, stale: false, lastError: null, cacheAgeMs: 0, fromNetwork: true});
         assertDeepEqual(writes(cache), [['payload', 'cached:live']]);
     });
     it('hands parse whatever request returned', () => {

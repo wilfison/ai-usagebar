@@ -8,7 +8,7 @@ import {fakeTimers, runSync, testSettings, memCache, memSecretStore} from '../_h
 import {VENDOR_IDS} from '../../lib/vendors.js';
 
 const PCTS = Object.freeze({base: 40, elapsed: 0, session: 40, weekly: 40, sonnet: 40, scoped: 40, credits: 40});
-const fresh = () => ({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0});
+const fresh = () => ({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0, fromNetwork: true});
 const INCIDENT = {severity: 'partial_outage', title: 'down', url: 'u'};
 
 // Lets the fetches started so far settle.

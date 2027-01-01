@@ -184,6 +184,13 @@ describe('fetchIncident', () => {
         assertEqual(retryArmed(cache), false);
     }));
 
+    it('a retry marker further away than the TTL does not hold the request', withCache(({cache}) => {
+        runSync(cache.writeRetryAfter(NOW.getTime() + 3 * 3600 * 1000));
+        const http = httpStub(res(200, DEGRADED));
+        assertEqual(runSync(fetchIncident(pageOf('anthropic'), {http, cache, now: NOW})).severity, 'degraded_performance');
+        assertEqual(http.calls.length, 1);
+    }));
+
     it('a throwing http is no mark', withCache(({cache}) => {
         const http = () => Promise.reject(new Error('boom'));
         assertEqual(runSync(fetchIncident(pageOf('anthropic'), {http, cache, now: NOW})), null);

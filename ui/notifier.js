@@ -22,7 +22,7 @@ export class Notifier {
     // re-reports numbers that were already judged.
     // `trend` is the vendor's usage trend before this reading, or null.
     async maybeNotify(adapter, cache, res, config, trend = null) {
-        if (!res.ok || res.stale || res.cacheAgeMs !== 0 || !config.notifications.enabled)
+        if (!res.ok || res.stale || !res.fromNetwork || !config.notifications.enabled)
             return;
         try {
             const vendor = vendorLabel(adapter.id, config);
