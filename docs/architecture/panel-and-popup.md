@@ -49,11 +49,15 @@ The footer under the sections shows the most recent successful fetch among them,
 
 # Collapsed cards
 
-`headerSummary()`[^card-model] gives a collapsed card its usage at a glance, on the right of the header and in the severity colour: `62% · 1h 10m`, the window of `adapter.peakUsage()` and its countdown, with `⏸` for an [old reading](#old-readings), `⚠` after an error and `…` during a first fetch. Of two windows as full as each other it is the last to reset. The number follows the severity of the panel label, so a limit kept out of that ([OpenAI's named ones](/vendors/openai.md)) is kept out of it too. A vendor with only a balance, or that reported no window, shows no number, and one never fetched shows nothing: the summary asks for no request of its own. The expanded card hides it, as its first rows say the same. When the header is too narrow the plan is cut, never the summary.
+`headerSummary()`[^card-model] gives a collapsed card its usage at a glance, on the right of the header and in the severity colour: `62% · 1h 10m`, the window of `adapter.peakUsage()` and its countdown, with `⏸` for an [old reading](#old-readings), `⚠` after an error and `…` during a first fetch. Of two windows as full as each other it is the last to reset. The number follows the severity of the panel label, so a limit kept out of that ([OpenAI's named ones](/vendors/openai.md)) is kept out of it too. A vendor with only a balance, or that reported no window, shows no number, and one never fetched shows nothing: the summary asks for no request of its own (opening the card does, see [polling](#polling)). The expanded card hides it, as its first rows say the same. When the header is too narrow the plan is cut, never the summary.
 
 # A fetch in flight
 
 While a vendor is being fetched its refresh button is inert and shows the shell's `Spinner` in the place of the icon (`setButtonSpinning()` in `ui/tooltip.js`), the footer says "Refreshing…" instead of the time and "Refresh all" is inert too, until the last one ends. A playing spinner redraws on every frame, so it exists only in the open popup: `VendorCards.syncBusy()` reads `isBusy(id)` on each `onBusy()`, after each render (which covers a popup opened or a card rebuilt midway) and when the popup closes, which puts the icons back. The desktop widget's button is only dimmed.
+
+# Taller than the screen
+
+The shell limits the popup to the height of the work area and lets the open card scroll, but decides so only as the card opens, which is now often before its rows are there. `VendorCards.render()` decides again for the open card after each render, by the same rule.
 
 # Old readings
 
@@ -99,7 +103,7 @@ The click is resolved after the menu opens, in `open-state-changed` (a no-op in 
 
 # Polling
 
-The timer polls `pollVendors(config)` = the segments plus the active vendor, in parallel, at the refresh interval (300 s, which is both the default and the schema minimum, because the endpoints rate-limit below that).[^readme] With the desktop widget on (`desktop-widget`), `pollVendors()` adds every other enabled vendor, including the ones [auto-enable](/features/auto-enable.md) turned on by itself, since the widget shows them all. Otherwise the other enabled vendors render from the results the `VendorPoller` ([fetch pipeline](/architecture/fetch-pipeline.md)) holds, filled lazily on scroll-cycle, their own refresh button or "Refresh all". A fresh result notifies only while its vendor is still polled (or a refresh button asked for it), so a vendor scrolled away mid-fetch stays quiet ([notifications](/features/notifications.md)).
+The timer polls `pollVendors(config)` = the segments plus the active vendor, in parallel, at the refresh interval (300 s, which is both the default and the schema minimum, because the endpoints rate-limit below that).[^readme] With the desktop widget on (`desktop-widget`), `pollVendors()` adds every other enabled vendor, including the ones [auto-enable](/features/auto-enable.md) turned on by itself, since the widget shows them all. Otherwise the other enabled vendors render from the results the `VendorPoller` ([fetch pipeline](/architecture/fetch-pipeline.md)) holds, filled lazily on scroll-cycle, when the person opens their card, by their own refresh button or "Refresh all". A fresh result notifies only while its vendor is still polled (or a refresh button asked for it), so a vendor scrolled away mid-fetch stays quiet ([notifications](/features/notifications.md)).
 
 A 60 s timer, for as long as the indicator lives, repaints every segment, and the cards too while the popup is open, so countdowns and pace move between polls (up to a day apart) without hitting the network. It used to run only with the popup open, which left the panel's countdown frozen until the next poll.
 

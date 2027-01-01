@@ -531,6 +531,48 @@ describe('Controller: views', () => {
         c.destroy();
     });
 
+    it('ensureLoaded fetches a vendor with no result, once, and tells the view it is loading', () => {
+        const {c, fetched, view, notified} = setup();
+        let atFirst = null;
+        view.onVendorChanged = id => (atFirst ??= [id, c.shownResult(id).kind]);
+        c.ensureLoaded('openai');
+        assertDeepEqual(atFirst, ['openai', 'loading']);
+        c.ensureLoaded('openai');
+        settle();
+        assertDeepEqual(fetched, ['openai']);
+        assertEqual(c.shownResult('openai').ok, true);
+        assertEqual(notified.length, 0);
+        c.ensureLoaded('openai');
+        settle();
+        assertDeepEqual(fetched, ['openai']);
+        c.destroy();
+    });
+
+    it('ensureLoaded fetches a vendor a scroll only passed through', () => {
+        const {c, timers, fetched} = setup({'zai-enabled': true, 'deepseek-enabled': true});
+        c.cycleActive(+1);
+        timers.fire('idle');
+        const passed = c.activeId;
+        c.cycleActive(+1);
+        timers.fire('idle');
+        timers.fire('millis');
+        settle();
+        assertEqual(c.shownResult(passed).kind, 'loading');
+        c.ensureLoaded(passed);
+        settle();
+        assertDeepEqual(fetched, [c.activeId, passed]);
+        c.destroy();
+    });
+
+    it('ensureLoaded leaves an error alone', () => {
+        const {c, fetched} = setup({}, {results: {openai: {ok: false, kind: 'error', code: 'rate-limited', retryInMs: 1000}}});
+        runSync(c.refresh('openai'));
+        c.ensureLoaded('openai');
+        settle();
+        assertDeepEqual(fetched, ['openai']);
+        c.destroy();
+    });
+
     it('a key that only redraws the desktop widget repaints, with no sync and no fetch', () => {
         const {c, settings, timers, fetched, view} = setup();
         settings.set_string('widget-layout', 'list');
@@ -575,6 +617,17 @@ describe('Controller: secrets from the keyring', () => {
         settle();
         assertDeepEqual(fetched, ['zai']);
         assertEqual(configs[0].vendors.zai.apiKey, 'sk-ring');
+        c.destroy();
+    });
+
+    it('a card opened before they are read waits for them', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        const {c, fetched, configs} = setup({...ZAI_ONLY, 'anthropic-enabled': true, 'keyring-secrets': ['zai-api-key']}, {secretStore});
+        c.start();
+        c.ensureLoaded('zai');
+        settle();
+        assertDeepEqual(fetched.toSorted(), ['anthropic', 'zai']);
+        assertEqual(configs.every(config => config.vendors.zai.apiKey === 'sk-ring'), true);
         c.destroy();
     });
 

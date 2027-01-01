@@ -21,6 +21,7 @@ export class VendorCards {
         menu.addMenuItem(this._empty);
         this._cards = new Map();  // vendorId -> VendorCard
         this._signature = '';
+        this._following = false;  // while expandOnly() moves the cards
     }
 
     ids() {
@@ -60,6 +61,12 @@ export class VendorCards {
                 tooltip: this._tooltip,
                 refreshLabel: _('Refresh now'),
                 onRefresh: () => this._controller.refresh(id, {all: true}).catch(warnOnFailure('refresh')),
+                // Only for the person: a scroll passes through vendors, and
+                // fetches the one it rests on.
+                onExpand: () => {
+                    if (!this._following)
+                        this._controller.ensureLoaded(id);
+                },
             });
             this._menu.addMenuItem(card.item, idx);
             this._cards.set(id, card);
@@ -71,11 +78,13 @@ export class VendorCards {
     }
 
     expandOnly(activeId) {
+        this._following = true;
         for (const [id, card] of this._cards) {
             const want = id === activeId;
             if (card.item.menu.isOpen !== want)
                 card.item.setSubmenuShown(want);
         }
+        this._following = false;
     }
 
     // A closed popup has no spinner, whatever is in flight.
@@ -99,6 +108,15 @@ export class VendorCards {
                 card.setPlan(view.plan);
             card.setMessage(view.message, textColor);
         }
+        if (card.item.menu.isOpen)
+            card.setScrollable(this._isOverflowing());
+    }
+
+    // Whether the popup is taller than the shell lets it be.
+    _isOverflowing() {
+        const {actor} = this._menu;
+        const max = actor.get_theme_node().get_max_height();
+        return max >= 0 && actor.get_preferred_height(-1)[1] >= max;
     }
 
     // Forgets the cards; their actors go with the menu.

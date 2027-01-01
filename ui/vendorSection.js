@@ -1,4 +1,5 @@
 import Pango from 'gi://Pango';
+import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -13,9 +14,10 @@ const REFRESH_ICON = 'view-refresh-symbolic';
 // over a rounded body repainted on every render. It owns no prose: every
 // string comes from the caller or the section model.
 export class VendorCard {
-    // `refreshLabel` names the header button; `onRefresh` runs on its click.
+    // `refreshLabel` names the header button; `onRefresh` runs on its click,
+    // `onExpand` each time the card opens.
     // `brandColor` tints the logo, or null leaves it the text colour.
-    constructor({gicon, brandColor = null, name, tooltip, refreshLabel, onRefresh}) {
+    constructor({gicon, brandColor = null, name, tooltip, refreshLabel, onRefresh, onExpand}) {
         this._name = name;
         this._brandColor = brandColor;
         this._updated = '';
@@ -38,7 +40,11 @@ export class VendorCard {
         // Before the last child: the expander arrow stays at the end of the header.
         for (const actor of [this._summary, this._refresh])
             this.item.insert_child_at_index(actor, this.item.get_n_children() - 1);
-        this.item.menu.connect('open-state-changed', () => this._syncSummary());
+        this.item.menu.connect('open-state-changed', (_menu, open) => {
+            this._syncSummary();
+            if (open)
+                onExpand();
+        });
 
         this._body = column({x_expand: true, style_class: 'aiusagebar-card'});
         const holder = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
@@ -72,6 +78,17 @@ export class VendorCard {
 
     setPlan(plan) {
         this._plan.text = planText(plan, this._name);
+    }
+
+    // The shell decides this only as the card opens, which may be before its
+    // rows are there.
+    setScrollable(scrollable) {
+        const {actor} = this.item.menu;
+        actor.vscrollbar_policy = scrollable ? St.PolicyType.AUTOMATIC : St.PolicyType.NEVER;
+        if (scrollable)
+            actor.add_style_pseudo_class('scrolled');
+        else
+            actor.remove_style_pseudo_class('scrolled');
     }
 
     // A one-line body (loading, no data, an error), from a text row. The plan
