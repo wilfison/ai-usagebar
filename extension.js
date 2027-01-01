@@ -27,9 +27,11 @@ import {UpdateFlow} from './ui/updateFlow.js';
 const TOGGLE_MENU_KEY = 'toggle-menu';
 
 // The Controller's timers, on the default main loop; `fn` answers whether to run again.
+const sourceOf = fn => () => (fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE);
 const TIMERS = Object.freeze({
-    seconds: (secs, fn) => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secs, () => (fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE)),
-    idle: fn => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => (fn() ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE)),
+    seconds: (secs, fn) => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secs, sourceOf(fn)),
+    millis: (ms, fn) => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, sourceOf(fn)),
+    idle: fn => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, sourceOf(fn)),
     remove: id => GLib.Source.remove(id),
 });
 

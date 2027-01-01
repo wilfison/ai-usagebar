@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:48:00Z
+  at: 2027-01-01T20:27:51Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -74,7 +74,7 @@ It is built once in `enable()`, before the first `_place()`.[^ext] A panel item 
 The module has no `gi://` import. Everything that touches the shell comes in through the constructor:[^controller]
 
 - `settings`: the GSettings object, handed on to `SettingsWatch` (the signal), `VendorSelection` (the vendor keys) and `SecretReader`, through which `readConfig()` reads it;
-- `timers` (`seconds`, `idle`, `remove`);
+- `timers` (`seconds`, `millis`, `idle`, `remove`);
 - `http`, `getenv` and `signal`, the Cancellable of every request and scan;
 - `devFetch`, the dev overrides;
 - `makeCache`, `scanSessions`, `scanActivity` and `isCancelled`;
@@ -87,7 +87,7 @@ The module has no `gi://` import. Everything that touches the shell comes in thr
 - that keys changed in one turn are applied once;
 - the `primary-vendor` sync;
 - that an option turned off clears its state;
-- scroll and click selection;
+- scroll and click selection, and that a scroll fetches only the vendor it stops on;
 - context scans only for an adapter with `contextSessions`, and activity reads only for one whose `activityDir` names a directory;
 - a second view seeing the results without a fetch, and two views hearing the same reports;
 - that `destroy()` leaves no source or handler behind.
@@ -109,7 +109,7 @@ The view paints the cards only while the popup is open: a card is not seen in a 
 The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, `isBusy(id)` (whether a fetch is in flight, for a view that joined midway through it), and `cardView(id, {sessions})`, the `cardModel()` of a card, without the Claude Code sessions when `sessions` is false (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
 - the refresh buttons call `refresh(id, {all: true})` and `refreshAll()`;
 - `wake()`, called by the extension's `WakeWatch` after a suspend or once the network is back, fetches the vendors `VendorPoller.late()` names (see [extension lifecycle](/architecture/lifecycle.md));
-- a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null;
+- a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null. The card and the segment follow at once, but a vendor that joins the poll set through `active-vendor` alone is fetched once the scroll has rested for 400 ms (`SCROLL_SETTLE_MS`, through the `Debounce` of `lib/debounce.js` that `WakeWatch` uses too), if it is still polled: each vendor passed on the way used to cost a request;
 - a click on a segment calls `focusVendor(id)`.
 
 # What stays module-level
