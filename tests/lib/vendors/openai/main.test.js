@@ -164,7 +164,7 @@ describe('fetchSnapshot (openai)', () => {
         assertEqual(r.ok, false);
         assertEqual(r.code, 'http');
         assertEqual(r.status, 503);
-        assertEqual(r.message, 'token refresh failed (HTTP 503): Refresh failed');
+        assertEqual(r.message, 'token refresh failed (HTTP 503)');
     }));
 
     it('a retired refresh token leaves no error when usage cannot connect', withTemp(({cache, dir}) => {

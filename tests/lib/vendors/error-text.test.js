@@ -145,6 +145,12 @@ describe('errorText / httpErrorRow: translated prose', () => {
         const row = httpErrorRow({lastError: {code: 'http', status: 500, message: PARTIAL_ECHO_NOTE}}, theme, bracket);
         assertEqual(row.lines.join(' '), `[${PARTIAL_ECHO_NOTE}]`);
     });
+    it('the provider\'s reason follows our text, and a note in its place keeps the status', () => {
+        const e = {ok: false, kind: 'error', code: 'http', status: 500, message: 'request failed (HTTP 500)'};
+        assertEqual(errorText({...e, detail: 'no credits'}, bracket), 'request failed (HTTP 500): no credits');
+        assertEqual(errorText({...e, detail: PARTIAL_ECHO_NOTE}, bracket), `request failed (HTTP 500): [${PARTIAL_ECHO_NOTE}]`);
+        assertEqual(errorText({...e, detail: ''}, bracket), 'request failed (HTTP 500)');
+    });
     it('a signed-out credentials file names the login command', () =>
         assertEqual(errorText({ok: false, kind: 'error', code: NO_ACCESS_TOKEN, loginCommand: 'claude', message: 'x'}, bracket),
             '[No access token: run %s to log in.]'.replace('%s', '`claude`')));

@@ -117,7 +117,8 @@ describe('fetchSnapshot (zai): a failure that quotes the key', () => {
 
     it('nor do they when it comes with an HTTP error', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot({cache, http: httpStub(res(500, ECHO)), apiKey: KEY}));
-        assertEqual(r.message.endsWith('(HTTP 500): bad key [key]'), true, r.message);
+        assertEqual(r.message.endsWith('(HTTP 500)'), true, r.message);
+        assertEqual(r.detail, 'bad key [key]');
         assertEqual(runSync(cache.readLastError()).message, 'bad key [key]');
     }));
 

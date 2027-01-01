@@ -112,12 +112,13 @@ describe('recordHttpError', () => {
 
         const r500 = runSync(recordHttpError(cache, 500, 'down', 'usage request failed (HTTP 500)', {retryScope: 'S'}));
         assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, message: 'down'}]);
-        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500): down'});
+        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500)', detail: 'down'});
     });
 
     it('an answer with no message leaves the vendor text alone', () => {
         const r = runSync(recordHttpError(memCache(), 500, '<html>x</html>', 'usage request failed (HTTP 500)'));
         assertEqual(r.message, 'usage request failed (HTTP 500)');
+        assertEqual('detail' in r, false);
     });
 
     it('a 429 arms the backoff for the scope, then records the error; nothing else does', () => {
@@ -359,7 +360,7 @@ describe('runFetch: HTTP error', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(503, 'busy'))});
         assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 503, message: 'busy'}]]);
-        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503): busy'});
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503)', detail: 'busy'});
     });
     it('a 401 keeps only the status', () => {
         const cache = memCache();
@@ -376,6 +377,7 @@ describe('runFetch: HTTP error', () => {
         const r = run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
         assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: ''}]);
         assertEqual(r.message, 'request failed (HTTP 500)');
+        assertEqual('detail' in r, false);
     });
     it('classifyStatus names a status, in the result and the record', () => {
         const cache = memCache();

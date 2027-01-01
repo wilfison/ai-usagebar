@@ -4,6 +4,7 @@ import {parseUsage, codec, targetKey} from '../../../../lib/vendors/custom/parse
 import {requestHeaders, requestKey} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
 import {customAdapter, looksLikeToken} from '../../../../lib/vendors/custom/adapter.js';
+import {errorText} from '../../../../lib/vendors/error-text.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache, retryArmed} from '../../../_harness.js';
 
@@ -98,7 +99,7 @@ describe('fetchSnapshot (custom)', () => {
         const failWith = (cache, url, message) => {
             const http = httpStub(res(404, JSON.stringify({message})));
             const r = runSync(fetchSnapshot(deps(cache, http, {url, apiKey: 'sk-9876543210zyxw'})));
-            return [r.message, runSync(cache.readLastError()).message];
+            return [errorText(r), runSync(cache.readLastError()).message];
         };
 
         it('is redacted from an answer that quotes the path, the rest kept', withTemp(({cache}) => {

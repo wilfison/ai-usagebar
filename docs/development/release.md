@@ -5,7 +5,7 @@ description: A release bumps two version fields, adds a CHANGELOG entry, commits
 tags: [distribution]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T19:27:06Z
+  at: 2027-01-01T19:33:10Z
 sources:
   - id: skill
     title: release skill
@@ -31,7 +31,7 @@ The tag push triggers `.github/workflows/release.yml`.[^workflow] It fails if th
 
 - **Two jobs.** `check` has `contents: read`: it runs `npm ci`, ESLint and the other CI gates, and the tag check. `release` (`needs: check`) has `contents: write` and runs no `npm`, `npx` or `setup-node`: it checks out, installs the system packages, extracts `gnome-extensions`, runs `make pack`, writes the `.sha256` and publishes the GitHub release, whose body is the matching CHANGELOG section followed by install steps, checksums and a diff link.
 - **Pinned actions.** Every `uses:` names a full commit SHA, with the tag in a comment (`actions/checkout@<sha> # v7.0.1`). Dependabot (`github-actions`, monthly) proposes the bumps. Checkouts set `persist-credentials: false`. `ci.yml` follows the same rule, with the same SHAs and `contents: read`.
-- **A published release does not change.** When the tag already has a release, whatever assets it holds, a `workflow_dispatch` re-run refreshes the notes and fails with `::error::`: nothing is uploaded, replaced or deleted. The way out of a release that went wrong is a new version.
+- **A published release does not change.** When the tag already has a release, whatever assets it holds, a `workflow_dispatch` re-run refreshes the notes and fails with `::error::`: nothing is uploaded, replaced or deleted. Only a draft, what a run cut short during the upload leaves, is deleted and made again. The way out of a release that went wrong is a new version.
 
 # A bad release
 

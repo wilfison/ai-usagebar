@@ -132,7 +132,7 @@ describe('fetchSnapshot', () => {
         assertEqual(r.ok, false);
         assertEqual(r.code, 'http');
         assertEqual(r.status, 503);
-        assertEqual(r.message, 'token refresh failed (HTTP 503): Invalid refresh response');
+        assertEqual(r.message, 'token refresh failed (HTTP 503)');
     }, {expiresAt: 0}));
 
     it('a retired refresh token leaves no error when usage cannot connect', withTemp(({cache, credsPath}) => {

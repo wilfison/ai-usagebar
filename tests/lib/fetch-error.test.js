@@ -57,6 +57,7 @@ describe('errorMessageOf', () => {
         ['JSON cut short', '{"error":{"message":"no credits","account":"acc', ''],
         ['an extracted message that is a page', '{"message":"<html>x</html>"}', ''],
         ['an extracted message that is JSON', '{"message":"{\\"account\\":1}"}', ''],
+        ['a redacted key at the start', '[key] is not a valid key', '[key] is not a valid key'],
         ['controls are stripped', 'boom \u001b[31m\u202e', 'boom [31m'],
         ['exactly the cap', LONG, LONG],
         ['over the cap', `${LONG}y`, LONG],

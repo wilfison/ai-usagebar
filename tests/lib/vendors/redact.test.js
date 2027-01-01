@@ -57,16 +57,27 @@ describe('redactResult', () => {
     });
 
     it('an exact value is removed only where it is whole', () => {
-        const msg = message => redactResult({ok: false, kind: 'error', code: 'http', message}, [KEY], ['us-east-1x', 'us-east-1x-long']).message;
+        const msg = message => redactResult({ok: false, kind: 'error', code: 'http', detail: message}, [KEY], ['us-east-1x', 'us-east-1x-long']).detail;
         assertEqual(msg('bad us-east-1x, us-east-1x-long'), 'bad [key], [key]');
         assertEqual(msg('bad us-east-1'), 'bad us-east-1');
         assertEqual(msg(`bad ${KEY}`), 'bad [key]');
     });
 
     it('a copy the length cap cut short is removed too', () => {
-        const message = `${'x'.repeat(289)} abcdefghij`;
-        const r = redactResult({ok: false, kind: 'error', code: 'http', message}, [], ['abcdefghijklmnop']);
-        assertEqual(r.message, `${'x'.repeat(289)} [key]`);
+        const cut = (detail, secret) => redactResult({ok: false, kind: 'error', code: 'http', detail}, [], [secret]).detail;
+        assertEqual(cut(`${'x'.repeat(289)} abcdefghij`, 'abcdefghijklmnop'), `${'x'.repeat(289)} [key]`);
+        // The cap fell on the space of the value, which the message lost.
+        assertEqual(cut(`${'x'.repeat(287)} supersecret`, 'supersecret tokenvalue'), `${'x'.repeat(287)} [key]`);
+    });
+
+    it('an exact value stays in the extension\'s own words', () => {
+        const exact = ['remaining', 'provider'];
+        const own = {ok: false, kind: 'error', code: 'failed', message: 'custom: /data/remaining is missing'};
+        assertEqual(redactResult(own, [], exact).message, own.message);
+        assertEqual(redactResult({ok: true, stale: true, lastError: {code: 'failed', message: own.message}}, [], exact).lastError.message, own.message);
+        const http = redactResult({ok: false, kind: 'error', code: 'http', message: 'custom provider returned HTTP 404', detail: 'no remaining'}, [], exact);
+        assertEqual(http.message, 'custom provider returned HTTP 404');
+        assertEqual(http.detail, 'no [key]');
     });
 
     it('blank secrets are skipped', () => {

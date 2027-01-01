@@ -55,7 +55,7 @@ describe('settleRefresh', () => {
         it(`a ${status} is an HTTP failure, not a lost login`, () => {
             const cache = memCache();
             const r = settle({ok: false, kind: 'http', status, body: 'busy'}, cache);
-            assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status, message: `token refresh failed (HTTP ${status}): busy`});
+            assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status, message: `token refresh failed (HTTP ${status})`, detail: 'busy'});
             assertDeepEqual(writes(cache).at(-1), ['lastError', {code: 'http', status, message: 'busy'}]);
         });
     }

@@ -177,14 +177,18 @@ jobs:
           ZIP=ai-usagebar@wilfison.shell-extension.zip
           # A published release is immutable: neither its assets nor its tag can
           # change, and a rebuilt zip is not byte-identical (entry times). A
-          # re-run may only refresh the notes.
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          # re-run may only refresh the notes. A draft is what a run cut short
+          # while uploading leaves: nobody got it, so it is made again.
+          draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          if [ "$draft" = false ]; then
             gh release edit "$TAG" --notes-file body.md
             echo "::error::release $TAG is already published and cannot change; publish a new version instead"
             exit 1
-          else
-            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
-              --title "$TAG" \
-              --notes-file body.md \
-              --latest
           fi
+          if [ "$draft" = true ]; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
+            --title "$TAG" \
+            --notes-file body.md \
+            --latest
