@@ -56,6 +56,19 @@ describe('redactResult', () => {
         assertEqual(redactResult({ok: false, kind: 'loading'}, [KEY]).kind, 'loading');
     });
 
+    it('an exact value is removed only where it is whole', () => {
+        const msg = message => redactResult({ok: false, kind: 'error', code: 'http', message}, [KEY], ['us-east-1x', 'us-east-1x-long']).message;
+        assertEqual(msg('bad us-east-1x, us-east-1x-long'), 'bad [key], [key]');
+        assertEqual(msg('bad us-east-1'), 'bad us-east-1');
+        assertEqual(msg(`bad ${KEY}`), 'bad [key]');
+    });
+
+    it('a copy the length cap cut short is removed too', () => {
+        const message = `${'x'.repeat(289)} abcdefghij`;
+        const r = redactResult({ok: false, kind: 'error', code: 'http', message}, [], ['abcdefghijklmnop']);
+        assertEqual(r.message, `${'x'.repeat(289)} [key]`);
+    });
+
     it('blank secrets are skipped', () => {
         assertEqual(redactResult({ok: false, kind: 'error', code: 'failed', message: 'plain'}, ['', null]).message, 'plain');
     });

@@ -94,6 +94,30 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(JSON.stringify(runSync(cache.readLastError())).includes('tok-secret-9'), false);
     }));
 
+    describe('a token in the query of the URL', () => {
+        const failWith = (cache, url, message) => {
+            const http = httpStub(res(404, JSON.stringify({message})));
+            const r = runSync(fetchSnapshot(deps(cache, http, {url, apiKey: 'sk-9876543210zyxw'})));
+            return [r.message, runSync(cache.readLastError()).message];
+        };
+
+        it('is redacted from an answer that quotes the path, the rest kept', withTemp(({cache}) => {
+            const texts = failWith(cache, 'https://h.example/usage?token=abcdefghijklmnop', 'Cannot GET /usage?token=abcdefghijklmnop');
+            assertEqual(texts[0], 'custom provider returned HTTP 404: Cannot GET /usage?token=[key]');
+            assertEqual(texts[1], 'Cannot GET /usage?token=[key]');
+        }));
+
+        it('is redacted when it is quoted percent-decoded', withTemp(({cache}) => {
+            for (const text of failWith(cache, 'https://h.example/usage?token=abcd%2Fefgh%2Bijkl', 'no such token: abcd/efgh+ijkl'))
+                assertEqual(text.endsWith('no such token: [key]'), true, text);
+        }));
+
+        it('never costs a message that does not quote it', withTemp(({cache}) => {
+            for (const text of failWith(cache, 'https://h.example/usage?region=us-east-1x', 'organization disabled'))
+                assertEqual(text.endsWith('organization disabled'), true, text);
+        }));
+    });
+
     it('a 401 never keeps its body', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(401, 'token=do-not-leak')))));
         assertEqual(r.code, 'auth-rejected');
