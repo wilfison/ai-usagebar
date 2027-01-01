@@ -43,6 +43,7 @@ Repository settings, not files, so nothing in the tree keeps them on. What each 
 | Ruleset `main`: no force-push, no deletion; a PR is not required, as the release commit is pushed directly | `/rulesets --jq '.[] \| {name, target, enforcement}'` is `active` |
 | Ruleset `tags` (`v*`): no update, no deletion; creating one is allowed | the same |
 | Secret scanning and push protection | `--jq .security_and_analysis` has both `enabled` |
+| Dependabot security updates | `/automated-security-fixes --jq .enabled` is `true` |
 | Private vulnerability reporting, the form `SECURITY.md` points to | `/private-vulnerability-reporting --jq .enabled` is `true` |
 
 A pushed `v*` tag therefore never moves: when its run fails for something a commit has to fix, the fix goes out under the next version. A run that failed for a passing reason can be re-run on the same tag. The workflow has not yet published a release with immutability on: on the first one, check that `/releases/latest --jq .immutable` is `true` and that it has both assets. They are partial barriers, see the trust model in [update check](/features/update-check.md).
