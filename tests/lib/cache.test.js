@@ -61,6 +61,18 @@ describe('Cache', () => {
             throw new Error('freshPayload(age + 5_000) should return bytes');
     }));
 
+    it('a retry marker further away than a backoff lasts is none, and stays none', withTempCache(() => {
+        const c = new Cache('test');
+        const now = 1_800_000_000_000;
+        const within = {nowMs: now, maxMs: 300_000};
+        runSync(c.writeRetryAfter(now + 300_000));
+        assertEqual(runSync(c.readRetryAfter(null, within)), now + 300_000);
+        runSync(c.writeRetryAfter(now + 3 * 3600 * 1000));
+        assertEqual(runSync(c.readRetryAfter(null, within)), null);
+        assertEqual(runSync(c.readRetryAfter(null, {...within, nowMs: now + 600_000})), null, 'two polls later');
+        assertEqual(runSync(c.readRetryAfter()), now + 3 * 3600 * 1000, 'no limit asked');
+    }));
+
     it('a payload written after the clock went back is not fresh, and its age reads 0', withTempCache(() => {
         const c = new Cache('test');
         runSync(c.writePayload('{}'));

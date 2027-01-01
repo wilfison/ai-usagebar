@@ -52,6 +52,15 @@ describe('fetchSnapshot', () => {
         assertEqual(r.snapshot.session.utilizationPct, 42);
     }));
 
+    it('a backoff armed before the clock went back does not hold the request', withTemp(({cache, credsPath}) => {
+        runSync(cache.writeRetryAfter(Date.now() + 3 * 3600 * 1000));
+        const http = httpStub(res(200, USAGE));
+        const r = runSync(fetchSnapshot({cache, http, credsPath}));
+        assertEqual(http.calls.length, 1);
+        assertEqual(r.ok, true);
+        assertEqual(retryArmed(cache), false);
+    }));
+
     it('live fetch writes cache and returns a fresh snapshot', withTemp(({cache, credsPath}) => {
         const http = httpStub(res(200, USAGE));
         const r = runSync(fetchSnapshot({cache, http, credsPath}));
