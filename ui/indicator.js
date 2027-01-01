@@ -45,7 +45,11 @@ class Indicator extends PanelMenu.Button {
         this.add_child(this._segments.actor);
 
         this._tooltip = new Tooltip();
-        this._scheme = new ShellScheme();
+        this._scheme = new ShellScheme(() => {
+            this._scheme.applyTo(this.menu.box, 'aiusagebar-scheme');
+            this._renderCards(this._cards.ids());
+        });
+        this._scheme.applyTo(this.menu.box, 'aiusagebar-scheme');
 
         // The cards go in above the separator on every (re)build.
         this._cards = new VendorCards(controller, this.menu, {

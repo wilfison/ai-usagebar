@@ -1,4 +1,4 @@
-import {legibleOnDark} from '../lib/theme.js';
+import {legibleOnDark, legibleOnLight} from '../lib/theme.js';
 import {buildRow, buildTextLine, column} from './cardRows.js';
 
 // What the popup's card (vendorSection.js) and the desktop widget draw alike.
@@ -60,8 +60,8 @@ export function tintIcon(icon, color) {
     icon.set_style(color ? `color: ${color};` : null);
 }
 
-// Palette colours are tuned for bars; as text on a dark background they are
-// brightened until readable. A light one keeps them, unless `onLight` maps them.
-export function textColorOn(dark, onLight = color => color) {
-    return dark ? legibleOnDark : onLight;
+// Palette colours are tuned for bars; as text they are brightened on a dark
+// background and darkened on a light one until readable.
+export function textColorOn(dark) {
+    return dark ? legibleOnDark : legibleOnLight;
 }

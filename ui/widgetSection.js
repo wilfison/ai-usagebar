@@ -1,7 +1,6 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import {legibleOnLight} from '../lib/theme.js';
 import {widgetMessage, widgetRows} from '../lib/widget-model.js';
 import {fillBody, fillMessage, markIncident, planText, textColorOn} from './cardBody.js';
 import {column, label, row} from './cardRows.js';
@@ -34,7 +33,7 @@ export class WidgetSection {
 
     // `view` is the controller's cardView().
     render(view, {details, showPace, dark}) {
-        const textColor = textColorOn(dark, legibleOnLight);
+        const textColor = textColorOn(dark);
         const {model, message, stale, incident, incidentColor} = view;
         markIncident({nameLabel: this._label, icon: this._icon},
             {name: this._name, brandColor: this._brandColor, incident, color: textColor(incidentColor)});

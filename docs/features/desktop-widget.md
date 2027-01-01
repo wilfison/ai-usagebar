@@ -81,12 +81,12 @@ The card is inside a container in `global.window_group`: above the wallpaper and
 
 | Variant, wallpaper | Text | Dimmed text | Weakest severity colour |
 | --- | --- | --- | --- |
-| Dark, black | 14.8 | 7.8 | 6.2 |
-| Dark, white | 9.4 | 5.5 | 3.8 |
-| Light, black | 12.6 | 5.3 | 3.1 |
-| Light, white | 14.5 | 5.6 | 3.8 |
+| Dark, black | 14.8 | 7.7 | 7.5 |
+| Dark, white | 9.4 | 5.4 | 4.6 |
+| Light, black | 12.6 | 5.4 | 4.4 |
+| Light, white | 14.5 | 5.7 | 5.2 |
 
-The bounds are 4.5 for text and 3 for the severity colours, which `legibleOnLight()` darkens on the light card. Blurred, the contrast depends on the wallpaper and on Blur my Shell's settings.
+The bounds are 4.5 for text and 3 for the severity colours, which `legibleOnLight()` darkens on the light card. Each variant has its own colour for dimmed text and for the pace marker; the popup has [other targets](/architecture/panel-and-popup.md). Blurred, the contrast depends on the wallpaper and on Blur my Shell's settings.
 
 # Differences from upstream
 

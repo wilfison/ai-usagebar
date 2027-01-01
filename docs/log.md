@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+- The popup's cards are readable in both schemes. Titles and details were at 2.3:1 on the light theme and 4:1 on the dark one, severity colours as text at 2:1 on the light one, and secondary text looked like the rest, as St ignores `opacity` in CSS, in the desktop widget too. Text now has a colour by scheme (`aiusagebar-scheme-dark` and `-light`, set by `ShellScheme.applyTo()`), severity text is mixed until it reaches 4.5:1 against the measured card (`POPUP_CARD`), the pace marker is dark on the light theme, and the popup repaints when the theme changes. Measured live, dark and light. Updated panel and popup and desktop widget.
 - Holding the popup shortcut (`Super+U`) no longer opens and closes the popup over and over: the keybinding ignores key repeat.
 - `getAdapter()` throws for an unknown vendor id. It answered the Anthropic adapter, which hid the mistake and would have read the Claude credentials in its place. Updated vendor adapters.
 - Scrolling over the panel fetches only the vendor it stops on. Each vendor passed on the way was fetched at once. A vendor that joins the poll set through `active-vendor` alone now waits until the scroll has rested for 400 ms; its card and segment still follow at once. `WakeWatch` and the controller share the new `Debounce` (`lib/debounce.js`). Checked live. Updated controller and lifecycle.
