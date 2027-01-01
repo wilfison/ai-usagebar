@@ -141,6 +141,17 @@ describe('checkZipMetadata', () => {
         assertEqual(checkZipMetadata(meta({uuid: UUID, 'version-name': '1.18.0'}), '1.19.0'), 'version');
         assertEqual(checkZipMetadata(meta({uuid: UUID}), '1.19.0'), 'version');
     });
+    for (const [running, disk, zip, expected] of [
+        ['1.0', '1.0', '1.1', null],
+        ['1.0', '1.2', '1.1', 'version'],
+        ['1.0', '1.2', '1.2', null],
+        ['1.0', '1.2', '1.3', null],
+        ['1.0', '1.0', '1.0', 'version'],
+        ['1.0', null, '1.1', null],
+    ]) {
+        it(`running ${running}, ${disk} on disk, zip ${zip} -> ${expected ?? 'installs'}`, () =>
+            assertEqual(checkZipMetadata(meta({uuid: UUID, 'version-name': zip}), running, '51', disk), expected));
+    }
     it('not a JSON object', () => {
         assertEqual(checkZipMetadata('{', '1.19.0'), 'json');
         assertEqual(checkZipMetadata('[1]', '1.19.0'), 'json');

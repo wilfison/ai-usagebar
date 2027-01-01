@@ -139,6 +139,12 @@ describe('Updater.install refusals', () => {
         assertDeepEqual(install(updater), {ok: false, reason: 'checksum'});
         assertEqual(calls.written.length + calls.run.length, 0);
     });
+    it('a newer version already on disk: no subprocess', () => {
+        const {updater, calls, setDisk} = setup();
+        setDisk(meta('10.0.0'));
+        assertDeepEqual(install(updater), {ok: false, reason: 'version'});
+        assertEqual(calls.run.length, 0);
+    });
     it('another uuid, or a version that is not newer: no subprocess', () => {
         const {updater, calls} = setup({zip: fixture('stored.zip')});
         assertDeepEqual(runSync(async () => {
