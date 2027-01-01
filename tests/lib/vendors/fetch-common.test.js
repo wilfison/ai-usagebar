@@ -281,6 +281,13 @@ describe('runFetch: transport failure', () => {
         const r = run(memCache(), {request: () => Promise.resolve([res(200), resTransport()])});
         assertEqual(r.kind, 'loading');
     });
+    it('an answer over the size limit is a recorded error, not loading', () => {
+        const cache = memCache();
+        const tooLarge = {...res(200), error: {kind: 'too_large', message: 'response over 4194304 bytes'}};
+        const r = run(cache, {request: () => Promise.resolve(tooLarge)});
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'failed', message: 'the response is too large'});
+        assertDeepEqual(writes(cache), [['lastError', {code: 'failed', message: 'the response is too large'}]]);
+    });
 });
 
 describe('runFetch: success', () => {
