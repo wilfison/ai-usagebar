@@ -101,7 +101,7 @@ The controller talks to every attached view (`attach` / `detach`), in the order 
 | `onBusy(id, busy)` | a fetch starts or ends | spins the card's refresh button |
 | `onVendorChanged(id)` | a result, a trend step or a context scan landed | repaints that segment and that card |
 | `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
-| `onRepaint()` | settings applied, or a key that only redraws the desktop widget changed | repaints every segment and card |
+| `onRepaint()` | settings applied, a key that only redraws the desktop widget changed, or `repaint()` (the clock format changed) | repaints every segment and card |
 | `onUpdateDue()` | a poll tick, or `update-check-enabled` or `update-install-enabled` changed | runs `UpdateItem.check()` |
 
 The view paints the cards only while the popup is open: a card is not seen in a closed popup and opening it repaints them all, so a callback that lands meanwhile repaints the segments alone.

@@ -9,9 +9,9 @@ import {
     CREDIT_WARNING_MS,
     RESET_MOVE_TOLERANCE_MS,
 } from '../../lib/notify.js';
-import {format as formatCountdown, localDateHm} from '../../lib/countdown.js';
+import {format as formatCountdown} from '../../lib/countdown.js';
 import {Mood} from '../../lib/mood.js';
-import {localTimeHm} from '../../lib/format.js';
+import {localTimeHm, localDateHm} from '../../lib/format.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const NOW = new Date('2026-06-08T12:00:00.000Z');

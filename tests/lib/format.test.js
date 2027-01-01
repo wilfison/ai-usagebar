@@ -5,6 +5,8 @@ import {
     vformat,
     localTimeHm,
     localTimeHms,
+    localDateHm,
+    setNumberLocale,
     formatMoney,
     formatDecimal,
     sanitizeUntrusted,
@@ -86,7 +88,7 @@ describe('formatMoney', () => {
     it('puts the sign ahead of the symbol', () => {
         assertEqual(formatMoney(-5.71), '-$5.71');
         assertEqual(formatMoney(-1.5, 'EUR'), '-€1.50');
-        assertEqual(formatMoney(-12.3, 'XYZ'), '-12.30 XYZ');
+        assertEqual(formatMoney(-12.3, 'XYZ'), '-XYZ\u00a012.30');
     });
 
     it('never renders -$0.00', () => {
@@ -95,16 +97,26 @@ describe('formatMoney', () => {
         assertEqual(formatMoney(-0.004, 'BRL'), 'R$0.00');
     });
 
-    it('maps the known currencies to symbols, JPY keeping two decimals', () => {
+    it('writes each currency its own way', () => {
         assertEqual(formatMoney(3.5, 'USD'), '$3.50');
         assertEqual(formatMoney(3.5, 'EUR'), '€3.50');
         assertEqual(formatMoney(3.5, 'GBP'), '£3.50');
         assertEqual(formatMoney(141.57, 'BRL'), 'R$141.57');
-        assertEqual(formatMoney(1200, 'JPY'), '¥1200.00');
-        assertEqual(formatMoney(20, 'CNY'), '¥20.00');
+        assertEqual(formatMoney(1200, 'JPY'), '¥1,200');
+        assertEqual(formatMoney(20, 'CNY'), 'CN¥20.00');
     });
 
-    it('trails an unknown code', () => assertEqual(formatMoney(12.3, 'XYZ'), '12.30 XYZ'));
+    it('groups thousands, and `digits` overrides the decimals', () => {
+        assertEqual(formatMoney(1234.5), '$1,234.50');
+        assertEqual(formatMoney(0.1234, 'USD', 3), '$0.123');
+        assertEqual(formatMoney(5, null), '$5.00');
+    });
+
+    it('an unknown code leads, a malformed one trails', () => {
+        assertEqual(formatMoney(12.3, 'XYZ'), 'XYZ\u00a012.30');
+        assertEqual(formatMoney(-1234.5, 'CREDITS'), '-1,234.50 CREDITS');
+        assertEqual(formatMoney(-0.001, 'CREDITS'), '0.00 CREDITS');
+    });
 });
 
 describe('sanitizeUntrusted', () => {
@@ -258,7 +270,7 @@ describe('pluralEn', () => {
 
 describe('formatDecimal', () => {
     it('keeps at most two decimals and drops trailing zeros', () => {
-        const cases = [[100, '100'], [0, '0'], [2.5, '2.5'], [1 / 3, '0.33'], [2.0, '2'], [1.05, '1.05'], [1234567, '1234567'], [-2.5, '-2.5']];
+        const cases = [[100, '100'], [0, '0'], [2.5, '2.5'], [1 / 3, '0.33'], [2.0, '2'], [1.05, '1.05'], [1234567, '1,234,567'], [-2.5, '-2.5']];
         for (const [n, text] of cases)
             assertEqual(formatDecimal(n), text);
     });
@@ -266,7 +278,51 @@ describe('formatDecimal', () => {
         assertEqual(formatDecimal(-0.001), '0');
         assertEqual(formatDecimal(-0), '0');
     });
-    it('leaves an exponent alone', () => assertEqual(formatDecimal(1e30), '1e+30'));
+});
+
+// The fixed format is put back after each.
+describe('setNumberLocale', () => {
+    const late = new Date(2026, 0, 8, 20, 36, 7), midnight = new Date(2026, 0, 8, 0, 5, 7);
+    const plain = text => text.replace(/[\u00a0\u202f]/gu, ' ');
+    const inLocale = (format, name, fn) => it(name, () => {
+        setNumberLocale(format);
+        try {
+            fn();
+        } finally {
+            setNumberLocale();
+        }
+    });
+
+    inLocale({locale: 'en-US', hour12: false}, 'en-US, 24 h', () => {
+        assertEqual(localTimeHm(late), '20:36');
+        assertEqual(localTimeHm(midnight), '00:05');
+        assertEqual(localDateHm(late), 'Jan 8, 20:36');
+        assertEqual(localDateHm(midnight), 'Jan 8, 00:05');
+    });
+    inLocale({locale: 'en-US', hour12: true}, 'en-US, 12 h', () => {
+        assertEqual(plain(localTimeHm(late)), '8:36 PM');
+        assertEqual(plain(localTimeHms(late)), '8:36:07 PM');
+        assertEqual(plain(localTimeHm(midnight)), '12:05 AM');
+        assertEqual(plain(localDateHm(late)), 'Jan 8, 8:36 PM');
+    });
+    inLocale({locale: 'pt-BR', hour12: false}, 'pt-BR, 24 h', () => {
+        assertEqual(localTimeHm(late), '20:36');
+        assertEqual(localTimeHms(midnight), '00:05:07');
+        assertEqual(localDateHm(late), '8 de jan., 20:36');
+        assertEqual(localDateHm(midnight), '8 de jan., 00:05');
+        assertEqual(formatMoney(7.5), 'US$\u00a07,50');
+        assertEqual(formatMoney(1234.5, 'BRL'), 'R$\u00a01.234,50');
+        assertEqual(formatMoney(3, 'CREDITS'), '3,00 CREDITS');
+        assertEqual(formatDecimal(62500.25), '62.500,25');
+    });
+    inLocale({locale: 'en-US', dateLocale: 'pt-BR', hour12: false}, 'the dates may have a locale of their own', () => {
+        assertEqual(localDateHm(late), '8 de jan., 20:36');
+        assertEqual(formatMoney(7.5), '$7.50');
+    });
+    it('no argument goes back to the fixed format', () => {
+        assertEqual(localTimeHm(late), '20:36');
+        assertEqual(formatMoney(7.5), '$7.50');
+    });
 });
 
 system.exit(summary());

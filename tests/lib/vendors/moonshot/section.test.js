@@ -25,7 +25,7 @@ describe('buildSection (moonshot)', () => {
     it('a tank adds the consumption bar', () => {
         const m = buildSection({balance: 50, voucher: 0, cash: 50, currency: 'CNY', tank: {limit: 200, pct: 75}}, META, renderCtx({now: NOW, theme}));
         assertEqual(m.rows[1].pct, 75);
-        assertEqual(m.rows[1].subLine, '75% of ¥200.00 used (¥50.00 left)');
+        assertEqual(m.rows[1].subLine, '75% of CN¥200.00 used (CN¥50.00 left)');
     });
 });
 

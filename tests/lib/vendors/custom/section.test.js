@@ -33,6 +33,13 @@ describe('buildSection (custom)', () => {
         assertEqual(m.rows[3].text, 'Region: eu');
     });
 
+    it('a text is worded here: money, a number or what was sent', () => {
+        const row = text => buildSection({...snapshot(), texts: [{label: 'X', ...text}]}, META, renderCtx({now: NOW, theme})).rows[3].text;
+        assertEqual(row({value: 7, currency: 'USD'}), 'X: $7.00');
+        assertEqual(row({value: 0.125, currency: null}), 'X: 0.13');
+        assertEqual(row({value: 'true', currency: null}), 'X: true');
+    });
+
     it('the subtitle carries the footnote and the reset clock', () =>
         assertEqual(m.rows[0].subtitle, `12 of 100 · Resets in 1h 00m · ${resetClock(new Date(NOW.getTime() + HOUR), NOW)}`));
 
