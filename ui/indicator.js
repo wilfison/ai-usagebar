@@ -56,10 +56,10 @@ class Indicator extends PanelMenu.Button {
             tooltip: this._tooltip, scheme: this._scheme, vendorMark, emptyState: new EmptyState(extensionPath, openPreferences),
         });
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._actions = new ActionBar(this._tooltip, extensionPath, [
-            {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},
-            {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: openPreferences},
-        ]);
+        this._actions = new ActionBar(this._tooltip, extensionPath, {
+            refresh: {iconName: 'view-refresh-symbolic', label: _('Refresh all'), onClick: () => controller.refreshAll().catch(warnOnFailure('refresh all'))},
+            preferences: {iconName: 'preferences-system-symbolic', label: _('Preferences'), onClick: openPreferences},
+        });
         this.menu.addMenuItem(this._actions.item);
         this._update = new UpdateItem(version, this._cancellable, updates);
         this.menu.addMenuItem(this._update.item);
@@ -78,7 +78,7 @@ class Indicator extends PanelMenu.Button {
             if (open)
                 this._onPopupOpen();
             else
-                this._tooltip.hide();
+                this._onPopupClose();
         }, this);
 
         controller.attach(this);
@@ -87,8 +87,10 @@ class Indicator extends PanelMenu.Button {
 
     // --- What the controller reports ---
 
-    onBusy(id, busy) {
-        this._cards.setBusy(id, busy);
+    // Comes on every poll too. A closed popup catches up when it opens.
+    onBusy() {
+        if (this.menu.isOpen)
+            this._updateStatus();
     }
 
     onVendorChanged(id) {
@@ -134,12 +136,17 @@ class Indicator extends PanelMenu.Button {
         this._updateStatus();
     }
 
-    // The footer shows the most recent successful fetch among the cards and
-    // the mascot in the mood of the one nearest to its limit.
+    // What is in flight, on the cards and the footer, which otherwise shows the
+    // most recent successful fetch among the cards, beside the mascot in the
+    // mood of the one nearest to its limit.
     _updateStatus() {
         const ids = this._cards.ids();
+        this._cards.syncBusy();
+        const busy = ids.some(id => this._controller.isBusy(id));
         const latest = this._controller.latestFetch(ids);
-        this._actions.setStatus(latest ? footerRow({fetchedAt: latest}, _).text : '', shownMood(this._controller, ids));
+        const updated = latest ? footerRow({fetchedAt: latest}, _).text : '';
+        this._actions.setBusy(busy);
+        this._actions.setStatus(busy ? _('Refreshing…') : updated, shownMood(this._controller, ids));
     }
 
     vfunc_scroll_event(event) {
@@ -181,6 +188,11 @@ class Indicator extends PanelMenu.Button {
         this.onRepaint();
         this._controller.rescanActivity().catch(warnOnFailure('session activity'));
         this._update.refresh().catch(warnOnFailure('update item'));
+    }
+
+    _onPopupClose() {
+        this._tooltip.hide();
+        this._cards.syncBusy();
     }
 
     // Runs on any destroy, from JS or from the shell tearing the panel down,

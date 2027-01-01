@@ -78,8 +78,10 @@ export class VendorCards {
         }
     }
 
-    setBusy(id, busy) {
-        this._cards.get(id)?.setBusy(busy);
+    // A closed popup has no spinner, whatever is in flight.
+    syncBusy() {
+        for (const [id, card] of this._cards)
+            card.setBusy(this._menu.isOpen && this._controller.isBusy(id));
     }
 
     render(id) {

@@ -3,7 +3,9 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {popupRows} from '../lib/card-model.js';
 import {fillBody, fillMessage, markIncident, planText, tintIcon} from './cardBody.js';
 import {column, label} from './cardRows.js';
-import {iconButton, setButtonBusy} from './tooltip.js';
+import {iconButton, setButtonSpinning} from './tooltip.js';
+
+const REFRESH_ICON = 'view-refresh-symbolic';
 
 // One provider in the popup: an expandable header (logo, name, plan, refresh)
 // over a rounded body repainted on every render. It owns no prose: every
@@ -24,7 +26,7 @@ export class VendorCard {
         this._plan = label('', {styleClass: 'aiusagebar-dim aiusagebar-vendor-plan'});
         this.item.insert_child_above(this._plan, this.item.label);
         this._refresh = iconButton(tooltip, {
-            iconName: 'view-refresh-symbolic',
+            iconName: REFRESH_ICON,
             label: refreshLabel,
             onClick: onRefresh,
             tooltipText: () => (this._updated ? `${refreshLabel}\n${this._updated}` : refreshLabel),
@@ -44,9 +46,10 @@ export class VendorCard {
             {name: this._name, brandColor: this._brandColor, incident, color});
     }
 
-    // The header button is held while this vendor's fetch is in flight.
+    // The header button is held, with a spinner, while this vendor's fetch is in
+    // flight. False once the popup closes, whatever the fetch does.
     setBusy(busy) {
-        setButtonBusy(this._refresh, busy);
+        setButtonSpinning(this._refresh, REFRESH_ICON, busy);
     }
 
     setPlan(plan) {

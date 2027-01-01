@@ -98,7 +98,7 @@ The controller talks to every attached view (`attach` / `detach`), in the order 
 
 | Call | When | What the Indicator does |
 | --- | --- | --- |
-| `onBusy(id, busy)` | a fetch starts or ends | spins the card's refresh button |
+| `onBusy(id, busy)` | a fetch starts or ends | with the popup open, spins the card's refresh button and updates the footer |
 | `onVendorChanged(id)` | a result, a trend step or a context scan landed | repaints that segment and that card |
 | `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
 | `onRepaint()` | settings applied, a key that only redraws the desktop widget changed, or `repaint()` (the clock format changed) | repaints every segment and card |
