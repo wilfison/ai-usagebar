@@ -4,8 +4,8 @@ title: Secrets and the keyring
 description: Inline API keys and the custom extra headers live in the user's keyring (libsecret), with GSettings naming them; plain text only when there is no keyring.
 tags: [pure-modules, gnome-shell]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-13T18:30:00Z
+  by: claude/opus-5-6
+  at: 2027-01-01T19:27:56Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -42,6 +42,14 @@ A GSettings string is plain text in dconf, readable by any process of the user a
 
 The secrets are what each vendor descriptor lists in `META.secrets`: every inline `<id>-api-key`, `openrouter-management-key` and `custom-extra-headers`.[^secrets] Anthropic and OpenAI read the CLIs' own credential files and have none. `tests/lib/vendors/meta.test.js` checks each listed key against the schema.
 
+# Which place to prefer
+
+1. **The keyring**: encrypted on disk, and only read while the session is unlocked.
+2. **An environment variable**: out of dconf, but every app the shell opens inherits it and, set in `~/.config/environment.d/`, so do the systemd user services; that file is plain text too. For a key a tool already needs in the environment.
+3. **Plain text in dconf**: only what is left without a keyring. Any process of the user reads it, and it ends up in a `dconf dump` kept as a backup.
+
+This is what to recommend, not the order a key is looked up in, where the variable wins (below).
+
 # Reading
 
 `secretSettings(settings, secrets)` wraps the settings so `get_string()` of a secret key answers the keyring value when the setting itself is empty; `readConfig()`, the adapters, `resolveApiKey()` and auto-enable read through it unchanged.[^secrets] A non-empty setting wins: it is the newer write (the plain-text fallback, or `dconf write`).
@@ -68,7 +76,9 @@ On every enable, before the first read, `migrateSecrets()` moves each secret sti
 
 # Preferences
 
-The prefs window keeps the secret fields through one `SecretFields` (`prefs/secret-fields.js`) instead of binding them to GSettings.[^fields] A key row, and the extra headers editor once its text is valid, save after a short pause in typing. Writes run one at a time, as each edits the `keyring-secrets` list. Closing the window does not wait for them: the application is held until they are written. A keyring write lists the key, clears the setting and bumps `keyring-revision`, which the running extension watches; a field follows a change made elsewhere (a reset, another window) unless it has a write waiting. A refused write after the window is gone is not taken for a missing keyring, so it never falls back to plain text. With no keyring, or a write it refuses, the value goes to GSettings and the row shows a warning icon; the custom extra headers editor says the same under it when it is opened with no keyring.[^json-editor] A locked keyring leaves the field read-only with a lock icon.[^secret-rows] "Reset all settings" drops pending writes and clears the keyring copies before resetting the keys; copies a locked keyring keeps stay listed in `keyring-secrets`, so none is left behind unnamed.
+The prefs window keeps the secret fields through one `SecretFields` (`prefs/secret-fields.js`) instead of binding them to GSettings.[^fields] A key row, and the extra headers editor once its text is valid, save after a short pause in typing. Writes run one at a time, as each edits the `keyring-secrets` list. Closing the window does not wait for them: the application is held until they are written. A keyring write lists the key, clears the setting and bumps `keyring-revision`, which the running extension watches; a field follows a change made elsewhere (a reset, another window) unless it has a write waiting. A refused write after the window is gone is not taken for a missing keyring, so it never falls back to plain text. A window opened with no keyring shows a banner over every page, "No keyring available: API keys are stored as plain text in dconf." (`plainTextBanner()`); it keeps the state read then, so a write refused later is told by the row's icon alone. With no keyring, or a write it refuses, the value goes to GSettings and the row shows a warning icon; the custom extra headers editor says the same under it when it is opened with no keyring.[^json-editor] A locked keyring leaves the field read-only with a lock icon.[^secret-rows] "Reset all settings" drops pending writes and clears the keyring copies before resetting the keys; copies a locked keyring keeps stay listed in `keyring-secrets`, so none is left behind unnamed.
+
+The custom provider's URL is not a secret: it stays in GSettings, as with a locked keyring a provider without a key would stop working, and a token in its query is stored in plain text. The custom page says so while the URL has a query.
 
 # Removing them
 

@@ -53,7 +53,7 @@ describe('httpErrorRow', () => {
     });
 
     it('server error (>= 500) uses red + server icon', () => {
-        const row = httpErrorRow({lastError: {code: 'http', status: 503, message: 'down'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 503, detail: 'down'}}, theme);
         assertEqual(row.kind, 'http-error');
         assertEqual(row.icon, ICON_ERR_SERVER);
         assertEqual(row.color, theme.red);
@@ -63,7 +63,7 @@ describe('httpErrorRow', () => {
     });
 
     it('client error (< 500) uses orange + client icon', () => {
-        const row = httpErrorRow({lastError: {code: 'http', status: 404, message: 'nope'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 404, detail: 'nope'}}, theme);
         assertEqual(row.icon, ICON_ERR_CLIENT);
         assertEqual(row.color, theme.orange);
         assertEqual(row.status, 'HTTP 404');
@@ -71,12 +71,18 @@ describe('httpErrorRow', () => {
 
     it('wraps a long body to multiple lines', () => {
         const body = 'the quick brown fox jumps over the lazy dog again and again';
-        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: body}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, detail: body}}, theme);
         assertEqual(row.lines.length > 1, true);
     });
 
+    it('an empty message leaves the status alone, with no blank line', () => {
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, detail: ''}}, theme);
+        assertEqual(row.status, 'HTTP 500');
+        assertDeepEqual(row.lines, []);
+    });
+
     it('injected translator localizes the status label', () => {
-        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: 'x'}}, theme, bracket);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, detail: 'x'}}, theme, bracket);
         assertEqual(row.status, '[HTTP 500]');
     });
 });
@@ -102,10 +108,10 @@ describe('rate-limited backoff', () => {
 
 describe('auth-rejected', () => {
     it('a 401/403 lastError shows the translated notice and never its body', () => {
-        const row = httpErrorRow({lastError: {code: 'http', status: 401, message: '{"access_token":"secret"}'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 401, detail: '{"access_token":"secret"}'}}, theme);
         assertEqual(row.status, 'HTTP 401: authentication rejected; credentials may be missing, expired, or invalid');
         assertDeepEqual(row.lines, []);
-        assertEqual(httpErrorRow({lastError: {code: 'http', status: 403, message: 'x'}}, theme, bracket).status,
+        assertEqual(httpErrorRow({lastError: {code: 'http', status: 403, detail: 'x'}}, theme, bracket).status,
             '[HTTP 403: authentication rejected; credentials may be missing, expired, or invalid]');
     });
 
@@ -117,7 +123,7 @@ describe('auth-rejected', () => {
     });
 
     it('other bodies are sanitized at render', () => {
-        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: 'bad‮gateway'}}, theme);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, detail: 'bad‮gateway'}}, theme);
         assertDeepEqual(row.lines, ['badgateway']);
     });
 
@@ -136,8 +142,14 @@ describe('errorText: invalid mapping', () => {
 describe('errorText / httpErrorRow: translated prose', () => {
     it('the key-echo note is translated, as a message and as a body', () => {
         assertEqual(errorText({ok: false, kind: 'error', message: PARTIAL_ECHO_NOTE}, bracket), `[${PARTIAL_ECHO_NOTE}]`);
-        const row = httpErrorRow({lastError: {code: 'http', status: 500, message: PARTIAL_ECHO_NOTE}}, theme, bracket);
+        const row = httpErrorRow({lastError: {code: 'http', status: 500, detail: PARTIAL_ECHO_NOTE}}, theme, bracket);
         assertEqual(row.lines.join(' '), `[${PARTIAL_ECHO_NOTE}]`);
+    });
+    it('the provider\'s reason follows our text, and a note in its place keeps the status', () => {
+        const e = {ok: false, kind: 'error', code: 'http', status: 500, message: 'request failed (HTTP 500)'};
+        assertEqual(errorText({...e, detail: 'no credits'}, bracket), 'request failed (HTTP 500): no credits');
+        assertEqual(errorText({...e, detail: PARTIAL_ECHO_NOTE}, bracket), `request failed (HTTP 500): [${PARTIAL_ECHO_NOTE}]`);
+        assertEqual(errorText({...e, detail: ''}, bracket), 'request failed (HTTP 500)');
     });
     it('a signed-out credentials file names the login command', () =>
         assertEqual(errorText({ok: false, kind: 'error', code: NO_ACCESS_TOKEN, loginCommand: 'claude', message: 'x'}, bracket),

@@ -4,8 +4,8 @@ title: OpenAI (Codex)
 description: 5h and weekly Codex usage from the ChatGPT backend, using the Codex CLI OAuth credentials.
 tags: [oauth, vendors]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-13T02:06:23Z
+  by: claude/opus-5-6
+  at: 2027-01-01T19:23:41Z
 sources:
   - id: main
     title: lib/vendors/openai/main.js
@@ -20,7 +20,7 @@ sources:
 
 # Overview
 
-Reads `~/.codex/auth.json` (OAuth) and calls `https://chatgpt.com/backend-api/wham/usage`, plus `wham/rate-limit-reset-credits` when reset credits are available (an optional detail whose failure never reaches the user); the token refresh goes to `https://auth.openai.com/oauth/token` (`lib/oauth/openai.js`, JWT helpers in `lib/oauth/jwt.js`).[^main] The refreshed tokens are merged into the file under the same two guards as [Anthropic](/vendors/anthropic.md)'s: an unreadable file falls back to the object read at the start of the fetch, and a file holding a newer refresh token is left alone. A token endpoint that rejects the stored refresh token with a 4xx other than 408 and 429 (401 `refresh_token_reused`, 400 "Refresh token expired") does not stop the fetch: its error is cleared and the usage request goes out with the current access token, as for [Anthropic](/vendors/anthropic.md). A 408, 429 or 5xx still stops before usage, as a plain HTTP error: the login may be fine, so the card does not ask to sign in again.[^main]
+Reads `~/.codex/auth.json` (OAuth) and calls `https://chatgpt.com/backend-api/wham/usage`, plus `wham/rate-limit-reset-credits` when reset credits are available (an optional detail whose failure never reaches the user); the token refresh goes to `https://auth.openai.com/oauth/token` (`lib/oauth/openai.js`, JWT helpers in `lib/oauth/jwt.js`).[^main] The refreshed tokens are merged into the file under the same two guards as [Anthropic](/vendors/anthropic.md)'s: an unreadable file falls back to the object read at the start of the fetch, and a file holding a newer refresh token is left alone. A symlinked file is written through the link, as there. A token endpoint that rejects the stored refresh token with a 4xx other than 408 and 429 (401 `refresh_token_reused`, 400 "Refresh token expired") does not stop the fetch: its error is cleared and the usage request goes out with the current access token, as for [Anthropic](/vendors/anthropic.md). A 408, 429 or 5xx still stops before usage, as a plain HTTP error: the login may be fine, so the card does not ask to sign in again.[^main]
 
 Shows 5h and weekly usage, code review, credits (a count, not dollars) and banked resets.[^section] A Business account can also report its own spending cap (`spend_control.individual_limit`): an *Individual limit* row with the share used and its reset, no pace, as the cap has no window length. It counts in the severity, the peak, the [notifications](/features/notifications.md) and the [usage trend](/features/usage-trend.md) like a window; upstream leaves it out of its notifications, but here every popup window row is a notify row, which the trend line matches on. With no 5h or 7d window it replaces the "no usage windows" row and fills `{session_pct}` / `{session_reset}`, so the default label shows it. A share over 100 reads 100. A negative or non-numeric one is dropped beside any other reading (a window, code review, a named limit), which it never costs, and is a schema error when the cap is the account's only reading. Credits stated with no balance to show are hidden.[^section] Snapshot `CACHE_VERSION` is 6, bound to the ChatGPT user and workspace, so a new `codex login` never shows the previous account's usage while a token refresh keeps the cache ([cache](/architecture/cache.md)). While `status.openai.com` flags Codex in ChatGPT Desktop or Login, the card carries the [provider status](/features/provider-status.md) mark.
 

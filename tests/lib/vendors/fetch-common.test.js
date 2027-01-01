@@ -111,15 +111,21 @@ describe('recordHttpError', () => {
         assertDeepEqual(r, {ok: false, kind: 'error', code: 'auth-rejected', status: 401, message: 'HTTP 401: authentication rejected'});
 
         const r500 = runSync(recordHttpError(cache, 500, 'down', 'usage request failed (HTTP 500)', {retryScope: 'S'}));
-        assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, message: 'down'}]);
-        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, message: 'usage request failed (HTTP 500)'});
+        assertDeepEqual(cache.log[1], ['lastError', {code: 'http', status: 500, detail: 'down'}]);
+        assertDeepEqual(r500, {ok: false, kind: 'error', code: 'http', status: 500, detail: 'down', message: 'usage request failed (HTTP 500)'});
+    });
+
+    it('an answer with no message leaves the vendor text alone', () => {
+        const r = runSync(recordHttpError(memCache(), 500, '<html>x</html>', 'usage request failed (HTTP 500)'));
+        assertEqual(r.message, 'usage request failed (HTTP 500)');
+        assertEqual('detail' in r, false);
     });
 
     it('a 429 arms the backoff for the scope, then records the error; nothing else does', () => {
         const cache = memCache();
         const now = new Date(1_800_000_000_000);
         runSync(recordHttpError(cache, 429, 'slow', 'm', {retryScope: 'S', now}));
-        assertDeepEqual(cache.log, [['retryAfter', now.getTime() + RETRY_AFTER_MS, 'S'], ['lastError', {code: 'http', status: 429, message: 'slow'}]]);
+        assertDeepEqual(cache.log, [['retryAfter', now.getTime() + RETRY_AFTER_MS, 'S'], ['lastError', {code: 'http', status: 429, detail: 'slow'}]]);
         const other = memCache();
         runSync(recordHttpError(other, 503, 'down', 'm', {now}));
         assertEqual(other.log.some(e => e[0] === 'retryAfter'), false);
@@ -350,11 +356,11 @@ describe('runFetch: success', () => {
 });
 
 describe('runFetch: HTTP error', () => {
-    it('marks stale, records the body and names the status', () => {
+    it('marks stale, records the message and names the status', () => {
         const cache = memCache();
         const r = run(cache, {request: () => Promise.resolve(res(503, 'busy'))});
-        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 503, message: 'busy'}]]);
-        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, message: 'request failed (HTTP 503)'});
+        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 503, detail: 'busy'}]]);
+        assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status: 503, detail: 'busy', message: 'request failed (HTTP 503)'});
     });
     it('a 401 keeps only the status', () => {
         const cache = memCache();
@@ -366,15 +372,12 @@ describe('runFetch: HTTP error', () => {
         const r = run(memCache(), {request: () => Promise.resolve([res(200), res(404, 'a'), res(500, 'b')])});
         assertEqual(r.status, 404);
     });
-    it('httpErrorBody replaces what is recorded', () => {
+    it('keepErrorBody: false leaves nothing of the body, recorded or shown', () => {
         const cache = memCache();
-        run(cache, {request: () => Promise.resolve(res(500, 'raw')), httpErrorBody: () => 'generic'});
-        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: 'generic'}]);
-    });
-    it('keepErrorBody: false records the message, never the body', () => {
-        const cache = memCache();
-        run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
-        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500, message: 'request failed (HTTP 500)'}]);
+        const r = run(cache, {request: () => Promise.resolve(res(500, 'raw')), keepErrorBody: false});
+        assertDeepEqual(writes(cache)[0], ['lastError', {code: 'http', status: 500}]);
+        assertEqual(r.message, 'request failed (HTTP 500)');
+        assertEqual('detail' in r, false);
     });
     it('classifyStatus names a status, in the result and the record', () => {
         const cache = memCache();
@@ -409,7 +412,7 @@ describe('vendorFetch', () => {
             order.push('start');
             await Promise.resolve();
             order.push('end');
-            await deps.cache.writeLastError({code: 'http', status: 500, message: `echo ${deps.apiKey}`});
+            await deps.cache.writeLastError({code: 'http', status: 500, detail: `echo ${deps.apiKey}`});
             return {ok: false, kind: 'error', code: 'failed', message: `bad ${deps.apiKey}`};
         };
         const fetch = vendorFetch('zz', deps => [deps.apiKey], doFetch);
@@ -432,10 +435,10 @@ describe('vendorFetch', () => {
         const fetch = vendorFetch('zz', () => [], async deps => {
             deps.secrets.push('tok-read-from-disk');
             await deps.cache.writeLastError({code: 'failed', message: 'saw tok-read-from-disk'});
-            return {ok: true, stale: true, snapshot: {}, lastError: {code: 'http', status: 500, message: 'tok-read-from-disk'}};
+            return {ok: true, stale: true, snapshot: {}, lastError: {code: 'http', status: 500, detail: 'tok-read-from-disk'}};
         });
         const r = runSync(fetch({cache}));
-        assertEqual(r.lastError.message, '[key]');
+        assertEqual(r.lastError.detail, '[key]');
         assertDeepEqual(cache.log, [['lastError', {code: 'failed', message: 'saw [key]'}]]);
     });
 });

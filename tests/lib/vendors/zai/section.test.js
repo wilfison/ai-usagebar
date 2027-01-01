@@ -42,7 +42,7 @@ describe('buildSection (zai)', () => {
 
     it('appends an http-error row before the footer', () => {
         const s = {plan: 'GLM Coding Pro', session: win(42, 120, SESSION_MS), weekly: null, mcp: null};
-        const meta = {stale: true, lastError: {code: 'http', status: 401, message: 'Unauthorized'}, fetchedAt: NOW};
+        const meta = {stale: true, lastError: {code: 'http', status: 401, detail: 'Unauthorized'}, fetchedAt: NOW};
         const m = buildSection(s, meta, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'http-error', 'footer']);
         assertEqual(m.rows[1].code, 'http');

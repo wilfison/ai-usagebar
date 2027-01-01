@@ -161,10 +161,10 @@ gh run list --workflow=release.yml --limit 1
 gh release view v<version-name>
 ```
 
-If the run failed, report the failing step. After a fix lands on `main`, the
-tag has to move to the fixed commit before the workflow is re-run (`gh workflow
-run release.yml -f ref=v<version-name>`); ask the user before moving a pushed
-tag.
+If the run failed, report the failing step. A passing failure (network, runner)
+is re-run on the same tag: `gh workflow run release.yml -f ref=v<version-name>`.
+When a commit has to fix it, release the next patch version: a ruleset blocks
+moving or deleting a pushed `v*` tag, and a published release cannot change.
 
 ## Quick reference: the whole flow
 

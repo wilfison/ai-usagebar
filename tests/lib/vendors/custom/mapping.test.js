@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    validateMapping, mappingKey, providerName, urlProblem, isHeaderName, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
+    validateMapping, mappingKey, providerName, urlProblem, urlQuerySecrets, urlHasQuery, isHeaderName, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
     DEFAULT_AUTH_HEADER,
 } from '../../../../lib/vendors/custom/mapping.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
@@ -81,6 +81,46 @@ describe('urlProblem', () => {
     it('never echoes the URL', () => {
         assertEqual(urlProblem('https://secret:pw@example.com', false).includes('secret'), false);
     });
+});
+
+describe('urlQuerySecrets', () => {
+    const CASES = [
+        ['one value', 'https://h.example/u?token=abcdefghijkl', ['abcdefghijkl']],
+        ['two values', 'https://h.example/u?key=abcdefghijkl&team=mnopqrstuv', ['abcdefghijkl', 'mnopqrstuv']],
+        ['a repeated value, once', 'https://h.example/u?a=abcdefgh&b=abcdefgh', ['abcdefgh']],
+        ['a short value is left out', 'https://h.example/u?page=2&k=abcdefg', []],
+        ['a value with an = in it', 'https://h.example/u?t=abcdefgh==', ['abcdefgh==', 'abcdefgh%3D%3D']],
+        ['a query with no =', 'https://h.example/u?abcdefghijkl', ['abcdefghijkl']],
+        ['a bare token beside a pair', 'https://h.example/u?abcdefghijkl&page=2', ['abcdefghijkl']],
+        ['a percent-encoded value, both forms', 'https://h.example/u?t=abcd%2Fefgh%3D', ['abcd%2Fefgh%3D', 'abcd/efgh=']],
+        ['lower-case escapes, sent in upper case', 'https://h.example/u?t=abcd%2fefgh', ['abcd%2fefgh', 'abcd%2Fefgh', 'abcd/efgh']],
+        ['a +, which a form reads as a space', 'https://h.example/u?t=abcd+efgh', ['abcd+efgh', 'abcd efgh', 'abcd%2Befgh']],
+        ['a bare token with its padding', 'https://h.example/u?dG9rZW4xMjM0==', ['dG9rZW4xMjM0==', 'dG9rZW4xMjM0%3D%3D']],
+        ['a decoded form too short to redact', 'https://h.example/u?t=%41%42%43', ['%41%42%43']],
+        ['a non-ASCII character beside a reserved one', 'https://h.example/u?t=ab/cdçefgh', ['ab/cdçefgh', 'ab/cd%C3%A7efgh', 'ab%2Fcd%C3%A7efgh']],
+        ['an escape of a plain character, sent decoded', 'https://h.example/u?t=abcd%7eef%2fgh', ['abcd%7eef%2fgh', 'abcd~ef%2Fgh', 'abcd~ef/gh']],
+        ['a malformed %', 'https://h.example/u?t=abcdefgh%zz', ['abcdefgh%zz']],
+        ['no query', 'https://h.example/usage/abcdefghijkl', []],
+        ['a lone ?', 'https://h.example/u?', []],
+        ['a ? in the fragment', 'https://h.example/u#frag?t=abcdefghijkl', []],
+        ['a fragment after the query', 'https://h.example/u?t=abcdefgh#ijklmnopqr', ['abcdefgh']],
+        ['no URL', null, []],
+    ];
+    for (const [name, url, expected] of CASES)
+        it(name, () => assertDeepEqual(urlQuerySecrets(url), expected));
+});
+
+describe('urlHasQuery', () => {
+    for (const [url, expected] of [
+        ['https://h.example/u?a=b', true],
+        ['https://h.example/u?token', true],
+        ['https://h.example/u?', false],
+        ['https://h.example/u?#frag', false],
+        ['https://h.example/u#frag?x', false],
+        ['https://h.example/u', false],
+        ['', false],
+    ])
+        it(`${url || 'an empty URL'} -> ${expected}`, () => assertEqual(urlHasQuery(url), expected));
 });
 
 describe('parseExtraHeaders', () => {

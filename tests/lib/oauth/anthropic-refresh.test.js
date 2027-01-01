@@ -83,22 +83,13 @@ describe('refresh', () => {
         assertDeepEqual(res, {ok: false, kind: 'http', status: 400, body: 'Refresh token expired'});
     });
 
-    it('HTTP 400 with unrecognized body → Refresh failed', () => {
+    it('HTTP 400 with unrecognized body → empty body', () => {
         const http = stub({
             status: 400, headers: {}, error: null,
             bodyBytes: utf8('{"unknown":"shape"}'),
         });
         const res = runSync(refresh(http, 'rt'));
-        assertDeepEqual(res, {ok: false, kind: 'http', status: 400, body: 'Refresh failed'});
-    });
-
-    it('HTTP 503 with unrecognized body → Invalid refresh response', () => {
-        const http = stub({
-            status: 503, headers: {}, error: null,
-            bodyBytes: utf8('{"unknown":"shape"}'),
-        });
-        const res = runSync(refresh(http, 'rt'));
-        assertDeepEqual(res, {ok: false, kind: 'http', status: 503, body: 'Invalid refresh response'});
+        assertDeepEqual(res, {ok: false, kind: 'http', status: 400, body: ''});
     });
 
     it('transport failure surfaces as kind=transport', () => {

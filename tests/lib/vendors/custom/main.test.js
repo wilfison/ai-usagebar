@@ -4,6 +4,7 @@ import {parseUsage, codec, targetKey} from '../../../../lib/vendors/custom/parse
 import {requestHeaders, requestKey} from '../../../../lib/vendors/custom/mapping.js';
 import {fetchSnapshot} from '../../../../lib/vendors/custom/main.js';
 import {customAdapter, looksLikeToken} from '../../../../lib/vendors/custom/adapter.js';
+import {errorText} from '../../../../lib/vendors/error-text.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {runSync, httpStub, res, backdate, withCacheHome, describeKeyBoundCache, retryArmed} from '../../../_harness.js';
 
@@ -78,13 +79,13 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(stale.snapshot.plan, 'Seed');
     }));
 
-    it('an HTTP error body is sanitized and capped at 200 characters', withTemp(({cache}) => {
+    it('an HTTP error text is sanitized and capped at 300 characters', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(500, `boom \u001b[31m${'x'.repeat(400)}`)))));
         assertEqual(r.ok, false);
         const err = runSync(cache.readLastError());
         assertEqual(err.status, 500);
-        assertEqual(err.message.length <= 200, true);
-        assertEqual(err.message.includes('\u001b'), false);
+        assertEqual(err.detail.length, 300);
+        assertEqual(err.detail.includes('\u001b'), false);
     }));
 
     it('an extra header value echoed in an error body is redacted', withTemp(({cache}) => {
@@ -94,10 +95,34 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(JSON.stringify(runSync(cache.readLastError())).includes('tok-secret-9'), false);
     }));
 
+    describe('a token in the query of the URL', () => {
+        const failWith = (cache, url, message) => {
+            const http = httpStub(res(404, JSON.stringify({message})));
+            const r = runSync(fetchSnapshot(deps(cache, http, {url, apiKey: 'sk-9876543210zyxw'})));
+            return [errorText(r), runSync(cache.readLastError()).detail];
+        };
+
+        it('is redacted from an answer that quotes the path, the rest kept', withTemp(({cache}) => {
+            const texts = failWith(cache, 'https://h.example/usage?token=abcdefghijklmnop', 'Cannot GET /usage?token=abcdefghijklmnop');
+            assertEqual(texts[0], 'custom provider returned HTTP 404: Cannot GET /usage?token=[key]');
+            assertEqual(texts[1], 'Cannot GET /usage?token=[key]');
+        }));
+
+        it('is redacted when it is quoted percent-decoded', withTemp(({cache}) => {
+            for (const text of failWith(cache, 'https://h.example/usage?token=abcd%2Fefgh%2Bijkl', 'no such token: abcd/efgh+ijkl'))
+                assertEqual(text.endsWith('no such token: [key]'), true, text);
+        }));
+
+        it('never costs a message that does not quote it', withTemp(({cache}) => {
+            for (const text of failWith(cache, 'https://h.example/usage?region=us-east-1x', 'organization disabled'))
+                assertEqual(text.endsWith('organization disabled'), true, text);
+        }));
+    });
+
     it('a 401 never keeps its body', withTemp(({cache}) => {
         const r = runSync(fetchSnapshot(deps(cache, httpStub(res(401, 'token=do-not-leak')))));
         assertEqual(r.code, 'auth-rejected');
-        assertEqual(runSync(cache.readLastError()).message, undefined);
+        assertEqual(runSync(cache.readLastError()).detail, undefined);
     }));
 });
 

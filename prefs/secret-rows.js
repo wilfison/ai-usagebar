@@ -14,6 +14,16 @@ export function keyringNote(state) {
     return null;
 }
 
+// Over every page when the window opened with no keyring: a fact of the
+// session, not of one field.
+export function plainTextBanner(secrets) {
+    const banner = new Adw.Banner({title: _('No keyring available: API keys are stored as plain text in dconf.')});
+    secrets.state().then(state => {
+        banner.revealed = state === KeyringState.UNAVAILABLE;
+    }).catch(e => console.warn(`ai-usagebar: reading the keyring state failed: ${e.message}`));
+    return banner;
+}
+
 function noteIcon(note) {
     return new Gtk.Image({icon_name: note.icon, tooltip_text: note.text, css_classes: [note.css], valign: Gtk.Align.CENTER});
 }

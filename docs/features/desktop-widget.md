@@ -5,7 +5,7 @@ description: An optional card on the desktop with the usage of every enabled ven
 tags: [gnome-shell, polling]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:48:00Z
+  at: 2027-01-01T19:20:37Z
 sources:
   - id: widget
     title: ui/desktopWidget.js
@@ -54,7 +54,7 @@ The first header holds **Refresh now**, which fetches every enabled vendor and i
 | Vendor without any (OpenRouter, DeepSeek, Moonshot, Grok) | Its rows, as there is nothing else to show | The whole card |
 | Plan | Hidden | Beside the name |
 | Claude Code sessions | Hidden | Shown, their activity read again once a minute |
-| HTTP error | The status alone | The status and the response body |
+| HTTP error | The status alone | The status and the provider's message |
 | Failure with a text of free form (`FAILED`) | "Refresh failed: see the popup" | The text |
 
 A vendor that could not be refreshed keeps its last reading, and its "Updated" line then shows, after a `⏸`. This is the only sign of it when the failure leaves no error row, as when offline.

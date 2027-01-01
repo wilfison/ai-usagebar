@@ -62,7 +62,7 @@ describe('fetchSnapshot (ollama)', () => {
         assertEqual(r.code, 'auth-rejected');
         assertEqual(r.status, 401);
         assertEqual(JSON.stringify(r).includes('do-not-leak'), false);
-        assertEqual(runSync(cache.readLastError()).message, undefined);
+        assertEqual(runSync(cache.readLastError()).detail, undefined);
     }));
 
     it('HTTP 401 with a cache → stale, lastError 401 with no body', withTemp(({cache}) => {
@@ -72,7 +72,7 @@ describe('fetchSnapshot (ollama)', () => {
         assertEqual(r.ok, true);
         assertEqual(r.stale, true);
         assertEqual(r.lastError.status, 401);
-        assertEqual(r.lastError.message, undefined);
+        assertEqual(r.lastError.detail, undefined);
     }));
 
     it('after a 429 the next poll makes no request', withTemp(({cache}) => {

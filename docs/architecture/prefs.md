@@ -5,7 +5,7 @@ description: prefs.js runs in its own process with pure imports only and replace
 tags: [gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2026-12-25T18:35:00Z
+  at: 2027-01-01T19:25:35Z
 sources:
   - id: prefs
     title: prefs.js
@@ -29,5 +29,7 @@ Pages live in `prefs/`, one per file (`panel.js`, `popup.js`, `widget.js`, `disp
 # Sidebar
 
 `prefsNav(_)` in `lib/prefs-nav.js`[^nav] lists General (Panel, Popup, Desktop widget, Display, Behavior, About) and Vendors (one item per `VENDOR_IDS`). `fillPreferencesWindow` builds one `Adw.PreferencesPage` per item (a builder, else its spec) and throws on an id with neither. They go into a `Gtk.Stack` beside a `navigation-sidebar` list inside an `Adw.NavigationSplitView`, which collapses below 560sp.
+
+The content side is one `Adw.ToolbarView` around the whole stack, so the `Adw.Banner` under its header bar, shown when there is no keyring, covers every page ([secrets and the keyring](/architecture/secrets.md)).
 
 The shell's `Adw.PreferencesWindow` has no sidebar, so the split view replaces its content with `window.set_content()`, called **last**, after `window.add()` of an empty page: the shell rejects a window whose `visible_page` is null.

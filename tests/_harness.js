@@ -75,11 +75,8 @@ export function rmRf(path) {
         return;
     }
     if (info.get_file_type() === Gio.FileType.DIRECTORY) {
-        const en = f.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
-        let child;
-        while ((child = en.next_file(null)))
-            rmRf(GLib.build_filenamev([path, child.get_name()]));
-        en.close(null);
+        for (const name of namesIn(path))
+            rmRf(GLib.build_filenamev([path, name]));
     }
     try {
         f.delete(null);
@@ -90,6 +87,24 @@ export function rmRf(path) {
 
 export function chmod(path, mode) {
     Gio.File.new_for_path(path).set_attribute_uint32('unix::mode', mode, Gio.FileQueryInfoFlags.NONE, null);
+}
+
+export function modeOf(path) {
+    return Gio.File.new_for_path(path).query_info('unix::mode', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null)
+        .get_attribute_uint32('unix::mode') & 0o777;
+}
+
+export function symlink(path, target) {
+    Gio.File.new_for_path(path).make_symbolic_link(target, null);
+}
+
+export function namesIn(dir) {
+    const en = Gio.File.new_for_path(dir).enumerate_children('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
+    const names = [];
+    for (let info = en.next_file(null); info !== null; info = en.next_file(null))
+        names.push(info.get_name());
+    en.close(null);
+    return names.sort();
 }
 
 export function readText(path) {

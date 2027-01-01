@@ -40,7 +40,7 @@ describe('settleRefresh', () => {
     it('an HTTP refusal records its status', () => {
         const cache = memCache();
         const r = settle({ok: false, kind: 'http', status: 400, body: 'invalid_grant'}, cache);
-        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 400, message: 'invalid_grant'}]]);
+        assertDeepEqual(writes(cache), [['lastError', {code: 'http', status: 400, detail: 'invalid_grant'}]]);
         assertDeepEqual(r, {ok: false, kind: 'error', code: 'token-refresh-failed', loginCommand: 'claude', message: 'token refresh failed; run `claude` to re-authenticate', status: 400});
     });
     it('a 429 refusal backs off the given scope, on the given clock', () => {
@@ -55,8 +55,8 @@ describe('settleRefresh', () => {
         it(`a ${status} is an HTTP failure, not a lost login`, () => {
             const cache = memCache();
             const r = settle({ok: false, kind: 'http', status, body: 'busy'}, cache);
-            assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status, message: `token refresh failed (HTTP ${status})`});
-            assertDeepEqual(writes(cache).at(-1), ['lastError', {code: 'http', status, message: 'busy'}]);
+            assertDeepEqual(r, {ok: false, kind: 'error', code: 'http', status, detail: 'busy', message: `token refresh failed (HTTP ${status})`});
+            assertDeepEqual(writes(cache).at(-1), ['lastError', {code: 'http', status, detail: 'busy'}]);
         });
     }
     it('a 401 refusal keeps no body', () => {

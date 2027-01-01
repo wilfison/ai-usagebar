@@ -1,9 +1,10 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import system from 'system';
 
 import {readJsonCredentials, updateJsonCredentials, supersededBy} from '../../../lib/oauth/creds-file.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
-import {runSync, readText, writeText, withTempDir as withTempDirIn} from '../../_harness.js';
+import {runSync, readText, writeText, chmod, modeOf, symlink, namesIn, withTempDir as withTempDirIn} from '../../_harness.js';
 
 const withTempDir = fn => withTempDirIn(fn, {setup: dir => ({path: GLib.build_filenamev([dir, 'creds.json'])})});
 
@@ -97,6 +98,98 @@ describe('updateJsonCredentials', () => {
         }));
         assertEqual(r.kind, 'io');
         assertEqual(r.message, 'merge failed: boom');
+    }));
+});
+
+describe('updateJsonCredentials through a symlink', () => {
+    const NOFOLLOW = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
+    const join = (...parts) => GLib.build_filenamev(parts);
+    const mkdir = path => GLib.mkdir_with_parents(path, 0o700);
+    const isLink = path => Gio.File.new_for_path(path).query_file_type(NOFOLLOW, null) === Gio.FileType.SYMBOLIC_LINK;
+    const save = (path, opts) => runSync(updateJsonCredentials(path, doc => ({...doc, t: 'new'}), opts));
+    const tokenIn = path => JSON.parse(readText(path)).t;
+
+    // home/creds.json is the path the CLI reads, store/ where the file lives.
+    const withDirs = fn => withTempDirIn(fn, {setup: dir => {
+        const home = join(dir, 'home');
+        const store = join(dir, 'store');
+        mkdir(home);
+        mkdir(store);
+        writeText(join(store, 'real.json'), '{"keep":1,"t":"old"}');
+        return {home, store, path: join(home, 'creds.json'), real: join(store, 'real.json')};
+    }});
+
+    function assertNoTmp(...dirs) {
+        assertEqual(dirs.flatMap(namesIn).some(n => n.includes('.tmp-')), false);
+    }
+
+    function assertFollowed({path, real, home, store}) {
+        assertDeepEqual(save(path), {ok: true});
+        assertEqual(isLink(path), true);
+        assertDeepEqual(JSON.parse(readText(real)), {keep: 1, t: 'new'});
+        assertEqual(modeOf(real), 0o600);
+        assertNoTmp(home, store);
+    }
+
+    function assertReplaced({path, home, store}) {
+        assertDeepEqual(save(path, {fallback: {}, retryMs: 1}), {ok: true});
+        assertEqual(isLink(path), false);
+        assertEqual(tokenIn(path), 'new');
+        assertEqual(modeOf(path), 0o600);
+        assertNoTmp(home, store);
+    }
+
+    it('an absolute link stays and its target is written', withDirs(t => {
+        symlink(t.path, t.real);
+        assertFollowed(t);
+    }));
+    it('a relative link too', withDirs(t => {
+        symlink(t.path, '../store/real.json');
+        assertFollowed(t);
+    }));
+    it('a chain of two links too', withDirs(t => {
+        symlink(join(t.store, 'hop'), 'real.json');
+        symlink(t.path, '../store/hop');
+        assertFollowed(t);
+    }));
+    it('a link with no target in sight is replaced', withDirs(t => {
+        symlink(t.path, 'nowhere.json');
+        assertReplaced(t);
+    }));
+    it('a .. under a symlinked directory never writes another file', withDirs(t => {
+        // conf -> store/deep: conf/creds.json -> ../real.json is store/real.json.
+        const {dir, store} = t;
+        mkdir(join(store, 'deep'));
+        symlink(join(dir, 'conf'), 'store/deep');
+        symlink(join(store, 'deep', 'creds.json'), '../real.json');
+        writeText(join(dir, 'real.json'), '{"t":"another file"}');
+        const path = join(dir, 'conf', 'creds.json');
+        assertDeepEqual(save(path), {ok: true});
+        assertEqual(tokenIn(path), 'new');
+        assertEqual(tokenIn(join(dir, 'real.json')), 'another file');
+    }));
+    it('a target in a read-only directory falls back to replacing the link', withDirs(t => {
+        symlink(t.path, t.real);
+        chmod(t.store, 0o500);
+        try {
+            assertReplaced(t);
+            assertEqual(tokenIn(t.real), 'old');
+        } finally {
+            chmod(t.store, 0o700);
+        }
+    }));
+    it('fails as io only when neither place can be written', withDirs(t => {
+        symlink(t.path, t.real);
+        chmod(t.store, 0o500);
+        chmod(t.home, 0o500);
+        try {
+            const r = save(t.path);
+            assertEqual(r.ok, false);
+            assertEqual(r.kind, 'io');
+        } finally {
+            chmod(t.home, 0o700);
+            chmod(t.store, 0o700);
+        }
     }));
 });
 

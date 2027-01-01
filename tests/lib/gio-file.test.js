@@ -3,10 +3,10 @@ import Gio from 'gi://Gio';
 import system from 'system';
 
 import {
-    gioCall, isNotFound, isCancelled, loadBytesAsync, deleteIfExists, listDir, atomicWrite, MTIME_ATTRS, mtimeMs,
+    gioCall, isNotFound, isCancelled, loadBytesAsync, deleteIfExists, listDir, atomicWrite, linkTarget, MTIME_ATTRS, mtimeMs,
 } from '../../lib/gio-file.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {runSync, withTempDir, writeText, failingNextFiles} from '../_harness.js';
+import {runSync, withTempDir, writeText, readText, symlink, namesIn, failingNextFiles} from '../_harness.js';
 
 const decode = u8 => new TextDecoder().decode(u8);
 const fileIn = (dir, name) => Gio.File.new_for_path(GLib.build_filenamev([dir, name]));
@@ -34,15 +34,7 @@ describe('atomicWrite', () => {
         assertEqual(decode(contents), 'hello atomic');
 
         // No tempfile left behind.
-        const en = Gio.File.new_for_path(targetDir).enumerate_children(
-            'standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null
-        );
-        const names = [];
-        let child;
-        while ((child = en.next_file(null)))
-            names.push(child.get_name());
-        en.close(null);
-        assertDeepEqual(names, ['data.bin']);
+        assertDeepEqual(namesIn(targetDir), ['data.bin']);
     }));
 
     it('answers a Promise and leaves the file whole', withTempDir(({dir}) => {
@@ -63,6 +55,71 @@ describe('atomicWrite', () => {
             failed = true;
         }
         assertEqual(failed, true);
+    }));
+});
+
+const link = (dir, name, target) => symlink(GLib.build_filenamev([dir, name]), target);
+
+describe('atomicWrite over a symlink', () => {
+    it('replaces the link and leaves its target alone', withTempDir(({dir}) => {
+        writeText(GLib.build_filenamev([dir, 'real']), 'old');
+        link(dir, 'link', 'real');
+        runSync(atomicWrite(fileIn(dir, 'link'), new TextEncoder().encode('new')));
+        assertEqual(fileIn(dir, 'link').query_file_type(Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null), Gio.FileType.REGULAR);
+        assertEqual(readText(GLib.build_filenamev([dir, 'real'])), 'old');
+    }));
+});
+
+describe('linkTarget', () => {
+    const targetOf = (dir, name) => runSync(linkTarget(fileIn(dir, name)))?.get_path() ?? null;
+
+    // l1 -> l2 -> ... -> lN -> real
+    function chain(dir, n) {
+        writeText(GLib.build_filenamev([dir, 'real']), 'x');
+        for (let i = 1; i <= n; i++)
+            link(dir, `l${i}`, i === n ? 'real' : `l${i + 1}`);
+    }
+
+    it('a plain or a missing file has none', withTempDir(({dir}) => {
+        writeText(GLib.build_filenamev([dir, 'a']), 'x');
+        assertEqual(targetOf(dir, 'a'), null);
+        assertEqual(targetOf(dir, 'nope'), null);
+    }));
+
+    it('follows an absolute and a relative link', withTempDir(({dir}) => {
+        const real = GLib.build_filenamev([dir, 'real']);
+        writeText(real, 'x');
+        link(dir, 'abs', real);
+        GLib.mkdir_with_parents(GLib.build_filenamev([dir, 'sub']), 0o700);
+        link(dir, 'sub/rel', '../real');
+        assertEqual(targetOf(dir, 'abs'), real);
+        assertEqual(targetOf(dir, 'sub/rel'), real);
+    }));
+
+    it('follows a chain of up to 8 links', withTempDir(({dir}) => {
+        chain(dir, 9);
+        assertEqual(targetOf(dir, 'l2'), GLib.build_filenamev([dir, 'real']));
+        assertEqual(targetOf(dir, 'l1'), null);
+    }));
+
+    it('a broken link, a loop and a directory have none', withTempDir(({dir}) => {
+        link(dir, 'broken', 'nope');
+        link(dir, 'loop-a', 'loop-b');
+        link(dir, 'loop-b', 'loop-a');
+        link(dir, 'to-dir', dir);
+        for (const name of ['broken', 'loop-a', 'to-dir'])
+            assertEqual(targetOf(dir, name), null, name);
+    }));
+
+    it('never another file, when a .. crosses a symlinked directory', withTempDir(({dir}) => {
+        // conf -> store/deep, so conf/link -> ../real is store/real, not real.
+        GLib.mkdir_with_parents(GLib.build_filenamev([dir, 'store', 'deep']), 0o700);
+        link(dir, 'conf', 'store/deep');
+        writeText(GLib.build_filenamev([dir, 'store', 'real']), 'right');
+        writeText(GLib.build_filenamev([dir, 'real']), 'wrong');
+        link(dir, 'store/deep/link', '../real');
+        assertEqual(targetOf(dir, 'conf/link'), null);
+        assertEqual(targetOf(dir, 'store/deep/link'), GLib.build_filenamev([dir, 'store', 'real']));
     }));
 });
 
@@ -118,7 +175,7 @@ describe('reading and deleting', () => {
 describe('listDir', () => {
     const ATTRS = 'standard::name,standard::type';
 
-    async function namesIn(dir, {stopAfter = Infinity, cancellable = null} = {}) {
+    async function listed(dir, {stopAfter = Infinity, cancellable = null} = {}) {
         const names = [];
         for await (const info of listDir(Gio.File.new_for_path(dir), ATTRS, cancellable)) {
             names.push(info.get_name());
@@ -132,21 +189,21 @@ describe('listDir', () => {
         const wanted = Array.from({length: 230}, (_, i) => `f${String(i).padStart(3, '0')}`);
         for (const name of wanted)
             writeText(GLib.build_filenamev([dir, name]), 'x');
-        assertDeepEqual(runSync(namesIn(dir)), wanted);
+        assertDeepEqual(runSync(listed(dir)), wanted);
     }));
 
     it('an empty directory yields nothing and a missing one rejects', withTempDir(({dir}) => {
-        assertDeepEqual(runSync(namesIn(dir)), []);
-        assertEqual(isNotFound(rejection(namesIn(GLib.build_filenamev([dir, 'nope'])))), true);
+        assertDeepEqual(runSync(listed(dir)), []);
+        assertEqual(isNotFound(rejection(listed(GLib.build_filenamev([dir, 'nope'])))), true);
     }));
 
     it('stops when the loop breaks, and rejects when cancelled', withTempDir(({dir}) => {
         for (const name of ['a', 'b', 'c'])
             writeText(GLib.build_filenamev([dir, name]), 'x');
-        assertEqual(runSync(namesIn(dir, {stopAfter: 1})).length, 1);
+        assertEqual(runSync(listed(dir, {stopAfter: 1})).length, 1);
         const cancellable = new Gio.Cancellable();
         cancellable.cancel();
-        assertEqual(isCancelled(rejection(namesIn(dir, {cancellable}))), true);
+        assertEqual(isCancelled(rejection(listed(dir, {cancellable}))), true);
     }));
 
     it('closes the listing at the end, on a break and on a failure', withTempDir(({dir}) => {
@@ -159,11 +216,11 @@ describe('listDir', () => {
             return original.apply(this, args);
         };
         try {
-            runSync(namesIn(dir));
+            runSync(listed(dir));
             assertEqual(closed, 1);
-            runSync(namesIn(dir, {stopAfter: 1}));
+            runSync(listed(dir, {stopAfter: 1}));
             assertEqual(closed, 2);
-            failingNextFiles(2, () => rejection(namesIn(dir)));
+            failingNextFiles(2, () => rejection(listed(dir)));
             assertEqual(closed, 3);
         } finally {
             proto.close_async = original;
@@ -171,7 +228,7 @@ describe('listDir', () => {
     }));
 
     it('reports a symlink as one, not as its target', withTempDir(({dir}) => {
-        Gio.File.new_for_path(GLib.build_filenamev([dir, 'link'])).make_symbolic_link('/tmp', null);
+        link(dir, 'link', '/tmp');
         const types = runSync((async () => {
             const out = [];
             for await (const info of listDir(Gio.File.new_for_path(dir), ATTRS))

@@ -332,8 +332,8 @@ describe('fetchSnapshot (openai): a failure that quotes the token', () => {
         assertEqual(r.ok, false);
         assertEqual(JSON.stringify(r).includes(TOKEN), false);
         const onDisk = runSync(cache.readLastError());
-        assertEqual(onDisk.message.includes(TOKEN), false);
-        assertEqual(onDisk.message.includes('[key]'), true);
+        assertEqual(onDisk.detail.includes(TOKEN), false);
+        assertEqual(onDisk.detail.includes('[key]'), true);
     }));
 });
 

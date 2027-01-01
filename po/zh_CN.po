@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 15:27-0300\n"
+"POT-Creation-Date: 2027-01-01 16:24-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -1160,6 +1160,12 @@ msgstr ""
 
 #: prefs/custom.js
 msgid ""
+"The URL is stored as plain text in dconf. If the service accepts it, send "
+"the token in a header instead."
+msgstr "URL 以明文形式保存在 dconf 中。如果服务支持，请改为在标头中发送令牌。"
+
+#: prefs/custom.js
+msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
 "JSON Pointer. See the README for an example."
 msgstr ""
@@ -1173,6 +1179,12 @@ msgstr "名称"
 #: prefs/custom.js
 msgid "Allow plain HTTP"
 msgstr "允许明文 HTTP"
+
+#: prefs/custom.js
+msgid ""
+"The key and the answer travel unencrypted. Only for a service on this "
+"computer or a network you trust."
+msgstr "密钥和响应以未加密方式传输。仅用于本机或您信任的网络中的服务。"
 
 #: prefs/custom.js
 msgid "Authentication"
@@ -1405,6 +1417,10 @@ msgstr "密钥环已锁定。"
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "没有可用的密钥环：以明文形式保存在 dconf 中。"
+
+#: prefs/secret-rows.js
+msgid "No keyring available: API keys are stored as plain text in dconf."
+msgstr "没有可用的密钥环：API 密钥以明文形式保存在 dconf 中。"
 
 #: prefs/shortcut-row.js
 msgid "Set shortcut"

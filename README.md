@@ -99,6 +99,9 @@ Open the settings with the ⚙️ button at the bottom of the popup (or run
    `MISTRAL_API_KEY`, `XAI_MANAGEMENT_KEY`). Moonshot and MiniMax also ask for
    the region: **Global** or **China**. Grok takes a *management* key from
    [console.x.ai](https://console.x.ai), not the API key you use to call the models.
+   A pasted key goes to your keyring, the safer place: every app the shell opens
+   can read a variable, and it must be set in `~/.config/environment.d/`, not in
+   `.bashrc` (see *Credential paths and variables* under [Advanced](#-advanced)).
 3. Under **General**, pick where the label goes, what it shows and how often it
    refreshes.
 
@@ -151,6 +154,10 @@ see and how it should read.
 ## 🔒 Privacy
 
 - Keys and logins are read on your computer and sent **only** to their own provider, over HTTPS.
+  The one exception is a custom provider with **Allow plain HTTP** turned on.
+- Requests for Claude and Codex carry the User-Agent of the official CLI, and a
+  renewed Claude, Codex or Kimi login its client id: the login belongs to the
+  CLI, and Claude's usage endpoint turns other clients away.
 - **No telemetry, no analytics.** The only other requests are a daily update check
   to GitHub and the Claude / OpenAI status pages. Both can be turned off. The
   release zip is downloaded only when you click **Update**.
@@ -158,17 +165,20 @@ see and how it should read.
   when you share it. Unless you turn on **Show details**, it leaves out your plan,
   your Claude Code sessions and the text of errors. A provider with no usage limit
   still shows its balance.
-- Only the numbers shown in the popup are cached, in `~/.cache/ai-usagebar/`.
-  Keys are never copied or logged.
+- Only the numbers shown in the popup and the message of the last error, without
+  your key, are cached, in `~/.cache/ai-usagebar/`. Keys are never copied or logged.
 - Keys you paste in the settings are kept in your **keyring** (GNOME Keyring),
   not in plain text, and keys saved by older versions move there on their own.
-  Without a keyring they stay in plain text in dconf and the settings warn you;
-  an environment variable keeps them out of both. If the keyring is locked, the
+  Without a keyring they stay in plain text in dconf and the settings warn you.
+  The keyring is the recommended place: an environment variable is readable by
+  every app you open. If the keyring is locked, the
   popup says so and waits for you to unlock it: it never asks for the password.
   Only GNOME Keyring was tested (KWallet and KeePassXC offer the same service,
   untested). Removing the extension leaves the keys in the keyring: delete the
   "AI Usage Bar" entries in *Passwords and Keys*, or run
   `secret-tool clear key <setting>` (e.g. `zai-api-key`).
+- [SECURITY.md](SECURITY.md) says how to report a vulnerability and what you trust
+  when you click **Update**.
 
 ## 🧩 Advanced
 
@@ -239,6 +249,11 @@ count.
   (`OPENROUTER_MANAGEMENT_API_KEY`) to list your two latest models.
 - An environment variable wins over the key typed in settings. Variable names and
   these paths can be changed in settings.
+- Set a variable in a file of `~/.config/environment.d/`, e.g. `ai.conf` with the
+  line `ZAI_API_KEY=...`; it counts from the next login. An `export` in `.bashrc`
+  or `.zshrc` does not reach GNOME Shell.
+- That file is plain text, and the variable is handed to every app the shell
+  opens and to your systemd user services. The keyring has neither problem.
 
 </details>
 

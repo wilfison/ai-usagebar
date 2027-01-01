@@ -1,10 +1,9 @@
 import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
 import system from 'system';
 
 import {describe, it, assertEqual, assertDeepEqual} from './_assert.js';
 import {
-    runSync, httpStub, routeStub, res, resTransport, rmRf, chmod, readText, writeText, withTempDir, withCacheHome, backdate, b64url, fakeJwt, retryArmed, testSettings, extensionSchema,
+    runSync, httpStub, routeStub, res, resTransport, rmRf, chmod, modeOf, readText, writeText, withTempDir, withCacheHome, backdate, b64url, fakeJwt, retryArmed, testSettings, extensionSchema,
 } from './_harness.js';
 import {summary} from './_assert.js';
 
@@ -106,8 +105,7 @@ describe('files', () => {
         const path = GLib.build_filenamev([dir, 'f']);
         writeText(path, 'x');
         chmod(path, 0o600);
-        const info = Gio.File.new_for_path(path).query_info('unix::mode', Gio.FileQueryInfoFlags.NONE, null);
-        assertEqual(info.get_attribute_uint32('unix::mode') & 0o777, 0o600);
+        assertEqual(modeOf(path), 0o600);
         rmRf(dir);
     });
     it('rmRf ignores a missing path', () => rmRf('/nonexistent/ai-usagebar-harness'));
@@ -115,8 +113,7 @@ describe('files', () => {
         const dir = GLib.Dir.make_tmp('ai-usagebar-harness-XXXXXX');
         const path = GLib.build_filenamev([dir, 'p']);
         writeText(path, 'x', {private: true});
-        const info = Gio.File.new_for_path(path).query_info('unix::mode', Gio.FileQueryInfoFlags.NONE, null);
-        assertEqual(info.get_attribute_uint32('unix::mode') & 0o777, 0o600);
+        assertEqual(modeOf(path), 0o600);
         rmRf(dir);
     });
 });

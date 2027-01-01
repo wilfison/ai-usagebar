@@ -54,7 +54,7 @@ describe('buildSection (openrouter)', () => {
     });
 
     it('appends an http-error row before the footer', () => {
-        const meta = {stale: true, lastError: {code: 'http', status: 503, message: 'down'}, fetchedAt: NOW};
+        const meta = {stale: true, lastError: {code: 'http', status: 503, detail: 'down'}, fetchedAt: NOW};
         const m = buildSection(snap({limit: null, limitRemaining: null}), meta, renderCtx({now: NOW, theme}));
         assertEqual(m.rows.at(-2).kind, 'http-error');
         assertEqual(m.rows.at(-2).status, 'HTTP 503');

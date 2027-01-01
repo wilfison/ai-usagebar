@@ -29,7 +29,7 @@ describe('buildSection (deepseek)', () => {
 
     it('appends an http-error row before the footer', () => {
         const s = {isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'};
-        const meta = {stale: true, lastError: {code: 'http', status: 401, message: 'invalid api key'}, fetchedAt: NOW};
+        const meta = {stale: true, lastError: {code: 'http', status: 401, detail: 'invalid api key'}, fetchedAt: NOW};
         const m = buildSection(s, meta, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['gauge', 'text', 'http-error', 'footer']);
         assertEqual(m.rows[2].code, 'http');

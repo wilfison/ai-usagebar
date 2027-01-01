@@ -17,6 +17,7 @@ import {buildDisplayPage} from './prefs/display.js';
 import {buildBehaviorPage} from './prefs/behavior.js';
 import {buildCustomPage} from './prefs/custom.js';
 import {SecretFields} from './prefs/secret-fields.js';
+import {plainTextBanner} from './prefs/secret-rows.js';
 
 export default class AiUsagebarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -49,7 +50,7 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         window.add(new Adw.PreferencesPage());
         window.set_default_size(860, 640);
         // Last: past this point the shell's own error page is no longer on screen.
-        window.set_content(this._buildSplitView(window, nav, pages));
+        window.set_content(this._buildSplitView(window, nav, pages, secrets));
 
         // The window closes at once; a key still being saved keeps the
         // process alive until it is written (closing twice would run the
@@ -71,14 +72,13 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         });
     }
 
-    _buildSplitView(window, nav, pages) {
+    _buildSplitView(window, nav, pages, secrets) {
         const stack = new Gtk.Stack();
         for (const [id, page] of pages)
             stack.add_named(page, id);
-        const content = new Adw.NavigationPage({
-            title: window.title,
-            child: this._toolbarView(stack),
-        });
+        const contentView = this._toolbarView(stack);
+        contentView.add_top_bar(plainTextBanner(secrets));
+        const content = new Adw.NavigationPage({title: window.title, child: contentView});
 
         const items = prefsNavItems(nav);
         const list = this._navList(nav, items);
