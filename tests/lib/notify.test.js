@@ -9,7 +9,7 @@ import {
     CREDIT_WARNING_MS,
     RESET_MOVE_TOLERANCE_MS,
 } from '../../lib/notify.js';
-import {format as formatCountdown} from '../../lib/countdown.js';
+import {format as formatCountdown, resetClock} from '../../lib/countdown.js';
 import {Mood} from '../../lib/mood.js';
 import {localTimeHm, localDateHm} from '../../lib/format.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
@@ -195,7 +195,16 @@ describe('decide: text', () => {
     it('title and body name the window, the body adds the reset', () => {
         const [n] = run([row(97)]).fired;
         assertEqual(n.title, 'Claude: Session at 97%');
-        assertEqual(n.body, `97% of the Session used · resets ${formatCountdown(R1, NOW)} (${localTimeHm(R1)})`);
+        assertEqual(n.body, `97% of the Session used · resets ${formatCountdown(R1, NOW)} (${resetClock(R1, NOW)})`);
+    });
+
+    it('the reset has its date when it is on another day', () => {
+        const now = new Date(2026, 5, 8, 9, 0);
+        const body = resetsAt => run([row(97, resetsAt)], null, {now}).fired[0].body;
+        const today = new Date(2026, 5, 8, 14, 5);
+        const later = new Date(2026, 5, 11, 3, 4);
+        assertEqual(body(today).endsWith(`(${localTimeHm(today)})`), true);
+        assertEqual(body(later).endsWith(`(${localDateHm(later)})`), true);
     });
 
     it('without a reset the body stops after the usage', () => {
@@ -247,7 +256,16 @@ describe('decide: reset credits', () => {
         const c = credit(10 * HOUR, null);
         const [n] = runCredits([c]).fired;
         assertEqual(n.title, `OpenAI: reset credit expires ${localDateHm(c.expiresAt)}`);
-        assertEqual(n.body, `Reset credit: redeem within ${formatCountdown(c.expiresAt, NOW)} (${localTimeHm(c.expiresAt)})`);
+        assertEqual(n.body, `Reset credit: redeem within ${formatCountdown(c.expiresAt, NOW)} (${resetClock(c.expiresAt, NOW)})`);
+    });
+
+    it('the expiry has its date in the body when it is on another day', () => {
+        const now = new Date(2026, 5, 8, 9, 0);
+        const body = expiresAt => decide({vendor: 'OpenAI', rows: [], credits: [{title: null, expiresAt}], threshold: 97, previous: null, now}).fired[0].body;
+        const today = new Date(2026, 5, 8, 14, 5);
+        const tomorrow = new Date(2026, 5, 9, 3, 4);
+        assertEqual(body(today).endsWith(`(${localTimeHm(today)})`), true);
+        assertEqual(body(tomorrow).endsWith(`(${localDateHm(tomorrow)})`), true);
     });
 });
 

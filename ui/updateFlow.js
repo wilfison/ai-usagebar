@@ -43,7 +43,6 @@ export class UpdateFlow {
         const done = result.ok ? installedNotification(result.version, _) : failedNotification(_);
         await this._notifier.deliver([done], {
             save: () => Promise.resolve(),
-            sound: 'AI Usage Bar',
             onActivate: result.ok ? null : () => this.showReleases(),
             once: result.ok ? `updated:${result.version}` : null,
         }).catch(e => console.warn(`ai-usagebar: update notification failed: ${e}`));

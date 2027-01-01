@@ -11,8 +11,10 @@ import {mascotIcon} from './extensionIcon.js';
 // deliver(), a new release. Owned by the extension, not the indicator, so a
 // panel move keeps the delivered ones.
 export class Notifier {
-    constructor(extensionPath) {
+    // `onOpenVendor(id)` runs when a usage notification is clicked.
+    constructor(extensionPath, onOpenVendor) {
         this._path = extensionPath;
+        this._onOpenVendor = onOpenVendor;
         this._source = null;
         this._shown = new Set();    // the `once` keys delivered
         this._destroyed = false;
@@ -39,7 +41,7 @@ export class Notifier {
             });
             await this.deliver(fired, {
                 save: () => cache.writeText(NOTIFIED_FILE, serializeState(state)),
-                sound: vendor,
+                onActivate: () => this._onOpenVendor(adapter.id),
             });
         } catch (e) {
             console.warn(`ai-usagebar: notification check failed: ${e}`);
@@ -48,11 +50,12 @@ export class Notifier {
 
     // Shows `notifications` ({title, body, urgency, mood}) after `save()` has stored
     // the caller's dedupe state, so a failed save throws and skips them instead
-    // of repeating them on every poll. `sound` describes the sound played;
-    // `onActivate` runs when a notification is clicked, and each of `actions`
-    // ({label, onActivate}) is a button. Two callers racing with the same
-    // `once` key (the view is rebuilt mid-save) show it one time.
-    async deliver(notifications, {save, sound, onActivate = null, actions = [], once = null}) {
+    // of repeating them on every poll. One of them carries the sound for the
+    // lot, which the shell plays with its banner. `onActivate` runs when a
+    // notification is clicked, and each of `actions` ({label, onActivate}) is a
+    // button. Two callers racing with the same `once` key (the view is rebuilt
+    // mid-save) show it one time.
+    async deliver(notifications, {save, onActivate = null, actions = [], once = null}) {
         if (this._destroyed)
             return;
         await save();
@@ -61,7 +64,9 @@ export class Notifier {
             return;
         if (once !== null)
             this._shown.add(once);
-        for (const {title, body, urgency, mood = Mood.HAPPY} of notifications) {
+        // A critical one first: the shell shows it, alone, in Do Not Disturb.
+        const loud = Math.max(0, notifications.findIndex(({urgency}) => urgency === Urgency.CRITICAL));
+        for (const [i, {title, body, urgency, mood = Mood.HAPPY}] of notifications.entries()) {
             const source = this._notificationSource();
             const notification = new MessageTray.Notification({
                 source,
@@ -69,6 +74,7 @@ export class Notifier {
                 body,
                 gicon: mascotIcon(this._path, mood),
                 urgency: urgency === Urgency.CRITICAL ? MessageTray.Urgency.CRITICAL : MessageTray.Urgency.NORMAL,
+                sound: i === loud ? new MessageTray.Sound(null, 'message-new-instant') : null,
             });
             if (onActivate)
                 notification.connect('activated', () => onActivate());
@@ -77,8 +83,6 @@ export class Notifier {
                 notification.addAction(action.label, () => action.onActivate());
             source.addNotification(notification);
         }
-        if (notifications.length > 0)
-            global.display.get_sound_player().play_from_theme('message-new-instant', sound, null);
     }
 
     // One tray source for the extension; the shell destroys it once its last

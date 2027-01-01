@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:09-0300\n"
+"POT-Creation-Date: 2027-01-01 19:13-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -142,7 +142,8 @@ msgstr ""
 msgid "%d%% of the %s used"
 msgstr ""
 
-#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#. Translators: appended to the body: " · resets 2h 05m (16:00)"; the
+#. date comes before the time when it is another day.
 #: lib/notify.js
 #, javascript-format
 msgid " · resets %s (%s)"

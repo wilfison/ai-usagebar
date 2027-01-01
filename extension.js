@@ -50,7 +50,7 @@ export default class AiUsagebarExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         setUserAgent(`ai-usagebar/${this.metadata['version-name']}`);
-        this._notifier = new Notifier(this.path);
+        this._notifier = new Notifier(this.path, id => this._indicator?.openOn(id));
         // Its own cancellable: the indicator's dies on every panel move.
         this._updateCancellable = new Gio.Cancellable();
         this._devFetch = new DevFetch();

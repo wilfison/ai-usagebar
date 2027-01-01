@@ -105,7 +105,6 @@ export class UpdateItem {
         const {actions: labels, ...offer} = updateOfferNotification(view.version, _);
         await this._notifier.deliver([view.kind === 'offer' ? offer : updateNotification(version, _)], {
             save: () => (this._fake ? Promise.resolve() : writeUpdateState(state)),
-            sound: 'AI Usage Bar',
             onActivate: () => this._flow.showReleases(),
             actions: view.kind === 'offer' ? this._flow.offerActions(labels) : [],
             once: `update:${version}`,

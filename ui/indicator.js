@@ -8,6 +8,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {isEnabled} from '../lib/config-resolve.js';
 import {warnOnFailure} from '../lib/log.js';
 import {shownMood} from '../lib/shown-mood.js';
 import {footerRow} from '../lib/vendors/section-common.js';
@@ -40,6 +41,7 @@ class Indicator extends PanelMenu.Button {
         this.menu.box.add_style_class_name('aiusagebar-popup');
 
         this._controller = controller;
+        this._opening = false;  // while openOn() opens the popup
         this._cancellable = new Gio.Cancellable();
 
         const vendorMark = vendorMarks(controller, extensionPath);
@@ -192,8 +194,24 @@ class Indicator extends PanelMenu.Button {
         this._controller.focusVendor(this._segments.nearest(x));
     }
 
+    // Opens the popup on a vendor, for a click elsewhere (a notification). One
+    // no longer enabled leaves the active vendor as it is.
+    openOn(id) {
+        if (isEnabled(this._controller.config, id))
+            this._controller.focusVendor(id);
+        if (this.menu.isOpen) {
+            this._cards.expandOnly(this._controller.activeId);
+            return;
+        }
+        this._opening = true;
+        this.menu.open();
+        this._opening = false;
+    }
+
     _onPopupOpen() {
-        this._focusClickedSegment();
+        // The click of openOn() was not on the panel.
+        if (!this._opening)
+            this._focusClickedSegment();
         this._cards.expandOnly(this._controller.activeId);
         this.onRepaint();
         this._controller.rescanActivity().catch(warnOnFailure('session activity'));
