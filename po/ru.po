@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2026-12-25 15:41-0300\n"
+"POT-Creation-Date: 2027-01-01 15:27-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -1194,6 +1194,19 @@ msgid "Reset all settings"
 msgstr "Сбросить все настройки"
 
 #: prefs/custom.js
+msgid "URL"
+msgstr "URL"
+
+#: prefs/custom.js
+msgid ""
+"Not a usable URL: it must be absolute, https:// (or http:// with \"Allow "
+"plain HTTP\" on) and carry no user name or password."
+msgstr ""
+"Этот URL не подходит: он должен быть абсолютным, начинаться с https:// (или "
+"с http://, если включён параметр «Разрешить незашифрованный HTTP») и не "
+"содержать имени пользователя и пароля."
+
+#: prefs/custom.js
 msgid ""
 "Any HTTPS endpoint that answers a GET with JSON, mapped to usage rows by "
 "JSON Pointer. See the README for an example."
@@ -1205,10 +1218,6 @@ msgstr ""
 #: prefs/custom.js
 msgid "Name"
 msgstr "Название"
-
-#: prefs/custom.js
-msgid "URL"
-msgstr "URL"
 
 #: prefs/custom.js
 msgid "Allow plain HTTP"
@@ -1232,6 +1241,10 @@ msgstr "Переменная окружения с ключом API (необя�
 #: prefs/custom.js
 msgid "Auth header"
 msgstr "Заголовок аутентификации"
+
+#: prefs/custom.js
+msgid "Not a valid HTTP header name."
+msgstr "Недопустимое имя заголовка HTTP."
 
 #: prefs/custom.js
 msgid "Auth scheme"

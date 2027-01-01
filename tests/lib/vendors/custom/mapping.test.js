@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    validateMapping, mappingKey, providerName, urlProblem, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
+    validateMapping, mappingKey, providerName, urlProblem, isHeaderName, parseExtraHeaders, parseMapping, requestHeaders, requestKey, authHeaderOf,
     DEFAULT_AUTH_HEADER,
 } from '../../../../lib/vendors/custom/mapping.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
@@ -48,6 +48,16 @@ describe('providerName', () => {
         assertEqual(providerName('  Team API  '), 'Team API');
         assertEqual(providerName(''), 'Custom');
         assertEqual(providerName('é'.repeat(50)).length, 48);
+    });
+});
+
+describe('isHeaderName', () => {
+    it('accepts a token and refuses anything else', () => {
+        assertEqual(isHeaderName('X-Api-Key'), true);
+        assertEqual(isHeaderName('Authorization'), true);
+        assertEqual(isHeaderName('X Api Key'), false);
+        assertEqual(isHeaderName('X-Key:'), false);
+        assertEqual(isHeaderName(''), false);
     });
 });
 

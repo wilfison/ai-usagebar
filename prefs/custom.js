@@ -3,10 +3,22 @@ import Adw from 'gi://Adw';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {vformat} from '../lib/format.js';
-import {parseExtraHeaders, validateMapping, authHeaderOf} from '../lib/vendors/custom/mapping.js';
-import {switchRow, entryRow} from './widgets.js';
+import {parseExtraHeaders, validateMapping, authHeaderOf, urlProblem, isHeaderName} from '../lib/vendors/custom/mapping.js';
+import {switchRow, entryRow, validatedEntryRow, onSetting} from './widgets.js';
 import {passwordRow} from './secret-rows.js';
 import {jsonEditor} from './json-editor.js';
+
+// Saved by its apply button: a fetch follows every saved value with the key
+// attached, so a half-typed URL must never be one.
+function urlRow(settings, cleanups) {
+    const row = validatedEntryRow(settings, 'custom-url', _('URL'), text =>
+        (text === '' || urlProblem(text, settings.get_boolean('custom-allow-http')) === null
+            ? []
+            : [_('Not a usable URL: it must be absolute, https:// (or http:// with "Allow plain HTTP" on) and carry no user name or password.')]),
+    cleanups);
+    onSetting(settings, 'custom-allow-http', () => row.emit('changed'), cleanups);
+    return row;
+}
 
 export function buildCustomPage(settings, cleanups, secrets) {
     const page = new Adw.PreferencesPage();
@@ -17,7 +29,7 @@ export function buildCustomPage(settings, cleanups, secrets) {
     });
     group.add(switchRow(settings, 'custom-enabled', _('Enabled')));
     group.add(entryRow(settings, 'custom-name', _('Name')));
-    group.add(entryRow(settings, 'custom-url', _('URL')));
+    group.add(urlRow(settings, cleanups));
     group.add(switchRow(settings, 'custom-allow-http', _('Allow plain HTTP')));
     page.add(group);
 
@@ -27,8 +39,9 @@ export function buildCustomPage(settings, cleanups, secrets) {
     });
     auth.add(entryRow(settings, 'custom-api-key-env', _('API key env var (optional)')));
     auth.add(passwordRow(secrets, 'custom-api-key', _('API key (inline)'), cleanups));
-    auth.add(entryRow(settings, 'custom-auth-header', _('Auth header')));
-    auth.add(entryRow(settings, 'custom-auth-scheme', _('Auth scheme')));
+    auth.add(validatedEntryRow(settings, 'custom-auth-header', _('Auth header'), text =>
+        (text === '' || isHeaderName(text) ? [] : [_('Not a valid HTTP header name.')]), cleanups));
+    auth.add(validatedEntryRow(settings, 'custom-auth-scheme', _('Auth scheme'), () => [], cleanups));
     page.add(auth);
 
     const headers = new Adw.PreferencesGroup({
