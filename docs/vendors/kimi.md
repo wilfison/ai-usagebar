@@ -4,8 +4,8 @@ title: Kimi
 description: Weekly quota and 5h window from the Kimi coding API, with an API key or the Kimi Code CLI login, by region.
 tags: [api-key, oauth, vendors]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-13T02:45:00Z
+  by: claude/opus-5-6
+  at: 2027-01-01T19:23:41Z
 sources:
   - id: main
     title: lib/vendors/kimi/main.js
@@ -38,7 +38,7 @@ kimi.com (mainland China) and kimi.ai are separate deployments: a key or a login
 
 An API key (`KIMI_API_KEY` or inline) wins. Without one the bearer is the login of the Kimi Code CLI in `~/.kimi-code/credentials/kimi-code.json`, or the file `kimi-credentials-path` names. The CLI home, with the region marker and the lock, is derived from that path when the file sits in a `credentials` directory.[^oauth]
 
-The access token lives 15 minutes, so a poll that finds it within two minutes of its end refreshes it. The server rotates the refresh token on every grant: a pair kept only here would log the CLI out, so the new one is written back to the CLI's file, keeping the fields it does not know.[^oauth] A refused refresh goes on with the current token, and the usage request decides the error, which then says to run `kimi`.[^login]
+The access token lives 15 minutes, so a poll that finds it within two minutes of its end refreshes it. The server rotates the refresh token on every grant: a pair kept only here would log the CLI out, so the new one is written back to the CLI's file, keeping the fields it does not know and, when that file is a symlink, the link, as for [Anthropic](/vendors/anthropic.md).[^oauth] A refused refresh goes on with the current token, and the usage request decides the error, which then says to run `kimi`.[^login]
 
 # The lock
 

@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import system from 'system';
 
 import {
-    gioCall, isNotFound, isCancelled, loadBytesAsync, deleteIfExists, listDir, atomicWrite, MTIME_ATTRS, mtimeMs,
+    gioCall, isNotFound, isCancelled, loadBytesAsync, deleteIfExists, listDir, atomicWrite, linkTarget, MTIME_ATTRS, mtimeMs,
 } from '../../lib/gio-file.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync, withTempDir, writeText, failingNextFiles} from '../_harness.js';
@@ -63,6 +63,71 @@ describe('atomicWrite', () => {
             failed = true;
         }
         assertEqual(failed, true);
+    }));
+});
+
+const symlink = (dir, name, target) => fileIn(dir, name).make_symbolic_link(target, null);
+
+describe('atomicWrite over a symlink', () => {
+    it('replaces the link and leaves its target alone', withTempDir(({dir}) => {
+        writeText(GLib.build_filenamev([dir, 'real']), 'old');
+        symlink(dir, 'link', 'real');
+        runSync(atomicWrite(fileIn(dir, 'link'), new TextEncoder().encode('new')));
+        assertEqual(fileIn(dir, 'link').query_file_type(Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null), Gio.FileType.REGULAR);
+        assertEqual(decode(fileIn(dir, 'real').load_contents(null)[1]), 'old');
+    }));
+});
+
+describe('linkTarget', () => {
+    const targetOf = (dir, name) => runSync(linkTarget(fileIn(dir, name)))?.get_path() ?? null;
+
+    // l1 -> l2 -> ... -> lN -> real
+    function chain(dir, n) {
+        writeText(GLib.build_filenamev([dir, 'real']), 'x');
+        for (let i = 1; i <= n; i++)
+            symlink(dir, `l${i}`, i === n ? 'real' : `l${i + 1}`);
+    }
+
+    it('a plain or a missing file is its own target', withTempDir(({dir}) => {
+        writeText(GLib.build_filenamev([dir, 'a']), 'x');
+        assertEqual(targetOf(dir, 'a'), GLib.build_filenamev([dir, 'a']));
+        assertEqual(targetOf(dir, 'nope'), GLib.build_filenamev([dir, 'nope']));
+    }));
+
+    it('follows an absolute and a relative link', withTempDir(({dir}) => {
+        const real = GLib.build_filenamev([dir, 'real']);
+        writeText(real, 'x');
+        symlink(dir, 'abs', real);
+        GLib.mkdir_with_parents(GLib.build_filenamev([dir, 'sub']), 0o700);
+        symlink(dir, 'sub/rel', '../real');
+        assertEqual(targetOf(dir, 'abs'), real);
+        assertEqual(targetOf(dir, 'sub/rel'), real);
+    }));
+
+    it('follows a chain of up to 8 links', withTempDir(({dir}) => {
+        chain(dir, 9);
+        assertEqual(targetOf(dir, 'l2'), GLib.build_filenamev([dir, 'real']));
+        assertEqual(targetOf(dir, 'l1'), null);
+    }));
+
+    it('a broken link, a loop and a directory have none', withTempDir(({dir}) => {
+        symlink(dir, 'broken', 'nope');
+        symlink(dir, 'loop-a', 'loop-b');
+        symlink(dir, 'loop-b', 'loop-a');
+        symlink(dir, 'to-dir', dir);
+        for (const name of ['broken', 'loop-a', 'to-dir'])
+            assertEqual(targetOf(dir, name), null, name);
+    }));
+
+    it('never another file, when a .. crosses a symlinked directory', withTempDir(({dir}) => {
+        // conf -> store/deep, so conf/link -> ../real is store/real, not real.
+        GLib.mkdir_with_parents(GLib.build_filenamev([dir, 'store', 'deep']), 0o700);
+        symlink(dir, 'conf', 'store/deep');
+        writeText(GLib.build_filenamev([dir, 'store', 'real']), 'right');
+        writeText(GLib.build_filenamev([dir, 'real']), 'wrong');
+        symlink(dir, 'store/deep/link', '../real');
+        assertEqual(targetOf(dir, 'conf/link'), null);
+        assertEqual(targetOf(dir, 'store/deep/link'), GLib.build_filenamev([dir, 'store', 'real']));
     }));
 });
 
