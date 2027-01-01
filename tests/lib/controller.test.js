@@ -98,6 +98,19 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
+    it('with no vendor enabled nothing is fetched, at the start or on a tick', () => {
+        const none = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, false]));
+        const {c, timers, fetched} = setup({...none, 'desktop-widget': true});
+        assertEqual(c.activeId, null);
+        assertDeepEqual(c.pollIds, []);
+        c.start();
+        settle();
+        timers.fire('seconds');
+        settle();
+        assertDeepEqual(fetched, []);
+        c.destroy();
+    });
+
     it('a wake-up fetches nothing while the readings are recent', () => {
         const {c, timers, fetched} = setup();
         c.wake();

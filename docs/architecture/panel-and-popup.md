@@ -60,7 +60,7 @@ In the popup its integration classes[^bms] are not used: `bms-popup-blur-target`
 
 # Single vs pinned mode
 
-`panelVendors(config)`[^resolve] is the enabled ids of `panel-vendors` in `VENDOR_IDS` order, or the active vendor alone when none is pinned and enabled (**single mode**).
+`panelVendors(config)`[^resolve] is the enabled ids of `panel-vendors` in `VENDOR_IDS` order, or the active vendor alone when none is pinned and enabled (**single mode**). With no vendor enabled there is no active vendor (`normalizeActive()` answers null), no segment and an empty poll set: the button shows the mascot alone, the popup the empty state, and nothing is read or fetched.
 
 | | Single mode | Pinned mode |
 | --- | --- | --- |

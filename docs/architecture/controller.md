@@ -53,7 +53,7 @@ It builds six classes and passes in what they need:
 
 - `LiveConfig` holds the config as last applied, with the theme and the enabled vendors that derive from it;[^live-config]
 - `VendorStore` keeps what is known of each vendor, its status page incident included, and reacts to a fresh result (a notification, a trend sample, a context scan). It reads the live config and the poll set through callbacks, and `applyOptions()` drops the readings of an option turned off;[^vendor-store]
-- `VendorSelection` holds the active vendor and the poll set, and writes `active-vendor` for a scroll, a click or a new primary vendor. `sync(config)` resolves both again and answers what moved;[^vendor-selection]
+- `VendorSelection` holds the active vendor and the poll set, and writes `active-vendor` for a scroll, a click or a new primary vendor. `sync(config)` resolves both again and answers what moved (with no vendor enabled the active id is null and the poll set empty);[^vendor-selection]
 - `PollLoop` says when the poll set is fetched: at the start, on each beat of the poll timer and on a wake-up. Before the start a new interval arms nothing, so no beat comes before the keyring is read;[^poll-loop]
 - `SettingsWatch` sorts the settings' `changed` signal: a secret that moved and a new primary vendor are told at once, and the keys of one main-loop turn are handed over once, from an idle;[^settings-watch]
 - `SecretReader` reads the keyring, again when a secret changes or could not be settled, and lays its values over the settings ([secrets](/architecture/secrets.md)).[^secret-reader]

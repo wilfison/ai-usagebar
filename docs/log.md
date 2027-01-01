@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+- With every vendor turned off nothing is fetched any more. `normalizePrimary()` fell back to Anthropic, so the extension kept reading the Claude credentials, could refresh their token and asked the usage endpoint while the popup said "No vendors enabled". It now answers null, as `normalizeActive()` does, `panelVendors()` and `pollVendors()` answer an empty list, and the panel button shows the mascot alone. Updated panel and popup and controller.
 - Custom provider preferences: the URL, the auth header and the auth scheme are saved by an apply button (`validatedEntryRow`), the URL only when `urlProblem()` accepts it. They were bound to every keystroke, and each saved value is fetched at once with the API key, so typing `https://api.example.com` sent the key to `api.example.co` and every other host spelled on the way. Updated custom provider and preferences.
 
 ## 2026-12-30
