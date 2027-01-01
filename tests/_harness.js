@@ -249,6 +249,7 @@ export function fakeTimers() {
     return {
         live,
         seconds: add('seconds'),
+        millis: add('millis'),
         idle: add('idle'),
         remove: id => live.delete(id),
         fire(kind = 'seconds') {

@@ -1,8 +1,9 @@
 import system from 'system';
 
-import {PollLoop} from '../../lib/poll-loop.js';
+import {MIN_INTERVAL_MS, PollLoop} from '../../lib/poll-loop.js';
+import {schemaRange} from '../../lib/prefs-pages.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {fakeTimers} from '../_harness.js';
+import {extensionSchema, fakeTimers} from '../_harness.js';
 
 function setup({fetch = () => Promise.resolve()} = {}) {
     const state = {ids: ['a'], late: ['b'], secs: 300, fetched: [], ticks: 0};
@@ -20,6 +21,11 @@ function setup({fetch = () => Promise.resolve()} = {}) {
     });
     return {loop, timers, state};
 }
+
+describe('MIN_INTERVAL_MS', () => {
+    it('is the lower bound the schema gives refresh-interval', () =>
+        assertEqual(MIN_INTERVAL_MS, schemaRange(extensionSchema(), 'refresh-interval').lower * 1000));
+});
 
 describe('PollLoop', () => {
     it('fetches at the start and on every beat, the poll set read again', () => {

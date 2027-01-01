@@ -72,6 +72,8 @@ describe('cardModel', () => {
         assertEqual(http.message.brief, 'HTTP 502');
         const failed = cardModel({ok: false, kind: 'error', code: 'failed', message: 'no login at /home/me/.x'}, opts());
         assertEqual(failed.message.brief, 'Refresh failed: see the popup');
+        const network = cardModel({ok: false, kind: 'error', code: 'network', message: 'x', detail: 'my.host'}, opts());
+        assertEqual(network.message.brief, 'Could not reach the server');
         assertEqual('brief' in cardModel({ok: false, kind: 'error', code: 'keyring-locked'}, opts()).message, false);
     });
 

@@ -97,11 +97,11 @@ describe('fetchSnapshot (ollama)', () => {
         assertEqual(r.code, 'rate-limited');
     }));
 
-    it('transient failure with no cache → loading', withTemp(({cache}) => {
+    it('transient failure with no cache → network error', withTemp(({cache}) => {
         const http = httpStub({status: 0, headers: {}, bodyBytes: new Uint8Array(0), error: {kind: 'transport', message: 'refused'}});
         const r = runSync(fetchSnapshot({cache, http, apiKey: 'k'}));
         assertEqual(r.ok, false);
-        assertEqual(r.kind, 'loading');
+        assertEqual(r.code, 'network');
     }));
 
     it('the balance route is the one requested', () =>

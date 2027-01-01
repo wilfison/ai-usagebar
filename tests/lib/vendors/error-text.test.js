@@ -132,6 +132,20 @@ describe('auth-rejected', () => {
             '[HTTP 403: authentication rejected; credentials may be missing, expired, or invalid]'));
 });
 
+describe('network', () => {
+    const e = {code: 'network', message: 'could not reach the server', detail: 'Error resolving “api.example.co”'};
+    it('errorText names the failure, translated, then the system\'s reason', () => {
+        assertEqual(errorText({ok: false, kind: 'error', ...e}, bracket), '[Could not reach the server]: Error resolving “api.example.co”');
+        assertEqual(errorText({ok: false, kind: 'error', ...e, detail: ''}, bracket), '[Could not reach the server]');
+    });
+    it('a stale card has a row for it, with the reason below', () => {
+        const row = httpErrorRow({lastError: e}, theme, bracket);
+        assertEqual(row.status, '[Could not reach the server]');
+        assertEqual(row.lines.join(' '), e.detail);
+        assertEqual(row.icon, ICON_ERR_CLIENT);
+    });
+});
+
 describe('errorText: invalid mapping', () => {
     it('translates the invalid-mapping code', () => {
         const text = errorText({ok: false, kind: 'error', code: 'invalid-mapping', message: 'x'}, bracket);

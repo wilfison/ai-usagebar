@@ -145,7 +145,7 @@ describe('VendorPoller: late', () => {
 
     it('a fetch that failed offline with no cache is late at once', () => {
         const {p, fetchAs} = clocked();
-        fetchAs({ok: false, kind: 'loading'});
+        fetchAs({ok: false, kind: 'error', code: 'network', message: 'x'});
         assertDeepEqual(p.late(['a'], MAX_AGE), ['a']);
     });
 

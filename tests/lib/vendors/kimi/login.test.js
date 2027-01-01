@@ -131,7 +131,7 @@ describe('fetchSnapshot (kimi): the Kimi Code login', () => {
         const down = run(cache, routes({[TOKEN_URL]: res(503, '')}), credsPath);
         assertEqual(down.code, 'http');
         assertEqual(down.status, 503);
-        assertEqual(run(cache, routes({[TOKEN_URL]: resTransport()}), credsPath).kind, 'loading');
+        assertEqual(run(cache, routes({[TOKEN_URL]: resTransport()}), credsPath).code, 'network');
         assertEqual(JSON.parse(readText(credsPath)).refresh_token, 'rt1');
     }));
 

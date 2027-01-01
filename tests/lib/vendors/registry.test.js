@@ -4,7 +4,7 @@ import {ADAPTERS, getAdapter} from '../../../lib/vendors/registry.js';
 import GLib from 'gi://GLib';
 
 import {VENDORS, VENDOR_IDS, vendorIconName} from '../../../lib/vendors.js';
-import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
+import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../_assert.js';
 
 const SHAPE = {
     id: 'string',
@@ -81,8 +81,9 @@ describe('getAdapter', () => {
         assertEqual(getAdapter('zai'), ADAPTERS.zai);
     });
 
-    it('falls back to anthropic for an unknown id', () => {
-        assertEqual(getAdapter('nope'), ADAPTERS.anthropic);
+    it('throws for an unknown id', () => {
+        for (const id of ['nope', 'toString', undefined])
+            assertThrows(() => getAdapter(id));
     });
 });
 

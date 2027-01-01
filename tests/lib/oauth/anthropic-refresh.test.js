@@ -1,6 +1,7 @@
 import system from 'system';
 
 import {refresh, TOKEN_URL, CLIENT_ID, BETA_HEADER, USER_AGENT} from '../../../lib/oauth/anthropic.js';
+import {CANCELLED} from '../../../lib/http-util.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 import {runSync} from '../../_harness.js';
 
@@ -99,6 +100,22 @@ describe('refresh', () => {
         });
         const res = runSync(refresh(http, 'rt'));
         assertDeepEqual(res, {ok: false, kind: 'transport', message: 'connection refused'});
+    });
+
+    it('a cancelled request is not a transport failure', () => {
+        const http = stub({
+            status: 0, headers: {}, bodyBytes: new Uint8Array(0),
+            error: CANCELLED,
+        });
+        assertEqual(runSync(refresh(http, 'rt')).kind, 'cancelled');
+    });
+
+    it('an answer over the size limit is an answer we cannot use', () => {
+        const http = stub({
+            status: 200, headers: {}, bodyBytes: new Uint8Array(0),
+            error: {kind: 'too_large', message: 'response over 4194304 bytes'},
+        });
+        assertEqual(runSync(refresh(http, 'rt')).kind, 'schema');
     });
 
     it('timeout collapses into transport', () => {

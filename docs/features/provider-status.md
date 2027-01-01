@@ -4,8 +4,8 @@ title: Provider status
 description: The Claude and Codex cards take the colour of their official status page, with a mark and the incident title, while it flags one of that provider's components.
 tags: [http, cache, privacy]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-13T18:31:26Z
+  by: claude/opus-5-6
+  at: 2027-01-01T20:27:51Z
 sources:
   - id: incident
     title: lib/incident.js
@@ -44,7 +44,7 @@ A page lists many products, so components are named one by one and matched by ex
 
 # Fetch and cache
 
-The [controller](/architecture/controller.md)'s `VendorSource` runs `fetchIncident()` beside the usage fetch (`Promise.all`), so the mark refreshes on the same poll and the card waits at most the status request's own 4 s timeout.[^vendor-source] The raw summary body is cached for 5 minutes in its own [cache](/architecture/cache.md) directory (`incidents/status.claude.com`, `incidents/status.openai.com`); a non-2xx, transport failure or non-JSON body arms that directory's retry marker for 5 minutes. A failure is never read as "no incident" and never answered with an older body: it yields no mark, which says nothing about the provider's health.[^incident]
+The [controller](/architecture/controller.md)'s `VendorSource` runs `fetchIncident()` beside the usage fetch (`Promise.all`), so the mark refreshes on the same poll and the card waits at most the status request's own 4 s timeout.[^vendor-source] The raw summary body is cached for 4 min 30 s in its own [cache](/architecture/cache.md) directory (`incidents/status.claude.com`, `incidents/status.openai.com`); a non-2xx, transport failure or non-JSON body arms that directory's retry marker for as long. That is just under the shortest `refresh-interval`, so each poll asks again; at 5 minutes every other one was skipped. A failure is never read as "no incident" and never answered with an older body: it yields no mark, which says nothing about the provider's health.[^incident]
 
 # Rendering
 

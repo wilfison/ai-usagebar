@@ -1,7 +1,7 @@
 import system from 'system';
 import GLib from 'gi://GLib';
 
-import {Controller} from '../../lib/controller.js';
+import {Controller, SCROLL_SETTLE_MS} from '../../lib/controller.js';
 import {fakeSnapshot} from '../../lib/vendors/anthropic/parser.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {fakeTimers, runSync, testSettings, memCache, memSecretStore} from '../_harness.js';
@@ -227,6 +227,41 @@ describe('Controller: settings', () => {
         assertDeepEqual(c.pollIds, ['openai']);
         assertDeepEqual(view.events.find(e => e[0] === 'sync'), ['sync', {added: ['openai'], activeChanged: true}]);
         assertDeepEqual(fetched, ['openai']);
+        c.destroy();
+    });
+
+    it('scrolling through vendors fetches only the one it stops on', () => {
+        const {c, settings, timers, fetched} = setup({'zai-enabled': true, 'deepseek-enabled': true});
+        const first = c.activeId;
+        for (let i = 0; i < 3; i++) {
+            c.cycleActive(+1);
+            timers.fire('idle');
+        }
+        settle();
+        assertDeepEqual(fetched, [], 'still scrolling');
+        assertEqual(c.shownResult(c.activeId).kind, 'loading', 'its card is there already');
+        assertDeepEqual(timers.of('millis').map(t => t.secs), [SCROLL_SETTLE_MS]);
+        timers.fire('millis');
+        settle();
+        assertDeepEqual(fetched, [c.activeId]);
+        assertEqual(c.activeId === first, false);
+        assertEqual(timers.of('millis').length, 0);
+
+        c.cycleActive(-1);
+        timers.fire('idle');
+        settings.set_boolean('kimi-enabled', true);
+        timers.fire('idle');
+        c.destroy();
+        assertEqual(timers.live.size, 0, 'destroy drops the wait');
+    });
+
+    it('a click on a pinned vendor fetches nothing and starts no wait', () => {
+        const {c, timers, fetched} = setup({'panel-vendors': ['anthropic', 'openai']});
+        c.focusVendor('openai');
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, []);
+        assertEqual(timers.of('millis').length, 0);
         c.destroy();
     });
 
