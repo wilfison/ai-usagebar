@@ -35,6 +35,8 @@ sources:
 Two settings take `{token}` placeholders, both under *General* in preferences:[^prefs-panel][^prefs-popup]
 
 - **Bar format** under *Panel* (`bar-format`, default `{session_pct}% · {session_reset}`). Each pinned vendor fills its own segment.
+
+The format decides the text of a segment only. Its colour is the vendor's severity, taken from the window nearest to its limit whatever the text shows, so with the default format and the weekly window used up the panel reads the session's `12% · 2h 29m` in red. This is by design: the text stays the figure that moves during a working session, and the colour warns of a limit the text does not show, which the popup then names. A format with `{weekly_pct}` or another window's tokens shows that window instead.
 - **Popup format** under *Popup* (`tooltip-format`, extra popup rows, empty by default). One row per line.
 
 Each vendor's adapter fills a map of values; `substitute()` swaps every `{token}` it knows. An unknown token is left as typed. A window the vendor did not report reads one of two ways, chosen per vendor (`Missing` in `lib/vendors/placeholder-common.js`, which every caller must name): blank (empty strings) in OpenAI, Kimi, Ollama Cloud, MiniMax's own tokens and Anthropic's session on a plan without one; zero (`0`, `-`, `0`, no pace) in Z.AI, MiniMax's shared `session_*` / `weekly_*`, Anthropic's other windows, and the shared keys of the windowless vendors (DeepSeek, Moonshot, Grok, OpenRouter, Mistral without an API budget). The custom provider maps its first two metrics to the shared keys, and one its mapping lacks reads blank.[^placeholder-common] With **Pace arrows** on, the session arrow is appended to the label, unless the format already places a pace token.[^format]

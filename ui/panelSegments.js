@@ -8,6 +8,7 @@ import {getAdapter} from '../lib/vendors/registry.js';
 import {vendorIconName, GENERIC_ICON, configuredNames} from '../lib/vendors.js';
 import {segmentModel, nearestSegment, Tone} from '../lib/panel-segments.js';
 import {severityColor} from '../lib/severity.js';
+import {Mood} from '../lib/mood.js';
 import {shownMood} from '../lib/shown-mood.js';
 import {mascotIcon} from './extensionIcon.js';
 
@@ -76,6 +77,9 @@ export class PanelSegments {
             this.actor.add_child(box);
             this._segments.set(id, {box, label, badge, mascot, mood: null});
         }
+        // No vendor enabled: the mascot alone, so the button stays there to open the popup.
+        if (this._segments.size === 0)
+            this.actor.add_child(badgeIcon({gicon: mascotIcon(this._path, Mood.HAPPY, {symbolic: true})}));
         this._signature = this._signatureOf(config);
         this.paintAll();
     }

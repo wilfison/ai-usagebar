@@ -29,6 +29,16 @@ describe('VendorSelection', () => {
         assertEqual(selection.isPolled('zai'), false);
     });
 
+    it('with no vendor enabled there is no active vendor and nothing to poll', () => {
+        const none = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, false]));
+        const {selection, first, active} = setup({...none, 'active-vendor': 'anthropic'});
+        assertEqual(selection.activeId, null);
+        assertDeepEqual(selection.pollIds, []);
+        assertDeepEqual(first, {added: [], activeChanged: false});
+        assertEqual(selection.cycle(+1), null);
+        assertEqual(active(), 'anthropic');
+    });
+
     it('two scrolls before a sync move two vendors on', () => {
         const {selection, active} = setup();
         assertEqual(selection.cycle(+1), 'openai');

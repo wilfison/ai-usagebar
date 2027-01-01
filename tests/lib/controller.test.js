@@ -8,7 +8,7 @@ import {fakeTimers, runSync, testSettings, memCache, memSecretStore} from '../_h
 import {VENDOR_IDS} from '../../lib/vendors.js';
 
 const PCTS = Object.freeze({base: 40, elapsed: 0, session: 40, weekly: 40, sonnet: 40, scoped: 40, credits: 40});
-const fresh = () => ({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0});
+const fresh = () => ({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0, fromNetwork: true});
 const INCIDENT = {severity: 'partial_outage', title: 'down', url: 'u'};
 
 // Lets the fetches started so far settle.
@@ -95,6 +95,19 @@ describe('Controller: start and poll', () => {
         assertEqual(c.shownResult('anthropic').ok, true);
         assertDeepEqual(timers.of('seconds').map(t => t.secs), [900]);
         assertDeepEqual(view.events.filter(e => e[0] !== 'update'), [['busy', 'anthropic', true], ['busy', 'anthropic', false], ['changed', 'anthropic']]);
+        c.destroy();
+    });
+
+    it('with no vendor enabled nothing is fetched, at the start or on a tick', () => {
+        const none = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, false]));
+        const {c, timers, fetched} = setup({...none, 'desktop-widget': true});
+        assertEqual(c.activeId, null);
+        assertDeepEqual(c.pollIds, []);
+        c.start();
+        settle();
+        timers.fire('seconds');
+        settle();
+        assertDeepEqual(fetched, []);
         c.destroy();
     });
 

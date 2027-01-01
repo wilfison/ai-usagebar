@@ -40,6 +40,8 @@ function snapshot(overrides = {}) {
     };
 }
 
+const NONE = {anthropic: false, openai: false, zai: false, openrouter: false, deepseek: false};
+
 function fakeGetenv(map) {
     return name => (name in map ? map[name] : null);
 }
@@ -117,14 +119,15 @@ describe('normalizePrimary', () => {
             normalizePrimary(snapshot({primaryVendor: 'openai', enabled: {anthropic: false, openai: false}})),
             'zai'
         ));
-    it('falls back to anthropic when nothing is enabled', () =>
-        assertEqual(
-            normalizePrimary(snapshot({
-                primaryVendor: 'openai',
-                enabled: {anthropic: false, openai: false, zai: false, openrouter: false, deepseek: false},
-            })),
-            'anthropic'
-        ));
+    it('is null when nothing is enabled', () =>
+        assertEqual(normalizePrimary(snapshot({primaryVendor: 'openai', enabled: NONE})), null));
+});
+
+describe('no vendor enabled', () => {
+    const s = snapshot({enabled: NONE, activeVendor: 'anthropic', panelVendors: ['anthropic'], widget: true});
+    it('has no active vendor', () => assertEqual(normalizeActive(s), null));
+    it('has no panel segment', () => assertDeepEqual(panelVendors(s), []));
+    it('polls nothing', () => assertDeepEqual(pollVendors(s), []));
 });
 
 describe('normalizeActive', () => {

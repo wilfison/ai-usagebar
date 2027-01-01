@@ -16,7 +16,7 @@ function setup({onChange = () => {}, ...overrides} = {}) {
     const store = new VendorStore({
         signal: null,
         devFetch: {
-            run: () => Promise.resolve({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0}),
+            run: () => Promise.resolve({ok: true, snapshot: fakeSnapshot(PCTS), stale: false, cacheAgeMs: 0, fromNetwork: true}),
             incident: () => Promise.resolve({title: 'down'}),
             fakesUsage: () => true,
             seedsTrend: () => false,

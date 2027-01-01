@@ -2,7 +2,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import system from 'system';
 
-import {request, getSession, disposeSession, setUserAgent, _debug} from '../../lib/http.js';
+import {request, getSession, disposeSession, setUserAgent, _debug, DEFAULT_MAX_BYTES} from '../../lib/http.js';
 import {startServer, startRawServer} from '../_http-server.js';
 import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../_assert.js';
 
@@ -18,6 +18,17 @@ function runSync(promiseOrThunk) {
     if (err)
         throw err;
     return value;
+}
+
+function gzip(u8) {
+    const out = Gio.MemoryOutputStream.new_resizable();
+    const packer = new Gio.ConverterOutputStream({
+        base_stream: out,
+        converter: new Gio.ZlibCompressor({format: Gio.ZlibCompressorFormat.GZIP}),
+    });
+    packer.write_all(u8, null);
+    packer.close(null);
+    return out.steal_as_bytes().toArray();
 }
 
 function decode(u8) {
@@ -462,6 +473,26 @@ describe('http.request: maxBytes', () => {
             assertDeepEqual(_debug().pendingCancellables, 0);
         }
     ));
+
+    it('without one the default applies, counted on the decoded body', () => {
+        // A few KB on the wire, twice the limit once inflated.
+        const packed = gzip(new Uint8Array(2 * DEFAULT_MAX_BYTES));
+        assertEqual(packed.length < 64 * 1024, true);
+        const head = new TextEncoder().encode(
+            `HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: ${packed.length}\r\n\r\n`);
+        const raw = new Uint8Array(head.length + packed.length);
+        raw.set(head);
+        raw.set(packed, head.length);
+        const {url, stop} = startRawServer(raw);
+        try {
+            const res = runSync(request({url, timeoutMs: 5000}));
+            assertEqual(res.error?.kind, 'too_large');
+            assertEqual(res.status, 200);
+            assertEqual(res.bodyBytes.length, 0);
+        } finally {
+            stop();
+        }
+    });
 
     it('an error status cut short keeps its status', () => {
         const {url, stop} = startRawServer('HTTP/1.1 429 Too Many Requests\r\nContent-Length: 1000\r\n\r\n{"err');

@@ -4,7 +4,7 @@ import system from 'system';
 import {
     refresh, needsRefresh, readAuth, writeBack, applyRefresh, expiresAtSecs, planType, TOKEN_URL,
 } from '../../../lib/oauth/openai.js';
-import {describe, it, assertEqual, assertThrows, summary} from '../../_assert.js';
+import {describe, it, assertEqual, assertDeepEqual, assertThrows, summary} from '../../_assert.js';
 import {
     runSync, httpStub, res, readText, fakeJwt, writeText as writeFile, withTempDir as withTempDirIn,
 } from '../../_harness.js';
@@ -135,6 +135,27 @@ describe('writeBack', () => {
         assertEqual(runSync(writeBack(path, auth)).ok, true);
         const round = JSON.parse(readText(path));
         assertEqual(round.tokens.expires_at, new Date((1_800_000_000 + 600) * 1000).toISOString());
+        assertEqual(round.tokens.access_token, 'NEW');
+    }));
+
+    it('a newer login on disk is left alone', withTempDir(({path}) => {
+        writeText(path, JSON.stringify({tokens: {access_token: 'AT', refresh_token: 'RT', id_token: 'ID'}}));
+        const auth = runSync(readAuth(path));
+        const text = JSON.stringify({tokens: {access_token: 'AT2', refresh_token: 'RT2', id_token: 'ID2'}});
+        writeText(path, text);
+        applyRefresh(auth.tokens, {accessToken: 'NEW', refreshToken: 'NEW-RT', idToken: null, expiresIn: 600}, 1_800_000_000);
+        assertDeepEqual(runSync(writeBack(path, auth, {spentRefreshToken: 'RT'})), {ok: true, superseded: true});
+        assertEqual(readText(path), text);
+    }));
+
+    it('a truncated file keeps the other fields read before', withTempDir(({path}) => {
+        writeText(path, JSON.stringify({tokens: {access_token: 'AT', refresh_token: 'RT', id_token: 'ID'}, OPENAI_API_KEY: 'keep'}));
+        const auth = runSync(readAuth(path));
+        writeText(path, '{"tokens":{"acc');
+        auth.tokens.accessToken = 'NEW';
+        assertEqual(runSync(writeBack(path, auth, {spentRefreshToken: 'RT'})).ok, true);
+        const round = JSON.parse(readText(path));
+        assertEqual(round.OPENAI_API_KEY, 'keep');
         assertEqual(round.tokens.access_token, 'NEW');
     }));
 

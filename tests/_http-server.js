@@ -80,10 +80,10 @@ export function startServer(handler) {
     });
 }
 
-// A server that answers every connection with the text `raw` and then
+// A server that answers every connection with `raw` (text or bytes) and then
 // closes it, for answers Soup.Server will not send, like a body cut short.
 export function startRawServer(raw) {
-    const bytes = new TextEncoder().encode(raw);
+    const bytes = raw instanceof Uint8Array ? raw : new TextEncoder().encode(raw);
     const service = new Gio.SocketService();
     const port = service.add_any_inet_port(null);
     service.connect('incoming', (_svc, conn) => {
