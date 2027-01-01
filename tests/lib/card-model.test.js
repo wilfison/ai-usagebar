@@ -1,11 +1,13 @@
 import system from 'system';
 
-import {cardModel, drawnRows} from '../../lib/card-model.js';
+import {cardModel, drawnRows, popupRows} from '../../lib/card-model.js';
 import {emptyTrend, recordTrend} from '../../lib/trend.js';
 import {IncidentSeverity} from '../../lib/incident.js';
 import {incidentColor} from '../../lib/incident-view.js';
 import {severityColor, Severity} from '../../lib/severity.js';
 import {defaultTheme} from '../../lib/theme.js';
+import {localTimeHm} from '../../lib/format.js';
+import {resetClock} from '../../lib/countdown.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 const NOW = new Date('2026-11-25T12:00:00Z');
@@ -120,6 +122,62 @@ describe('cardModel', () => {
         assertEqual(view.incidentColor, incidentColor(incident.severity, theme));
         assertEqual(view.model.rows[0].text, 'API down');
         assertEqual(cardModel(undefined, opts({incident})).incidentColor, incidentColor(incident.severity, theme));
+    });
+});
+
+describe('an old reading', () => {
+    const ERROR = {kind: 'http-error', status: 'HTTP 503', lines: []};
+    const FOOTER = {kind: 'footer', text: 'Updated 14:02'};
+    const MIN = 60_000;
+    const ago = ms => new Date(NOW.getTime() - ms);
+    // A section that closes as the real ones do.
+    const view = (res, extra = {}) => {
+        const adapter = stubAdapter();
+        adapter.buildSection = (_s, {lastError}) => ({title: 'Pro', rows: [{kind: 'window'}, ...lastError ? [ERROR] : [], FOOTER]});
+        return cardModel(res, opts({adapter, maxAgeMs: 10 * MIN, fetchedAt: ago(MIN), ...extra}));
+    };
+    const kinds = v => popupRows(v).map(r => (r === v.notice ? 'notice' : r.kind));
+
+    it('a fresh one has no notice, and the popup no footer', () => {
+        const v = view(ok());
+        assertEqual(v.aged, false);
+        assertEqual(v.notice, null);
+        assertDeepEqual(kinds(v), ['window']);
+        assertEqual(v.model.rows.at(-1), FOOTER);
+    });
+    it('after a failed refresh the notice leads, then the reason', () => {
+        const v = view(ok({stale: true, lastError: {code: 'http', status: 503}}));
+        assertEqual(v.aged, true);
+        assertEqual(v.notice.text, `Showing data from ${localTimeHm(ago(MIN))}`);
+        assertEqual(v.notice.color, theme.orange);
+        assertDeepEqual(kinds(v), ['notice', 'http-error', 'window']);
+    });
+    it('a failure with no status line has the notice alone', () =>
+        assertDeepEqual(kinds(view(ok({stale: true}))), ['notice', 'window']));
+    it('one past maxAgeMs is old with no failure', () => {
+        const v = view(ok(), {fetchedAt: ago(11 * MIN)});
+        assertEqual(v.aged, true);
+        assertEqual(v.stale, false);
+        assertDeepEqual(kinds(v), ['notice', 'window']);
+        assertEqual(view(ok(), {fetchedAt: ago(10 * MIN)}).aged, false);
+        assertEqual(cardModel(ok(), opts({fetchedAt: ago(1e12)})).aged, false);
+    });
+    it('one of another day is dated', () => {
+        const at = ago(3 * 24 * 60 * MIN);
+        const {text} = view(ok(), {fetchedAt: at}).notice;
+        assertEqual(text, `Showing data from ${resetClock(at, NOW)}`);
+        assertEqual(text.includes('Nov 22'), true);
+    });
+    it('comes after the incident', () => {
+        const v = view(ok({stale: true, lastError: {}}), {incident});
+        assertEqual(popupRows(v)[0].text, 'API down');
+        assertDeepEqual(kinds(v), ['text', 'notice', 'http-error', 'window']);
+    });
+    it('nothing to show, nothing to date', () => {
+        for (const res of [undefined, {ok: false, kind: 'loading'}, {ok: false, kind: 'error', message: 'x'}]) {
+            assertEqual(view(res).aged, false);
+            assertEqual(view(res).notice, null);
+        }
     });
 });
 

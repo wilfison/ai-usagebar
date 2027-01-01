@@ -90,7 +90,7 @@ export class VendorCards {
         const view = this._controller.cardView(id);
         card.setIncident(view.incident, textColor(view.incidentColor));
         if (view.model) {
-            card.setModel(view.model, {showPace: this._controller.config.showPaceMarker, textColor});
+            card.setModel(view, {showPace: this._controller.config.showPaceMarker, textColor});
         } else {
             if (view.plan)
                 card.setPlan(view.plan);

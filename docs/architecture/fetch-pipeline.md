@@ -47,7 +47,7 @@ An implicit discriminated union (there is no types module):
 
 | Shape | Meaning |
 | --- | --- |
-| `{ok:true, snapshot, stale, lastError, cacheAgeMs, fromNetwork?}` | Data; `stale` when served from cache after a failure; `fromNetwork: true` only when this fetch asked the vendor, which is what sends a notification and samples the trend (an age of 0 also fits a cache written this instant) |
+| `{ok:true, snapshot, stale, lastError, cacheAgeMs, fromNetwork?}` | Data; `stale` when served from cache after a failure; `fromNetwork: true` only when this fetch asked the vendor, which is what sends a notification and samples the trend (an age of 0 also fits a cache written this instant). The card adds `aged`, which also covers a good result nobody renewed ([old readings](/architecture/panel-and-popup.md)) |
 | `{ok:false, kind:'loading'}` | No result yet, or a cancelled fetch with no usable cache |
 | `{ok:false, kind:'error', ...FetchError}` | Failure; vendor `errorExtras` (e.g. `plan`) may ride along |
 

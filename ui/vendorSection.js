@@ -1,6 +1,6 @@
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {drawnRows} from '../lib/card-model.js';
+import {popupRows} from '../lib/card-model.js';
 import {fillBody, fillMessage, markIncident, planText, tintIcon} from './cardBody.js';
 import {column, label} from './cardRows.js';
 import {iconButton, setButtonBusy} from './tooltip.js';
@@ -59,9 +59,12 @@ export class VendorCard {
         fillMessage(this._body, textRow, textColor);
     }
 
-    setModel(model, opts) {
+    // `view` is the controller's cardView(), with a model.
+    setModel(view, opts) {
+        const {model} = view;
         this.setPlan(model.title);
-        this._updated = model.rows.find(r => r.kind === 'footer')?.text ?? '';
-        fillBody(this._body, drawnRows(model.rows), opts);
+        // The notice dates an old reading in full, the footer has the time alone.
+        this._updated = view.notice?.text ?? model.rows.find(r => r.kind === 'footer')?.text ?? '';
+        fillBody(this._body, popupRows(view), opts);
     }
 }
