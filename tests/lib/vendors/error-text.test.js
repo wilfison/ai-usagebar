@@ -119,7 +119,10 @@ describe('auth-rejected', () => {
         const row = httpErrorRow({lastError: {code: 'auth-rejected', status: 401, loginCommand: 'claude'}}, theme);
         assertEqual(row.status, 'HTTP 401: authentication rejected; credentials may be missing, expired, or invalid. Run `claude` to sign in again.');
         assertDeepEqual(row.lines, []);
-        assertEqual(httpErrorRow({lastError: {code: 'auth-rejected', status: 401}}, theme).status.includes('Run'), false);
+        assertEqual(row.copyText, 'claude');
+        const plain = httpErrorRow({lastError: {code: 'auth-rejected', status: 401}}, theme);
+        assertEqual(plain.status.includes('Run'), false);
+        assertEqual('copyText' in plain, false);
     });
 
     it('other bodies are sanitized at render', () => {

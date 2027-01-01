@@ -25,6 +25,7 @@ describe('readJsonCredentials', () => {
     it('a missing file is ENOENT with the login hint', withTempDir(({path}) => {
         const e = readError(path);
         assertEqual(e.code, 'ENOENT');
+        assertEqual(e.loginCommand, 'login-cmd');
         assertEqual(e.message, `credentials file not found at ${path}. Run \`login-cmd\` to re-authenticate.`);
     }));
     it('invalid JSON names the file and the hint', withTempDir(({path}) => {

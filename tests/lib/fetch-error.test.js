@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {
-    httpError, errorResult, errorMessageOf, loading, parseFetchError, serializeFetchError, CODES, isCode,
+    httpError, LoginCommand, errorResult, errorMessageOf, loading, parseFetchError, serializeFetchError, CODES, isCode,
 } from '../../lib/fetch-error.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
@@ -76,6 +76,7 @@ describe('errorResult', () => {
     });
     it('a failed error carrying the message of an Error or a string', () => {
         assertDeepEqual(errorResult(new Error('no key')), {ok: false, kind: 'error', code: 'failed', message: 'no key'});
+        assertEqual(errorResult(Object.assign(new Error('no file'), {loginCommand: 'claude'})).loginCommand, 'claude');
         assertDeepEqual(errorResult('plain'), {ok: false, kind: 'error', code: 'failed', message: 'plain'});
     });
 });
@@ -85,6 +86,13 @@ describe('parseFetchError / serializeFetchError', () => {
         const e = {code: 'token-refresh-failed', status: 400, message: 'm', detail: 'd', loginCommand: 'claude', retryInMs: 5};
         assertDeepEqual(parseFetchError(serializeFetchError({...e, ok: false, kind: 'error', plan: 'Max'})), e);
         assertDeepEqual(parseFetchError(serializeFetchError({code: 'failed'})), {code: 'failed'});
+    });
+
+    it('only a login command written in the code reads back', () => {
+        for (const loginCommand of ['rm', 'claude; rm', 'claude\n', 'codex', '', 7])
+            assertDeepEqual(parseFetchError(JSON.stringify({code: 'auth-rejected', status: 401, loginCommand})), {code: 'auth-rejected', status: 401}, String(loginCommand));
+        for (const loginCommand of Object.values(LoginCommand))
+            assertEqual(parseFetchError(JSON.stringify({code: 'auth-rejected', loginCommand})).loginCommand, loginCommand);
     });
 
     it('anything else is null: a malformed code, a non-object, junk', () => {

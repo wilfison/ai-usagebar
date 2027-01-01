@@ -1,9 +1,10 @@
 import system from 'system';
 
-import {buildSection, groupThousands} from '../../../../lib/vendors/openai/section.js';
+import {buildSection} from '../../../../lib/vendors/openai/section.js';
 import {SESSION_MS, WEEKLY_MS} from '../../../../lib/vendors/openai/parser.js';
 import {calc} from '../../../../lib/pacing.js';
-import {localDateHm, format as formatCountdown} from '../../../../lib/countdown.js';
+import {format as formatCountdown} from '../../../../lib/countdown.js';
+import {localDateHm} from '../../../../lib/format.js';
 import {defaultTheme} from '../../../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
@@ -76,21 +77,12 @@ describe('buildSection (openai)', () => {
 
     it('renders a credits block as a grouped count, without message estimates', () => {
         const s = base();
-        s.credits = {balance: '62500', hasCredits: true, unlimited: false,
+        s.credits = {balance: 62500, hasCredits: true, unlimited: false,
             approxLocalMessages: [100, 200], approxCloudMessages: [30, 50]};
         const m = buildSection(s, META, renderCtx({now: NOW, theme}));
         assertDeepEqual(m.rows.map(r => r.kind), ['window', 'window', 'text', 'text', 'footer']);
         assertEqual(m.rows[2].text, 'Credits');
         assertEqual(m.rows[3].text, 'balance: 62,500');
-    });
-
-    it('groups thousands only on plain numbers', () => {
-        assertEqual(groupThousands('62500'), '62,500');
-        assertEqual(groupThousands('1234567.25'), '1,234,567.25');
-        assertEqual(groupThousands('-1234'), '-1,234');
-        assertEqual(groupThousands('999'), '999');
-        assertEqual(groupThousands(''), '');
-        assertEqual(groupThousands('lots'), 'lots');
     });
 
     it('shows unlimited credits without message lines', () => {
@@ -177,7 +169,7 @@ describe('buildSection (openai): injected translator', () => {
 
     it('routes the Codex window titles and the credits block', () => {
         const s = base();
-        s.credits = {balance: '5', hasCredits: true, unlimited: false,
+        s.credits = {balance: 5, hasCredits: true, unlimited: false,
             approxLocalMessages: [100, 200], approxCloudMessages: [30, 50]};
         const m = buildSection(s, META, renderCtx({now: NOW, theme, _: T}));
         assertEqual(m.rows[0].title, '«Codex 5h»');

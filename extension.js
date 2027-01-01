@@ -13,8 +13,10 @@ import {readConfig} from './lib/config.js';
 import {scanActivity} from './lib/context/activity-scan.js';
 import {scanSessions} from './lib/context/scan.js';
 import {Controller} from './lib/controller.js';
+import {setNumberLocale} from './lib/format.js';
 import {disposeSession, request, setUserAgent} from './lib/http.js';
 import {SecretStore} from './lib/secret-store.js';
+import {systemLocale} from './lib/system-locale.js';
 import {Updater} from './lib/update-installer.js';
 import {WakeWatch} from './lib/wake-watch.js';
 import {autoEnable} from './ui/autoEnable.js';
@@ -48,7 +50,7 @@ export default class AiUsagebarExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         setUserAgent(`ai-usagebar/${this.metadata['version-name']}`);
-        this._notifier = new Notifier(this.path);
+        this._notifier = new Notifier(this.path, id => this._indicator?.openOn(id));
         // Its own cancellable: the indicator's dies on every panel move.
         this._updateCancellable = new Gio.Cancellable();
         this._devFetch = new DevFetch();
@@ -62,6 +64,7 @@ export default class AiUsagebarExtension extends Extension {
         this._updateFlow = new UpdateFlow({updater: this._updater, notifier: this._notifier,
             version: this.metadata['version-name']});
         this._placeId = null;
+        this._watchClockFormat();
         this._settings.connectObject(
             'changed::panel-box', () => this._queuePlace(),
             'changed::panel-index', () => this._queuePlace(),
@@ -96,6 +99,22 @@ export default class AiUsagebarExtension extends Extension {
         Main.wm.addKeybinding(TOGGLE_MENU_KEY, this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
             () => this._indicator?.menu.toggle());
+    }
+
+    // Clocks follow the shell's; dates, numbers and money the user's formats.
+    _watchClockFormat() {
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const getenv = name => GLib.getenv(name);
+        const apply = () => setNumberLocale({
+            locale: systemLocale('LC_NUMERIC', getenv),
+            dateLocale: systemLocale('LC_TIME', getenv),
+            hour12: this._interface.get_string('clock-format') === '12h',
+        });
+        this._interface.connectObject('changed::clock-format', () => {
+            apply();
+            this._controller.repaint();
+        }, this);
+        apply();
     }
 
     _watchWake() {
@@ -153,6 +172,9 @@ export default class AiUsagebarExtension extends Extension {
     disable() {
         Main.wm.removeKeybinding(TOGGLE_MENU_KEY);
         this._settings.disconnectObject(this);
+        this._interface.disconnectObject(this);
+        this._interface = null;
+        setNumberLocale();
         if (this._placeId) {
             GLib.Source.remove(this._placeId);
             this._placeId = null;

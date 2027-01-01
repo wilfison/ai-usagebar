@@ -90,9 +90,9 @@ describe('severity', () => {
 describe('placeholders', () => {
     it('without a tank', () => {
         const m = placeholders({balance: 49.5, voucher: 46.5, cash: 3, currency: 'CNY'}, renderCtx({now: new Date()}));
-        assertEqual(m.get('mns_balance'), '¥49.50');
-        assertEqual(m.get('mns_voucher'), '¥46.50');
-        assertEqual(m.get('mns_cash'), '¥3.00');
+        assertEqual(m.get('mns_balance'), 'CN¥49.50');
+        assertEqual(m.get('mns_voucher'), 'CN¥46.50');
+        assertEqual(m.get('mns_cash'), 'CN¥3.00');
         assertEqual(m.get('mns_pct'), '');
         assertEqual(m.get('session_pct'), '0');
         assertEqual(m.get('session_reset'), '-');

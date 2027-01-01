@@ -3,7 +3,7 @@ import system from 'system';
 import {buildSection} from '../../../../lib/vendors/anthropic/section.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
 import {defaultTheme} from '../../../../lib/theme.js';
-import {localTimeHms} from '../../../../lib/format.js';
+import {formatDecimal, localTimeHms} from '../../../../lib/format.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
 import {activityText} from '../../../../lib/vendors/anthropic/sessions.js';
 
@@ -69,7 +69,7 @@ describe('buildSection: Claude Code sessions', () => {
     });
     const build = scan => buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW, sessions: scan}, renderCtx({now: NOW, theme}));
     const sessionRows = model => model.rows.filter(r => r.kind === 'grouped');
-    const fmt = n => new Intl.NumberFormat().format(n);
+    const fmt = formatDecimal;
 
     it('no scan (option off) → no Sessions heading', () => {
         const model = buildSection(fullSnapshot(), {stale: false, lastError: null, fetchedAt: NOW}, renderCtx({now: NOW, theme}));

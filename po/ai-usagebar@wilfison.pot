@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 17:16-0300\n"
+"POT-Creation-Date: 2027-01-01 19:13-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#. Translators: %s is a time (14:02), or a date and time (Jan 3, 14:02).
+#: lib/card-model.js
+#, javascript-format
+msgid "Showing data from %s"
+msgstr ""
 
 #: lib/card-model.js lib/vendors/error-text.js
 #, javascript-format
@@ -136,7 +142,8 @@ msgstr ""
 msgid "%d%% of the %s used"
 msgstr ""
 
-#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#. Translators: appended to the body: " · resets 2h 05m (16:00)"; the
+#. date comes before the time when it is another day.
 #: lib/notify.js
 #, javascript-format
 msgid " · resets %s (%s)"
@@ -168,6 +175,20 @@ msgstr ""
 #: lib/notify.js
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
+msgstr ""
+
+#. Translators: said by a screen reader after a usage figure close to its limit.
+#: lib/panel-segments.js
+msgid "critical"
+msgstr ""
+
+#. Translators: said by a screen reader after a usage figure that is not of the last refresh.
+#: lib/panel-segments.js
+msgid "old reading"
+msgstr ""
+
+#: lib/panel-segments.js
+msgid "Error"
 msgstr ""
 
 #: lib/prefs-nav.js
@@ -1500,7 +1521,13 @@ msgstr ""
 msgid "Reset to default"
 msgstr ""
 
-#: ui/desktopWidget.js ui/vendorCards.js
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: ui/copyButton.js
+#, javascript-format
+msgid "Copy %s"
+msgstr ""
+
+#: ui/desktopWidget.js
 msgid "Refresh now"
 msgstr ""
 
@@ -1518,4 +1545,19 @@ msgstr ""
 
 #: ui/indicator.js
 msgid "Refresh all"
+msgstr ""
+
+#: ui/indicator.js
+msgid "Refreshing…"
+msgstr ""
+
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Open %s dashboard"
+msgstr ""
+
+#. Translators: %s is a provider, e.g. Anthropic.
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Refresh %s"
 msgstr ""

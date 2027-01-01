@@ -160,7 +160,7 @@ describe('placeholders', () => {
         const m = placeholders({isAvailable: true, balance: 5, granted: 5, toppedUp: 0, currency: 'USD'}, renderCtx({now: new Date()}));
         assertEqual(m.get('ds_balance'), '$5.00');
         assertEqual(placeholders({isAvailable: true, balance: -5.71, granted: 0, toppedUp: 0, currency: 'CNY'}, renderCtx({now: new Date()}))
-            .get('ds_balance'), '-¥5.71');
+            .get('ds_balance'), '-CN¥5.71');
         assertEqual(m.get('ds_available'), 'up');
         assertEqual(m.get('currency'), 'USD');
         assertEqual(m.get('plan'), 'DeepSeek');

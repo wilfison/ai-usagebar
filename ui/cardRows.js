@@ -2,6 +2,9 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import {usedText} from '../lib/vendors/section-common.js';
 import {makeBar} from './bar.js';
 import {sparkline} from './sparkline.js';
 
@@ -67,7 +70,7 @@ function buildWindowRow(model, {showPace, textColor}) {
 
     const marker = showPace ? model.elapsedPct ?? null : null;
     const overColor = marker !== null ? model.paceColor ?? null : null;
-    m.add_child(makeBar(model.pct, model.color, marker, overColor));
+    m.add_child(makeBar(`${model.title}: ${model.usedText}`, model.pct, {color: model.color, elapsedPct: marker, overColor}));
 
     const detail = row();
     detail.add_child(label(model.usedText, {styleClass: 'aiusagebar-metric-value', color: textColor(model.color)}));
@@ -105,7 +108,7 @@ function buildGaugeRow(model, {textColor}) {
         color: textColor(model.color),
     }));
     if (typeof model.pct === 'number')
-        m.add_child(makeBar(model.pct, model.color));
+        m.add_child(makeBar(`${model.title}: ${usedText(model.pct, _)}`, model.pct, {color: model.color}));
     if (model.subLine)
         m.add_child(label(model.subLine, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
     return m;
@@ -113,7 +116,7 @@ function buildGaugeRow(model, {textColor}) {
 
 // Wraps rather than widening the popup: text rows carry free-form strings
 // (reset titles, user formats) that the popup's max-width must hold.
-export function buildTextLine(model, {textColor}) {
+export function buildTextLine(model, {textColor, withAction = line => line}) {
     const dim = model.tone === 'dim';
     const line = row();
     if (model.icon)
@@ -123,22 +126,21 @@ export function buildTextLine(model, {textColor}) {
         styleClass: dim && !model.color ? 'aiusagebar-dim' : null,
         wrap: true,
     });
-    if (!model.subtitle) {
-        line.add_child(text);
-        return line;
+    let content = text;
+    if (model.subtitle) {
+        content = column({x_expand: true});
+        content.add_child(text);
+        content.add_child(label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
     }
-    const col = column({x_expand: true});
-    col.add_child(text);
-    col.add_child(label(model.subtitle, {styleClass: 'aiusagebar-dim aiusagebar-metric-detail', wrap: true}));
-    line.add_child(col);
-    return line;
+    line.add_child(content);
+    return withAction(line, model);
 }
 
 function buildGroupedRow(model) {
     const r = column({x_expand: true, style_class: 'aiusagebar-grouped-row'});
     r.add_child(metricHead(model.label, model.valueText, null, 'aiusagebar-dim'));
 
-    const bar = makeBar(model.pct, model.color);
+    const bar = makeBar(`${model.label}: ${model.valueText}`, model.pct, {color: model.color});
     bar.add_style_class_name('aiusagebar-grouped-bar');
     bar.set_style(`background-color: ${model.trackColor};`);
     r.add_child(bar);
@@ -148,13 +150,13 @@ function buildGroupedRow(model) {
     return r;
 }
 
-function buildHttpError(model) {
+function buildHttpError(model, {withAction = line => line}) {
     const block = metric();
     const head = row();
     if (model.icon)
         head.add_child(makeIcon(model.icon));
     head.add_child(label(model.status, {wrap: true}));
-    block.add_child(head);
+    block.add_child(withAction(head, model));
     for (const line of model.lines)
         block.add_child(label(line, {styleClass: 'aiusagebar-dim'}));
     return block;
@@ -171,7 +173,9 @@ const BUILDERS = {
 };
 
 // The widget of one section row, or null for a kind that draws nothing.
-// `textColor` maps a palette colour to one legible as text on the popup.
-export function buildRow(model, {showPace, textColor}) {
-    return BUILDERS[model.kind]?.(model, {showPace, textColor}) ?? null;
+// `textColor` maps a palette colour to one legible as text on the popup;
+// `withAction(line, model)`, if any, answers a text or error line with what it can
+// be used for (`copyText`, `url`).
+export function buildRow(model, opts) {
+    return BUILDERS[model.kind]?.(model, opts) ?? null;
 }

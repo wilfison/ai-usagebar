@@ -78,10 +78,7 @@ export class DesktopWidget {
 
     _paint() {
         const {config} = this._controller;
-        // Not set as a whole: Blur my Shell adds classes of its own.
-        const [on, off] = this._scheme.isDark ? ['dark', 'light'] : ['light', 'dark'];
-        this._card.remove_style_class_name(`aiusagebar-widget-${off}`);
-        this._card.add_style_class_name(`aiusagebar-widget-${on}`);
+        this._scheme.applyTo(this._card, 'aiusagebar-widget');
         const ids = enabledVendors(config);
         // What the actors are made of; anything else is only drawn again.
         const signature = `${config.desktopWidget.layout}|${ids.join(',')}|${badgeSignature(config)}`;

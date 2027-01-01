@@ -1,7 +1,7 @@
 import system from 'system';
 
-import {format, formatBackoff, formatWithClock, resetClock, localDateHm} from '../../lib/countdown.js';
-import {localTimeHm} from '../../lib/format.js';
+import {format, formatBackoff, formatWithClock, resetClock} from '../../lib/countdown.js';
+import {localTimeHm, localDateHm, setNumberLocale} from '../../lib/format.js';
 import {describe, it, assertEqual, summary} from '../_assert.js';
 
 const SECOND = 1000;
@@ -68,9 +68,24 @@ describe('formatWithClock', () => {
 
     it('another local day: countdown · locale date and time', () => {
         const reset = at(2 * DAY + 3 * HOUR);
-        const clock = new Intl.DateTimeFormat(undefined, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}).format(reset);
+        const clock = localDateHm(reset);
         assertEqual(resetClock(reset, now), clock);
         assertEqual(formatWithClock(reset, now), `Resets in 2d 3h · ${clock}`);
+    });
+
+    it('the time alone and the date agree on the clock and the locale', () => {
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 5);
+        const tomorrow = new Date(today.getTime() + DAY);
+        try {
+            setNumberLocale({locale: 'en-US', hour12: true});
+            assertEqual(/^11:05\sPM$/u.test(resetClock(today, now)), true);
+            assertEqual(/, 11:05\sPM$/u.test(resetClock(tomorrow, now)), true);
+            setNumberLocale({locale: 'pt-BR', hour12: false});
+            assertEqual(resetClock(today, now), '23:05');
+            assertEqual(/ de .*, 23:05$/u.test(resetClock(tomorrow, now)), true);
+        } finally {
+            setNumberLocale();
+        }
     });
 
     it('crossing local midnight counts as another day', () => {

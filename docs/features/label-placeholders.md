@@ -36,6 +36,10 @@ Two settings take `{token}` placeholders, both under *General* in preferences:[^
 
 - **Bar format** under *Panel* (`bar-format`, default `{session_pct}% · {session_reset}`). Each pinned vendor fills its own segment.
 
+The format is read in parts separated by ` · `, the separator of the default one. A part with placeholders that all come out empty or `-` is left out with its separator, so a vendor with no reset shows `40%` and not `40% · -`. With no part left the label is `-`. A part with no placeholder always stays, and a format with another separator is filled as typed.
+
+With any format a vendor at critical severity (90% or more in the window nearest to its limit, or a low balance) ends in ` !`, so the state does not depend on the colour alone. The order is the format, the pace arrow, ` !`, then ` ⏸` for an old reading.[^format] The popup format follows neither rule.
+
 The format decides the text of a segment only. Its colour is the vendor's severity, taken from the window nearest to its limit whatever the text shows, so with the default format and the weekly window used up the panel reads the session's `12% · 2h 29m` in red. This is by design: the text stays the figure that moves during a working session, and the colour warns of a limit the text does not show, which the popup then names. A format with `{weekly_pct}` or another window's tokens shows that window instead.
 - **Popup format** under *Popup* (`tooltip-format`, extra popup rows, empty by default). One row per line.
 
@@ -77,6 +81,6 @@ OpenRouter, DeepSeek, Moonshot and Grok have no usage windows. There `{session_p
 
 | Format | Shows |
 | --- | --- |
-| `{session_pct}% · {session_reset}` | `42% · 3h 12m` |
+| `{session_pct}% · {session_reset}` | `42% · 3h 12m`; `42%` without a reset; `95% · 3h 12m !` near the limit |
 | `{session_pct}%` | `42%` (compact, good with several pinned vendors) |
 | `{session_pct}% {session_pace} · W {weekly_pct}%` | `42% ↑ · W 18%` |

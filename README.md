@@ -128,10 +128,10 @@ While it is on, every enabled provider is refreshed on the timer and can notify 
 
 | | |
 | --- | --- |
-| ⌨️ **Shortcut** | `Super+U` opens the popup. |
+| ⌨️ **Keyboard** | `Super+U` opens the popup, the arrows move between providers, `Enter` opens one and `F5` refreshes it. |
 | ⏸ **Offline** | If a refresh fails, the last numbers stay on screen with a `⏸` mark for up to 7 days. |
 | ⏳ **Refresh** | Every 5 minutes at most (providers block faster checks). If a provider asks to slow down, it waits about 5 minutes, or as long as the provider says, up to an hour. |
-| 🔔 **Alerts** | One notification per window at 97% (you can change it). Another only after usage drops or resets. A weekly window that will reset with half its quota unused also warns you, once, the day before; both numbers can be changed in *Behavior*. |
+| 🔔 **Alerts** | One notification per window at 97% (you can change it); click it to open that provider. In Do Not Disturb it waits in the list in silence, except at 100%. Another only after usage drops or resets. A weekly window that will reset with half its quota unused also warns you, once, the day before; both numbers can be changed in *Behavior*. |
 | ▲ **Outages** | When Claude or Codex has an incident, its name turns yellow, orange or red in the popup. |
 | 🆕 **Updates** | A notification tells you once when a new version is out, with **Update** and **What's new** buttons; the popup keeps both. Update downloads the latest release from GitHub, checks its SHA256 and installs it; log out and back in to run it. Turn the button off in *Behavior*. |
 
@@ -192,7 +192,8 @@ see and how it should read.
 
 Under *Panel* → *Vendors on the panel*, switch on the ones to pin. Each gets its
 own logo and label; clicking one opens the popup on it. While any is pinned,
-scrolling does nothing. A segment shows `…` while loading and `⚠` on an error.
+scrolling does nothing. A segment shows `…` while loading, `⚠` on an error
+and ends in `!` close to a limit.
 Only providers on the panel are refreshed on a timer (all of them with the
 desktop widget on); the others refresh when you open them or press "Refresh all". In the center of the panel, a short format
 such as `{session_pct}%` keeps the clock in place.

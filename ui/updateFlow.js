@@ -1,17 +1,12 @@
-import Gio from 'gi://Gio';
-
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {RELEASES_PAGE_URL} from '../lib/update-check.js';
 import {failedNotification, installedNotification} from '../lib/update-install.js';
+import {openUrl} from './openUrl.js';
 
 export function openReleasesPage() {
-    try {
-        Gio.AppInfo.launch_default_for_uri(RELEASES_PAGE_URL, global.create_app_launch_context(0, -1));
-    } catch (e) {
-        console.warn(`ai-usagebar: could not open the releases page: ${e}`);
-    }
+    openUrl(RELEASES_PAGE_URL);
 }
 
 // What happens after a click on Update or What's new. Owned by the extension,
@@ -48,7 +43,6 @@ export class UpdateFlow {
         const done = result.ok ? installedNotification(result.version, _) : failedNotification(_);
         await this._notifier.deliver([done], {
             save: () => Promise.resolve(),
-            sound: 'AI Usage Bar',
             onActivate: result.ok ? null : () => this.showReleases(),
             once: result.ok ? `updated:${result.version}` : null,
         }).catch(e => console.warn(`ai-usagebar: update notification failed: ${e}`));

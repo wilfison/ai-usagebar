@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 17:16-0300\n"
+"POT-Creation-Date: 2027-01-01 19:13-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -15,6 +15,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. Translators: %s is a time (14:02), or a date and time (Jan 3, 14:02).
+#: lib/card-model.js
+#, javascript-format
+msgid "Showing data from %s"
+msgstr "Показаны данные на %s"
 
 #: lib/card-model.js lib/vendors/error-text.js
 #, javascript-format
@@ -135,7 +141,8 @@ msgstr "%s: %s, %d%%"
 msgid "%d%% of the %s used"
 msgstr "Использовано %d%% (%s)"
 
-#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#. Translators: appended to the body: " · resets 2h 05m (16:00)"; the
+#. date comes before the time when it is another day.
 #: lib/notify.js
 #, javascript-format
 msgid " · resets %s (%s)"
@@ -168,6 +175,20 @@ msgstr "%s: недельная квота сбросится неиспольз�
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "%d%% останется неиспользованным, сброс через %s (%s)"
+
+#. Translators: said by a screen reader after a usage figure close to its limit.
+#: lib/panel-segments.js
+msgid "critical"
+msgstr "критично"
+
+#. Translators: said by a screen reader after a usage figure that is not of the last refresh.
+#: lib/panel-segments.js
+msgid "old reading"
+msgstr "устаревшие данные"
+
+#: lib/panel-segments.js
+msgid "Error"
+msgstr "Ошибка"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -1607,7 +1628,13 @@ msgstr ""
 msgid "Reset to default"
 msgstr "Сбросить к значению по умолчанию"
 
-#: ui/desktopWidget.js ui/vendorCards.js
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: ui/copyButton.js
+#, javascript-format
+msgid "Copy %s"
+msgstr "Копировать %s"
+
+#: ui/desktopWidget.js
 msgid "Refresh now"
 msgstr "Обновить сейчас"
 
@@ -1626,3 +1653,18 @@ msgstr "Включите нужные в параметрах."
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "Обновить все"
+
+#: ui/indicator.js
+msgid "Refreshing…"
+msgstr "Обновление…"
+
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Open %s dashboard"
+msgstr "Открыть панель %s"
+
+#. Translators: %s is a provider, e.g. Anthropic.
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Refresh %s"
+msgstr "Обновить %s"

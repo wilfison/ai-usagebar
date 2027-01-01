@@ -6,9 +6,9 @@ import {
 } from '../../../lib/vendors/section-common.js';
 import {httpErrorRow} from '../../../lib/vendors/error-text.js';
 import {paceFields} from '../../../lib/vendors/pace-text.js';
-import {localTimeHm} from '../../../lib/format.js';
+import {localTimeHm, localDateHm} from '../../../lib/format.js';
 import {calc} from '../../../lib/pacing.js';
-import {localDateHm, format as formatCountdown, formatWithClock} from '../../../lib/countdown.js';
+import {format as formatCountdown, formatWithClock} from '../../../lib/countdown.js';
 import {defaultTheme} from '../../../lib/theme.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
 

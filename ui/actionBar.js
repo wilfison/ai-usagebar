@@ -4,13 +4,13 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {mascotIcon} from './extensionIcon.js';
-import {iconButton} from './tooltip.js';
+import {iconButton, setButtonBusy} from './tooltip.js';
 
 // The popup footer: a status line on the left and icon-only buttons on the
 // right, in one non-reactive row.
 export class ActionBar {
-    // `actions` is a list of {iconName, label, onClick}.
-    constructor(tooltip, extensionPath, actions) {
+    // `refresh` and `preferences` are each {iconName, label, onClick}.
+    constructor(tooltip, extensionPath, {refresh, preferences}) {
         this._path = extensionPath;
         this._mood = null;
         this.item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
@@ -23,9 +23,15 @@ export class ActionBar {
             y_align: Clutter.ActorAlign.CENTER,
         });
         box.add_child(this._status);
-        for (const action of actions)
-            box.add_child(iconButton(tooltip, action));
+        this._refresh = iconButton(tooltip, refresh);
+        box.add_child(this._refresh);
+        box.add_child(iconButton(tooltip, preferences));
         this.item.add_child(box);
+    }
+
+    // Held while any vendor is being fetched.
+    setBusy(busy) {
+        setButtonBusy(this._refresh, busy);
     }
 
     // `mood` is the mascot's beside the text, or null for no mascot.

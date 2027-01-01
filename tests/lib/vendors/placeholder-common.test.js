@@ -64,10 +64,14 @@ describe('peakOf', () => {
     const a = {percent: 10, resetsAt: new Date(1)};
     const b = {percent: 50, resetsAt: new Date(2)};
     const c = {percent: 50, resetsAt: new Date(3)};
-    it('picks the highest percent, the first one on a tie', () => assertEqual(peakOf([a, b, c]), b));
+    it('picks the highest percent, the last to reset on a tie', () => {
+        assertEqual(peakOf([a, b, c]), c);
+        assertEqual(peakOf([c, b, a]), c);
+        assertEqual(peakOf([b, {percent: 50, resetsAt: null}]), b);
+        assertEqual(peakOf([{percent: 50, resetsAt: null}, b]), b);
+    });
     it('a single zero window still names its reset', () => assertEqual(peakOf([{percent: 0, resetsAt: new Date(9)}]).resetsAt.getTime(), 9));
-    it('is zero with no reset when empty', () => assertDeepEqual(peakOf([]), {percent: 0, resetsAt: null}));
-    it('takes a fallback for an empty list', () => assertDeepEqual(peakOf([], {percent: null, resetsAt: null}), {percent: null, resetsAt: null}));
+    it('has no percentage when empty', () => assertDeepEqual(peakOf([]), {percent: null, resetsAt: null}));
 });
 
 system.exit(summary());

@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {VENDORS, VENDOR_IDS, VENDOR_LABELS, isVendorId, vendorLabel, vendorIconName, vendorBrandColor, configuredNames, refetchVendors} from '../../lib/vendors.js';
+import {VENDORS, VENDOR_IDS, VENDOR_LABELS, isVendorId, vendorLabel, vendorIconName, vendorBrandColor, vendorDashboardUrl, configuredNames, refetchVendors} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 
 describe('VENDOR_IDS: canonical order', () => {
@@ -50,6 +50,31 @@ describe('vendorLabel: custom provider', () => {
     it('uses the configured name', () => assertEqual(vendorLabel('custom', config), 'My Tool'));
     it('falls back to Custom without a config', () => assertEqual(vendorLabel('custom'), 'Custom'));
     it('leaves other vendors alone', () => assertEqual(vendorLabel('openai', config), 'OpenAI'));
+});
+
+describe('vendorDashboardUrl', () => {
+    const inRegion = region => ({vendors: {moonshot: {region}}});
+    it('every one is a plain https address', () => {
+        for (const {id, dashboardUrl} of VENDORS) {
+            const urls = typeof dashboardUrl === 'object' ? Object.values(dashboardUrl) : [dashboardUrl].filter(Boolean);
+            for (const url of urls)
+                assertEqual(/^https:\/\/[a-z.]+\/[a-z/-]+$/u.test(url), true, `${id}: ${url}`);
+        }
+    });
+    it('a vendor without one has none, nor has an unknown one', () => {
+        assertEqual(vendorDashboardUrl('custom', {}), null);
+        assertEqual(vendorDashboardUrl('nope', {}), null);
+    });
+    it('the configured region, or the global one', () => {
+        assertEqual(vendorDashboardUrl('moonshot', inRegion('cn')), 'https://platform.kimi.com/console');
+        for (const region of ['global', 'mars', 'constructor', undefined])
+            assertEqual(vendorDashboardUrl('moonshot', inRegion(region)), 'https://platform.kimi.ai/console', region);
+        assertEqual(vendorDashboardUrl('anthropic', {}), 'https://claude.ai/settings/usage');
+        const kimi = region => vendorDashboardUrl('kimi', {vendors: {kimi: {region}}});
+        assertEqual(kimi('global'), 'https://www.kimi.ai/code/console');
+        assertEqual(kimi('cn'), 'https://www.kimi.com/code/console');
+        assertEqual(kimi('auto'), kimi('cn'));
+    });
 });
 
 describe('vendorBrandColor', () => {

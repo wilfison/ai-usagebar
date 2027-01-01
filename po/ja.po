@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 17:16-0300\n"
+"POT-Creation-Date: 2027-01-01 19:13-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -14,6 +14,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Translators: %s is a time (14:02), or a date and time (Jan 3, 14:02).
+#: lib/card-model.js
+#, javascript-format
+msgid "Showing data from %s"
+msgstr "%s 時点のデータを表示中"
 
 #: lib/card-model.js lib/vendors/error-text.js
 #, javascript-format
@@ -132,7 +138,8 @@ msgstr "%s: %sが %d%% に到達"
 msgid "%d%% of the %s used"
 msgstr "%d%% 使用済み (%s)"
 
-#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#. Translators: appended to the body: " · resets 2h 05m (16:00)"; the
+#. date comes before the time when it is another day.
 #: lib/notify.js
 #, javascript-format
 msgid " · resets %s (%s)"
@@ -165,6 +172,20 @@ msgstr "%s: 週間クォータが未使用のままリセットされます"
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "未使用の見込み %d%%、リセットまで %s (%s)"
+
+#. Translators: said by a screen reader after a usage figure close to its limit.
+#: lib/panel-segments.js
+msgid "critical"
+msgstr "残りわずか"
+
+#. Translators: said by a screen reader after a usage figure that is not of the last refresh.
+#: lib/panel-segments.js
+msgid "old reading"
+msgstr "古いデータ"
+
+#: lib/panel-segments.js
+msgid "Error"
+msgstr "エラー"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -1580,7 +1601,13 @@ msgstr ""
 msgid "Reset to default"
 msgstr "既定値に戻す"
 
-#: ui/desktopWidget.js ui/vendorCards.js
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: ui/copyButton.js
+#, javascript-format
+msgid "Copy %s"
+msgstr "%s をコピー"
+
+#: ui/desktopWidget.js
 msgid "Refresh now"
 msgstr "今すぐ更新"
 
@@ -1599,3 +1626,18 @@ msgstr "使用するものを設定で有効にしてください。"
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "すべて更新"
+
+#: ui/indicator.js
+msgid "Refreshing…"
+msgstr "更新中…"
+
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Open %s dashboard"
+msgstr "%s のダッシュボードを開く"
+
+#. Translators: %s is a provider, e.g. Anthropic.
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Refresh %s"
+msgstr "%s を更新"

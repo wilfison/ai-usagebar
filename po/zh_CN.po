@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 17:16-0300\n"
+"POT-Creation-Date: 2027-01-01 19:13-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -14,6 +14,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Translators: %s is a time (14:02), or a date and time (Jan 3, 14:02).
+#: lib/card-model.js
+#, javascript-format
+msgid "Showing data from %s"
+msgstr "显示的是 %s 的数据"
 
 #: lib/card-model.js lib/vendors/error-text.js
 #, javascript-format
@@ -132,7 +138,8 @@ msgstr "%s：%s 已达 %d%%"
 msgid "%d%% of the %s used"
 msgstr "已使用 %d%%（%s）"
 
-#. Translators: appended to the body: " · resets 2h 05m (16:00)".
+#. Translators: appended to the body: " · resets 2h 05m (16:00)"; the
+#. date comes before the time when it is another day.
 #: lib/notify.js
 #, javascript-format
 msgid " · resets %s (%s)"
@@ -165,6 +172,20 @@ msgstr "%s:每周额度将在未用完时重置"
 #, javascript-format
 msgid "%d%% projected unused, resets in %s (%s)"
 msgstr "预计 %d%% 未使用,%s 后重置 (%s)"
+
+#. Translators: said by a screen reader after a usage figure close to its limit.
+#: lib/panel-segments.js
+msgid "critical"
+msgstr "严重"
+
+#. Translators: said by a screen reader after a usage figure that is not of the last refresh.
+#: lib/panel-segments.js
+msgid "old reading"
+msgstr "旧数据"
+
+#: lib/panel-segments.js
+msgid "Error"
+msgstr "错误"
 
 #: lib/prefs-nav.js
 msgid "General"
@@ -1530,7 +1551,13 @@ msgstr ""
 msgid "Reset to default"
 msgstr "恢复默认值"
 
-#: ui/desktopWidget.js ui/vendorCards.js
+#. Translators: %s is a command to run in a terminal, e.g. `claude`.
+#: ui/copyButton.js
+#, javascript-format
+msgid "Copy %s"
+msgstr "复制 %s"
+
+#: ui/desktopWidget.js
 msgid "Refresh now"
 msgstr "立即刷新"
 
@@ -1549,3 +1576,18 @@ msgstr "请在首选项中启用您使用的服务商。"
 #: ui/indicator.js
 msgid "Refresh all"
 msgstr "全部刷新"
+
+#: ui/indicator.js
+msgid "Refreshing…"
+msgstr "正在刷新…"
+
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Open %s dashboard"
+msgstr "打开 %s 仪表板"
+
+#. Translators: %s is a provider, e.g. Anthropic.
+#: ui/vendorCards.js
+#, javascript-format
+msgid "Refresh %s"
+msgstr "刷新 %s"

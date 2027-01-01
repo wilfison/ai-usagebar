@@ -28,6 +28,14 @@ export class ShellScheme {
         return this._dark;
     }
 
+    // Sets the `<prefix>-dark` or `<prefix>-light` class that colours an actor
+    // (stylesheet.css). One by one: Blur my Shell adds classes of its own.
+    applyTo(actor, prefix) {
+        const [on, off] = this.isDark ? ['dark', 'light'] : ['light', 'dark'];
+        actor.remove_style_class_name(`${prefix}-${off}`);
+        actor.add_style_class_name(`${prefix}-${on}`);
+    }
+
     _measure() {
         const {quickSettings, dateMenu} = Main.panel.statusArea;
         const box = (quickSettings ?? dateMenu)?.menu.box;

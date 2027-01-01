@@ -111,7 +111,7 @@ describe('parseUsage: plan and texts', () => {
             {label: 'Ratio', value: '/status/ratio'},
             {label: 'OK', value: '/status/ok'},
         ]});
-        assertDeepEqual(s.texts.map(t => t.value), ['eu', '7', '0.13', 'true']);
+        assertDeepEqual(s.texts.map(t => t.value), ['eu', '7', 0.125, 'true']);
     });
 
     it('a text of another type is a SchemaError', () =>
@@ -137,15 +137,15 @@ describe('currency', () => {
     const text = extra => amountText(parseUsage(body, {metrics: [metric(extra)]}, now).metrics[0].amount);
 
     it('formats used and limit as money', () => assertEqual(text({currency: 'USD'}), '$12.50 of $60.00'));
-    it('uses the currency\'s own symbol, or the code after an unknown one', () => {
+    it('uses the currency\'s own symbol, or the code before the number without one', () => {
         assertEqual(text({currency: 'EUR'}), '€12.50 of €60.00');
-        assertEqual(text({currency: 'CHF'}), '12.50 CHF of 60.00 CHF');
+        assertEqual(text({currency: 'CHF'}), 'CHF\u00a012.50 of CHF\u00a060.00');
     });
     it('without currency the bare numbers stay', () => assertEqual(text({}), '12.5 of 60'));
     it('the "of" is translated', () =>
         assertEqual(amountText({used: 1, limit: 2, currency: null}, s => s.replace('of', 'de')), '1 de 2'));
     it('a cache from before the raw amount is refused', () => {
-        assertEqual(CACHE_VERSION, 5);
+        assertEqual(CACHE_VERSION, 6);
         let threw = false;
         try {
             codec.decode(JSON.stringify({cacheVersion: 1, snapshot: {metrics: [], texts: []}}));
@@ -154,8 +154,8 @@ describe('currency', () => {
         }
         assertEqual(threw, true);
     });
-    it('a text with currency is money', () =>
-        assertEqual(parseUsage(body, {texts: [{label: 'Wallet', value: '/wallet', currency: 'USD'}]}, now).texts[0].value, '$7.00'));
+    it('a text with currency keeps its number and currency', () =>
+        assertDeepEqual(parseUsage(body, {texts: [{label: 'Wallet', value: '/wallet', currency: 'USD'}]}, now).texts[0], {label: 'Wallet', value: 7, currency: 'USD'}));
     it('a text with currency must be numeric', () => {
         let threw = false;
         try {
@@ -223,10 +223,10 @@ describe('scale', () => {
     });
     it('turns a fraction into a percentage', () =>
         assertEqual(parse({metrics: [{label: 'P', percent: '/frac', scale: 100}]}, body).metrics[0].pct, 71));
-    it('converts a text, as money or as a bare number', () => {
+    it('converts a text, money or not', () => {
         const text = extra => parse({texts: [{label: 'T', value: '/cents', scale: 0.01, ...extra}]}, body).texts[0].value;
-        assertEqual(text({currency: 'USD'}), '$12.50');
-        assertEqual(text({}), '12.5');
+        assertEqual(text({currency: 'USD'}), 12.5);
+        assertEqual(text({}), 12.5);
     });
     it('a scaled text must be numeric', () =>
         assertEqual(schemaError(() => parse({texts: [{label: 'T', value: '/flag', scale: 2}]}, body)).includes('/flag is a boolean'), true));

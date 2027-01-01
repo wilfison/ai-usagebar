@@ -1,9 +1,11 @@
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
+import {Spinner} from 'resource:///org/gnome/shell/ui/animation.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const TOOLTIP_DELAY_MS = 400;
+const SPINNER_SIZE = 16;
 
 // One hover tooltip shared by every icon button of the popup. The label is
 // created on first hover in the uiGroup and released in destroy() with its timer.
@@ -86,12 +88,36 @@ export function setButtonBusy(button, busy) {
         button.remove_style_class_name('aiusagebar-dim');
 }
 
+// The same with a spinner in the place of its icon, only for a button on
+// screen: a playing spinner redraws the stage on every frame.
+export function setButtonSpinning(button, iconName, spinning) {
+    setButtonBusy(button, spinning);
+    if (spinning === button.child instanceof Spinner)
+        return;
+    button.child.destroy();
+    button.child = spinning ? new Spinner(SPINNER_SIZE) : buttonIcon(iconName);
+    if (spinning)
+        button.child.play();
+}
+
+function buttonIcon(iconName) {
+    return new St.Icon({icon_name: iconName, style_class: 'popup-menu-icon'});
+}
+
+// A row of a card that can be clicked as a whole.
+export function rowButton(line, {label, onClick}) {
+    const button = new St.Button({style_class: 'aiusagebar-action-button aiusagebar-row-button', child: line, can_focus: true, x_expand: true});
+    button.accessible_name = label;
+    button.connect('clicked', onClick);
+    return button;
+}
+
 // An icon-only button: `label` is its accessible name and, unless `tooltipText`
 // overrides it, its tooltip.
 export function iconButton(tooltip, {iconName, label, onClick, tooltipText = label}) {
     const button = new St.Button({
         style_class: 'aiusagebar-action-button',
-        child: new St.Icon({icon_name: iconName, style_class: 'popup-menu-icon'}),
+        child: buttonIcon(iconName),
         can_focus: true,
         track_hover: true,
     });

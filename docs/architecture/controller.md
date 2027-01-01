@@ -98,16 +98,17 @@ The controller talks to every attached view (`attach` / `detach`), in the order 
 
 | Call | When | What the Indicator does |
 | --- | --- | --- |
-| `onBusy(id, busy)` | a fetch starts or ends | spins the card's refresh button |
+| `onBusy(id, busy)` | a fetch starts or ends | with the popup open, spins the card's refresh button and updates the footer |
 | `onVendorChanged(id)` | a result, a trend step or a context scan landed | repaints that segment and that card |
 | `onSync({added, activeChanged})` | the poll set or the active vendor moved | rebuilds cards and segments if their signature changed, paints the vendors that joined, expands the active one |
-| `onRepaint()` | settings applied, or a key that only redraws the desktop widget changed | repaints every segment and card |
+| `onRepaint()` | settings applied, a key that only redraws the desktop widget changed, or `repaint()` (the clock format changed) | repaints every segment and card |
 | `onUpdateDue()` | a poll tick, or `update-check-enabled` or `update-install-enabled` changed | runs `UpdateItem.check()` |
 
 The view paints the cards only while the popup is open: a card is not seen in a closed popup and opening it repaints them all, so a callback that lands meanwhile repaints the segments alone.
 
 The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (the result with the adapter's `display` applied), `latestFetch(ids)` for the footer, `isBusy(id)` (whether a fetch is in flight, for a view that joined midway through it), and `cardView(id, {sessions})`, the `cardModel()` of a card, without the Claude Code sessions when `sessions` is false (see [panel and popup](/architecture/panel-and-popup.md)).[^indicator] Its input goes back the same way:
 - the refresh buttons call `refresh(id, {all: true})` and `refreshAll()`;
+- a card the person opens, by click or keyboard, calls `ensureLoaded(id)`, which shows "Loading…" and fetches a vendor never fetched (a scroll leaves the "Loading…" state on the ones it only passes), without a notification for it. Any result stays as it is, an error too, so that expanding a card does not insist on a provider that answered 429. The cards `expandOnly()` moves do not call it: a scroll opens one on each step and has its own wait, below;
 - `wake()`, called by the extension's `WakeWatch` after a suspend or once the network is back, fetches the vendors `VendorPoller.late()` names (see [extension lifecycle](/architecture/lifecycle.md));
 - a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null. The card and the segment follow at once, but a vendor that joins the poll set through `active-vendor` alone is fetched once the scroll has rested for 400 ms (`SCROLL_SETTLE_MS`, through the `Debounce` of `lib/debounce.js` that `WakeWatch` uses too), if it is still polled: each vendor passed on the way used to cost a request;
 - a click on a segment calls `focusVendor(id)`.

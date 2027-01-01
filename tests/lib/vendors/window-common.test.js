@@ -40,7 +40,7 @@ describe('windowNotifyRows', () => {
 });
 
 describe('windowPeak', () => {
-    it('the highest window, the first on a tie', () => {
+    it('the highest window, one that resets on a tie', () => {
         assertDeepEqual(windowPeak(WINDOWS, {session: win(30, null), weekly: win(80)}), {percent: 80, resetsAt: IN_1H});
         assertDeepEqual(windowPeak(WINDOWS, {session: win(50), weekly: win(50, null)}), {percent: 50, resetsAt: IN_1H});
     });
@@ -48,7 +48,7 @@ describe('windowPeak', () => {
         assertDeepEqual(windowPeak(WINDOWS, {weekly: win(0)}), {percent: 0, resetsAt: IN_1H});
         assertDeepEqual(windowPeak(WINDOWS, {weekly: win(0)}, {skipZero: true}), {percent: 0, resetsAt: null});
     });
-    it('no window is a zero peak', () => assertDeepEqual(windowPeak(WINDOWS, {}), {percent: 0, resetsAt: null}));
+    it('no window, no percentage', () => assertDeepEqual(windowPeak(WINDOWS, {}), {percent: null, resetsAt: null}));
 });
 
 describe('windowPlaceholders', () => {

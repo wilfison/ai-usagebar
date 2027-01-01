@@ -1,4 +1,4 @@
-import {legibleOnDark} from '../lib/theme.js';
+import {legibleOnDark, legibleOnLight} from '../lib/theme.js';
 import {buildRow, buildTextLine, column} from './cardRows.js';
 
 // What the popup's card (vendorSection.js) and the desktop widget draw alike.
@@ -36,9 +36,9 @@ export function fillBody(body, rows, opts) {
 }
 
 // The same with one text row (loading, no data, an error).
-export function fillMessage(body, textRow, textColor) {
+export function fillMessage(body, textRow, opts) {
     body.destroy_all_children();
-    body.add_child(buildTextLine(textRow, {textColor}));
+    body.add_child(buildTextLine(textRow, opts));
 }
 
 // The plan beside a vendor's name; one that only repeats the name is left out.
@@ -52,16 +52,17 @@ export function planText(plan, name) {
 export function markIncident({nameLabel, icon}, {name, brandColor, incident, color}) {
     const tone = incident && color ? color : null;
     nameLabel.text = incident ? `${name} ▲` : name;
-    nameLabel.set_style(tone ? `color: ${tone};` : null);
-    tintIcon(icon, tone ?? brandColor);
+    tint(nameLabel, tone);
+    tint(icon, tone ?? brandColor);
 }
 
-export function tintIcon(icon, color) {
-    icon.set_style(color ? `color: ${color};` : null);
+// The colour of a text or a symbolic icon; null goes back to the theme's.
+export function tint(actor, color) {
+    actor.set_style(color ? `color: ${color};` : null);
 }
 
-// Palette colours are tuned for bars; as text on a dark background they are
-// brightened until readable. A light one keeps them, unless `onLight` maps them.
-export function textColorOn(dark, onLight = color => color) {
-    return dark ? legibleOnDark : onLight;
+// Palette colours are tuned for bars; as text they are brightened on a dark
+// background and darkened on a light one until readable.
+export function textColorOn(dark) {
+    return dark ? legibleOnDark : legibleOnLight;
 }

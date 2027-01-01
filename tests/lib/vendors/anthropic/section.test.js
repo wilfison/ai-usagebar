@@ -4,9 +4,9 @@ import {buildSection} from '../../../../lib/vendors/anthropic/section.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
 import {SESSION_MS, WEEKLY_MS} from '../../../../lib/vendors/anthropic/parser.js';
 import {calc} from '../../../../lib/pacing.js';
-import {resetClock, localDateHm, format as formatCountdown} from '../../../../lib/countdown.js';
+import {resetClock, format as formatCountdown} from '../../../../lib/countdown.js';
 import {defaultTheme} from '../../../../lib/theme.js';
-import {localTimeHm} from '../../../../lib/format.js';
+import {localTimeHm, localDateHm} from '../../../../lib/format.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../../_assert.js';
 
 const theme = defaultTheme();
@@ -433,7 +433,7 @@ describe('buildSection: extra usage status and credits', () => {
         assertEqual(texts(on).join('|').includes('Usage credits|balance: $7.50|auto-reload: on'), true);
         const unknown = buildSection({...fullSnapshot(), usageCredits: {amountMinor: 500, decimalPlaces: 0, currency: 'KRW', autoReload: null}}, meta, renderCtx({now: NOW, theme}));
         assertEqual(texts(unknown).some(t => t.startsWith('auto-reload')), false);
-        assertEqual(texts(unknown).includes('balance: 500 KRW'), true);
+        assertEqual(texts(unknown).includes('balance: ₩500'), true);
     });
 
     it('order: windows, extra usage, cloud credits, usage credits', () => {

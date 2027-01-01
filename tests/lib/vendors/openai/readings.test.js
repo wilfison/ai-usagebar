@@ -6,7 +6,7 @@ import {substitute} from '../../../../lib/format.js';
 import {Severity} from '../../../../lib/severity.js';
 import {describe, it, assertEqual, summary} from '../../../_assert.js';
 import {renderCtx} from '../../../../lib/vendors/section-common.js';
-import {peakUsage, placeholders, notifyRows, resetCredits} from '../../../../lib/vendors/openai/readings.js';
+import {creditText, peakUsage, placeholders, notifyRows, resetCredits} from '../../../../lib/vendors/openai/readings.js';
 
 const REAL = JSON.stringify({
     user_id: 'u', account_id: 'a', email: 'e',
@@ -37,9 +37,9 @@ describe('openaiSeverity: absent windows', () => {
         assertEqual(peakUsage(s).percent, 95);
     });
 
-    it('reports 0 with no reset when no window is present', () => {
+    it('reports no percentage when no window is present', () => {
         const p = peakUsage(parseUsage('{}', null));
-        assertEqual(p.percent, 0);
+        assertEqual(p.percent, null);
         assertEqual(p.resetsAt, null);
     });
 });
@@ -202,9 +202,11 @@ describe('notifyRows / resetCredits', () => {
 });
 
 describe('placeholders: credit balance', () => {
-    it('oai_credit_balance carries the bare count', () => {
+    it('oai_credit_balance is written as a number, and a text as it came', () => {
         const s = parseUsage('{"credits":{"balance":"62500","has_credits":true,"unlimited":false}}', null);
-        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('oai_credit_balance'), '62500');
+        assertEqual(placeholders(s, renderCtx({now: new Date()})).get('oai_credit_balance'), '62,500');
+        assertEqual(creditText(-1234.5), '-1,234.5');
+        assertEqual(creditText('lots'), 'lots');
     });
     it('the message estimates stay available as placeholders', () => {
         const s = parseUsage('{"credits":{"balance":1,"approx_local_messages":[100,200],"approx_cloud_messages":[30,50]}}', null);

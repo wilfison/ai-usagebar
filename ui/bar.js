@@ -1,3 +1,4 @@
+import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -13,10 +14,12 @@ const MARKER_W = 2;
 // preferred width.
 const Bar = GObject.registerClass(
 class AiUsageBar extends St.Widget {
-    _init(fraction, markerFraction, color, overColor) {
+    _init(name, fraction, markerFraction, color, overColor) {
         super._init({
             style_class: 'aiusagebar-bar',
             x_expand: true,
+            accessible_role: Atk.Role.LEVEL_BAR,
+            accessible_name: name,
             layout_manager: new Clutter.FixedLayout(),
         });
         this._fraction = fraction;
@@ -74,7 +77,8 @@ class AiUsageBar extends St.Widget {
     }
 });
 
-export function makeBar(pct, color = null, elapsedPct = null, overColor = null) {
+// `name` is what a screen reader says for it.
+export function makeBar(name, pct, {color = null, elapsedPct = null, overColor = null} = {}) {
     // fillSegments() clamps both fractions.
-    return new Bar(pct / 100, typeof elapsedPct === 'number' ? elapsedPct / 100 : null, color, overColor);
+    return new Bar(name, pct / 100, typeof elapsedPct === 'number' ? elapsedPct / 100 : null, color, overColor);
 }

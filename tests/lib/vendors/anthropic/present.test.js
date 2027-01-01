@@ -28,12 +28,12 @@ describe('formatMinor', () => {
         assertEqual(formatMinor(-1, 2, 'EUR'), '-€0.01');
     });
 
-    it('uses the symbol table, else trails the code', () => {
+    it('writes the symbol or the code of the currency, at the scale of the API', () => {
         assertEqual(formatMinor(14157, 2, 'BRL'), 'R$141.57');
         assertEqual(formatMinor(350, 2, 'GBP'), '£3.50');
-        assertEqual(formatMinor(1200, 0, 'JPY'), '¥1200');
-        assertEqual(formatMinor(99, 2, 'CNY'), '¥0.99');
-        assertEqual(formatMinor(12345, 3, 'KWD'), '12.345 KWD');
+        assertEqual(formatMinor(1200, 0, 'JPY'), '¥1,200');
+        assertEqual(formatMinor(99, 2, 'CNY'), 'CN¥0.99');
+        assertEqual(formatMinor(12345, 3, 'KWD'), 'KWD\u00a012.345');
     });
 });
 

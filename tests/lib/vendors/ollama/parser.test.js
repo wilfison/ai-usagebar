@@ -118,10 +118,10 @@ describe('peak usage and severity', () => {
         assertEqual(peak.resetsAt.toISOString(), '2026-10-12T00:00:00.000Z');
     });
     it('a credits account peaks on its month', () => assertEqual(peakUsage(parseUsage(CREDITS)).percent, 25));
-    it('no window at all is 0%', () => {
+    it('no window at all has no percentage', () => {
         const z = parseUsage(JSON.stringify({included: {balance_usd: 0, allowance_usd: 0,
             period: {from: '2026-10-01T00:00:00Z', until: '2026-11-01T00:00:00Z'}}}));
-        assertEqual(peakUsage(z).percent, 0);
+        assertEqual(peakUsage(z).percent, null);
         assertEqual(ollamaAdapter.severity(z), Severity.LOW);
     });
 });
