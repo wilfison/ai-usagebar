@@ -3,6 +3,7 @@ import system from 'system';
 import {plan, candidates, detect, hasLocalCredentials, DETECTABLE} from '../../lib/detect.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
+import {runSync} from '../_harness.js';
 
 const keyed = (over = {}) => ({enabled: false, apiKeyEnv: null, apiKey: null, ...over});
 function config(vendors = {}) {
@@ -30,7 +31,7 @@ describe('plan (port of upstream detect.rs)', () => {
     });
     it('known is the union in canonical order without duplicates', () => {
         const p = plan({known: ['mistral', 'kimi', 'kimi'], enabled: [], present: []});
-        assertDeepEqual(p.known, DETECTABLE);
+        assertDeepEqual(p.known, DETECTABLE.filter(id => id !== 'anthropic' && id !== 'openai'));
         assertEqual(new Set(p.known).size, p.known.length);
     });
     it('a vendor without a credential is known and gets no second chance', () => {
@@ -64,13 +65,104 @@ describe('hasLocalCredentials', () => {
     });
 });
 
-describe('detect', () => {
-    it('enables the off vendors with a key, never Anthropic, OpenAI or custom', () => {
-        const cfg = config({deepseek: keyed({apiKey: 'k'}), zai: keyed({enabled: true, apiKey: 'z'})});
-        const p = detect({known: [], config: cfg, getenv: () => null});
-        assertDeepEqual(p.enable, ['deepseek']);
-        for (const id of ['anthropic', 'openai', 'custom'])
-            assertEqual(DETECTABLE.includes(id), false, id);
+// A pass over the settings-like `state`, kept between passes as the settings are.
+function machine({env = {}, logins = [], vendors = {}, enabled = [], known = [], touched = []} = {}) {
+    const state = {known, enabled: new Set(enabled), touched: new Set(touched), logins: new Set(logins), asked: []};
+    state.pass = () => {
+        const cfg = config(vendors);
+        for (const id of VENDOR_IDS)
+            cfg.vendors[id] = {...cfg.vendors[id], enabled: state.enabled.has(id)};
+        state.asked = [];
+        const p = runSync(detect({
+            known: state.known, touched: [...state.touched], config: cfg, getenv: k => env[k] ?? null,
+            hasLogin: async id => {
+                state.asked.push(id);
+                return state.logins.has(id);
+            },
+        }));
+        state.known = p.known;
+        for (const id of p.enable) {
+            state.enabled.add(id);
+            state.touched.add(id);
+        }
+        return p.enable;
+    };
+    state.turnOff = id => {
+        state.enabled.delete(id);
+        state.touched.add(id);
+    };
+    return state;
+}
+
+describe('detect: a key', () => {
+    it('enables the off vendors with a key, never the custom provider', () => {
+        const m = machine({enabled: ['zai'], vendors: {deepseek: keyed({apiKey: 'k'}), zai: keyed({apiKey: 'z'})}});
+        assertDeepEqual(m.pass(), ['deepseek']);
+        assertEqual(DETECTABLE.includes('custom'), false);
+    });
+    it('one chance: a key set after the first pass turns nothing on', () => {
+        const vendors = {};
+        const m = machine({vendors});
+        assertDeepEqual(m.pass(), []);
+        vendors.deepseek = keyed({apiKey: 'k'});
+        assertDeepEqual(m.pass(), []);
+    });
+    it('a switch already used is left alone', () => {
+        const m = machine({touched: ['deepseek'], vendors: {deepseek: keyed({apiKey: 'k'})}});
+        assertDeepEqual(m.pass(), []);
+        assertEqual(m.known.includes('deepseek'), true);
+    });
+});
+
+describe('detect: a login', () => {
+    const ALL = ['anthropic', 'openai', 'kimi'];
+    it('found, it turns the vendor on and records it', () => {
+        const m = machine({logins: ALL});
+        assertDeepEqual(m.pass(), ALL);
+        for (const id of ALL)
+            assertEqual(m.known.includes(id), true, id);
+    });
+    it('not found, nothing is recorded and a later pass finds it', () => {
+        const m = machine();
+        assertDeepEqual(m.pass(), []);
+        for (const id of ALL)
+            assertEqual(m.known.includes(id), false, id);
+        m.logins.add('anthropic');
+        assertDeepEqual(m.pass(), ['anthropic']);
+    });
+    it('turned off by the user, before or after it was found, it never comes back', () => {
+        const before = machine({logins: ALL, touched: ALL});
+        assertDeepEqual(before.pass(), []);
+        assertDeepEqual(before.asked, []);
+        const after = machine({logins: ALL});
+        after.pass();
+        after.turnOff('openai');
+        assertDeepEqual(after.pass(), []);
+    });
+    it('a recorded one is never turned on again, even with its switch reset', () => {
+        const m = machine({logins: ALL, known: ALL});
+        assertDeepEqual(m.pass(), []);
+        assertDeepEqual(m.asked, []);
+    });
+    it('one that is on is not looked for, nor recorded', () => {
+        const m = machine({logins: ALL, enabled: ['anthropic']});
+        assertDeepEqual(m.pass(), ['openai', 'kimi']);
+        assertEqual(m.known.includes('anthropic'), false);
+    });
+    it('Kimi takes the file, the key or the variable', () => {
+        assertDeepEqual(machine({logins: ['kimi']}).pass(), ['kimi']);
+        const key = machine({vendors: {kimi: keyed({apiKey: 'k'})}});
+        assertDeepEqual(key.pass(), ['kimi']);
+        assertEqual(key.asked.includes('kimi'), false, 'the key is enough');
+        assertDeepEqual(machine({env: {K: 'k'}, vendors: {kimi: keyed({apiKeyEnv: 'K'})}}).pass(), ['kimi']);
+        const none = machine();
+        none.pass();
+        assertEqual(none.known.includes('kimi'), false);
+    });
+    it('only the vendors with a login have their file looked up', () => {
+        const m = machine();
+        m.pass();
+        assertDeepEqual(m.asked, ALL);
     });
 });
 

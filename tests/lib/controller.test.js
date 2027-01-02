@@ -98,6 +98,35 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
+    it('the first poll waits for beforeFirstPoll', () => {
+        let found;
+        const {c, timers, fetched} = setup({}, {beforeFirstPoll: () => new Promise(resolve => {
+            found = resolve;
+        })});
+        c.start();
+        settle();
+        assertDeepEqual(fetched, []);
+        assertEqual(timers.of('seconds').length, 0);
+        found();
+        settle();
+        assertDeepEqual(fetched, ['anthropic']);
+        c.destroy();
+    });
+
+    it('destroyed while beforeFirstPoll runs, it never polls', () => {
+        let found;
+        const {c, timers, fetched} = setup({}, {beforeFirstPoll: () => new Promise(resolve => {
+            found = resolve;
+        })});
+        c.start();
+        settle();
+        c.destroy();
+        found();
+        settle();
+        assertDeepEqual(fetched, []);
+        assertEqual(timers.live.size, 0);
+    });
+
     it('with no vendor enabled nothing is fetched, at the start or on a tick', () => {
         const none = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, false]));
         const {c, timers, fetched} = setup({...none, 'desktop-widget': true});

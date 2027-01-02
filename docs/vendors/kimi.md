@@ -36,7 +36,7 @@ kimi.com (mainland China) and kimi.ai are separate deployments: a key or a login
 
 # Credential
 
-An API key (`KIMI_API_KEY` or inline) wins. Without one the bearer is the login of the Kimi Code CLI in `~/.kimi-code/credentials/kimi-code.json`, or the file `kimi-credentials-path` names. The CLI home, with the region marker and the lock, is derived from that path when the file sits in a `credentials` directory.[^oauth]
+An API key (`KIMI_API_KEY` or inline) wins. Without one the bearer is the login of the Kimi Code CLI in `~/.kimi-code/credentials/kimi-code.json`, or the file `kimi-credentials-path` names. The CLI home, with the region marker and the lock, is derived from that path when the file sits in a `credentials` directory.[^oauth] Either one turns Kimi on by itself ([auto-enable](/features/auto-enable.md)).
 
 The access token lives 15 minutes, so a poll that finds it within two minutes of its end refreshes it. The server rotates the refresh token on every grant: a pair kept only here would log the CLI out, so the new one is written back to the CLI's file, keeping the fields it does not know and, when that file is a symlink, the link, as for [Anthropic](/vendors/anthropic.md).[^oauth] A refused refresh goes on with the current token, and the usage request decides the error, which then says to run `kimi`.[^login]
 

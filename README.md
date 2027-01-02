@@ -64,7 +64,7 @@ the logo** under *Panel* in the settings.
 | **Grok (xAI)** | Prepaid API credit, optional tank bar (not the SuperGrok plan) | xAI management key |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
-Claude and Codex need no setup: the extension reads the login those tools already saved. Kimi can use the Kimi Code login the same way, once you switch it on. The first time it sees an API-key provider whose key is already set (environment variable or settings), it turns that provider on; turn one off and it stays off.
+Claude and Codex need no setup: the extension reads the login those tools already saved. Kimi does the same with the Kimi Code login, and turns on by itself once it is there. The first time the extension sees an API-key provider whose key is already set (environment variable or settings), it turns that provider on. Turn one off and it stays off.
 
 ## 📦 Install
 

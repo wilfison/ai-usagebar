@@ -69,13 +69,14 @@ export default class AiUsagebarExtension extends Extension {
             'changed::panel-box', () => this._queuePlace(),
             'changed::panel-index', () => this._queuePlace(),
             this);
+        const signal = new Gio.Cancellable();
         // Outlives every _place() rebuild: the view repaints from it at once.
         this._controller = new Controller({
             settings: this._settings,
             timers: TIMERS,
             http: request,
             getenv: name => GLib.getenv(name),
-            signal: new Gio.Cancellable(),
+            signal,
             devFetch: this._devFetch,
             makeCache: id => new Cache(id),
             scanSessions,
@@ -85,7 +86,7 @@ export default class AiUsagebarExtension extends Extension {
             secretStore: new SecretStore(),
             // Once the keyring is read, so a key kept there counts as a
             // credential; a vendor it turns on joins the poll set at once.
-            beforeFirstPoll: settings => autoEnable(settings),
+            beforeFirstPoll: settings => autoEnable(settings, signal),
             _,
             ngettext,
         });
