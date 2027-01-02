@@ -1,6 +1,7 @@
 import system from 'system';
 
 import {wrapWords, httpErrorRow, errorText, ICON_ERR_SERVER, ICON_ERR_CLIENT} from '../../../lib/vendors/error-text.js';
+import {kimiAdapter} from '../../../lib/vendors/kimi/adapter.js';
 import {PARTIAL_ECHO_NOTE} from '../../../lib/format.js';
 import {NO_ACCESS_TOKEN, TOKEN_REFRESH_FAILED} from '../../../lib/fetch-error.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
@@ -179,6 +180,27 @@ describe('errorText / httpErrorRow: translated prose', () => {
     it('a failed refresh names the login command', () =>
         assertEqual(errorText({ok: false, kind: 'error', code: TOKEN_REFRESH_FAILED, loginCommand: 'codex login', message: 'x'}, bracket),
             '[Token refresh failed: run %s to sign in again.]'.replace('%s', '`codex login`')));
+});
+
+describe('errorText: a missing credential', () => {
+    const err = fields => ({ok: false, kind: 'error', message: 'x', ...fields});
+    const LOGIN = {loginCommand: 'claude', credsPath: '/home/u/creds.json'};
+    it('no API key, with the variable or without', () => {
+        assertEqual(errorText(err({code: 'no-api-key', envName: 'ZAI_API_KEY'}), bracket),
+            '[No API key: paste one in the preferences or set the ZAI_API_KEY variable.]');
+        assertEqual(errorText(err({code: 'no-api-key'}), bracket), '[No API key: paste one in the preferences.]');
+    });
+    it('no login names the file and the command', () =>
+        assertEqual(errorText(err({code: 'not-logged-in', ...LOGIN}), bracket),
+            '[Not signed in: no login found at /home/u/creds.json. Run `claude` to log in.]'));
+    it('an unreadable login ends in the system\'s reason, when there is one', () => {
+        const text = '[Could not read the login at /home/u/creds.json. Run `claude` to sign in again.]';
+        assertEqual(errorText(err({code: 'credentials-unreadable', ...LOGIN, detail: 'why'}), bracket), `${text} (why)`);
+        assertEqual(errorText(err({code: 'credentials-unreadable', ...LOGIN}), bracket), text);
+    });
+    it('Kimi takes a key or a login, and says so', () =>
+        assertEqual(kimiAdapter.errorText(err({code: 'no-api-key', loginCommand: 'kimi', envName: 'K'}), bracket),
+            '[No API key and no Kimi Code login: paste a key in the preferences or run `kimi` to log in.]'));
 });
 
 system.exit(summary());
