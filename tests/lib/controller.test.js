@@ -972,6 +972,35 @@ describe('Controller: a changed secret is fetched at once', () => {
         s.c.destroy();
     });
 
+    it('a superseded read landing between a write and its idle fetches with the new key', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'old'}});
+        const s = started(RINGED, {secretStore});
+        const gates = [];
+        const lookup = secretStore.lookup;
+        secretStore.lookup = key => new Promise(resolve => gates.push(() => resolve(lookup(key))));
+        s.settings.set_uint('keyring-revision', 1);
+        s.settings.set_uint('keyring-revision', 2);
+        settle();
+        gates[1]();
+        settle();
+        s.settings.set_string('zai-api-key', 'new');
+        gates[0]();
+        settle();
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.configs.map(config => config.vendors.zai.apiKey), ['new']);
+        s.c.destroy();
+    });
+
+    it('a destroy while the keyring is read fetches nothing', () => {
+        const {c, fetched} = setup(RINGED, {secretStore: memSecretStore({values: {'zai-api-key': 'sk'}})});
+        c.start();
+        const fetching = c._fetch(['zai']);
+        c.destroy();
+        runSync(fetching);
+        assertDeepEqual(fetched, []);
+    });
+
     it('another name for the environment variable fetches its vendor', () => {
         const s = started(ZAI_ONLY);
         s.settings.set_string('zai-api-key-env', 'OTHER_KEY');
