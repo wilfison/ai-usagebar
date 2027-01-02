@@ -9,6 +9,7 @@ import {
     applyRefresh,
     writeBack,
 } from '../lib/oauth/anthropic.js';
+import {NOT_LOGGED_IN} from '../lib/fetch-error.js';
 import {request, disposeSession} from '../lib/http.js';
 import {credsPlanLabel} from '../lib/vendors/anthropic/parser.js';
 
@@ -124,7 +125,7 @@ async function main() {
     try {
         ({oauth} = await readCreds(path));
     } catch (e) {
-        if (e?.code === 'ENOENT') {
+        if (e?.code === NOT_LOGGED_IN) {
             print(`ENOENT: ${path} not found. Run \`claude\` to authenticate.`);
             return EXIT.enoent;
         }
