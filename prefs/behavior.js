@@ -99,7 +99,7 @@ function confirmResetAll(settings, secrets, parent) {
     dialog.set_response_enabled('reset', false);
     secrets.keepsCopies().then(kept => {
         if (kept)
-            dialog.body = _('This restores every setting to its built-in default and cannot be undone. The keyring is locked or unavailable, so the API keys kept in it stay there.');
+            dialog.body = _('This restores every setting to its built-in default and deletes the API keys stored as plain text. It cannot be undone. The keyring is locked or unavailable, so the API keys kept in it stay there.');
     }).catch(e => console.warn(`ai-usagebar: reading the keyring state failed: ${e.message}`))
         .finally(() => dialog.set_response_enabled('reset', true));
     dialog.set_default_response('cancel');
