@@ -4,9 +4,10 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {vformat} from '../lib/format.js';
+import {secretRows} from '../lib/prefs-rows.js';
 import {parseExtraHeaders, validateMapping, authHeaderOf, urlProblem, urlHasQuery, isHeaderName} from '../lib/vendors/custom/mapping.js';
 import {switchRow, entryRow, validatedEntryRow, onSetting} from './widgets.js';
-import {passwordRow} from './secret-rows.js';
+import {specRow} from './spec-page.js';
 import {jsonEditor} from './json-editor.js';
 
 // Saved by its apply button: a fetch follows every saved value with the key
@@ -61,8 +62,8 @@ export function buildCustomPage(settings, cleanups, secrets) {
         title: _('Authentication'),
         description: _('Without a key no auth header is sent. An empty scheme sends the key bare.'),
     });
-    auth.add(entryRow(settings, 'custom-api-key-env', _('API key env var (optional)')));
-    auth.add(passwordRow(secrets, 'custom-api-key', _('API key (inline)'), cleanups));
+    for (const row of secretRows('custom-api-key', _('API key'), _))
+        auth.add(specRow(settings, row, cleanups, secrets));
     auth.add(validatedEntryRow(settings, 'custom-auth-header', _('Auth header'), text =>
         (text === '' || isHeaderName(text) ? [] : [_('Not a valid HTTP header name.')]), cleanups));
     auth.add(validatedEntryRow(settings, 'custom-auth-scheme', _('Auth scheme'), () => [], cleanups));

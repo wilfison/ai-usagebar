@@ -4,7 +4,8 @@ import {RowType} from '../lib/prefs-pages.js';
 import {switchRow, entryRow, validatedEntryRow, boundSpinRow, choiceRow} from './widgets.js';
 import {passwordRow} from './secret-rows.js';
 
-function specRow(settings, row, cleanups, secrets) {
+// One row of a spec, also for a page built by hand.
+export function specRow(settings, row, cleanups, secrets) {
     switch (row.type) {
     case RowType.SWITCH:
         return switchRow(settings, row.key, row.title);

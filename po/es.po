@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:13-0300\n"
+"POT-Creation-Date: 2027-01-02 13:57-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Spanish\n"
@@ -224,18 +224,22 @@ msgstr "Proveedores"
 msgid "Custom"
 msgstr "Personalizado"
 
+#: lib/prefs-rows.js
+msgid "Not the name of a variable. Paste the key itself in the field above."
+msgstr "No es el nombre de una variable. Pegue la clave en el campo de arriba."
+
+#: lib/prefs-rows.js
+msgid "Environment variable name (optional)"
+msgstr "Nombre de la variable de entorno (opcional)"
+
 #: lib/prefs-rows.js lib/vendors/anthropic/meta.js lib/vendors/openai/meta.js
 #: prefs/custom.js
 msgid "Enabled"
 msgstr "Activado"
 
-#: lib/prefs-rows.js
-msgid "API key env var"
-msgstr "Variable de entorno de la clave de API"
-
 #: lib/prefs-rows.js prefs/custom.js
-msgid "API key (inline)"
-msgstr "Clave de API (en línea)"
+msgid "API key"
+msgstr "Clave de API"
 
 #. Translators: the choice that lets the extension pick the region.
 #. Translators: the choice that lets the extension pick the currency.
@@ -894,12 +898,8 @@ msgstr ""
 "solicitudes de uso."
 
 #: lib/vendors/openrouter/meta.js
-msgid "Management key env var"
-msgstr "Variable de entorno de la clave de administración"
-
-#: lib/vendors/openrouter/meta.js
-msgid "Management key (inline)"
-msgstr "Clave de administración (en línea)"
+msgid "Management key"
+msgstr "Clave de administración"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -1261,10 +1261,6 @@ msgid ""
 msgstr ""
 "Sin clave no se envía ningún encabezado de autenticación. Un esquema vacío "
 "envía la clave sola."
-
-#: prefs/custom.js
-msgid "API key env var (optional)"
-msgstr "Variable de entorno de la clave de API (opcional)"
 
 #: prefs/custom.js
 msgid "Auth header"
@@ -1656,6 +1652,15 @@ msgstr "Abrir el panel de %s"
 #, javascript-format
 msgid "Refresh %s"
 msgstr "Actualizar %s"
+
+#~ msgid "API key (inline)"
+#~ msgstr "Clave de API (en línea)"
+
+#~ msgid "Management key (inline)"
+#~ msgstr "Clave de administración (en línea)"
+
+#~ msgid "API key env var (optional)"
+#~ msgstr "Variable de entorno de la clave de API (opcional)"
 
 #~ msgid "Breakdown"
 #~ msgstr "Desglose"

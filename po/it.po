@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:13-0300\n"
+"POT-Creation-Date: 2027-01-02 13:57-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -224,18 +224,23 @@ msgstr "Provider"
 msgid "Custom"
 msgstr "Personalizzato"
 
+#: lib/prefs-rows.js
+msgid "Not the name of a variable. Paste the key itself in the field above."
+msgstr ""
+"Non è il nome di una variabile. Incolla la chiave stessa nel campo sopra."
+
+#: lib/prefs-rows.js
+msgid "Environment variable name (optional)"
+msgstr "Nome della variabile d'ambiente (facoltativo)"
+
 #: lib/prefs-rows.js lib/vendors/anthropic/meta.js lib/vendors/openai/meta.js
 #: prefs/custom.js
 msgid "Enabled"
 msgstr "Abilitato"
 
-#: lib/prefs-rows.js
-msgid "API key env var"
-msgstr "Variabile d'ambiente della chiave API"
-
 #: lib/prefs-rows.js prefs/custom.js
-msgid "API key (inline)"
-msgstr "Chiave API (diretta)"
+msgid "API key"
+msgstr "Chiave API"
 
 #. Translators: the choice that lets the extension pick the region.
 #. Translators: the choice that lets the extension pick the currency.
@@ -898,12 +903,8 @@ msgstr ""
 "richieste di utilizzo."
 
 #: lib/vendors/openrouter/meta.js
-msgid "Management key env var"
-msgstr "Variabile d'ambiente della chiave di gestione"
-
-#: lib/vendors/openrouter/meta.js
-msgid "Management key (inline)"
-msgstr "Chiave di gestione (diretta)"
+msgid "Management key"
+msgstr "Chiave di gestione"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -1270,10 +1271,6 @@ msgid ""
 msgstr ""
 "Senza chiave non viene inviata alcuna intestazione di autenticazione. Con lo "
 "schema vuoto la chiave viene inviata da sola."
-
-#: prefs/custom.js
-msgid "API key env var (optional)"
-msgstr "Variabile d'ambiente della chiave API (facoltativa)"
 
 #: prefs/custom.js
 msgid "Auth header"
@@ -1665,3 +1662,12 @@ msgstr "Apri la dashboard di %s"
 #, javascript-format
 msgid "Refresh %s"
 msgstr "Aggiorna %s"
+
+#~ msgid "API key (inline)"
+#~ msgstr "Chiave API (diretta)"
+
+#~ msgid "Management key (inline)"
+#~ msgstr "Chiave di gestione (diretta)"
+
+#~ msgid "API key env var (optional)"
+#~ msgstr "Variabile d'ambiente della chiave API (facoltativa)"
