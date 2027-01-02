@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 13:57-0300\n"
+"POT-Creation-Date: 2027-01-02 14:26-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -1190,9 +1190,11 @@ msgstr "Alle Einstellungen zurücksetzen?"
 
 #: prefs/behavior.js
 msgid ""
-"This restores every setting to its built-in default and cannot be undone."
+"This restores every setting to its built-in default and deletes the saved "
+"API keys, from the keyring too. It cannot be undone."
 msgstr ""
-"Dies setzt jede Einstellung auf ihren Standardwert zurück und kann nicht "
+"Dies setzt jede Einstellung auf ihren Standardwert zurück und löscht die "
+"gespeicherten API-Schlüssel, auch aus dem Schlüsselbund. Es kann nicht "
 "rückgängig gemacht werden."
 
 #: prefs/behavior.js prefs/shortcut-row.js
@@ -1202,6 +1204,15 @@ msgstr "Abbrechen"
 #: prefs/behavior.js
 msgid "Reset"
 msgstr "Zurücksetzen"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone. "
+"The keyring is locked or unavailable, so the API keys kept in it stay there."
+msgstr ""
+"Dies setzt jede Einstellung auf ihren Standardwert zurück und kann nicht "
+"rückgängig gemacht werden. Der Schlüsselbund ist gesperrt oder nicht "
+"verfügbar, daher bleiben die darin gespeicherten API-Schlüssel erhalten."
 
 #: prefs/behavior.js
 msgid ""

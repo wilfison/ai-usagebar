@@ -28,6 +28,13 @@ export class SecretFields {
         return this._state;
     }
 
+    // Whether clearAll() would leave copies in the keyring: it goes by the
+    // state the window opened with, and a lock set since stops it too.
+    async keepsCopies() {
+        return this._listed().size > 0 &&
+            (await this._state !== KeyringState.OK || await this._store.status() !== KeyringState.OK);
+    }
+
     // The current value: a non-empty setting (plain text, the newer write),
     // else the keyring's for a listed key; null when the keyring is locked.
     async read(key) {

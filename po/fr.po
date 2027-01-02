@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 13:57-0300\n"
+"POT-Creation-Date: 2027-01-02 14:26-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -1191,10 +1191,12 @@ msgstr "Réinitialiser tous les paramètres ?"
 
 #: prefs/behavior.js
 msgid ""
-"This restores every setting to its built-in default and cannot be undone."
+"This restores every setting to its built-in default and deletes the saved "
+"API keys, from the keyring too. It cannot be undone."
 msgstr ""
-"Cela restaure chaque paramètre à sa valeur par défaut et ne peut pas être "
-"annulé."
+"Cela restaure chaque paramètre à sa valeur par défaut et supprime les clés "
+"d’API enregistrées, y compris du trousseau. Cette action ne peut pas être "
+"annulée."
 
 #: prefs/behavior.js prefs/shortcut-row.js
 msgid "Cancel"
@@ -1203,6 +1205,15 @@ msgstr "Annuler"
 #: prefs/behavior.js
 msgid "Reset"
 msgstr "Réinitialiser"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and cannot be undone. "
+"The keyring is locked or unavailable, so the API keys kept in it stay there."
+msgstr ""
+"Cela restaure chaque paramètre à sa valeur par défaut et ne peut pas être "
+"annulé. Le trousseau est verrouillé ou indisponible : les clés d’API qu’il "
+"contient y restent."
 
 #: prefs/behavior.js
 msgid ""

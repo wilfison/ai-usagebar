@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 
+- "Reset all settings" says in its dialog that the saved API keys are deleted, or, with a locked or missing keyring that holds some, that its copies stay. It spoke of settings alone. What the reset does is unchanged. Two strings, translated in the eight catalogs. Checked live with no keyring and with a locked one. Updated preferences.
 - A custom provider named "A & B" shows its name in "Vendors on the panel". The row read it as markup, so with a `&` it still said "Custom", and a tag was swallowed. Checked live. Updated preferences.
 - In the preferences the API key comes before its environment variable, and the variable's field takes only a name (`envNameProblems()`), saved by an apply button. It was the first field and took any text at each keystroke, so a key pasted there was kept in plain text. Titles are "API key", "Management key" and "Environment variable name (optional)". Four strings, translated in the eight catalogs. Checked live on the Z.AI, OpenRouter and custom pages. Updated secrets and preferences.
 - Another Moonshot or MiniMax region, or "Allow plain HTTP" of the custom provider, is fetched at once: the three were missing from `refetchOn`, so the card kept the other region's figures, or those read over plain HTTP, until the next poll. The credential paths and the plan names stay out, as their rows save on every keystroke. Checked live with a region. Updated Moonshot, MiniMax and custom provider.
