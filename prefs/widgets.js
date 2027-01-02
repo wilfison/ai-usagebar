@@ -1,6 +1,7 @@
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
+import Pango from 'gi://Pango';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -30,13 +31,45 @@ export function entryRow(settings, key, title) {
     return row;
 }
 
-// An entry saved through its apply button, and only when `validate(text, _)`
-// finds no problem; the problems mark the row and fill its tooltip.
-export function validatedEntryRow(settings, key, title, validate, cleanups) {
+// The label that says what is wrong with the text of `field`, hidden while
+// nothing is. `show(text)` takes '' for no problem; a screen reader reads it
+// from the field, which has the focus.
+export function problemLabel(field, props = {}) {
+    // Problems may quote user text, so they are never parsed as markup.
+    const label = new Gtk.Label({
+        use_markup: false,
+        wrap: true,
+        wrap_mode: Pango.WrapMode.WORD_CHAR,
+        xalign: 0,
+        visible: false,
+        css_classes: ['error', 'caption'],
+        ...props,
+    });
+    const show = text => {
+        label.label = text;
+        label.visible = text !== '';
+        if (text === '') {
+            field.reset_property(Gtk.AccessibleProperty.DESCRIPTION);
+            field.reset_state(Gtk.AccessibleState.INVALID);
+        } else {
+            field.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text]);
+            field.update_state([Gtk.AccessibleState.INVALID], [Gtk.AccessibleInvalidState.TRUE]);
+        }
+    };
+    return {label, show};
+}
+
+// Adds to `group` an entry saved through its apply button, and only when
+// `validate(text, _)` finds no problem; the problems show in a row under it.
+// Answers the entry row.
+export function addValidatedEntry(group, settings, key, title, validate, cleanups) {
     const row = new Adw.EntryRow({title, show_apply_button: true, text: settings.get_string(key)});
+    const {label, show} = problemLabel(row.get_delegate(), {margin_top: 6, margin_bottom: 6, margin_start: 12, margin_end: 12});
+    const problemRow = new Gtk.ListBoxRow({child: label, activatable: false, selectable: false, focusable: false});
     const check = () => {
         const problems = validate(row.text.trim(), _);
-        row.tooltip_text = problems.length > 0 ? problems.join('\n') : null;
+        show(problems.join('\n'));
+        problemRow.visible = problems.length > 0;
         if (problems.length > 0)
             row.add_css_class('error');
         else
@@ -54,6 +87,8 @@ export function validatedEntryRow(settings, key, title, validate, cleanups) {
             row.text = settings.get_string(key);
     }, cleanups);
     check();
+    group.add(row);
+    group.add(problemRow);
     return row;
 }
 

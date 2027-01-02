@@ -14,13 +14,19 @@ export function keyringNote(state) {
     return null;
 }
 
-// Over every page when the window opened with no keyring: a fact of the
-// session, not of one field.
-export function plainTextBanner(secrets) {
-    const banner = new Adw.Banner({title: _('No keyring available: API keys are stored as plain text in dconf.')});
-    secrets.state().then(state => {
-        banner.revealed = state === KeyringState.UNAVAILABLE;
-    }).catch(e => console.warn(`ai-usagebar: reading the keyring state failed: ${e.message}`));
+// Over every page while the keyring does not keep the keys: locked or missing
+// when the window opened, or a key it refused since is in plain text.
+export function keyringBanner(secrets) {
+    const banner = new Adw.Banner();
+    const show = title => {
+        banner.title = title ?? '';
+        banner.revealed = Boolean(title);
+    };
+    secrets.onRefused(refused => show(refused ? _('The keyring refused an API key, which is now stored as plain text in dconf.') : null));
+    secrets.state().then(state => show({
+        [KeyringState.LOCKED]: _('The keyring is locked: API keys cannot be shown or changed. Unlock it and open this window again.'),
+        [KeyringState.UNAVAILABLE]: _('No keyring available: API keys are stored as plain text in dconf.'),
+    }[state])).catch(e => console.warn(`ai-usagebar: reading the keyring state failed: ${e.message}`));
     return banner;
 }
 

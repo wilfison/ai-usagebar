@@ -20,12 +20,27 @@ export class SecretFields {
         // Writes run one at a time: each edits the shared `keyring-secrets` list.
         this._chain = Promise.resolve();
         this._destroyed = false;
+        this._refused = new Set();   // keys a working keyring did not take
+        this._onRefused = () => {};
         this._state = this._store.status();
     }
 
     // 'ok', 'locked' or 'unavailable', read once per window.
     state() {
         return this._state;
+    }
+
+    // Whether clearAll() would leave copies in the keyring: it goes by the
+    // state the window opened with, and a lock set since stops it too.
+    async keepsCopies() {
+        return this._listed().size > 0 &&
+            (await this._state !== KeyringState.OK || await this._store.status() !== KeyringState.OK);
+    }
+
+    // `fn(refused)` runs after a write to a working keyring: whether a key it
+    // refused is now in plain text.
+    onRefused(fn) {
+        this._onRefused = fn;
     }
 
     // The current value: a non-empty setting (plain text, the newer write),
@@ -107,9 +122,12 @@ export class SecretFields {
             if (this._settings.get_string(key) !== '')
                 this._settings.reset(key);
             this._bump();
+            this._setRefused(key, false);
             return 'keyring';
         }
         this._settings.set_string(key, value);
+        if (state === KeyringState.OK)
+            this._setRefused(key, value !== '');
         return 'plain';
     }
 
@@ -123,6 +141,9 @@ export class SecretFields {
         const listed = [...this._listed()];
         if (await this._state !== KeyringState.OK)
             return listed;
+        // The caller resets the plain text copies.
+        this._refused.clear();
+        this._onRefused(false);
         const left = [];
         for (const key of listed) {
             if (!await this._store.clear(key))
@@ -147,6 +168,14 @@ export class SecretFields {
 
     _listed() {
         return new Set(this._settings.get_strv(KEYRING_SECRETS));
+    }
+
+    _setRefused(key, refused) {
+        if (refused)
+            this._refused.add(key);
+        else
+            this._refused.delete(key);
+        this._onRefused(this._refused.size > 0);
     }
 
     _bump() {

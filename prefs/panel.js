@@ -15,7 +15,8 @@ function buildPinnedGroup(settings, cleanups) {
     });
     const vendors = prefsNav(_).find(section => section.id === 'vendors').items;
     const rows = vendors.map(({id, title}) => {
-        const row = new Adw.SwitchRow({title, active: settings.get_strv('panel-vendors').includes(id)});
+        // The custom provider's name is the user's text, never markup.
+        const row = new Adw.SwitchRow({title, use_markup: false, active: settings.get_strv('panel-vendors').includes(id)});
         settings.bind(`${id}-enabled`, row, 'sensitive', Gio.SettingsBindFlags.GET);
         row.connect('notify::active', () => {
             const current = settings.get_strv('panel-vendors');

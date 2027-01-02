@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 13:57-0300\n"
+"POT-Creation-Date: 2027-01-02 14:29-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Italian\n"
@@ -1191,10 +1191,12 @@ msgstr "Ripristinare tutte le impostazioni?"
 
 #: prefs/behavior.js
 msgid ""
-"This restores every setting to its built-in default and cannot be undone."
+"This restores every setting to its built-in default and deletes the saved "
+"API keys, from the keyring too. It cannot be undone."
 msgstr ""
-"Tutte le impostazioni tornano al valore predefinito e l'operazione non può "
-"essere annullata."
+"Tutte le impostazioni tornano al valore predefinito e le chiavi API salvate "
+"vengono eliminate, anche dal portachiavi. L'operazione non può essere "
+"annullata."
 
 #: prefs/behavior.js prefs/shortcut-row.js
 msgid "Cancel"
@@ -1203,6 +1205,17 @@ msgstr "Annulla"
 #: prefs/behavior.js
 msgid "Reset"
 msgstr "Ripristino"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and deletes the API keys "
+"stored as plain text. It cannot be undone. The keyring is locked or "
+"unavailable, so the API keys kept in it stay there."
+msgstr ""
+"Tutte le impostazioni tornano al valore predefinito e le chiavi API salvate "
+"in chiaro vengono eliminate. L'operazione non può essere annullata. Il "
+"portachiavi è bloccato o non disponibile, quindi le chiavi API che contiene "
+"restano al loro posto."
 
 #: prefs/behavior.js
 msgid ""
@@ -1508,6 +1521,21 @@ msgstr "Il portachiavi è bloccato."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Nessun portachiavi disponibile: salvato in chiaro in dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+"Il portachiavi ha rifiutato una chiave API, che ora è salvata in chiaro in "
+"dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+"Il portachiavi è bloccato: le chiavi API non possono essere mostrate né "
+"modificate. Sbloccalo e riapri questa finestra."
 
 #: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."

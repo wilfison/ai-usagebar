@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 13:57-0300\n"
+"POT-Creation-Date: 2027-01-02 14:29-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -1193,10 +1193,12 @@ msgstr "Сбросить все настройки?"
 
 #: prefs/behavior.js
 msgid ""
-"This restores every setting to its built-in default and cannot be undone."
+"This restores every setting to its built-in default and deletes the saved "
+"API keys, from the keyring too. It cannot be undone."
 msgstr ""
-"Все настройки вернутся к встроенным значениям по умолчанию; это действие "
-"нельзя отменить."
+"Все настройки вернутся к встроенным значениям по умолчанию, а сохранённые "
+"API-ключи будут удалены, в том числе из связки ключей. Это действие нельзя "
+"отменить."
 
 #: prefs/behavior.js prefs/shortcut-row.js
 msgid "Cancel"
@@ -1205,6 +1207,17 @@ msgstr "Отмена"
 #: prefs/behavior.js
 msgid "Reset"
 msgstr "Сброс"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and deletes the API keys "
+"stored as plain text. It cannot be undone. The keyring is locked or "
+"unavailable, so the API keys kept in it stay there."
+msgstr ""
+"Все настройки вернутся к встроенным значениям по умолчанию, а API-ключи, "
+"хранящиеся открытым текстом, будут удалены. Это действие нельзя отменить. "
+"Связка ключей заблокирована или недоступна, поэтому API-ключи в ней "
+"останутся."
 
 #: prefs/behavior.js
 msgid ""
@@ -1511,6 +1524,21 @@ msgstr "Связка ключей заблокирована."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Связка ключей недоступна: хранится открытым текстом в dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+"Связка ключей не приняла API-ключ, и теперь он хранится открытым текстом в "
+"dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+"Связка ключей заблокирована: API-ключи нельзя показать или изменить. "
+"Разблокируйте её и откройте это окно снова."
 
 #: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."

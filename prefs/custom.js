@@ -6,14 +6,14 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {vformat} from '../lib/format.js';
 import {secretRows} from '../lib/prefs-rows.js';
 import {parseExtraHeaders, validateMapping, authHeaderOf, urlProblem, urlHasQuery, isHeaderName} from '../lib/vendors/custom/mapping.js';
-import {switchRow, entryRow, validatedEntryRow, onSetting} from './widgets.js';
-import {specRow} from './spec-page.js';
+import {switchRow, entryRow, addValidatedEntry, onSetting} from './widgets.js';
+import {addSpecRow} from './spec-page.js';
 import {jsonEditor} from './json-editor.js';
 
 // Saved by its apply button: a fetch follows every saved value with the key
 // attached, so a half-typed URL must never be one.
-function urlRow(settings, cleanups) {
-    const row = validatedEntryRow(settings, 'custom-url', _('URL'), text =>
+function addUrlRow(group, settings, cleanups) {
+    const row = addValidatedEntry(group, settings, 'custom-url', _('URL'), text =>
         (text === '' || urlProblem(text, settings.get_boolean('custom-allow-http')) === null
             ? []
             : [_('Not a usable URL: it must be absolute, https:// (or http:// with "Allow plain HTTP" on) and carry no user name or password.')]),
@@ -46,8 +46,7 @@ function providerGroup(settings, cleanups) {
     });
     group.add(switchRow(settings, 'custom-enabled', _('Enabled')));
     group.add(entryRow(settings, 'custom-name', _('Name')));
-    const url = urlRow(settings, cleanups);
-    group.add(url);
+    const url = addUrlRow(group, settings, cleanups);
     group.add(switchRow(settings, 'custom-allow-http', _('Allow plain HTTP'),
         _('The key and the answer travel unencrypted. Only for a service on this computer or a network you trust.')));
     group.add(queryWarning(url));
@@ -63,10 +62,10 @@ export function buildCustomPage(settings, cleanups, secrets) {
         description: _('Without a key no auth header is sent. An empty scheme sends the key bare.'),
     });
     for (const row of secretRows('custom-api-key', _('API key'), _))
-        auth.add(specRow(settings, row, cleanups, secrets));
-    auth.add(validatedEntryRow(settings, 'custom-auth-header', _('Auth header'), text =>
-        (text === '' || isHeaderName(text) ? [] : [_('Not a valid HTTP header name.')]), cleanups));
-    auth.add(validatedEntryRow(settings, 'custom-auth-scheme', _('Auth scheme'), () => [], cleanups));
+        addSpecRow(auth, settings, row, cleanups, secrets);
+    addValidatedEntry(auth, settings, 'custom-auth-header', _('Auth header'), text =>
+        (text === '' || isHeaderName(text) ? [] : [_('Not a valid HTTP header name.')]), cleanups);
+    addValidatedEntry(auth, settings, 'custom-auth-scheme', _('Auth scheme'), () => [], cleanups);
     page.add(auth);
 
     const headers = new Adw.PreferencesGroup({

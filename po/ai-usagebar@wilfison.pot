@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 13:57-0300\n"
+"POT-Creation-Date: 2027-01-02 14:29-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1143,7 +1143,8 @@ msgstr ""
 
 #: prefs/behavior.js
 msgid ""
-"This restores every setting to its built-in default and cannot be undone."
+"This restores every setting to its built-in default and deletes the saved "
+"API keys, from the keyring too. It cannot be undone."
 msgstr ""
 
 #: prefs/behavior.js prefs/shortcut-row.js
@@ -1152,6 +1153,13 @@ msgstr ""
 
 #: prefs/behavior.js
 msgid "Reset"
+msgstr ""
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and deletes the API keys "
+"stored as plain text. It cannot be undone. The keyring is locked or "
+"unavailable, so the API keys kept in it stay there."
 msgstr ""
 
 #: prefs/behavior.js
@@ -1410,6 +1418,17 @@ msgstr ""
 
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
+msgstr ""
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
 msgstr ""
 
 #: prefs/secret-rows.js

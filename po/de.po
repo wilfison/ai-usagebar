@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 13:57-0300\n"
+"POT-Creation-Date: 2027-01-02 14:29-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -1190,9 +1190,11 @@ msgstr "Alle Einstellungen zurücksetzen?"
 
 #: prefs/behavior.js
 msgid ""
-"This restores every setting to its built-in default and cannot be undone."
+"This restores every setting to its built-in default and deletes the saved "
+"API keys, from the keyring too. It cannot be undone."
 msgstr ""
-"Dies setzt jede Einstellung auf ihren Standardwert zurück und kann nicht "
+"Dies setzt jede Einstellung auf ihren Standardwert zurück und löscht die "
+"gespeicherten API-Schlüssel, auch aus dem Schlüsselbund. Es kann nicht "
 "rückgängig gemacht werden."
 
 #: prefs/behavior.js prefs/shortcut-row.js
@@ -1202,6 +1204,17 @@ msgstr "Abbrechen"
 #: prefs/behavior.js
 msgid "Reset"
 msgstr "Zurücksetzen"
+
+#: prefs/behavior.js
+msgid ""
+"This restores every setting to its built-in default and deletes the API keys "
+"stored as plain text. It cannot be undone. The keyring is locked or "
+"unavailable, so the API keys kept in it stay there."
+msgstr ""
+"Dies setzt jede Einstellung auf ihren Standardwert zurück und löscht die im "
+"Klartext gespeicherten API-Schlüssel. Es kann nicht rückgängig gemacht "
+"werden. Der Schlüsselbund ist gesperrt oder nicht verfügbar, daher bleiben "
+"die darin gespeicherten API-Schlüssel erhalten."
 
 #: prefs/behavior.js
 msgid ""
@@ -1505,6 +1518,21 @@ msgstr "Der Schlüsselbund ist gesperrt."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Kein Schlüsselbund verfügbar: im Klartext in dconf gespeichert."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+"Der Schlüsselbund hat einen API-Schlüssel abgelehnt; er ist jetzt im "
+"Klartext in dconf gespeichert."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+"Der Schlüsselbund ist gesperrt: API-Schlüssel können weder angezeigt noch "
+"geändert werden. Entsperren Sie ihn und öffnen Sie dieses Fenster erneut."
 
 #: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."
