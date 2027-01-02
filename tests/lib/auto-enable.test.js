@@ -3,23 +3,23 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import system from 'system';
 
+import {exists} from '../../lib/gio-file.js';
 import {autoEnable} from '../../ui/autoEnable.js';
-import {VENDOR_IDS} from '../../lib/vendors.js';
+import {envKeyOf, VENDORS, VENDOR_IDS} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
-import {runSync, testSettings, withTempDir, writeText} from '../_harness.js';
+import {LOGIN_PATH_KEYS, runSync, testSettings, withTempDir, writeText} from '../_harness.js';
 
-const PATHS = {anthropic: 'anthropic-credentials-path', openai: 'openai-codex-auth-path', kimi: 'kimi-credentials-path'};
-const ENV_KEYS = ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'moonshot', 'minimax', 'mistral', 'grok'].map(id => `${id}-api-key-env`);
+const ENV_KEYS = VENDORS.filter(v => v.detectable.includes('key')).map(v => envKeyOf(`${v.id}-api-key`));
 
 // Every login path and variable points at nothing of the real machine.
 function setup(dir, overrides = {}) {
-    const paths = Object.fromEntries(Object.entries(PATHS).map(([id, key]) => [key, GLib.build_filenamev([dir, `${id}.json`])]));
+    const paths = Object.fromEntries(Object.entries(LOGIN_PATH_KEYS).map(([id, key]) => [key, GLib.build_filenamev([dir, `${id}.json`])]));
     const settings = testSettings({...Object.fromEntries(ENV_KEYS.map(k => [k, ''])), ...paths, ...overrides});
     return {
         settings,
-        login: id => writeText(paths[PATHS[id]], '{}'),
-        pass: ({cancellable = new Gio.Cancellable(), unread = []} = {}) =>
-            runSync(autoEnable(settings, cancellable, key => unread.includes(key))),
+        login: id => writeText(paths[LOGIN_PATH_KEYS[id]], '{}'),
+        pass: ({cancellable = new Gio.Cancellable(), unread = [], ...opts} = {}) =>
+            runSync(autoEnable(settings, cancellable, key => unread.includes(key), opts)),
         isOn: id => settings.get_boolean(`${id}-enabled`),
         written: id => settings.get_user_value(`${id}-enabled`)?.get_boolean() ?? null,
         known: () => settings.get_strv('detected-vendors'),
@@ -54,6 +54,28 @@ describe('autoEnable', () => {
         assertEqual(m.written('deepseek'), true);
     }));
 
+    it('a login whose lookup never answers stops no other, nor the pass', withSettings(m => {
+        m.login('anthropic');
+        m.settings.set_string('deepseek-api-key', 'k');
+        const lookup = (file, ...rest) => (file.get_basename() === 'openai.json' ? new Promise(() => {}) : exists(file, ...rest));
+        m.pass({lookup, lookupMs: 50});
+        assertEqual(m.written('openai'), null);
+        assertEqual(m.written('anthropic'), true);
+        assertEqual(m.written('deepseek'), true);
+    }));
+
+    it('a reset while the files are looked up starts the pass over', withSettings(m => {
+        m.settings.set_strv('detected-vendors', ['zai', 'deepseek']);
+        m.settings.set_int('detect-revision', 1);
+        m.settings.set_string('zai-api-key', 'k');
+        const running = autoEnable(m.settings, new Gio.Cancellable(), () => false);
+        m.settings.reset('detected-vendors');
+        m.settings.reset('detect-revision');
+        runSync(running);
+        assertEqual(m.written('zai'), true);
+        assertEqual(m.settings.get_int('detect-revision'), 1);
+    }));
+
     it('cancelled, it writes nothing', withSettings(m => {
         m.login('kimi');
         const cancellable = new Gio.Cancellable();
@@ -77,7 +99,7 @@ describe('autoEnable', () => {
 // of one that had them recorded.
 describe('autoEnable: what the first pass leaves on', () => {
     const ONCE_ON = ['anthropic', 'openai', 'zai', 'openrouter'];
-    const give = (m, id) => (PATHS[id] ? m.login(id) : m.settings.set_string(`${id}-api-key`, 'k'));
+    const give = (m, id) => (LOGIN_PATH_KEYS[id] ? m.login(id) : m.settings.set_string(`${id}-api-key`, 'k'));
     const INSTALLS = {
         new: {},
         old: {'detected-vendors': ['zai', 'openrouter', 'deepseek', 'kimi', 'ollama', 'moonshot', 'minimax', 'mistral', 'grok']},

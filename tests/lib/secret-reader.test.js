@@ -51,6 +51,7 @@ describe('SecretReader', () => {
         const {reader} = setup(store);
         runSync(reader.loadFirst());
         assertEqual(reader.isUnread('zai-api-key'), true);
+        assertEqual(reader.isUnsettled, true, 'asked again');
     });
 
     it('an environment variable unlocks it', () => {

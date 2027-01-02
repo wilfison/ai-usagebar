@@ -126,15 +126,9 @@ describe('linkTarget', () => {
 describe('exists', () => {
     it('tells a file from none, and throws when it cannot', withTempDir(({dir}) => {
         const path = writeText(GLib.build_filenamev([dir, 'f']), 'x');
-        assertEqual(runSync(exists(Gio.File.new_for_path(path))), true);
-        assertEqual(runSync(exists(Gio.File.new_for_path(`${dir}/none/f`))), false);
-        let failed = false;
-        try {
-            runSync(exists(Gio.File.new_for_path(`${path}/below`)));
-        } catch (_) {
-            failed = true;
-        }
-        assertEqual(failed, true);
+        assertEqual(runSync(exists(fileIn(dir, 'f'))), true);
+        assertEqual(runSync(exists(fileIn(dir, 'none/f'))), false);
+        assertEqual(rejection(exists(fileIn(path, 'below'))) !== null, true);
     }));
 });
 

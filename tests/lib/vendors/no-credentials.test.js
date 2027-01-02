@@ -7,9 +7,7 @@ import {readConfig} from '../../../lib/config.js';
 import {VENDORS} from '../../../lib/vendors.js';
 import {getAdapter} from '../../../lib/vendors/registry.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../../_assert.js';
-import {httpStub, memCache, res, runSync, testSettings, withTempDir, writeText} from '../../_harness.js';
-
-const LOGIN_KEYS = {anthropic: 'anthropic-credentials-path', openai: 'openai-codex-auth-path', kimi: 'kimi-credentials-path'};
+import {LOGIN_PATH_KEYS, httpStub, memCache, res, runSync, testSettings, withTempDir, writeText} from '../../_harness.js';
 
 function run(id, overrides) {
     const http = httpStub(res(200, '{}'));
@@ -21,7 +19,7 @@ function run(id, overrides) {
 }
 
 // Every login path points into the temp dir, never at the real home.
-const pathsIn = dir => Object.fromEntries(Object.values(LOGIN_KEYS).map(k => [k, GLib.build_filenamev([dir, k])]));
+const pathsIn = dir => Object.fromEntries(Object.values(LOGIN_PATH_KEYS).map(k => [k, GLib.build_filenamev([dir, k])]));
 
 describe('a vendor with no credential', () => {
     for (const {id} of VENDORS.filter(v => v.id !== 'custom')) {
@@ -35,7 +33,7 @@ describe('a vendor with no credential', () => {
         }));
     }
 
-    for (const [id, key] of Object.entries(LOGIN_KEYS)) {
+    for (const [id, key] of Object.entries(LOGIN_PATH_KEYS)) {
         it(`${id}: an unreadable login is a coded error too, with the file and the command`, withTempDir(({dir}) => {
             const path = writeText(GLib.build_filenamev([dir, 'login']), 'not json');
             const {r, http} = run(id, {[key]: path});
@@ -50,7 +48,7 @@ describe('a vendor with no credential', () => {
 
     it('openai: a file without the tokens is unreadable', withTempDir(({dir}) => {
         const path = writeText(GLib.build_filenamev([dir, 'login']), '{}');
-        const {r, http} = run('openai', {[LOGIN_KEYS.openai]: path});
+        const {r, http} = run('openai', {[LOGIN_PATH_KEYS.openai]: path});
         assertDeepEqual([r.code, r.detail, http.calls.length], ['credentials-unreadable', 'missing tokens object', 0]);
     }));
 

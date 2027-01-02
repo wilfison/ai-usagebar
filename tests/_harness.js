@@ -273,6 +273,11 @@ export function testSettings(overrides = {}) {
     return settings;
 }
 
+// The setting with the login file of each vendor that takes one.
+export const LOGIN_PATH_KEYS = Object.freeze({
+    anthropic: 'anthropic-credentials-path', openai: 'openai-codex-auth-path', kimi: 'kimi-credentials-path',
+});
+
 // The cases every account-bound vendor shares: a replaced key (or account) never shows the
 // old key's reading, fresh or stale, nor inherits its 429 backoff, while the
 // same key keeps both. `seed(key)` is a cache payload of that key; `fetch(cache,

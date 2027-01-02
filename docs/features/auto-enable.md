@@ -62,4 +62,4 @@ Local only: no network, no cache read.[^detect]
 - A login: the file the fetch would read exists, at the configured path or the default one (`loginPath()` in `lib/config.js`). Its content is never read, so an expired login counts, and its card then says how to sign in again.
 - Mistral is detected like the others. Upstream keeps it opt-in only; this port includes it on purpose.
 
-A lookup that fails counts as no credential and does not stop the others; for a file it logs a warning, as a failed pass does. The vendors turned on are logged with `console.debug`; nothing is shown to the user.[^auto-enable]
+A lookup that fails counts as no credential and does not stop the others, nor does a file with no answer in 3 s (a network mount), as the first poll waits for the pass; for a file it logs a warning, as a failed pass does. The vendors turned on are logged with `console.debug`; nothing is shown to the user.[^auto-enable]
