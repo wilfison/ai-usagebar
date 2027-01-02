@@ -4,8 +4,8 @@ title: Moonshot
 description: Moonshot (Kimi API platform) account balance by region, with an optional user-set balance tank.
 tags: [api-key, vendors]
 generated:
-  by: claude/fable-5-2
-  at: 2026-12-05T14:00:00Z
+  by: claude/opus-5-6
+  at: 2027-01-02T16:55:53Z
 sources:
   - id: main
     title: lib/vendors/moonshot/main.js
@@ -22,7 +22,7 @@ sources:
 
 The pay-as-you-go balance of a Moonshot API account (the platform behind the Kimi models), not the Kimi Code subscription that the [Kimi](/vendors/kimi.md) vendor reads. Off by default; key from `MOONSHOT_API_KEY` or the prefs.[^adapter] A port of upstream `src/moonshot/`; not checked live against the API.
 
-Calls `GET {base}/v1/users/me/balance` with a Bearer key. `moonshot-region` picks the host and so the currency: `global` is `api.moonshot.ai` in USD, `cn` is `api.moonshot.cn` in CNY.[^main]
+Calls `GET {base}/v1/users/me/balance` with a Bearer key. `moonshot-region` picks the host and so the currency: `global` is `api.moonshot.ai` in USD, `cn` is `api.moonshot.cn` in CNY.[^main] It is in `refetchOn`, so another region is fetched at once.
 
 # Parsing
 

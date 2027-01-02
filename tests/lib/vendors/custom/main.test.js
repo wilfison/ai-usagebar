@@ -59,6 +59,15 @@ describe('fetchSnapshot (custom)', () => {
         assertEqual(r.ok, true);
     }));
 
+    it('allow-http turned off refuses at once, fresh cache or not', withTemp(({cache}) => {
+        const url = 'http://localhost:8765/usage';
+        runSync(fetchSnapshot(deps(cache, httpStub(res(200, LIVE)), {url, allowHttp: true})));
+        const http = httpStub(res(200, LIVE));
+        const r = runSync(fetchSnapshot(deps(cache, http, {url})));
+        assertEqual(http.calls.length, 0);
+        assertEqual(r.kind, 'error');
+    }));
+
     it('a URL with user:pass@ → error, no request', withTemp(({cache}) => {
         const http = httpStub(res(200, LIVE));
         const r = runSync(fetchSnapshot(deps(cache, http, {url: 'https://me:pw@api.example.com/usage'})));

@@ -38,6 +38,11 @@ describe('refetchVendors', () => {
         assertDeepEqual(refetchVendors(['openrouter-management-key']), ['openrouter']);
         assertDeepEqual(refetchVendors(['openrouter-management-key-env']), ['openrouter']);
     });
+    it('a region or the plain HTTP switch asks for a fetch', () => {
+        assertDeepEqual(refetchVendors(['moonshot-region']), ['moonshot']);
+        assertDeepEqual(refetchVendors(['minimax-region']), ['minimax']);
+        assertDeepEqual(refetchVendors(['custom-allow-http']), ['custom']);
+    });
     it('is empty for any other key', () =>
         assertDeepEqual(refetchVendors(['deepseek-display-limit', 'zai-enabled']), []));
 });

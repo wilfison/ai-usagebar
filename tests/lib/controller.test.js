@@ -287,6 +287,21 @@ describe('Controller: settings', () => {
         c.destroy();
     });
 
+    it('a key in refetchOn reaches a vendor nobody polls once its card shows a result', () => {
+        const {c, settings, timers, fetched} = setup({'moonshot-enabled': true, 'minimax-enabled': true});
+        c.ensureLoaded('moonshot');
+        settle();
+        runSync(c.refresh('kimi'));
+        fetched.length = 0;
+        settings.set_string('moonshot-region', 'cn');
+        settings.set_string('minimax-region', 'cn');
+        settings.set_string('kimi-region', 'cn');
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, ['moonshot'], 'not one never asked for, nor one that is off');
+        c.destroy();
+    });
+
     it('a key outside refetchOn repaints without a fetch', () => {
         const {c, settings, timers, fetched} = setup({'deepseek-enabled': true, 'primary-vendor': 'deepseek', 'active-vendor': 'deepseek'});
         settings.set_int('deepseek-display-limit', 50);

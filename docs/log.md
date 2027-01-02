@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 
+- Another Moonshot or MiniMax region, or "Allow plain HTTP" of the custom provider, is fetched at once: the three were missing from `refetchOn`, so the card kept the other region's figures, or those read over plain HTTP, until the next poll. The credential paths and the plan names stay out, as their rows save on every keystroke. Checked live with a region. Updated Moonshot, MiniMax and custom provider.
 - Saving, replacing or deleting an API key fetches its vendor at once. The card kept "no API key", or the old account's reading, until the next poll, so nobody could tell whether the key worked; a vendor outside the poll set kept it for good. Secrets are compared by value (`SecretReader.takeChanged()`), so the signals of one write give one fetch. An enabled vendor nobody polls whose card already shows a result now follows its settings too. Checked live, with a keyring and without. Updated controller and secrets.
 
 ## 2027-01-01

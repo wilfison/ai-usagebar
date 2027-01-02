@@ -4,8 +4,8 @@ title: OpenRouter
 description: Credit balance and usage from the OpenRouter API; a management key adds recent models.
 tags: [api-key, vendors]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-12T18:21:11Z
+  by: claude/opus-5-6
+  at: 2027-01-02T16:55:53Z
 sources:
   - id: main
     title: lib/vendors/openrouter/main.js
