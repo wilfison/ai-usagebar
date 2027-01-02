@@ -17,7 +17,7 @@ import {buildDisplayPage} from './prefs/display.js';
 import {buildBehaviorPage} from './prefs/behavior.js';
 import {buildCustomPage} from './prefs/custom.js';
 import {SecretFields} from './prefs/secret-fields.js';
-import {plainTextBanner} from './prefs/secret-rows.js';
+import {keyringBanner} from './prefs/secret-rows.js';
 
 export default class AiUsagebarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -77,7 +77,7 @@ export default class AiUsagebarPreferences extends ExtensionPreferences {
         for (const [id, page] of pages)
             stack.add_named(page, id);
         const contentView = this._toolbarView(stack);
-        contentView.add_top_bar(plainTextBanner(secrets));
+        contentView.add_top_bar(keyringBanner(secrets));
         const content = new Adw.NavigationPage({title: window.title, child: contentView});
 
         const items = prefsNavItems(nav);

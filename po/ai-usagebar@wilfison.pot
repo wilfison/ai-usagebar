@@ -1420,6 +1420,17 @@ msgid "No keyring available: stored as plain text in dconf."
 msgstr ""
 
 #: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+
+#: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."
 msgstr ""
 

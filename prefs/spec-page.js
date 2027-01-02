@@ -1,18 +1,15 @@
 import Adw from 'gi://Adw';
 
 import {RowType} from '../lib/prefs-pages.js';
-import {switchRow, entryRow, validatedEntryRow, boundSpinRow, choiceRow} from './widgets.js';
+import {switchRow, entryRow, addValidatedEntry, boundSpinRow, choiceRow} from './widgets.js';
 import {passwordRow} from './secret-rows.js';
 
-// One row of a spec, also for a page built by hand.
-export function specRow(settings, row, cleanups, secrets) {
+function plainRow(settings, row, cleanups, secrets) {
     switch (row.type) {
     case RowType.SWITCH:
         return switchRow(settings, row.key, row.title);
     case RowType.ENTRY:
-        return row.validate
-            ? validatedEntryRow(settings, row.key, row.title, row.validate, cleanups)
-            : entryRow(settings, row.key, row.title);
+        return entryRow(settings, row.key, row.title);
     case RowType.PASSWORD:
         return passwordRow(secrets, row.key, row.title, cleanups);
     case RowType.SPIN:
@@ -23,13 +20,21 @@ export function specRow(settings, row, cleanups, secrets) {
     throw new Error(`Unknown preferences row type "${row.type}"`);
 }
 
+// Adds one row of a spec to `group`, also for a page built by hand.
+export function addSpecRow(group, settings, row, cleanups, secrets) {
+    if (row.type === RowType.ENTRY && row.validate)
+        addValidatedEntry(group, settings, row.key, row.title, row.validate, cleanups);
+    else
+        group.add(plainRow(settings, row, cleanups, secrets));
+}
+
 // The rows of a lib/prefs-pages.js spec, built into Adw.PreferencesGroups.
 export function specPage(settings, spec, cleanups, secrets) {
     const page = new Adw.PreferencesPage();
     for (const g of spec.groups) {
         const group = new Adw.PreferencesGroup(g.description ? {title: g.title, description: g.description} : {title: g.title});
         for (const r of g.rows)
-            group.add(specRow(settings, r, cleanups, secrets));
+            addSpecRow(group, settings, r, cleanups, secrets);
         page.add(group);
     }
     return page;

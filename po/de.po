@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 14:26-0300\n"
+"POT-Creation-Date: 2027-01-02 14:23-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: German\n"
@@ -1516,6 +1516,21 @@ msgstr "Der Schlüsselbund ist gesperrt."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Kein Schlüsselbund verfügbar: im Klartext in dconf gespeichert."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+"Der Schlüsselbund hat einen API-Schlüssel abgelehnt; er ist jetzt im "
+"Klartext in dconf gespeichert."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+"Der Schlüsselbund ist gesperrt: API-Schlüssel können weder angezeigt noch "
+"geändert werden. Entsperren Sie ihn und öffnen Sie dieses Fenster erneut."
 
 #: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."

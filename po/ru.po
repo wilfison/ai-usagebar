@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 14:26-0300\n"
+"POT-Creation-Date: 2027-01-02 14:23-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -1522,6 +1522,21 @@ msgstr "Связка ключей заблокирована."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Связка ключей недоступна: хранится открытым текстом в dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+"Связка ключей не приняла API-ключ, и теперь он хранится открытым текстом в "
+"dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+"Связка ключей заблокирована: API-ключи нельзя показать или изменить. "
+"Разблокируйте её и откройте это окно снова."
 
 #: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."

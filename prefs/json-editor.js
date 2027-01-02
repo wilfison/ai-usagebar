@@ -1,7 +1,7 @@
 import Gtk from 'gi://Gtk';
 
 import {KeyringState} from '../lib/secret-store.js';
-import {onSetting} from './widgets.js';
+import {onSetting, problemLabel} from './widgets.js';
 import {bindSecret, keyringNote} from './secret-rows.js';
 
 function editorWidgets() {
@@ -14,21 +14,14 @@ function editorWidgets() {
         left_margin: 8,
         right_margin: 8,
     });
-    // Problems may quote user text, so they are never parsed as markup.
-    const problems = new Gtk.Label({
-        use_markup: false,
-        wrap: true,
-        xalign: 0,
-        visible: false,
-        css_classes: ['error', 'caption'],
-    });
+    const problems = problemLabel(view);
     box.append(new Gtk.ScrolledWindow({
         child: view,
         min_content_height: 140,
         hscrollbar_policy: Gtk.PolicyType.NEVER,
         css_classes: ['card'],
     }));
-    box.append(problems);
+    box.append(problems.label);
     return {box, view, problems};
 }
 
@@ -104,8 +97,7 @@ export function jsonEditor(settings, key, validate, cleanups, secrets = null) {
     focus.connect('leave', () => {
         const text = shown();
         const found = problemsOf(text);
-        problems.label = found.join('\n');
-        problems.visible = found.length > 0;
+        problems.show(found.join('\n'));
         if (found.length === 0 && text !== store.saved())
             store.save(text);
     });

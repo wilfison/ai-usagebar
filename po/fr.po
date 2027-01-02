@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 14:26-0300\n"
+"POT-Creation-Date: 2027-01-02 14:23-0300\n"
 "PO-Revision-Date: 2026-06-06 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: French\n"
@@ -1519,6 +1519,21 @@ msgstr "Le trousseau est verrouillé."
 #: prefs/secret-rows.js
 msgid "No keyring available: stored as plain text in dconf."
 msgstr "Aucun trousseau disponible : enregistré en clair dans dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring refused an API key, which is now stored as plain text in dconf."
+msgstr ""
+"Le trousseau a refusé une clé d’API, qui est maintenant enregistrée en clair "
+"dans dconf."
+
+#: prefs/secret-rows.js
+msgid ""
+"The keyring is locked: API keys cannot be shown or changed. Unlock it and "
+"open this window again."
+msgstr ""
+"Le trousseau est verrouillé : les clés d’API ne peuvent être ni affichées ni "
+"modifiées. Déverrouillez-le et rouvrez cette fenêtre."
 
 #: prefs/secret-rows.js
 msgid "No keyring available: API keys are stored as plain text in dconf."
