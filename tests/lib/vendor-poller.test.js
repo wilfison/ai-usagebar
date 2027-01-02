@@ -13,11 +13,12 @@ function deferredRun() {
     return {run, pending, settle: (res, i = 0) => pending.splice(i, 1)[0].resolve({res})};
 }
 
-function poller({run, polled = ['a']} = {}) {
+function poller({run, polled = ['a'], isEnabled} = {}) {
     const events = [];
     const p = new VendorPoller({
         run,
         isPolled: id => polled.includes(id),
+        isEnabled,
         onStart: id => events.push(['start', id]),
         onResult: (id, out, {all}) => events.push(['result', id, out.res.kind ?? 'ok', all]),
         now: () => NOW,
@@ -86,6 +87,28 @@ describe('VendorPoller', () => {
         d.settle(ok());
         runSync(first);
         assertDeepEqual(events.filter(e => e[0] === 'result'), [['result', 'b', 'ok', false], ['result', 'b', 'ok', true]]);
+    });
+
+    it('a rerun for changed settings runs even when not polled, without "refresh all"', () => {
+        const d = deferredRun();
+        const {p, events} = poller({run: d.run, polled: []});
+        const first = p.refresh('b');
+        p.refresh('b', {outdated: true});
+        d.settle(ok());
+        runSync(Promise.resolve());
+        d.settle(ok());
+        runSync(first);
+        assertDeepEqual(events.filter(e => e[0] === 'result'), [['result', 'b', 'ok', false], ['result', 'b', 'ok', false]]);
+    });
+
+    it('a rerun for changed settings is dropped once its vendor is off', () => {
+        const d = deferredRun();
+        const {p} = poller({run: d.run, polled: [], isEnabled: () => false});
+        const first = p.refresh('b');
+        p.refresh('b', {outdated: true});
+        d.settle(ok());
+        runSync(first);
+        assertEqual(d.pending.length, 0);
     });
 
     it('after destroy a late result is dropped', () => {

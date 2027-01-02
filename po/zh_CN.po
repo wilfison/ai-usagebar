@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:13-0300\n"
+"POT-Creation-Date: 2027-01-02 13:57-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -223,18 +223,22 @@ msgstr "服务商"
 msgid "Custom"
 msgstr "自定义"
 
+#: lib/prefs-rows.js
+msgid "Not the name of a variable. Paste the key itself in the field above."
+msgstr "这不是变量名称。请将密钥本身粘贴到上方的字段中。"
+
+#: lib/prefs-rows.js
+msgid "Environment variable name (optional)"
+msgstr "环境变量名称（可选）"
+
 #: lib/prefs-rows.js lib/vendors/anthropic/meta.js lib/vendors/openai/meta.js
 #: prefs/custom.js
 msgid "Enabled"
 msgstr "启用"
 
-#: lib/prefs-rows.js
-msgid "API key env var"
-msgstr "API 密钥环境变量"
-
 #: lib/prefs-rows.js prefs/custom.js
-msgid "API key (inline)"
-msgstr "API 密钥（直接填写）"
+msgid "API key"
+msgstr "API 密钥"
 
 #. Translators: the choice that lets the extension pick the region.
 #. Translators: the choice that lets the extension pick the currency.
@@ -870,12 +874,8 @@ msgstr ""
 "请求发送。"
 
 #: lib/vendors/openrouter/meta.js
-msgid "Management key env var"
-msgstr "管理密钥环境变量"
-
-#: lib/vendors/openrouter/meta.js
-msgid "Management key (inline)"
-msgstr "管理密钥（直接填写）"
+msgid "Management key"
+msgstr "管理密钥"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -1219,10 +1219,6 @@ msgstr "认证"
 msgid ""
 "Without a key no auth header is sent. An empty scheme sends the key bare."
 msgstr "没有密钥时不会发送认证标头。方案留空时只发送密钥本身。"
-
-#: prefs/custom.js
-msgid "API key env var (optional)"
-msgstr "API 密钥环境变量（可选）"
 
 #: prefs/custom.js
 msgid "Auth header"
@@ -1591,3 +1587,12 @@ msgstr "打开 %s 仪表板"
 #, javascript-format
 msgid "Refresh %s"
 msgstr "刷新 %s"
+
+#~ msgid "API key (inline)"
+#~ msgstr "API 密钥（直接填写）"
+
+#~ msgid "Management key (inline)"
+#~ msgstr "管理密钥（直接填写）"
+
+#~ msgid "API key env var (optional)"
+#~ msgstr "API 密钥环境变量（可选）"

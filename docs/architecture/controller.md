@@ -5,7 +5,7 @@ description: The pure owner of the config, the poll, every vendor's result, tren
 tags: [gnome-shell, polling, pure-modules]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T20:27:51Z
+  at: 2027-01-02T17:06:12Z
 sources:
   - id: controller
     title: lib/controller.js
@@ -112,6 +112,10 @@ The view reads back through `config`, `theme`, `activeId`, `shownResult(id)` (th
 - `wake()`, called by the extension's `WakeWatch` after a suspend or once the network is back, fetches the vendors `VendorPoller.late()` names (see [extension lifecycle](/architecture/lifecycle.md));
 - a scroll calls `cycleActive(delta)`, which reads the settings fresh (the last scroll's write may not be applied yet) and returns the vendor it selected, or null. The card and the segment follow at once, but a vendor that joins the poll set through `active-vendor` alone is fetched once the scroll has rested for 400 ms (`SCROLL_SETTLE_MS`, through the `Debounce` of `lib/debounce.js` that `WakeWatch` uses too), if it is still polled: each vendor passed on the way used to cost a request;
 - a click on a segment calls `focusVendor(id)`.
+
+# A setting that changes the reading
+
+`refetchVendors(keys)` (`lib/vendors.js`) names the vendors whose reading a changed key makes wrong: the keys of their `refetchOn`, their secrets and the variables that stand in for those. Each is fetched at once if it is enabled and either polled or already asked for (it shows a reading or an error, or its fetch is in flight): a vendor nobody polls would keep a "no API key" after the key was saved. One still at "Loading…" waits for its card to be opened. One that is off is fetched when it is turned on again, if its card was ever asked for.[^vendor-store] A fetch in flight read the old settings, so it runs again when it lands (`outdated` in `VendorPoller.refresh()`), without a notification for a vendor not polled, and not at all for one turned off meanwhile. Secrets are compared by value first, see [secrets](/architecture/secrets.md).
 
 # What stays module-level
 

@@ -32,6 +32,17 @@ describe('isVendorId', () => {
 describe('refetchVendors', () => {
     it('names the vendor whose refetchOn lists a changed key', () =>
         assertDeepEqual(refetchVendors(['bar-format', 'deepseek-currency']), ['deepseek']));
+    it('names the owner of a secret and of its environment variable', () => {
+        assertDeepEqual(refetchVendors(['zai-api-key']), ['zai']);
+        assertDeepEqual(refetchVendors(['zai-api-key-env', 'kimi-api-key']), ['zai', 'kimi']);
+        assertDeepEqual(refetchVendors(['openrouter-management-key']), ['openrouter']);
+        assertDeepEqual(refetchVendors(['openrouter-management-key-env']), ['openrouter']);
+    });
+    it('a region or the plain HTTP switch asks for a fetch', () => {
+        assertDeepEqual(refetchVendors(['moonshot-region']), ['moonshot']);
+        assertDeepEqual(refetchVendors(['minimax-region']), ['minimax']);
+        assertDeepEqual(refetchVendors(['custom-allow-http']), ['custom']);
+    });
     it('is empty for any other key', () =>
         assertDeepEqual(refetchVendors(['deepseek-display-limit', 'zai-enabled']), []));
 });

@@ -4,8 +4,8 @@ title: MiniMax
 description: MiniMax Token Plan interval and weekly quota, per region instance, with the video pool when the plan has one.
 tags: [api-key, vendors]
 generated:
-  by: claude/opus-5-5
-  at: 2026-12-02T12:00:00Z
+  by: claude/opus-5-6
+  at: 2027-01-02T16:55:53Z
 sources:
   - id: main
     title: lib/vendors/minimax/main.js
@@ -22,7 +22,7 @@ sources:
 
 The MiniMax Token Plan quota. Off by default; key from `MINIMAX_API_KEY` or the prefs, and it must be a Token Plan key: a pay-as-you-go key does not work. A port of upstream `src/minimax/`; not checked live against the API.
 
-Calls `GET {base}/v1/token_plan/remains` with a Bearer key. `minimax-region` picks the instance: `global` is `api.minimax.io`, `cn` is `api.minimaxi.com`. They are separate instances and a key works on one only.[^parser]
+Calls `GET {base}/v1/token_plan/remains` with a Bearer key. `minimax-region` picks the instance: `global` is `api.minimax.io`, `cn` is `api.minimaxi.com`. They are separate instances and a key works on one only.[^parser] It is in `refetchOn`, so another region is fetched at once.
 
 # Parsing
 

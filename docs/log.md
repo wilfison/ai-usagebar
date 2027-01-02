@@ -1,5 +1,11 @@
 # Log
 
+## 2027-01-02
+
+- In the preferences the API key comes before its environment variable, and the variable's field takes only a name (`envNameProblems()`), saved by an apply button. It was the first field and took any text at each keystroke, so a key pasted there was kept in plain text. Titles are "API key", "Management key" and "Environment variable name (optional)". Four strings, translated in the eight catalogs. Checked live on the Z.AI, OpenRouter and custom pages. Updated secrets and preferences.
+- Another Moonshot or MiniMax region, or "Allow plain HTTP" of the custom provider, is fetched at once: the three were missing from `refetchOn`, so the card kept the other region's figures, or those read over plain HTTP, until the next poll. The credential paths and the plan names stay out, as their rows save on every keystroke. Checked live with a region. Updated Moonshot, MiniMax and custom provider.
+- Saving, replacing or deleting an API key fetches its vendor at once. The card kept "no API key", or the old account's reading, until the next poll, so nobody could tell whether the key worked; a vendor outside the poll set kept it for good. Secrets are compared by value (`SecretReader.takeChanged()`), so the signals of one write give one fetch. An enabled vendor nobody polls whose card already shows a result now follows its settings too. Checked live, with a keyring and without. Updated controller and secrets.
+
 ## 2027-01-01
 
 - A usage notification says the day of a reset that is not today ("03:04" could be three days away), opens the popup on its vendor when clicked, and leaves its sound to the shell, which keeps quiet in Do Not Disturb; the sound was played straight by the extension. Checked live by clicking the banner and the calendar's entry, with two vendors pinned and with banners off; the silence itself was not heard. Updated notifications, README.

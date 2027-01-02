@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:13-0300\n"
+"POT-Creation-Date: 2027-01-02 13:57-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,17 +227,21 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
+#: lib/prefs-rows.js
+msgid "Not the name of a variable. Paste the key itself in the field above."
+msgstr ""
+
+#: lib/prefs-rows.js
+msgid "Environment variable name (optional)"
+msgstr ""
+
 #: lib/prefs-rows.js lib/vendors/anthropic/meta.js lib/vendors/openai/meta.js
 #: prefs/custom.js
 msgid "Enabled"
 msgstr ""
 
-#: lib/prefs-rows.js
-msgid "API key env var"
-msgstr ""
-
 #: lib/prefs-rows.js prefs/custom.js
-msgid "API key (inline)"
+msgid "API key"
 msgstr ""
 
 #. Translators: the choice that lets the extension pick the region.
@@ -864,11 +868,7 @@ msgid ""
 msgstr ""
 
 #: lib/vendors/openrouter/meta.js
-msgid "Management key env var"
-msgstr ""
-
-#: lib/vendors/openrouter/meta.js
-msgid "Management key (inline)"
+msgid "Management key"
 msgstr ""
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
@@ -1207,10 +1207,6 @@ msgstr ""
 #: prefs/custom.js
 msgid ""
 "Without a key no auth header is sent. An empty scheme sends the key bare."
-msgstr ""
-
-#: prefs/custom.js
-msgid "API key env var (optional)"
 msgstr ""
 
 #: prefs/custom.js

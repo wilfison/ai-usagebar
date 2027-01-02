@@ -287,6 +287,21 @@ describe('Controller: settings', () => {
         c.destroy();
     });
 
+    it('a key in refetchOn reaches a vendor nobody polls once its card shows a result', () => {
+        const {c, settings, timers, fetched} = setup({'moonshot-enabled': true, 'minimax-enabled': true});
+        c.ensureLoaded('moonshot');
+        settle();
+        runSync(c.refresh('kimi'));
+        fetched.length = 0;
+        settings.set_string('moonshot-region', 'cn');
+        settings.set_string('minimax-region', 'cn');
+        settings.set_string('kimi-region', 'cn');
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(fetched, ['moonshot'], 'not one never asked for, nor one that is off');
+        c.destroy();
+    });
+
     it('a key outside refetchOn repaints without a fetch', () => {
         const {c, settings, timers, fetched} = setup({'deepseek-enabled': true, 'primary-vendor': 'deepseek', 'active-vendor': 'deepseek'});
         settings.set_int('deepseek-display-limit', 50);
@@ -677,7 +692,7 @@ describe('Controller: secrets from the keyring', () => {
         c.destroy();
     });
 
-    it('a keyring-revision bump reads them again and repaints, without a fetch', () => {
+    it('a keyring-revision bump reads them again, repaints and fetches the vendor', () => {
         const secretStore = memSecretStore({values: {'zai-api-key': 'old'}});
         const {c, settings, fetched, view} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {secretStore});
         c.start();
@@ -687,8 +702,8 @@ describe('Controller: secrets from the keyring', () => {
         settings.set_uint('keyring-revision', 1);
         settle();
         assertEqual(c.config.vendors.zai.apiKey, 'new');
-        assertDeepEqual(view.events, [['repaint']]);
-        assertDeepEqual(fetched, ['zai']);
+        assertEqual(view.events.filter(e => e[0] === 'repaint').length, 1);
+        assertDeepEqual(fetched, ['zai', 'zai']);
         c.destroy();
     });
 
@@ -802,6 +817,233 @@ describe('Controller: secrets from the keyring', () => {
         settle();
         assertEqual(c.config.vendors.zai.apiKey, null);
         c.destroy();
+    });
+});
+
+describe('Controller: a changed secret is fetched at once', () => {
+    const NO_KEY = {ok: false, kind: 'error', code: 'failed', message: 'no API key'};
+    const RINGED = {...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']};
+    // What the preferences do for one keyring write: two signals.
+    const writeKeyring = ({settings, secretStore}, key, value) => {
+        secretStore.values.set(key, value);
+        settings.set_strv('keyring-secrets', [...new Set([...settings.get_strv('keyring-secrets'), key])]);
+        settings.set_uint('keyring-revision', settings.get_uint('keyring-revision') + 1);
+    };
+    // Started and settled, with the fetches so far forgotten.
+    const started = (overrides, opts = {}) => {
+        const s = {...setup(overrides, opts), secretStore: opts.secretStore};
+        s.c.start();
+        settle();
+        s.timers.fire('idle');
+        settle();
+        s.fetched.length = 0;
+        s.configs.length = 0;
+        return s;
+    };
+
+    it('a key saved in the keyring fetches its vendor once, with the key', () => {
+        const s = started({...ZAI_ONLY, 'anthropic-enabled': true, 'panel-vendors': ['zai', 'anthropic']},
+            {secretStore: memSecretStore(), results: {zai: NO_KEY}});
+        writeKeyring(s, 'zai-api-key', 'sk-new');
+        settle();
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.fetched, ['zai']);
+        assertEqual(s.configs[0].vendors.zai.apiKey, 'sk-new');
+        s.c.destroy();
+    });
+
+    it('a key saved in plain text fetches its vendor once, with the key', () => {
+        const s = started({...ZAI_ONLY, 'anthropic-enabled': true, 'panel-vendors': ['zai', 'anthropic']}, {results: {zai: NO_KEY}});
+        s.settings.set_string('zai-api-key', 'sk-new');
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.fetched, ['zai']);
+        assertEqual(s.configs[0].vendors.zai.apiKey, 'sk-new');
+        s.c.destroy();
+    });
+
+    it('a deleted key fetches too, from either place', () => {
+        const ring = started(RINGED, {secretStore: memSecretStore({values: {'zai-api-key': 'sk'}})});
+        ring.secretStore.values.delete('zai-api-key');
+        ring.settings.set_strv('keyring-secrets', []);
+        ring.settings.set_uint('keyring-revision', 1);
+        settle();
+        assertDeepEqual(ring.configs.map(config => config.vendors.zai.apiKey), [null]);
+        ring.c.destroy();
+
+        const plain = started({...ZAI_ONLY, 'zai-api-key': 'sk'});
+        plain.settings.reset('zai-api-key');
+        plain.timers.fire('idle');
+        settle();
+        assertDeepEqual(plain.configs.map(config => config.vendors.zai.apiKey), [null]);
+        plain.c.destroy();
+    });
+
+    it('the same value written again fetches nothing', () => {
+        const s = started(RINGED, {secretStore: memSecretStore({values: {'zai-api-key': 'sk'}})});
+        writeKeyring(s, 'zai-api-key', 'sk');
+        settle();
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.fetched, []);
+        s.c.destroy();
+    });
+
+    it('a plain-text key moved into the keyring fetches nothing more', () => {
+        const s = started({...ZAI_ONLY, 'zai-api-key': 'sk'}, {secretStore: memSecretStore()});
+        assertEqual(s.settings.get_string('zai-api-key'), '');
+        assertDeepEqual(s.fetched, []);
+        s.c.destroy();
+    });
+
+    it('a plain-text key replaced by a keyring one is never fetched as missing', () => {
+        const secretStore = memSecretStore({state: 'unavailable'});
+        const s = started({...ZAI_ONLY, 'zai-api-key': 'old'}, {secretStore});
+        secretStore.state = 'ok';
+        writeKeyring(s, 'zai-api-key', 'new');
+        s.settings.reset('zai-api-key');
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.configs.map(config => config.vendors.zai.apiKey), ['new']);
+        s.c.destroy();
+    });
+
+    it('a disabled vendor is not fetched', () => {
+        const s = started({}, {secretStore: memSecretStore()});
+        runSync(s.c.refresh('zai'));
+        s.fetched.length = 0;
+        writeKeyring(s, 'zai-api-key', 'sk');
+        s.settings.set_string('kimi-api-key', 'sk');
+        settle();
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.fetched, []);
+        s.c.destroy();
+    });
+
+    it('an enabled vendor nobody polls is fetched if its card shows a result', () => {
+        const s = started({'zai-enabled': true, 'kimi-enabled': true}, {secretStore: memSecretStore(), results: {zai: NO_KEY}});
+        s.c.ensureLoaded('zai');
+        settle();
+        s.fetched.length = 0;
+        writeKeyring(s, 'zai-api-key', 'sk');
+        writeKeyring(s, 'kimi-api-key', 'sk');
+        settle();
+        assertDeepEqual(s.fetched, ['zai']);
+        s.c.destroy();
+    });
+
+    it('a key saved while its vendor, polled by nobody, is being fetched is fetched after', () => {
+        let land;
+        const s = started({'zai-enabled': true}, {results: {zai: new Promise(resolve => (land = resolve))}});
+        s.c.ensureLoaded('zai');
+        settle();
+        assertEqual(s.c.isBusy('zai'), true);
+        s.settings.set_string('zai-api-key', 'sk');
+        s.timers.fire('idle');
+        land(NO_KEY);
+        settle();
+        assertDeepEqual(s.configs.map(config => config.vendors.zai.apiKey), [null, 'sk']);
+        s.c.destroy();
+    });
+
+    it('a key the keyring gives back on unlock reaches a vendor nobody polls', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk'}});
+        const s = started({'zai-enabled': true, 'keyring-secrets': ['zai-api-key']}, {secretStore, fakes: false});
+        s.c.ensureLoaded('zai');
+        settle();
+        assertEqual(s.c.shownResult('zai').code, 'keyring-locked');
+        secretStore.state = 'ok';
+        s.timers.fire('seconds');
+        settle();
+        assertEqual(s.c.shownResult('zai').ok, true);
+        s.c.destroy();
+    });
+
+    it('a tick between the write and its idle fetches with the new key', () => {
+        const s = started(ZAI_ONLY, {results: {zai: NO_KEY}});
+        s.settings.set_string('zai-api-key', 'sk');
+        s.timers.fire('seconds');
+        settle();
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.configs.map(config => config.vendors.zai.apiKey), ['sk']);
+        s.c.destroy();
+    });
+
+    it('a superseded read landing between a write and its idle fetches with the new key', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'old'}});
+        const s = started(RINGED, {secretStore});
+        const gates = [];
+        const lookup = secretStore.lookup;
+        secretStore.lookup = key => new Promise(resolve => gates.push(() => resolve(lookup(key))));
+        s.settings.set_uint('keyring-revision', 1);
+        s.settings.set_uint('keyring-revision', 2);
+        settle();
+        gates[1]();
+        settle();
+        s.settings.set_string('zai-api-key', 'new');
+        gates[0]();
+        settle();
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.configs.map(config => config.vendors.zai.apiKey), ['new']);
+        s.c.destroy();
+    });
+
+    it('a key saved while its vendor is off is fetched once it is on again', () => {
+        const s = started({'zai-enabled': true}, {results: {zai: NO_KEY}});
+        const apply = (key, value) => {
+            s.settings[typeof value === 'boolean' ? 'set_boolean' : 'set_string'](key, value);
+            s.timers.fire('idle');
+            settle();
+        };
+        s.c.ensureLoaded('zai');
+        settle();
+        s.configs.length = s.fetched.length = 0;
+        apply('zai-enabled', false);
+        apply('zai-api-key', 'sk');
+        assertDeepEqual(s.fetched, []);
+        apply('zai-enabled', true);
+        assertDeepEqual(s.fetched, ['zai']);
+        assertEqual(s.configs[0].vendors.zai.apiKey, 'sk');
+        apply('zai-enabled', false);
+        apply('zai-enabled', true);
+        assertDeepEqual(s.fetched, ['zai'], 'only once');
+        s.c.destroy();
+    });
+
+    it('a locked key deleted after the unlock no longer reads as locked', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk'}});
+        const s = started({'zai-enabled': true, 'keyring-secrets': ['zai-api-key']}, {secretStore, fakes: false, results: {zai: NO_KEY}});
+        s.c.ensureLoaded('zai');
+        settle();
+        assertEqual(s.c.shownResult('zai').code, 'keyring-locked');
+        secretStore.state = 'ok';
+        secretStore.values.delete('zai-api-key');
+        s.settings.set_strv('keyring-secrets', []);
+        settle();
+        assertEqual(s.c.shownResult('zai').message, 'no API key');
+        s.c.destroy();
+    });
+
+    it('a destroy while the keyring is read fetches nothing', () => {
+        const {c, fetched} = setup(RINGED, {secretStore: memSecretStore({values: {'zai-api-key': 'sk'}})});
+        c.start();
+        const fetching = c._fetch(['zai']);
+        c.destroy();
+        runSync(fetching);
+        assertDeepEqual(fetched, []);
+    });
+
+    it('another name for the environment variable fetches its vendor', () => {
+        const s = started(ZAI_ONLY);
+        s.settings.set_string('zai-api-key-env', 'OTHER_KEY');
+        s.timers.fire('idle');
+        settle();
+        assertDeepEqual(s.fetched, ['zai']);
+        s.c.destroy();
     });
 });
 

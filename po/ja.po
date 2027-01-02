@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-01 19:13-0300\n"
+"POT-Creation-Date: 2027-01-02 13:57-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Japanese\n"
@@ -223,18 +223,22 @@ msgstr "プロバイダー"
 msgid "Custom"
 msgstr "カスタム"
 
+#: lib/prefs-rows.js
+msgid "Not the name of a variable. Paste the key itself in the field above."
+msgstr "変数名ではありません。キー自体は上の欄に貼り付けてください。"
+
+#: lib/prefs-rows.js
+msgid "Environment variable name (optional)"
+msgstr "環境変数の名前 (任意)"
+
 #: lib/prefs-rows.js lib/vendors/anthropic/meta.js lib/vendors/openai/meta.js
 #: prefs/custom.js
 msgid "Enabled"
 msgstr "有効"
 
-#: lib/prefs-rows.js
-msgid "API key env var"
-msgstr "API キーの環境変数"
-
 #: lib/prefs-rows.js prefs/custom.js
-msgid "API key (inline)"
-msgstr "API キー (直接入力)"
+msgid "API key"
+msgstr "API キー"
 
 #. Translators: the choice that lets the extension pick the region.
 #. Translators: the choice that lets the extension pick the currency.
@@ -887,12 +891,8 @@ msgstr ""
 "きません。"
 
 #: lib/vendors/openrouter/meta.js
-msgid "Management key env var"
-msgstr "管理キーの環境変数"
-
-#: lib/vendors/openrouter/meta.js
-msgid "Management key (inline)"
-msgstr "管理キー (直接入力)"
+msgid "Management key"
+msgstr "管理キー"
 
 #. Translators: "42 reqs": requests, abbreviated to fit beside the model name.
 #: lib/vendors/openrouter/section.js
@@ -1251,10 +1251,6 @@ msgid ""
 msgstr ""
 "キーがない場合、認証ヘッダーは送信されません。スキームが空の場合はキーだけを"
 "送信します。"
-
-#: prefs/custom.js
-msgid "API key env var (optional)"
-msgstr "API キーの環境変数 (任意)"
 
 #: prefs/custom.js
 msgid "Auth header"
@@ -1641,3 +1637,12 @@ msgstr "%s のダッシュボードを開く"
 #, javascript-format
 msgid "Refresh %s"
 msgstr "%s を更新"
+
+#~ msgid "API key (inline)"
+#~ msgstr "API キー (直接入力)"
+
+#~ msgid "Management key (inline)"
+#~ msgstr "管理キー (直接入力)"
+
+#~ msgid "API key env var (optional)"
+#~ msgstr "API キーの環境変数 (任意)"

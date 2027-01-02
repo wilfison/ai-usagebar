@@ -101,7 +101,7 @@ def main():
         die(f"tests/lib/vendors.test.js: expected the two pinned lists, found {n}")
     p.write_text(text)
     insert("tests/lib/prefs-pages.test.js", "};\n\ndescribe('vendorPageSpec: coverage'",
-           f"    {vid}: [['switch', '{vid}-enabled'], ['entry', '{vid}-api-key-env'], ['password', '{vid}-api-key']],\n")
+           f"    {vid}: [['switch', '{vid}-enabled'], ['password', '{vid}-api-key'], ['entry', '{vid}-api-key-env']],\n")
     insert("docs/vendors/index.md", "\n# User-mapped", f"* [{label}]({vid}.md) - TODO one line.\n")
 
     print(f"""new-vendor: {vid} scaffolded. Left to do:

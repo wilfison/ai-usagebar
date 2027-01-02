@@ -86,16 +86,33 @@ describe('fetchSnapshot (openrouter): recent models', () => {
         assertEqual(again.snapshot.recentModels[0].requests, 42);
     }));
 
-    it('a replaced or removed management key drops the cached models, not the usage', withTemp(({cache}) => {
-        const models = [{name: 'gpt-5-codex', costUsd: 1.25, requests: 42}];
-        for (const managementKey of ['m2', undefined]) {
-            runSync(cache.writePayload(seed('k', {recentModels: models, managementKey: 'm'})));
-            const http = byPath({});
-            const r = runSync(fetchSnapshot({cache, http, apiKey: 'k', managementKey}));
-            assertEqual(http.calls.length, 0);
-            assertEqual(r.snapshot.totalCredits, 50);
-            assertEqual(r.snapshot.recentModels.length, 0);
+    const models = [{name: 'gpt-5-codex', costUsd: 1.25, requests: 42}];
+
+    it('a removed management key drops the cached models, not the usage', withTemp(({cache}) => {
+        runSync(cache.writePayload(seed('k', {recentModels: models, managementKey: 'm'})));
+        const http = byPath({});
+        const r = runSync(fetchSnapshot({cache, http, apiKey: 'k'}));
+        assertEqual(http.calls.length, 0);
+        assertEqual(r.snapshot.totalCredits, 50);
+        assertEqual(r.snapshot.recentModels.length, 0);
+    }));
+
+    it('a saved or replaced management key asks for its models inside the TTL', withTemp(({cache}) => {
+        for (const before of [null, 'm']) {
+            runSync(cache.writePayload(seed('k', {managementKey: before})));
+            const http = byPath({'/credits': res(200, CREDITS), '/key': res(200, KEY), '/activity': res(200, ACTIVITY)});
+            const r = runSync(fetchSnapshot({cache, http, apiKey: 'k', managementKey: 'm2'}));
+            assertEqual(r.stale, false);
+            assertEqual(r.snapshot.recentModels.length, 2);
         }
+    }));
+
+    it('a replaced management key keeps the usage when the fetch fails', withTemp(({cache}) => {
+        runSync(cache.writePayload(seed('k', {recentModels: models, managementKey: 'm'})));
+        const r = runSync(fetchSnapshot({cache, http: httpStub(res(500, '')), apiKey: 'k', managementKey: 'm2'}));
+        assertEqual(r.stale, true);
+        assertEqual(r.snapshot.totalCredits, 50);
+        assertEqual(r.snapshot.recentModels.length, 0);
     }));
 });
 

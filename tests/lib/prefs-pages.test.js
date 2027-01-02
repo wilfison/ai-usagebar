@@ -1,6 +1,7 @@
 import system from 'system';
 
 import {vendorPageSpec, RowType, schemaRange, schemaChoices} from '../../lib/prefs-pages.js';
+import {envNameProblems} from '../../lib/prefs-rows.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {extensionSchema} from '../_harness.js';
@@ -17,21 +18,21 @@ const LAYOUT = {
         ['switch', 'context-enabled'], ['entry', 'context-projects-path'], ['spin', 'context-window-tokens'], ['entry', 'context-model-windows'],
     ],
     openai: [['switch', 'openai-enabled'], ['entry', 'openai-codex-auth-path']],
-    zai: [['switch', 'zai-enabled'], ['entry', 'zai-api-key-env'], ['password', 'zai-api-key'], ['entry', 'zai-plan-tier']],
+    zai: [['switch', 'zai-enabled'], ['password', 'zai-api-key'], ['entry', 'zai-api-key-env'], ['entry', 'zai-plan-tier']],
     openrouter: [
-        ['switch', 'openrouter-enabled'], ['entry', 'openrouter-api-key-env'], ['password', 'openrouter-api-key'],
-        ['entry', 'openrouter-management-key-env'], ['password', 'openrouter-management-key'],
+        ['switch', 'openrouter-enabled'], ['password', 'openrouter-api-key'], ['entry', 'openrouter-api-key-env'],
+        ['password', 'openrouter-management-key'], ['entry', 'openrouter-management-key-env'],
     ],
-    deepseek: [['switch', 'deepseek-enabled'], ['entry', 'deepseek-api-key-env'], ['password', 'deepseek-api-key'], ['combo', 'deepseek-currency'], ['spin', 'deepseek-display-limit']],
-    kimi: [['switch', 'kimi-enabled'], ['entry', 'kimi-api-key-env'], ['password', 'kimi-api-key'], ['entry', 'kimi-credentials-path'], ['combo', 'kimi-region']],
-    ollama: [['switch', 'ollama-enabled'], ['entry', 'ollama-api-key-env'], ['password', 'ollama-api-key'], ['entry', 'ollama-plan']],
+    deepseek: [['switch', 'deepseek-enabled'], ['password', 'deepseek-api-key'], ['entry', 'deepseek-api-key-env'], ['combo', 'deepseek-currency'], ['spin', 'deepseek-display-limit']],
+    kimi: [['switch', 'kimi-enabled'], ['password', 'kimi-api-key'], ['entry', 'kimi-api-key-env'], ['entry', 'kimi-credentials-path'], ['combo', 'kimi-region']],
+    ollama: [['switch', 'ollama-enabled'], ['password', 'ollama-api-key'], ['entry', 'ollama-api-key-env'], ['entry', 'ollama-plan']],
     moonshot: [
-        ['switch', 'moonshot-enabled'], ['entry', 'moonshot-api-key-env'], ['password', 'moonshot-api-key'],
+        ['switch', 'moonshot-enabled'], ['password', 'moonshot-api-key'], ['entry', 'moonshot-api-key-env'],
         ['combo', 'moonshot-region'], ['spin', 'moonshot-display-limit'],
     ],
-    minimax: [['switch', 'minimax-enabled'], ['entry', 'minimax-api-key-env'], ['password', 'minimax-api-key'], ['combo', 'minimax-region']],
-    mistral: [['switch', 'mistral-enabled'], ['entry', 'mistral-api-key-env'], ['password', 'mistral-api-key']],
-    grok: [['switch', 'grok-enabled'], ['entry', 'grok-api-key-env'], ['password', 'grok-api-key'], ['entry', 'grok-team-id'], ['spin', 'grok-display-limit']],
+    minimax: [['switch', 'minimax-enabled'], ['password', 'minimax-api-key'], ['entry', 'minimax-api-key-env'], ['combo', 'minimax-region']],
+    mistral: [['switch', 'mistral-enabled'], ['password', 'mistral-api-key'], ['entry', 'mistral-api-key-env']],
+    grok: [['switch', 'grok-enabled'], ['password', 'grok-api-key'], ['entry', 'grok-api-key-env'], ['entry', 'grok-team-id'], ['spin', 'grok-display-limit']],
 };
 
 describe('vendorPageSpec: coverage', () => {
@@ -96,8 +97,8 @@ describe('vendorPageSpec: details', () => {
             description: 'Set the API key inline or via the environment variable (env wins).',
             rows: [
                 {type: 'switch', key: 'zai-enabled', title: 'Enabled'},
-                {type: 'entry', key: 'zai-api-key-env', title: 'API key env var'},
-                {type: 'password', key: 'zai-api-key', title: 'API key (inline)'},
+                {type: 'password', key: 'zai-api-key', title: 'API key'},
+                {type: 'entry', key: 'zai-api-key-env', title: 'Environment variable name (optional)'},
                 {type: 'entry', key: 'zai-plan-tier', title: 'Plan tier (lite/pro/max)'},
             ],
         }]});
@@ -116,6 +117,17 @@ describe('vendorPageSpec: details', () => {
 });
 
 describe('validated entries', () => {
+    it('every environment variable name is checked before it is saved', () => {
+        const rows = Object.keys(LAYOUT).flatMap(id => rowsOf(vendorPageSpec(id))).filter(r => r.key.endsWith('-env'));
+        assertEqual(rows.length, 10);
+        assertEqual(rows.every(r => r.validate === envNameProblems), true);
+    });
+    it('a variable name is letters, digits and "_", not starting with a digit', () => {
+        for (const text of ['', 'ZAI_API_KEY', '_x1'])
+            assertDeepEqual(envNameProblems(text, fake), [], text);
+        for (const text of ['1ABC', 'sk-ant-abc', 'A B', 'A=B', '$ZAI_API_KEY'])
+            assertEqual(envNameProblems(text, fake)[0]?.startsWith('<'), true, text);
+    });
     it('the xAI team id is checked before it is saved', () => {
         const row = rowsOf(vendorPageSpec('grok', fake)).find(r => r.key === 'grok-team-id');
         assertDeepEqual(row.validate('', fake), []);
