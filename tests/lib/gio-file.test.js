@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import system from 'system';
 
 import {
-    gioCall, isNotFound, isCancelled, loadBytesAsync, deleteIfExists, listDir, atomicWrite, linkTarget, MTIME_ATTRS, mtimeMs,
+    gioCall, isNotFound, isCancelled, loadBytesAsync, deleteIfExists, listDir, atomicWrite, linkTarget, MTIME_ATTRS, mtimeMs, exists,
 } from '../../lib/gio-file.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync, withTempDir, writeText, readText, symlink, namesIn, failingNextFiles} from '../_harness.js';
@@ -120,6 +120,15 @@ describe('linkTarget', () => {
         link(dir, 'store/deep/link', '../real');
         assertEqual(targetOf(dir, 'conf/link'), null);
         assertEqual(targetOf(dir, 'store/deep/link'), GLib.build_filenamev([dir, 'store', 'real']));
+    }));
+});
+
+describe('exists', () => {
+    it('tells a file from none, and throws when it cannot', withTempDir(({dir}) => {
+        const path = writeText(GLib.build_filenamev([dir, 'f']), 'x');
+        assertEqual(runSync(exists(fileIn(dir, 'f'))), true);
+        assertEqual(runSync(exists(fileIn(dir, 'none/f'))), false);
+        assertEqual(rejection(exists(fileIn(path, 'below'))) !== null, true);
     }));
 });
 

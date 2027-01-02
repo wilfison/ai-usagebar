@@ -101,12 +101,25 @@ describe('oauth/anthropic readCreds', () => {
         }
     }));
 
-    it('missing file throws with code === ENOENT', () => {
+    it('a file with no tokens is unreadable, with the reason apart', withFixture('{"claudeAiOauth":{}}', (path) => {
+        let e = null;
+        try {
+            runSync(readCreds(path));
+        } catch (err) {
+            e = err;
+        }
+        assertDeepEqual([e?.code, e?.credsPath, e?.loginCommand, e?.detail],
+            ['credentials-unreadable', path, 'claude', 'accessToken/refreshToken must be strings']);
+        assertEqual(e.message.includes('must be strings'), false);
+    }));
+
+    it('missing file throws as not-logged-in', () => {
         try {
             runSync(readCreds('/nonexistent/ai-usagebar/does-not-exist.json'));
             throw new Error('expected throw');
         } catch (e) {
-            assertEqual(e.code, 'ENOENT');
+            assertEqual(e.code, 'not-logged-in');
+            assertEqual(e.credsPath, '/nonexistent/ai-usagebar/does-not-exist.json');
         }
     });
 

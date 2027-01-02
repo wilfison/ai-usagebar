@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usagebar@wilfison\n"
 "Report-Msgid-Bugs-To: https://github.com/wilfison/ai-usagebar/issues\n"
-"POT-Creation-Date: 2027-01-02 14:29-0300\n"
+"POT-Creation-Date: 2027-01-02 14:46-0300\n"
 "PO-Revision-Date: 2026-11-28 12:00+0000\n"
 "Last-Translator: ai-usagebar contributors\n"
 "Language-Team: Russian\n"
@@ -619,6 +619,23 @@ msgstr "Ответ провайдера содержал ключ, поэтом�
 msgid "Run %s to sign in again."
 msgstr "Выполните %s, чтобы войти снова."
 
+#. Translators: %s is the name of an environment variable, e.g. ZAI_API_KEY.
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "No API key: paste one in the preferences or set the %s variable."
+msgstr "Нет API-ключа: вставьте его в настройках или задайте переменную %s."
+
+#: lib/vendors/error-text.js
+msgid "No API key: paste one in the preferences."
+msgstr "Нет API-ключа: вставьте его в настройках."
+
+#. Translators: the first %s is the path of a file, the second a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "Could not read the login at %s. Run %s to sign in again."
+msgstr ""
+"Не удалось прочитать данные входа в %s. Выполните %s, чтобы войти снова."
+
 #: lib/vendors/error-text.js
 msgid ""
 "The custom provider mapping or extra headers are not valid; fix them in the "
@@ -643,6 +660,13 @@ msgstr "Не удалось обновить токен: выполните %s, 
 msgid "Keyring is locked. Unlock it to read the API key."
 msgstr ""
 "Связка ключей заблокирована. Разблокируйте её, чтобы прочитать API-ключ."
+
+#. Translators: the first %s is the path of a file, the second a command to run in a terminal, e.g. `claude`.
+#: lib/vendors/error-text.js
+#, javascript-format
+msgid "Not signed in: no login found at %s. Run %s to log in."
+msgstr ""
+"Вход не выполнен: данные входа не найдены в %s. Выполните %s, чтобы войти."
 
 #: lib/vendors/grok/meta.js
 msgid "Team ID (organization keys only)"
@@ -670,6 +694,16 @@ msgstr ""
 #: lib/vendors/grok/section.js
 msgid "Prepaid API credit"
 msgstr "Предоплаченный кредит API"
+
+#. Translators: "Kimi Code" is a command line tool; %s is a command to run in a terminal.
+#: lib/vendors/kimi/errors.js
+#, javascript-format
+msgid ""
+"No API key and no Kimi Code login: paste a key in the preferences or run %s "
+"to log in."
+msgstr ""
+"Нет ни API-ключа, ни входа в Kimi Code: вставьте ключ в настройках или "
+"выполните %s, чтобы войти."
 
 #. Translators: "Kimi" is a brand name, usually keep untranslated.
 #: lib/vendors/kimi/meta.js

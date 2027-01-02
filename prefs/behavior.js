@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {DETECT_REVISION_KEY} from '../lib/detect.js';
 import {vformat} from '../lib/format.js';
 import {schemaRange} from '../lib/prefs-pages.js';
 import {KEYRING_SECRETS} from '../lib/secrets.js';
@@ -113,10 +114,14 @@ function confirmResetAll(settings, secrets, parent) {
             console.warn(`ai-usagebar: clearing the keyring failed: ${e.message}`);
             return settings.get_strv(KEYRING_SECRETS);
         }).then(left => {
-            for (const key of settings.settings_schema.list_keys())
-                settings.reset(key);
+            for (const key of settings.settings_schema.list_keys()) {
+                if (key !== DETECT_REVISION_KEY)
+                    settings.reset(key);
+            }
             if (left.length > 0)
                 settings.set_strv(KEYRING_SECRETS, left);
+            // Last: it makes the extension look for credentials again.
+            settings.reset(DETECT_REVISION_KEY);
         });
     });
     dialog.present(parent);

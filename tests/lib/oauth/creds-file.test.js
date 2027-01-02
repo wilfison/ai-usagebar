@@ -22,21 +22,32 @@ describe('readJsonCredentials', () => {
         writeText(path, '{"a":{"b":1}}');
         assertDeepEqual(runSync(readJsonCredentials(path, 'login-cmd')), {a: {b: 1}});
     }));
-    it('a missing file is ENOENT with the login hint', withTempDir(({path}) => {
+    it('a missing file is not-logged-in, with the path and the login hint', withTempDir(({path}) => {
         const e = readError(path);
-        assertEqual(e.code, 'ENOENT');
+        assertEqual(e.code, 'not-logged-in');
+        assertEqual(e.credsPath, path);
         assertEqual(e.loginCommand, 'login-cmd');
         assertEqual(e.message, `credentials file not found at ${path}. Run \`login-cmd\` to re-authenticate.`);
     }));
-    it('invalid JSON names the file and the hint', withTempDir(({path}) => {
+    it('invalid JSON names the file and the hint, the reason apart', withTempDir(({path}) => {
         writeText(path, '{');
         const e = readError(path);
-        assertEqual(e.message.startsWith(`could not parse ${path}: `), true);
-        assertEqual(e.message.endsWith('Run `login-cmd` to re-authenticate.'), true);
+        assertEqual(e.message, `could not read the login at ${path}. Run \`login-cmd\` to re-authenticate.`);
+        assertDeepEqual([e.code, e.credsPath, e.loginCommand], ['credentials-unreadable', path, 'login-cmd']);
+        assertEqual(e.detail.startsWith('JSON.parse: '), true, e.detail);
     }));
     it('a non-object top level is refused', withTempDir(({path}) => {
         writeText(path, '[1]');
-        assertEqual(readError(path).message, `could not parse ${path}: top-level value is not an object. Run \`login-cmd\` to re-authenticate.`);
+        const e = readError(path);
+        assertDeepEqual([e.code, e.detail], ['credentials-unreadable', 'top-level value is not an object']);
+    }));
+});
+
+describe('readJsonCredentials: an I/O failure', () => {
+    it('a directory in its place is unreadable, not missing', withTempDir(({dir}) => {
+        const e = readError(dir);
+        assertEqual(e.code, 'credentials-unreadable');
+        assertEqual(e.detail !== '', true);
     }));
 });
 

@@ -33,6 +33,27 @@ describe('SecretReader', () => {
         assertEqual(reader.isLockedFor('kimi'), false);
     });
 
+    it('tells a listed secret it could not read from one the keyring has not', () => {
+        const store = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}});
+        const {reader} = setup(store, {overrides: {'keyring-secrets': ['zai-api-key', 'kimi-api-key']}});
+        runSync(reader.load());
+        assertEqual(reader.isUnread('zai-api-key'), true);
+        assertEqual(reader.isUnread('grok-api-key'), false, 'not listed');
+        store.state = 'ok';
+        runSync(reader.load());
+        assertEqual(reader.isUnread('zai-api-key'), false, 'read');
+        assertEqual(reader.isUnread('kimi-api-key'), false, 'missing');
+    });
+
+    it('a listed secret is unread when the keyring fails as a whole', () => {
+        const store = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        store.lookup = () => Promise.reject(new Error('no bus'));
+        const {reader} = setup(store);
+        runSync(reader.loadFirst());
+        assertEqual(reader.isUnread('zai-api-key'), true);
+        assertEqual(reader.isUnsettled, true, 'asked again');
+    });
+
     it('an environment variable unlocks it', () => {
         const {reader} = setup(memSecretStore({state: 'locked', values: {'zai-api-key': 'sk-ring'}}),
             {overrides: {'zai-api-key-env': 'ZAI_KEY'}, env: {ZAI_KEY: 'sk-env'}});

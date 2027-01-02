@@ -64,7 +64,7 @@ the logo** under *Panel* in the settings.
 | **Grok (xAI)** | Prepaid API credit, optional tank bar (not the SuperGrok plan) | xAI management key |
 | **Custom** | Anything from your own JSON endpoint | URL and an optional key |
 
-Claude and Codex need no setup: the extension reads the login those tools already saved. Kimi can use the Kimi Code login the same way, once you switch it on. The first time it sees an API-key provider whose key is already set (environment variable or settings), it turns that provider on; turn one off and it stays off.
+The providers you already use turn on by themselves. Claude, Codex and Kimi need no setup once you are signed in to Claude Code, Codex or Kimi Code: the extension reads the login those tools saved, also when you sign in later (it looks each time it starts, such as at your next login). An API-key provider turns on if its environment variable is already set the first time the extension sees it. Turn one off and it stays off.
 
 ## 📦 Install
 
@@ -92,7 +92,7 @@ notification or of the popup; log out and back in to run them.
 Open the settings with the ⚙️ button at the bottom of the popup (or run
 `gnome-extensions prefs ai-usagebar@wilfison`).
 
-1. Go to **Vendors** and switch on the providers you use.
+1. Go to **Vendors** and switch on the providers you use that are not on yet.
 2. Paste the API key where one is needed. You can also set it as an environment
    variable (`ZAI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`,
    `KIMI_API_KEY`, `OLLAMA_API_KEY`, `MOONSHOT_API_KEY`, `MINIMAX_API_KEY`,

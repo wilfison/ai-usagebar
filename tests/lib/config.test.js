@@ -17,7 +17,8 @@ describe('readConfig: schema defaults', () => {
     it('default bar format', () =>
         assertEqual(cfg.barFormat, '{session_pct}% · {session_reset}'));
     it('primary vendor defaults to anthropic', () => assertEqual(cfg.primaryVendor, 'anthropic'));
-    it('anthropic enabled by default', () => assertEqual(cfg.vendors.anthropic.enabled, true));
+    it('no vendor is enabled by default', () =>
+        assertDeepEqual(Object.keys(cfg.vendors).filter(id => cfg.vendors[id].enabled), []));
     it('anthropic creds path unset → null', () => assertEqual(cfg.vendors.anthropic.credentialsPath, null));
     it('deepseek disabled by default', () => assertEqual(cfg.vendors.deepseek.enabled, false));
     it('zai env var name default', () => assertEqual(cfg.vendors.zai.apiKeyEnv, 'ZAI_API_KEY'));

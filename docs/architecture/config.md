@@ -25,6 +25,10 @@ All settings live in the gschema `org.gnome.shell.extensions.ai-usagebar`.[^sche
 
 `readConfig().vendors` is built from the vendor descriptors: each `META.config(reader)` in `lib/vendors/<id>/meta.js` reads its own keys through `vendorReader()`, which drops the `<id>-` prefix and offers the shared shapes (`keyed()` for enabled, env var and inline key; `tank()` for a balance tank; `optStr()` for a field where empty means unset).[^config][^vendors-js]
 
+# Vendor switches
+
+Every `<id>-enabled` is `false` by default. [Auto-enable](/features/auto-enable.md) turns on the vendors with a credential on this machine; a switch the user wrote, either way, is theirs (`get_user_value()` tells it from the default). `detected-vendors` and `detect-revision` are its own records.
+
 # active-vendor vs primary-vendor
 
 - `primary-vendor` is the configured default.

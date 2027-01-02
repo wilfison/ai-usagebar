@@ -79,9 +79,19 @@ describe('errorResult', () => {
         assertEqual(errorResult(Object.assign(new Error('no file'), {loginCommand: 'claude'})).loginCommand, 'claude');
         assertDeepEqual(errorResult('plain'), {ok: false, kind: 'error', code: 'failed', message: 'plain'});
     });
+    it('keeps a symbolic code and what its text names; an errno is no code', () => {
+        const e = Object.assign(new Error('m'), {code: 'not-logged-in', credsPath: '/p', loginCommand: 'claude', envName: null});
+        assertDeepEqual(errorResult(e), {ok: false, kind: 'error', code: 'not-logged-in', message: 'm', loginCommand: 'claude', credsPath: '/p'});
+        assertEqual(errorResult(Object.assign(new Error('m'), {code: 'ENOENT'})).code, 'failed');
+        assertEqual(errorResult(Object.assign(new Error('m'), {code: 1})).code, 'failed');
+    });
 });
 
 describe('parseFetchError / serializeFetchError', () => {
+    it('the names a missing credential carries stay in memory', () => {
+        const e = {code: 'no-api-key', message: 'm', envName: 'K', credsPath: '/p'};
+        assertDeepEqual(parseFetchError(serializeFetchError(e)), {code: 'no-api-key', message: 'm'});
+    });
     it('round-trips every field of a FetchError and nothing else', () => {
         const e = {code: 'token-refresh-failed', status: 400, message: 'm', detail: 'd', loginCommand: 'claude', retryInMs: 5};
         assertDeepEqual(parseFetchError(serializeFetchError({...e, ok: false, kind: 'error', plan: 'Max'})), e);

@@ -41,7 +41,10 @@ for (const meta of VENDORS) {
 
         it('has a label and a detection flag', () => {
             assertEqual(typeof meta.label, 'string');
-            assertEqual(typeof meta.detectable, 'boolean');
+            const kinds = meta.detectable;
+            assertEqual(kinds.every(k => k === 'key' || k === 'login'), true);
+            // A key it is detected by is one it can have.
+            assertEqual(!kinds.includes('key') || (meta.secrets ?? []).includes(`${meta.id}-api-key`), true);
         });
         it('tints only a mark of its own, with a lowercase #rrggbb', () => {
             if (!('brandColor' in meta))

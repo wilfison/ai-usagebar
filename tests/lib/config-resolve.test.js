@@ -99,6 +99,27 @@ describe('resolveApiKey', () => {
         assertEqual(msg.includes('ZAI_API_KEY'), true, 'names env var');
         assertEqual(msg.includes('API key'), true, 'names API key');
     });
+    it('the error carries its code and the variable', () => {
+        const thrown = envName => {
+            try {
+                return resolveApiKey('Z.AI', envName, null, fakeGetenv({}));
+            } catch (e) {
+                return [e.code, e.envName];
+            }
+        };
+        assertDeepEqual(thrown('ZAI_API_KEY'), ['no-api-key', 'ZAI_API_KEY']);
+        assertDeepEqual(thrown(null), ['no-api-key', null]);
+    });
+    it('a key saved as the name of the variable is never named', () => {
+        let e = null;
+        try {
+            resolveApiKey('Z.AI', 'sk-ant-secret', null, fakeGetenv({}));
+        } catch (err) {
+            e = err;
+        }
+        assertEqual(e.envName, null);
+        assertEqual(e.message.includes('sk-ant'), false, e.message);
+    });
     it('without an env var name, asks only for the inline key', () => {
         let msg = null;
         try {
@@ -119,6 +140,8 @@ describe('normalizePrimary', () => {
             normalizePrimary(snapshot({primaryVendor: 'openai', enabled: {anthropic: false, openai: false}})),
             'zai'
         ));
+    it('the default primary, off, gives way to the first enabled', () =>
+        assertEqual(normalizePrimary(snapshot({primaryVendor: 'anthropic', enabled: {anthropic: false}})), 'openai'));
     it('is null when nothing is enabled', () =>
         assertEqual(normalizePrimary(snapshot({primaryVendor: 'openai', enabled: NONE})), null));
 });

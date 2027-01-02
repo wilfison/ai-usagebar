@@ -85,6 +85,8 @@ describe('cardModel', () => {
         assertEqual(failed.message.brief, 'Refresh failed: see the popup');
         const network = cardModel({ok: false, kind: 'error', code: 'network', message: 'x', detail: 'my.host'}, opts());
         assertEqual(network.message.brief, 'Could not reach the server');
+        for (const code of ['not-logged-in', 'credentials-unreadable'])
+            assertEqual(cardModel({ok: false, kind: 'error', code, credsPath: '/home/u/c'}, opts()).message.brief, 'Refresh failed: see the popup', code);
         assertEqual('brief' in cardModel({ok: false, kind: 'error', code: 'keyring-locked'}, opts()).message, false);
     });
 

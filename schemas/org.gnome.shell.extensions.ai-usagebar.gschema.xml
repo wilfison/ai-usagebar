@@ -149,7 +149,13 @@
     <key name="detected-vendors" type="as">
       <default>[]</default>
       <summary>Vendors already considered for auto-enable</summary>
-      <description>Vendor ids the credential detection has already looked at. Each vendor is turned on automatically at most once, when it is first seen with a local credential; one listed here is never turned on again.</description>
+      <description>Vendor ids the credential detection is done with: one known by its API key alone once it was looked at, one that takes the login of a command-line tool once it was found. Each vendor is turned on automatically at most once; one listed here is never turned on again.</description>
+    </key>
+
+    <key name="detect-revision" type="i">
+      <default>0</default>
+      <summary>Revision of the credential detection that last ran</summary>
+      <description>Written by the extension. At 0 the next detection looks again at the vendors an older version had recorded without a choice of the user. Going back to 0, as a reset of every setting does, runs the detection at once.</description>
     </key>
 
     <key name="keyring-secrets" type="as">
@@ -283,9 +289,9 @@
     </key>
 
     <key name="anthropic-enabled" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Enable Anthropic</summary>
-      <description>Whether the Anthropic vendor is polled and shown.</description>
+      <description>Whether the Anthropic vendor is polled and shown. Turned on by itself when its login is found on this machine, unless this was set by hand.</description>
     </key>
 
     <key name="anthropic-credentials-path" type="s">
@@ -295,9 +301,9 @@
     </key>
 
     <key name="openai-enabled" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Enable OpenAI</summary>
-      <description>Whether the OpenAI/Codex vendor is polled and shown.</description>
+      <description>Whether the OpenAI/Codex vendor is polled and shown. Turned on by itself when its login is found on this machine, unless this was set by hand.</description>
     </key>
 
     <key name="openai-codex-auth-path" type="s">
@@ -307,9 +313,9 @@
     </key>
 
     <key name="zai-enabled" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Enable Z.AI</summary>
-      <description>Whether the Z.AI vendor is polled and shown.</description>
+      <description>Whether the Z.AI vendor is polled and shown. Turned on by itself when its API key is found on this machine, unless this was set by hand.</description>
     </key>
 
     <key name="zai-api-key-env" type="s">
@@ -331,9 +337,9 @@
     </key>
 
     <key name="openrouter-enabled" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Enable OpenRouter</summary>
-      <description>Whether the OpenRouter vendor is polled and shown.</description>
+      <description>Whether the OpenRouter vendor is polled and shown. Turned on by itself when its API key is found on this machine, unless this was set by hand.</description>
     </key>
 
     <key name="openrouter-api-key-env" type="s">
