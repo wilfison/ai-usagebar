@@ -56,7 +56,7 @@ This is what to recommend, not the order a key is looked up in, where the variab
 
 The order for a key is therefore: its environment variable, then a non-empty setting, then the keyring.
 
-The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll (once more if one changes during that read), and again when `keyring-secrets` or `keyring-revision` changes.[^reader][^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential; `start()` waits for it.
+The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll (once more if one changes during that read), and again when `keyring-secrets` or `keyring-revision` changes.[^reader][^controller] `autoEnable()` runs after that read, so a key kept in the keyring counts as a credential; one listed but not read (`isUnread()`) does too. `start()` waits for it.
 
 # A changed key
 

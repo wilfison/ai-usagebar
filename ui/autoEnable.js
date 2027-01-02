@@ -2,7 +2,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {loginPath, readConfig} from '../lib/config.js';
-import {detect, DETECTABLE} from '../lib/detect.js';
+import {detect, DETECTABLE, DETECT_REVISION, DETECT_REVISION_KEY} from '../lib/detect.js';
 import {exists, isCancelled} from '../lib/gio-file.js';
 
 // Whether the login file is there; its content is never read. One that cannot
@@ -21,17 +21,19 @@ async function hasLogin(id, config, cancellable) {
 // One detection pass (lib/detect.js): turns on the vendors found with a local
 // credential and records the ones considered. Local (env vars, settings and
 // whether a file exists), so enable() waits for it before the first poll.
-// Never rejects; once cancelled it writes nothing.
-export async function autoEnable(settings, cancellable) {
+// `isUnread` as detect() takes it. Never rejects; once cancelled it writes nothing.
+export async function autoEnable(settings, cancellable, isUnread) {
     const isTouched = id => settings.get_user_value(`${id}-enabled`) !== null;
     try {
         const config = readConfig(settings);
         const plan = await detect({
             known: settings.get_strv('detected-vendors'),
+            revision: settings.get_int(DETECT_REVISION_KEY),
             touched: DETECTABLE.filter(isTouched),
             config,
             getenv: GLib.getenv,
             hasLogin: id => hasLogin(id, config, cancellable),
+            isUnread,
         });
         if (cancellable.is_cancelled())
             return;
@@ -40,6 +42,7 @@ export async function autoEnable(settings, cancellable) {
         for (const id of enable)
             settings.set_boolean(`${id}-enabled`, true);
         settings.set_strv('detected-vendors', plan.known);
+        settings.set_int(DETECT_REVISION_KEY, DETECT_REVISION);
         if (enable.length)
             console.debug(`ai-usagebar: auto-enabled ${enable.join(', ')}`);
     } catch (e) {

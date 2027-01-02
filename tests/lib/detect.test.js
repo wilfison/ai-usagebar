@@ -1,6 +1,6 @@
 import system from 'system';
 
-import {plan, candidates, detect, hasLocalCredentials, DETECTABLE} from '../../lib/detect.js';
+import {plan, candidates, detect, hasLocalCredentials, DETECTABLE, DETECT_REVISION} from '../../lib/detect.js';
 import {VENDOR_IDS} from '../../lib/vendors.js';
 import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync} from '../_harness.js';
@@ -66,7 +66,7 @@ describe('hasLocalCredentials', () => {
 });
 
 // A pass over the settings-like `state`, kept between passes as the settings are.
-function machine({env = {}, logins = [], vendors = {}, enabled = [], known = [], touched = []} = {}) {
+function machine({env = {}, logins = [], vendors = {}, enabled = [], known = [], touched = [], unread = [], revision = DETECT_REVISION} = {}) {
     const state = {known, enabled: new Set(enabled), touched: new Set(touched), logins: new Set(logins), asked: []};
     state.pass = () => {
         const cfg = config(vendors);
@@ -74,13 +74,15 @@ function machine({env = {}, logins = [], vendors = {}, enabled = [], known = [],
             cfg.vendors[id] = {...cfg.vendors[id], enabled: state.enabled.has(id)};
         state.asked = [];
         const p = runSync(detect({
-            known: state.known, touched: [...state.touched], config: cfg, getenv: k => env[k] ?? null,
+            known: state.known, revision, touched: [...state.touched], config: cfg, getenv: k => env[k] ?? null,
+            isUnread: key => unread.includes(key),
             hasLogin: async id => {
                 state.asked.push(id);
                 return state.logins.has(id);
             },
         }));
         state.known = p.known;
+        revision = DETECT_REVISION;
         for (const id of p.enable) {
             state.enabled.add(id);
             state.touched.add(id);
@@ -163,6 +165,45 @@ describe('detect: a login', () => {
         const m = machine();
         m.pass();
         assertDeepEqual(m.asked, ALL);
+    });
+});
+
+describe('detect: the first pass of this revision', () => {
+    const OLD = ['zai', 'openrouter', 'deepseek', 'kimi', 'mistral'];
+    const Z = {zai: keyed({apiKey: 'z'})};
+
+    it('looks again at Z.AI, OpenRouter and Kimi, and at no other recorded one', () => {
+        const m = machine({revision: 0, known: OLD, vendors: {...Z, deepseek: keyed({apiKey: 'd'})}, logins: ['kimi']});
+        assertDeepEqual(m.pass(), ['zai', 'kimi']);
+        assertEqual(m.known.includes('openrouter'), true, 'looked at, without a key');
+    });
+    it('a Kimi with no login leaves the record, to be looked for later', () => {
+        const m = machine({revision: 0, known: OLD});
+        m.pass();
+        assertEqual(m.known.includes('kimi'), false);
+        m.logins.add('kimi');
+        assertDeepEqual(m.pass(), ['kimi']);
+    });
+    it('leaves a switch the user wrote, and its record', () => {
+        const m = machine({revision: 0, known: OLD, touched: ['zai', 'kimi'], vendors: Z, logins: ['kimi']});
+        assertDeepEqual(m.pass(), []);
+        assertEqual(m.known.includes('kimi'), true);
+    });
+    it('runs once', () => {
+        const vendors = {};
+        const m = machine({revision: 0, known: OLD, vendors});
+        m.pass();
+        Object.assign(vendors, Z);
+        assertDeepEqual(m.pass(), []);
+    });
+});
+
+describe('detect: a key the keyring could not hand over', () => {
+    it('counts as one, for any vendor with a key', () => {
+        assertDeepEqual(machine({unread: ['zai-api-key', 'kimi-api-key', 'grok-api-key']}).pass(), ['zai', 'kimi', 'grok']);
+    });
+    it('another secret of the vendor does not', () => {
+        assertDeepEqual(machine({unread: ['openrouter-management-key']}).pass(), []);
     });
 });
 

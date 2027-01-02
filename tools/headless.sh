@@ -7,7 +7,7 @@
 #
 #   start [--lang LL] [--fake-pct N] [--fake-pct-KIND N]... [--fake-elapsed N] [--fake-trend]
 #         [--fake-error ID[:stale],...] [--fake-delay MS] [--fake-incident SEVERITY]
-#         [--fake-update VERSION[:fail]] [--dark] [--monitor WxH]... [--widget] [--extension UUID]... [--refresh-interval S] [--env NAME=VALUE]... [--keyring]
+#         [--fake-update VERSION[:fail]] [--dark] [--monitor WxH]... [--widget] [--extension UUID]... [--refresh-interval S] [--env NAME=VALUE]... [--keyring] [--first-run]
 #                         launch it (rebuilds the state dir; LL e.g. pt_BR; KIND one of
 #                         session weekly monthly sonnet scoped mcp code-review credits spend,
 #                         e.g. --fake-pct-weekly 95; unset kinds take --fake-pct, else 0;
@@ -20,7 +20,9 @@
 #                         when it is the user's (blur-my-shell@aunetx, ding@rastersoft.com);
 #                         --env: one more variable in the shell's environment;
 #                         --keyring: an unlocked gnome-keyring login collection;
-#                         without it there is no default collection: no keyring)
+#                         without it there is no default collection: no keyring;
+#                         --first-run: as a new install, with no vendor turned on;
+#                         without it Anthropic, OpenAI, Z.AI and OpenRouter are)
 #   stop                  stop the shell and its prefs process
 #   status                running or not, plus the JS error count
 #   eval CODE             run JS in the shell; prints the value (JSON unless a string)
@@ -205,7 +207,7 @@ PROBE='(() => {
 })()'
 
 start() {
-    local lang="" dark="" widget="" refresh="" keyring="" kind
+    local lang="" dark="" widget="" refresh="" keyring="" seed_vendors=1 kind
     # The shell's extra environment, in the order given.
     local -a envs=() extensions=() monitors=(--virtual-monitor 1920x1080)
     while [ $# -gt 0 ]; do
@@ -223,6 +225,7 @@ start() {
             [[ "$2" =~ ^[A-Za-z0-9._@-]+$ ]] || die "not an extension uuid: $2"
             extensions+=("$2"); shift 2 ;;
         --keyring) keyring=1; shift ;;
+        --first-run) seed_vendors=""; shift ;;
         --refresh-interval) refresh="$2"; shift 2 ;;
         --fake-pct-*)
             kind="${1#--fake-pct-}"
@@ -308,6 +311,7 @@ gsettings set org.gnome.shell enabled-extensions "[$enabled]"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA update-check-enabled false
 gsettings --schemadir "$ROOT/schemas" set $SCHEMA notify-enabled false
+${seed_vendors:+for id in anthropic openai zai openrouter; do gsettings --schemadir "$ROOT/schemas" set $SCHEMA "\$id-enabled" true; done}
 ${dark:+gsettings set org.gnome.desktop.interface color-scheme prefer-dark}
 ${widget:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA desktop-widget true}
 ${refresh:+gsettings --schemadir "$ROOT/schemas" set $SCHEMA refresh-interval $refresh}

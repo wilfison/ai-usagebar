@@ -84,9 +84,8 @@ export default class AiUsagebarExtension extends Extension {
             isCancelled,
             notifier: this._notifier,
             secretStore: new SecretStore(),
-            // Once the keyring is read, so a key kept there counts as a
-            // credential; a vendor it turns on joins the poll set at once.
-            beforeFirstPoll: settings => autoEnable(settings, signal),
+            // A vendor it turns on joins the poll set through the settings change.
+            detectVendors: (settings, isUnread) => autoEnable(settings, signal, isUnread),
             _,
             ngettext,
         });

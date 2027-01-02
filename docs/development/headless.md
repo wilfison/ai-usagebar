@@ -32,6 +32,7 @@ tools/headless.sh start --fake-pct 40 --fake-pct-weekly 95   # --lang pt_BR, --f
                                            # --refresh-interval 86400,
                                            # --fake-update 99.0.0[:fail] (a fake release and install),
                                            # --env DEEPSEEK_API_KEY=sk-test (repeatable)
+                                           # --first-run: a new install, with no vendor turned on
                                            # --keyring: an unlocked gnome-keyring login collection
                                            #   (without it the session has no keyring);
                                            #   then `keyring status|get KEY|set KEY VALUE|clear KEY|lock`
@@ -53,6 +54,7 @@ tools/headless.sh log 'JS ERROR|ai-usagebar'; tools/headless.sh stop
 
 # Gotchas
 
+- `start` writes `true` to the switches of Anthropic, OpenAI, Z.AI and OpenRouter, so there are cards to look at: no vendor is on by default, and the isolated HOME has no credential. `--first-run` leaves them out, to check the empty popup and [auto-enable](/features/auto-enable.md); an empty `{}` at `$AI_USAGEBAR_HEADLESS_DIR/home/.claude/.credentials.json` and a `reload` stand for a login.[^headless]
 - JS changes need `stop` + `start`: the shell loads them once. `reload` reruns `enable()` (auto-enable, the first poll) on the same JS and settings. It returns once the extension is enabled again, and fails when disabling or enabling takes over 10 s. By hand, do not call `disableExtension()` and `enableExtension()` in one `eval`: both only write settings the shell reads later, so nothing is rebuilt.[^headless]
 - In zsh a `$VAR` holding several words is not split: write `set KEY VALUE` per call instead of a shared prefix variable.
 - `--extension UUID` enables another installed extension beside this one. One from the user's directory is copied into the isolated HOME, never linked, so the session cannot write into the real install; one from `/usr/share` is used as is. For `ding@rastersoft.com` a `Desktop` folder with a file is made, or it opens no window.

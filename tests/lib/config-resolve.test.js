@@ -140,6 +140,8 @@ describe('normalizePrimary', () => {
             normalizePrimary(snapshot({primaryVendor: 'openai', enabled: {anthropic: false, openai: false}})),
             'zai'
         ));
+    it('the default primary, off, gives way to the first enabled', () =>
+        assertEqual(normalizePrimary(snapshot({primaryVendor: 'anthropic', enabled: {anthropic: false}})), 'openai'));
     it('is null when nothing is enabled', () =>
         assertEqual(normalizePrimary(snapshot({primaryVendor: 'openai', enabled: NONE})), null));
 });

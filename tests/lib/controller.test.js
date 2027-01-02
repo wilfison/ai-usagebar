@@ -30,7 +30,7 @@ function recorder() {
 }
 
 // A controller over in-memory settings, with every shell part faked.
-function setup(overrides = {}, {results = {}, incident = null, secretStore = null, env = {}, beforeFirstPoll, fakes = true} = {}) {
+function setup(overrides = {}, {results = {}, incident = null, secretStore = null, env = {}, detectVendors, fakes = true} = {}) {
     // Anthropic and OpenAI only, unless a test says otherwise.
     const only = Object.fromEntries(VENDOR_IDS.map(id => [`${id}-enabled`, id === 'anthropic' || id === 'openai']));
     const settings = testSettings({...only, 'usage-trend': false, ...overrides});
@@ -51,7 +51,7 @@ function setup(overrides = {}, {results = {}, incident = null, secretStore = nul
         http: () => Promise.reject(new Error('no network in tests')),
         getenv: name => env[name] ?? null,
         secretStore,
-        ...beforeFirstPoll ? {beforeFirstPoll} : {},
+        ...detectVendors ? {detectVendors} : {},
         signal,
         devFetch: {
             run: (adapter, ctx) => {
@@ -98,9 +98,9 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
-    it('the first poll waits for beforeFirstPoll', () => {
+    it('the first poll waits for detectVendors', () => {
         let found;
-        const {c, timers, fetched} = setup({}, {beforeFirstPoll: () => new Promise(resolve => {
+        const {c, timers, fetched} = setup({}, {detectVendors: () => new Promise(resolve => {
             found = resolve;
         })});
         c.start();
@@ -113,9 +113,9 @@ describe('Controller: start and poll', () => {
         c.destroy();
     });
 
-    it('destroyed while beforeFirstPoll runs, it never polls', () => {
+    it('destroyed while detectVendors runs, it never polls', () => {
         let found;
-        const {c, timers, fetched} = setup({}, {beforeFirstPoll: () => new Promise(resolve => {
+        const {c, timers, fetched} = setup({}, {detectVendors: () => new Promise(resolve => {
             found = resolve;
         })});
         c.start();
@@ -125,6 +125,42 @@ describe('Controller: start and poll', () => {
         settle();
         assertDeepEqual(fetched, []);
         assertEqual(timers.live.size, 0);
+    });
+
+    it('a reset looks for credentials again, in the same session', () => {
+        const secretStore = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        const seen = [];
+        const {c, settings, timers, fetched} = setup({'keyring-secrets': ['zai-api-key']}, {secretStore, detectVendors: async s => {
+            seen.push(s.get_string('zai-api-key'));
+            if (seen.length > 1)
+                s.set_boolean('openai-enabled', true);
+            s.set_int('detect-revision', 1);
+        }});
+        c.start();
+        settle();
+        assertDeepEqual(seen, ['sk-ring']);
+        // As the preferences do it: the keyring, the settings, the revision last.
+        secretStore.clear('zai-api-key');
+        for (const key of settings.settings_schema.list_keys().filter(k => k !== 'detect-revision'))
+            settings.reset(key);
+        settings.reset('detect-revision');
+        fetched.length = 0;
+        timers.fire('idle');
+        settle();
+        timers.fire('idle');
+        settle();
+        assertDeepEqual(seen, ['sk-ring', ''], 'once, without the deleted key');
+        assertEqual(c.activeId, 'openai');
+        assertDeepEqual(fetched, ['openai']);
+        c.destroy();
+    });
+
+    it('a detection that fails does not stop the poll', () => {
+        const {c, fetched} = setup({}, {detectVendors: () => Promise.reject(new Error('boom'))});
+        c.start();
+        settle();
+        assertDeepEqual(fetched, ['anthropic']);
+        c.destroy();
     });
 
     it('with no vendor enabled nothing is fetched, at the start or on a tick', () => {
@@ -675,11 +711,11 @@ describe('Controller: secrets from the keyring', () => {
         c.destroy();
     });
 
-    it('runs beforeFirstPoll on settings that see the keyring', () => {
+    it('runs detectVendors on settings that see the keyring', () => {
         const secretStore = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
         let seen = null;
         const {c} = setup({...ZAI_ONLY, 'keyring-secrets': ['zai-api-key']}, {
-            secretStore, beforeFirstPoll: s => (seen = s.get_string('zai-api-key')),
+            secretStore, detectVendors: s => (seen = s.get_string('zai-api-key')),
         });
         c.start();
         settle();
