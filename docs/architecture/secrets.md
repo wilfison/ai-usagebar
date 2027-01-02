@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-01T19:27:56Z
+  at: 2027-01-02T16:50:43Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -56,7 +56,11 @@ This is what to recommend, not the order a key is looked up in, where the variab
 
 The order for a key is therefore: its environment variable, then a non-empty setting, then the keyring.
 
-The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll (once more if one changes during that read), and again when `keyring-secrets` or `keyring-revision` changes (a repaint, no fetch: the new key is used from the next poll, as a changed inline key always was).[^reader][^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential.
+The keyring is asynchronous and `readConfig()` is not, so the [controller](/architecture/controller.md) keeps the values in memory only, in its `SecretReader`.[^reader] `start()` reads them before the first poll (once more if one changes during that read), and again when `keyring-secrets` or `keyring-revision` changes.[^reader][^controller] `autoEnable()` runs from `beforeFirstPoll`, after that read, so a key kept in the keyring counts as a credential.
+
+# A changed key
+
+A key that is saved, replaced or deleted, in either place, fetches its vendor at once, so the card answers whether the key works. What counts is the value, not the signal: `SecretReader.takeChanged()` names the secrets that read differently since its last call.[^reader] One write of the preferences makes up to three signals (`keyring-secrets`, `keyring-revision` and the setting being cleared) and gives one fetch, and the migration below gives none. It names nothing while a read of the keyring is in flight: a key may have left GSettings before its keyring copy is read, and would pass for a deleted one. Another name in `<secret>-env` fetches too. Which vendors are fetched is in the [controller](/architecture/controller.md). The cache is bound to the key, so a replaced one never shows the old account's reading, and the pause after a 429 still holds for the same key.
 
 # Never a prompt
 
@@ -68,7 +72,7 @@ KWallet and KeePassXC implement the same Secret Service API but were not tested.
 
 # Locked keyring
 
-A vendor whose secret was read as locked, with no environment variable set in its place, fails with `keyring-locked` ("Keyring is locked. Unlock it to read the API key.") and sends nothing; a vendor faked by the dev overrides is not stopped.[^source] A read the keyring cannot settle (locked, or the Secret Service not answering yet at login) keeps the value already read, if any, and is retried on each poll tick, so unlocking the keyring brings the card back at the next poll.[^controller] A read that lands after a newer one is dropped.[^reader]
+A vendor whose secret was read as locked, with no environment variable set in its place, fails with `keyring-locked` ("Keyring is locked. Unlock it to read the API key.") and sends nothing; a vendor faked by the dev overrides is not stopped.[^source] A read the keyring cannot settle (locked, or the Secret Service not answering yet at login) keeps the value already read, if any, and is retried on each poll tick, so unlocking the keyring brings the card back at the next poll, also of a vendor outside the poll set.[^controller] A read that lands after a newer one is dropped.[^reader]
 
 # Migration
 

@@ -1,5 +1,9 @@
 # Log
 
+## 2027-01-02
+
+- Saving, replacing or deleting an API key fetches its vendor at once. The card kept "no API key", or the old account's reading, until the next poll, so nobody could tell whether the key worked; a vendor outside the poll set kept it for good. Secrets are compared by value (`SecretReader.takeChanged()`), so the signals of one write give one fetch. An enabled vendor nobody polls whose card already shows a result now follows its settings too. Checked live, with a keyring and without. Updated controller and secrets.
+
 ## 2027-01-01
 
 - A usage notification says the day of a reset that is not today ("03:04" could be three days away), opens the popup on its vendor when clicked, and leaves its sound to the shell, which keeps quiet in Do Not Disturb; the sound was played straight by the extension. Checked live by clicking the banner and the calendar's entry, with two vendors pinned and with banners off; the silence itself was not heard. Updated notifications, README.

@@ -1,7 +1,7 @@
 import system from 'system';
 
 import {SecretReader} from '../../lib/secret-reader.js';
-import {describe, it, assertEqual, summary} from '../_assert.js';
+import {describe, it, assertEqual, assertDeepEqual, summary} from '../_assert.js';
 import {runSync, testSettings, memSecretStore} from '../_harness.js';
 
 function setup(store, {overrides = {}, env = {}} = {}) {
@@ -90,6 +90,33 @@ describe('SecretReader', () => {
         assertEqual(reader.view().get_string('zai-api-key'), 'sk-ring');
         runSync(reader.settle());
         assertEqual(state.reads, 2);
+    });
+
+    it('takeChanged() names the secrets with another value since the last call', () => {
+        const store = memSecretStore({values: {'zai-api-key': 'sk-ring'}});
+        const settings = testSettings({'keyring-secrets': ['zai-api-key']});
+        const reader = new SecretReader({settings, store, getenv: () => null, onRead: () => {}});
+        assertDeepEqual(reader.takeChanged(), [], 'not before the first read');
+        runSync(reader.loadFirst());
+        assertDeepEqual(reader.takeChanged(), [], 'the first read is the starting point');
+
+        store.values.set('zai-api-key', 'sk-new');
+        store.values.set('kimi-api-key', 'sk-kimi');
+        settings.set_strv('keyring-secrets', ['zai-api-key', 'kimi-api-key']);
+        const reading = reader.reload();
+        runSync(Promise.all([reading, Promise.resolve().then(() => assertDeepEqual(reader.takeChanged(), [], 'not during a read'))]));
+        assertDeepEqual(reader.takeChanged(), ['zai-api-key', 'kimi-api-key']);
+        runSync(reader.reload());
+        assertDeepEqual(reader.takeChanged(), [], 'the same values again');
+
+        settings.set_strv('keyring-secrets', ['zai-api-key']);
+        runSync(reader.reload());
+        assertDeepEqual(reader.takeChanged(), ['kimi-api-key'], 'removed');
+
+        settings.set_string('zai-api-key', 'sk-plain');
+        assertDeepEqual(reader.takeChanged(), ['zai-api-key'], 'a plain-text one wins');
+        reader.destroy();
+        assertDeepEqual(reader.takeChanged(), []);
     });
 
     it('destroy() releases the keyring, and a read landing later changes nothing', () => {
