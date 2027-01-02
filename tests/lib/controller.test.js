@@ -992,6 +992,42 @@ describe('Controller: a changed secret is fetched at once', () => {
         s.c.destroy();
     });
 
+    it('a key saved while its vendor is off is fetched once it is on again', () => {
+        const s = started({'zai-enabled': true}, {results: {zai: NO_KEY}});
+        const apply = (key, value) => {
+            s.settings[typeof value === 'boolean' ? 'set_boolean' : 'set_string'](key, value);
+            s.timers.fire('idle');
+            settle();
+        };
+        s.c.ensureLoaded('zai');
+        settle();
+        s.configs.length = s.fetched.length = 0;
+        apply('zai-enabled', false);
+        apply('zai-api-key', 'sk');
+        assertDeepEqual(s.fetched, []);
+        apply('zai-enabled', true);
+        assertDeepEqual(s.fetched, ['zai']);
+        assertEqual(s.configs[0].vendors.zai.apiKey, 'sk');
+        apply('zai-enabled', false);
+        apply('zai-enabled', true);
+        assertDeepEqual(s.fetched, ['zai'], 'only once');
+        s.c.destroy();
+    });
+
+    it('a locked key deleted after the unlock no longer reads as locked', () => {
+        const secretStore = memSecretStore({state: 'locked', values: {'zai-api-key': 'sk'}});
+        const s = started({'zai-enabled': true, 'keyring-secrets': ['zai-api-key']}, {secretStore, fakes: false, results: {zai: NO_KEY}});
+        s.c.ensureLoaded('zai');
+        settle();
+        assertEqual(s.c.shownResult('zai').code, 'keyring-locked');
+        secretStore.state = 'ok';
+        secretStore.values.delete('zai-api-key');
+        s.settings.set_strv('keyring-secrets', []);
+        settle();
+        assertEqual(s.c.shownResult('zai').message, 'no API key');
+        s.c.destroy();
+    });
+
     it('a destroy while the keyring is read fetches nothing', () => {
         const {c, fetched} = setup(RINGED, {secretStore: memSecretStore({values: {'zai-api-key': 'sk'}})});
         c.start();

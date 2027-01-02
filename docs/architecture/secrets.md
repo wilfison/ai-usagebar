@@ -5,7 +5,7 @@ description: Inline API keys and the custom extra headers live in the user's key
 tags: [pure-modules, gnome-shell]
 generated:
   by: claude/opus-5-6
-  at: 2027-01-02T16:57:00Z
+  at: 2027-01-02T17:06:12Z
 sources:
   - id: secrets
     title: lib/secrets.js
@@ -60,7 +60,7 @@ The keyring is asynchronous and `readConfig()` is not, so the [controller](/arch
 
 # A changed key
 
-A key that is saved, replaced or deleted, in either place, fetches its vendor at once, so the card answers whether the key works. What counts is the value, not the signal: `SecretReader.takeChanged()` names the secrets that read differently since its last call.[^reader] One write of the preferences makes up to three signals (`keyring-secrets`, `keyring-revision` and the setting being cleared) and gives one fetch, and the migration below gives none. It names nothing while a read of the keyring is in flight: a key may have left GSettings before its keyring copy is read, and would pass for a deleted one. Another name in `<secret>-env` fetches too. Which vendors are fetched is in the [controller](/architecture/controller.md). The cache is bound to the key, so a replaced one never shows the old account's reading, and the pause after a 429 still holds for the same key.
+A key that is saved, replaced or deleted, in either place, fetches its vendor at once, so the card answers whether the key works. What counts is the value, not the signal: `SecretReader.takeChanged()` names the secrets that read differently since its last call, a locked one apart from a missing one.[^reader] One write of the preferences makes up to three signals (`keyring-secrets`, `keyring-revision` and the setting being cleared) and gives one fetch, and the migration below gives none. It names nothing while a read of the keyring is in flight: a key may have left GSettings before its keyring copy is read, and would pass for a deleted one. Another name in `<secret>-env` fetches too. Which vendors are fetched is in the [controller](/architecture/controller.md). The cache is bound to the key, so a replaced one never shows the old account's reading, and the pause after a 429 still holds for the same key.
 
 # Never a prompt
 

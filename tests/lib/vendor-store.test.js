@@ -98,6 +98,8 @@ describe('VendorStore', () => {
         assertDeepEqual(store.outdatedBy(['bar-format'], ids), []);
         assertDeepEqual(store.outdatedBy(['deepseek-currency'], ids), ['deepseek']);
         assertDeepEqual(store.outdatedBy(['deepseek-currency'], ['zai']), []);
+        assertDeepEqual(store.outdatedBy([], ids), ['deepseek'], 'left out while off, answered once on again');
+        assertDeepEqual(store.outdatedBy([], ids), []);
         assertDeepEqual(store.outdatedBy(['provider-status'], ids), ['anthropic']);
         state.config = config({'provider-status': false});
         assertDeepEqual(store.outdatedBy(['provider-status'], ids), []);
